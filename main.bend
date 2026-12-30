@@ -322,7 +322,9 @@ def does(
       never(R.Asked -> IO(R.Said), why, handler)
 
 # a route. `id` is its name for programs, `says` is its summary for people and
-# `status` is that of an answer
+# `status` is that of an answer. The compiler has seen that it is declared
+# right, so that is only gone through again for the route that is asked: a
+# server makes all its routes for every request
 def route(
   verb: String,
   +path: String,
@@ -334,8 +336,8 @@ def route(
   handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
 ) -> R.Route:
   R.Route{D.Doc{verb, path, id, says, inputs, status, answer},
-    does(Declared.trouble(path, inputs, answer), inputs, status, answer,
-      handler)}
+    asked => does(Declared.trouble(path, inputs, answer), inputs, status,
+      answer, handler)(asked)}
 
 # a GET that answers 200
 def get(
