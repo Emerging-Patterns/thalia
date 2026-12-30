@@ -505,13 +505,168 @@ def try.member(first: Bool, name: String, st: Cur) -> Try:
     case False{} Cur{words, +left, +at}:
       try.sep(token(Cur{words, left, at}, 6), name, left, at)
 
-# the end of a record
-def end(past: Past) -> Out<Unit>:
+# --- members that no field names ---
+# A record that stands in another ignores them, as the reading of the parsed
+# value does. The name is read as a text, so an escaped spelling of a field's
+# name is one; the value is run through ezjson's reader and dropped
+
+# whether the reader has a whole value, has refused, or wants more
+type Stand is Data:
+  SFull{}
+  SDead{}
+  SWord{}
+  SMore{}
+
+# where a reader that was given one value stands
+def stand(rd: Read.Read) -> Stand:
+  match rd:
+    case Read.Read{Lex.Idle{}, _, Read.Root{_}, _}:
+      SFull{}
+    case Read.Read{Lex.Bad{}, _, _, _}:
+      SDead{}
+    case Read.Read{Lex.Word{}, _, _, _}:
+      SWord{}
+    case _:
+      SMore{}
+
+# where the reader stands in a value that is skipped
+type Skip is Type:
+  Skip{words: Array<U32>, at: U32, utf: Utf8.Utf, rd: Read.Read, stand: Stand}
+
+# what an octet left
+def skip.turn(here: Octets.Here) -> Skip:
+  match here:
+    case Octets.Here{words, _, at, utf, Read.Read{+mode, +buf, +top, +more}}:
+      Skip{words, at, utf, Read.Read{mode, buf, top, more}, stand(Read.Read{mode, buf, top, more})}
+
+# whether an octet ends a word: the decoder between characters, and the octet
+# no character of a word
+def ends(utf: Utf8.Utf, cls: Lex.Class) -> Bool:
+  match utf cls:
+    case Utf8.Whole{} Lex.COther{}:
+      False{}
+    case Utf8.Whole{} _:
+      True{}
+    case _ _:
+      False{}
+
+# whether the reader finishes with a value
+def finishes(value: Maybe<&2, Value.Json>) -> Bool:
+  match value:
+    case Some{_}:
+      True{}
+    case None{}:
+      False{}
+
+# a skipped value that is over, or goes on
+type Ended is Type:
+  Ended{past: Past}
+  Going{skip: Skip}
+
+# the next octet of a word, and whether the word ended before it
+type Ending is Type:
+  Ending{words: Array<U32>, octet: U32, ended: Bool}
+
+# the octet at a place, after a word so far
+def ending(got: Array<U32> & U32, utf: Utf8.Utf) -> Ending:
+  (words, +octet) = got
+  Ending{words, octet, ends(utf, Read.kind(octet))}
+
+# in a word: the value is over when an octet ends it, else the word goes on
+def skip.ending(ending: Ending, left: Nat, +at: U32, utf: Utf8.Utf, +rd: Read.Read) -> Ended:
+  match ending:
+    case Ending{words, _, True{}}:
+      Ended{Past{Cur{words, 1n+left, at}, finishes(Read.finish.word(rd))}}
+    case Ending{words, octet, False{}}:
+      Going{skip.turn(Octets.one((words, octet), left, at, utf, rd))}
+
+# the octets of one value, given to the reader
+def skip.go(left: Nat, ended: Ended) -> Past:
+  match left ended:
+    case _ Ended{past}:
+      past
+    case left Going{Skip{words, at, _, _, SFull{}}}:
+      Past{Cur{words, left, at}, True{}}
+    case left Going{Skip{words, at, _, _, SDead{}}}:
+      Past{Cur{words, left, at}, False{}}
+    case 0n Going{Skip{words, at, _, rd, _}}:
+      Past{Cur{words, 0n, at}, finishes(Read.finish.word(rd))}
+    case 1n+(+left) Going{Skip{words, +at, +utf, rd, SWord{}}}:
+      skip.go(left, skip.ending(ending(Octets.peek(words, at), utf), left, at, utf, rd))
+    case 1n+(+left) Going{Skip{words, +at, utf, rd, SMore{}}}:
+      skip.go(left, Going{skip.turn(Octets.one(Octets.peek(words, at), left, at, utf, rd))})
+
+# past one value of any kind
+def skip.value(st: Cur) -> Past:
+  match st:
+    case Cur{words, left, at}:
+      skip.go(left, Going{Skip{words, at, Utf8.Whole{}, Read.Read{Lex.Idle{}, [], Read.Start{}, []}, SMore{}}})
+
+# a member that was skipped, or where the reading stood
+type Skipped is Type:
+  Skipped{st: Cur, ok: Bool}
+
+# back where the member started
+def skip.back(st: Cur, left: Nat, at: U32) -> Skipped:
+  match st:
+    case Cur{words, _, _}:
+      Skipped{Cur{words, left, at}, False{}}
+
+# after the value
+def skip.done(past: Past, left: Nat, at: U32) -> Skipped:
   match past:
     case Past{st, True{}}:
-      Out{st, Some{Unit{}}}
+      Skipped{st, True{}}
     case Past{st, False{}}:
-      Out{st, None{}}
+      skip.back(st, left, at)
+
+# the value, after the colon
+def skip.colon(past: Past, left: Nat, at: U32) -> Skipped:
+  match past:
+    case Past{st, True{}}:
+      skip.done(skip.value(st), left, at)
+    case Past{st, False{}}:
+      skip.back(st, left, at)
+
+# a member of a field's name is not skipped
+def skip.known(known: Bool, st: Cur, left: Nat, at: U32) -> Skipped:
+  match known:
+    case True{}:
+      skip.back(st, left, at)
+    case False{}:
+      skip.colon(token(st, 5), left, at)
+
+# after the name
+def skip.key(out: Out<String>, names: List<&2, String>, left: Nat, at: U32) -> Skipped:
+  match out:
+    case Out{st, Some{key}}:
+      skip.known(Declared.has(key, names), st, left, at)
+    case Out{st, None{}}:
+      skip.back(st, left, at)
+
+# the name, after the comma that a later member needs
+def skip.name(past: Past, names: List<&2, String>, left: Nat, at: U32) -> Skipped:
+  match past:
+    case Past{st, True{}}:
+      skip.key(text(st), names, left, at)
+    case Past{st, False{}}:
+      skip.back(st, left, at)
+
+# past the comma that a later member needs
+def skip.sep(first: Bool, st: Cur) -> Past:
+  match first:
+    case True{}:
+      Past{st, True{}}
+    case False{}:
+      token(st, 6)
+
+# past the next member, when no field has its name; only where `skips`
+def skip.member(skips: Bool, names: List<&2, String>, first: Bool, st: Cur) -> Skipped:
+  match skips st:
+    case False{} st:
+      Skipped{st, False{}}
+    case True{} Cur{words, +left, +at}:
+      skip.name(skip.sep(first, Cur{words, left, at}), names, left, at)
 
 # a field's value before the fields after it
 def pair(-A: Data, -B: Data, value: A, out: Out<B>) -> Out<Sigma<&2, &2, A, _ => B>>:
@@ -525,6 +680,8 @@ def pair(-A: Data, -B: Data, value: A, out: Out<B>) -> Out<Sigma<&2, &2, A, _ =>
 
 # what is to be read next, with what the reading needs
 type Mode is Type:
+  # the whole text's value: a record there skips no member
+  Top{shape: S.Shape, st: Cur}
   # a value of a shape
   Val{shape: S.Shape, st: Cur}
   # an array, after what `arr` saw
@@ -536,17 +693,30 @@ type Mode is Type:
   # a value that may be null
   Null{+of: S.Shape, perhaps: Perhaps}
   # a record, after its `{`
-  Record{shape: S.Shape, past: Past}
-  # a record's fields from here; `first` when none was read
-  Fields{shape: S.Shape, first: Bool, st: Cur}
+  Record{shape: S.Shape, past: Past, skips: Bool}
+  # a record's fields from here; `names` are all of its, `first` when no member
+  # was passed
+  Fields{shape: S.Shape, names: List<&2, String>, skips: Bool, first: Bool, st: Cur}
   # a field, by whether the next member is its
-  Field{+presence: S.Presence, +of: S.Shape, +rest: S.Shape, first: Bool, try: Try}
+  Field{+name: String, +says: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
+    names: List<&2, String>, skips: Bool, first: Bool, try: Try}
+  # a field whose name the next member doesn't have, by whether that member was
+  # skipped
+  Miss{+name: String, +says: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
+    names: List<&2, String>, skips: Bool, first: Bool, skipped: Skipped}
   # the fields after one whose value is known
-  Then{+presence: S.Presence, +of: S.Shape, +rest: S.Shape, first: Bool, out: Out<S.Held(presence, S.Of(of))>}
+  Then{+presence: S.Presence, +of: S.Shape, +rest: S.Shape, names: List<&2, String>, skips: Bool, first: Bool,
+    out: Out<S.Held(presence, S.Of(of))>}
+  # a record's end, by whether its `}` was passed
+  Shut{names: List<&2, String>, skips: Bool, first: Bool, past: Past}
+  # a record's end, by whether a member before it was skipped
+  Shutting{names: List<&2, String>, skips: Bool, skipped: Skipped}
 
 # what a mode reads
 def Reads(m: Mode) -> Data:
   match m:
+    case Top{shape, _}:
+      S.Of(shape)
     case Val{shape, _}:
       S.Of(shape)
     case Open{of, _}:
@@ -557,18 +727,26 @@ def Reads(m: Mode) -> Data:
       List<&2, S.Of(of)>
     case Null{of, _}:
       Maybe<&2, S.Of(of)>
-    case Record{shape, _}:
+    case Record{shape, _, _}:
       S.Of(shape)
-    case Fields{shape, _, _}:
+    case Fields{shape, _, _, _, _}:
       S.Of(shape)
-    case Field{presence, of, rest, _, _}:
+    case Field{_, _, presence, of, rest, _, _, _, _}:
       Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>
-    case Then{presence, of, rest, _, _}:
+    case Miss{_, _, presence, of, rest, _, _, _, _}:
       Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>
+    case Then{presence, of, rest, _, _, _, _}:
+      Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>
+    case Shut{_, _, _, _}:
+      Unit
+    case Shutting{_, _, _}:
+      Unit
 
 # nothing, where the walk has nothing to go on with
 def lost(m: Mode) -> Out<Reads(m)>:
   match m:
+    case Top{_, st}:
+      Out{st, None{}}
     case Val{_, st}:
       Out{st, None{}}
     case Open{_, Arr{st, _, _}}:
@@ -579,13 +757,19 @@ def lost(m: Mode) -> Out<Reads(m)>:
       Out{st, None{}}
     case Null{_, Perhaps{st, _}}:
       Out{st, None{}}
-    case Record{_, Past{st, _}}:
+    case Record{_, Past{st, _}, _}:
       Out{st, None{}}
-    case Fields{_, _, st}:
+    case Fields{_, _, _, _, st}:
       Out{st, None{}}
-    case Field{_, _, _, _, Try{st, _}}:
+    case Field{_, _, _, _, _, _, _, _, Try{st, _}}:
       Out{st, None{}}
-    case Then{_, _, _, _, Out{st, _}}:
+    case Miss{_, _, _, _, _, _, _, _, Skipped{st, _}}:
+      Out{st, None{}}
+    case Then{_, _, _, _, _, _, Out{st, _}}:
+      Out{st, None{}}
+    case Shut{_, _, _, Past{st, _}}:
+      Out{st, None{}}
+    case Shutting{_, _, Skipped{st, _}}:
       Out{st, None{}}
 
 # one function for every recursion: a shape's parts, an array's items and a
@@ -593,6 +777,12 @@ def lost(m: Mode) -> Out<Reads(m)>:
 # the text goes on otherwise, None
 def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
   match fuel m:
+    case 1n+f Top{S.Row{name, says, presence, of, rest}, st}:
+      walk(f, Record{S.Row{name, says, presence, of, rest}, token(st, 3), False{}})
+    case 1n+f Top{S.End{}, st}:
+      walk(f, Record{S.End{}, token(st, 3), False{}})
+    case 1n+f Top{shape, st}:
+      walk(f, Val{shape, st})
     case 1n+f Val{S.Str{}, st}:
       text(st)
     case 1n+f Val{S.One{names}, st}:
@@ -612,9 +802,9 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
     case 1n+f Val{S.Named{_, of}, st}:
       walk(f, Val{of, st})
     case 1n+f Val{S.End{}, st}:
-      walk(f, Record{S.End{}, token(st, 3)})
+      walk(f, Record{S.End{}, token(st, 3), True{}})
     case 1n+f Val{S.Row{name, says, presence, of, rest}, st}:
-      walk(f, Record{S.Row{name, says, presence, of, rest}, token(st, 3)})
+      walk(f, Record{S.Row{name, says, presence, of, rest}, token(st, 3), True{}})
     case 1n+(+f) Open{+of, Arr{st, True{}, False{}}}:
       walk(f, After{of, walk(f, Val{of, st}), []})
     case 1n+f Open{of, Arr{st, True{}, True{}}}:
@@ -629,24 +819,35 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
       null(S.Of(of), lit("null", st))
     case 1n+f Null{of, Perhaps{st, False{}}}:
       just(S.Of(of), walk(f, Val{of, st}))
-    case 1n+f Record{shape, Past{st, True{}}}:
-      walk(f, Fields{shape, True{}, st})
-    case 1n+f Fields{S.End{}, _, st}:
-      end(token(st, 4))
-    case 1n+f Fields{S.Row{name, _, +presence, +of, +rest}, +first, st}:
-      walk(f, Field{presence, of, rest, first, try.member(first, name, st)})
-    case 1n+(+f) Field{S.Needed{}, +of, +rest, _, Try{st, True{}}}:
-      walk(f, Then{S.Needed{}, of, rest, False{}, walk(f, Val{of, st})})
-    case 1n+(+f) Field{S.Optional{}, +of, +rest, _, Try{st, True{}}}:
-      walk(f, Then{S.Optional{}, of, rest, False{}, walk(f, Val{S.Opt{of}, st})})
-    case 1n+(+f) Field{S.Or{value}, +of, +rest, _, Try{st, True{}}}:
-      walk(f, Then{S.Or{value}, of, rest, False{}, walk(f, Val{of, st})})
-    case 1n+f Field{S.Optional{}, +of, +rest, first, Try{st, False{}}}:
-      walk(f, Then{S.Optional{}, of, rest, first, Out{st, Some{None{}}}})
-    case 1n+f Field{S.Or{+value}, +of, +rest, first, Try{st, False{}}}:
-      walk(f, Then{S.Or{value}, of, rest, first, Out{st, Quick.first(S.Of(of), Quick.read.turns(of, [value], of))}})
-    case 1n+f Then{+presence, +of, +rest, first, Out{st, Some{value}}}:
-      pair(S.Held(presence, S.Of(of)), S.Of(rest), value, walk(f, Fields{rest, first, st}))
+    case 1n+f Record{+shape, Past{st, True{}}, skips}:
+      walk(f, Fields{shape, Declared.names(shape), skips, True{}, st})
+    case 1n+f Fields{S.End{}, names, skips, first, st}:
+      walk(f, Shut{names, skips, first, token(st, 4)})
+    case 1n+f Fields{S.Row{+name, says, +presence, +of, +rest}, names, skips, +first, st}:
+      walk(f, Field{name, says, presence, of, rest, names, skips, first, try.member(first, name, st)})
+    case 1n+f Shut{_, _, _, Past{st, True{}}}:
+      Out{st, Some{Unit{}}}
+    case 1n+f Shut{+names, +skips, first, Past{st, False{}}}:
+      walk(f, Shutting{names, skips, skip.member(skips, names, first, st)})
+    case 1n+f Shutting{names, skips, Skipped{st, True{}}}:
+      walk(f, Fields{S.End{}, names, skips, False{}, st})
+    case 1n+(+f) Field{_, _, S.Needed{}, +of, +rest, names, skips, _, Try{st, True{}}}:
+      walk(f, Then{S.Needed{}, of, rest, names, skips, False{}, walk(f, Val{of, st})})
+    case 1n+(+f) Field{_, _, S.Optional{}, +of, +rest, names, skips, _, Try{st, True{}}}:
+      walk(f, Then{S.Optional{}, of, rest, names, skips, False{}, walk(f, Val{S.Opt{of}, st})})
+    case 1n+(+f) Field{_, _, S.Or{value}, +of, +rest, names, skips, _, Try{st, True{}}}:
+      walk(f, Then{S.Or{value}, of, rest, names, skips, False{}, walk(f, Val{of, st})})
+    case 1n+f Field{name, says, presence, of, rest, +names, +skips, +first, Try{st, False{}}}:
+      walk(f, Miss{name, says, presence, of, rest, names, skips, first, skip.member(skips, names, first, st)})
+    case 1n+f Miss{name, says, presence, of, rest, names, skips, _, Skipped{st, True{}}}:
+      walk(f, Fields{S.Row{name, says, presence, of, rest}, names, skips, False{}, st})
+    case 1n+f Miss{_, _, S.Optional{}, +of, +rest, names, skips, first, Skipped{st, False{}}}:
+      walk(f, Then{S.Optional{}, of, rest, names, skips, first, Out{st, Some{None{}}}})
+    case 1n+f Miss{_, _, S.Or{+value}, +of, +rest, names, skips, first, Skipped{st, False{}}}:
+      walk(f, Then{S.Or{value}, of, rest, names, skips, first,
+        Out{st, Quick.first(S.Of(of), Quick.read.turns(of, [value], of))}})
+    case 1n+f Then{+presence, +of, +rest, names, skips, first, Out{st, Some{value}}}:
+      pair(S.Held(presence, S.Of(of)), S.Of(rest), value, walk(f, Fields{rest, names, skips, first, st}))
     case _ m:
       lost(m)
 
@@ -676,7 +877,7 @@ def done(-A: Data, out: Out<A>) -> Took<A>:
 def read.on(proper: Bool, +shape: S.Shape, +len: U32, words: Array<U32>) -> Took<S.Of(shape)>:
   match proper:
     case True{}:
-      done(S.Of(shape), walk(Nat.add(64n, U32.to_nat(len)), Val{shape, Cur{words, U32.to_nat(len), 0}}))
+      done(S.Of(shape), walk(Nat.add(64n, U32.to_nat(len)), Top{shape, Cur{words, U32.to_nat(len), 0}}))
     case False{}:
       Took{words, None{}}
 
