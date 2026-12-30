@@ -302,19 +302,19 @@ def decimal(+at: At) -> Read<S.Decimal>:
   +txt = Json.as_str(value)
   decimal.on(number.at(Json.as_num(value), txt), txt, at)
 
-def flag.text(txt: String, at: At) -> Read<Bool>:
-  match txt:
-    case "true":
+def flag.of(yes: Bool, no: Bool, at: At) -> Read<Bool>:
+  match yes no:
+    case True{} _:
       Good{True{}}
-    case "1":
-      Good{True{}}
-    case "false":
+    case False{} True{}:
       Good{False{}}
-    case "0":
-      Good{False{}}
-    case _:
+    case False{} False{}:
       refuse(Bool, "bool_parsing",
         "a valid boolean, unable to interpret input", at)
+
+def flag.text(+txt: String, at: At) -> Read<Bool>:
+  flag.of(List.contains(~String, ~String.eq, ["true", "1"], txt),
+    List.contains(~String, ~String.eq, ["false", "0"], txt), at)
 
 def flag.on(given: Maybe<&2, Bool>, txt: Maybe<&2, String>, at: At)
   -> Read<Bool>:
