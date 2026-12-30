@@ -25,5 +25,6 @@ List it first among the plugins, so that a reply another plugin gives has the he
 
 Which headers those are, and which origins get them, is guaranteed by ezhttp's laws by `Cors`.
 
+- What ezhttp's server answers on its own (400 for a request it can't read, 408, 413, 431) never reaches a plugin, so it has none of the headers and a page can't read it.
 - A preflight that isn't allowed is answered 400, whatever its path. One for a path that no route has is answered as any other.
 - A request whose origin isn't allowed is still answered, without the headers of the protocol: it is the browser that keeps the page from reading it.
