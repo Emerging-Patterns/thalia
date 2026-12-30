@@ -5,7 +5,7 @@ import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
-import 0xf2813cbf79f23bf6d1714f467a8da20b/src/check.bend as Check
+import 0x543a8e04acb15acf46b0628ce1e80576/src/check.bend as Check
 import ../src/input.bend as I
 
 # LAW: the values of a route's inputs are those of its body read as a value first

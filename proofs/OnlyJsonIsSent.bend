@@ -2,9 +2,9 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xf2813cbf79f23bf6d1714f467a8da20b/src/number.bend as N
-import 0xf2813cbf79f23bf6d1714f467a8da20b/src/shape.bend as S
-import 0xf2813cbf79f23bf6d1714f467a8da20b/src/facts/bools.bend as Bools
+import 0x543a8e04acb15acf46b0628ce1e80576/src/number.bend as N
+import 0x543a8e04acb15acf46b0628ce1e80576/src/shape.bend as S
+import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/bools.bend as Bools
 import ../laws/OnlyJsonIsSent.bend as Laws
 import ../main.bend as T
 import ../src/declared.bend as Declared
