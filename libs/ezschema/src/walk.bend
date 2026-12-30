@@ -9,6 +9,8 @@ import Base
 import ezjson@1.10.0.0/src/lex.bend as Lex
 import ezjson@1.10.0.0/src/read.bend as Read
 import ezjson@1.10.0.0/src/octets.bend as Octets
+import ezjson@1.10.0.0/src/utf8.bend as Utf8
+import ezjson@1.10.0.0/src/value.bend as Value
 import ./number.bend as N
 import ./shape.bend as S
 import ./declared.bend as Declared
@@ -155,20 +157,72 @@ def text.copy(got: Array<U32> & String, left: Nat, at: U32) -> Out<String>:
   (words, txt) = got
   Out{Cur{words, left, at}, Some{txt}}
 
-# the text of a run that a quote ended, and past the quote
+# --- texts that are not plain ASCII ---
+# NOT PROVEN. A text with an escape or an octet above 127 is read on as ezjson
+# reads it: its decoder and its reader, octet by octet, until the reader is out
+# of the text
+
+# whether the reader is still inside a text
+def inside(mode: Lex.Mode) -> Bool:
+  match mode:
+    case Lex.Idle{}:
+      False{}
+    case Lex.Bad{}:
+      False{}
+    case Lex.Word{}:
+      False{}
+    case _:
+      True{}
+
+# where the reader stands in a text, and whether it is still in it
+type Turn is Type:
+  Turn{words: Array<U32>, at: U32, utf: Utf8.Utf, rd: Read.Read, on: Bool}
+
+# what an octet left
+def turn(here: Octets.Here) -> Turn:
+  match here:
+    case Octets.Here{words, _, at, utf, Read.Read{+mode, buf, top, more}}:
+      Turn{words, at, utf, Read.Read{mode, buf, top, more}, inside(mode)}
+
+# the text the reader finished with, when it did
+def slow.said(value: Maybe<&2, Value.Json>, words: Array<U32>, left: Nat, at: U32) -> Out<String>:
+  match value:
+    case Some{Value.JStr{txt}}:
+      Out{Cur{words, left, at}, Some{txt}}
+    case _:
+      Out{Cur{words, left, at}, None{}}
+
+# the octets from here, until the reader is out of the text
+def slow.go(left: Nat, turned: Turn) -> Out<String>:
+  match left turned:
+    case left Turn{words, at, _, rd, False{}}:
+      slow.said(Read.finish(rd), words, left, at)
+    case 0n Turn{words, at, _, _, True{}}:
+      Out{Cur{words, 0n, at}, None{}}
+    case 1n+(+left) Turn{words, +at, utf, rd, True{}}:
+      slow.go(left, turn(Octets.one(Octets.peek(words, at), left, at, utf, rd)))
+
+# from the octet that ended a run of plain ones, with what the run held
+def slow(got: Array<U32> & String, left: Nat, at: U32) -> Out<String>:
+  (words, txt) = got
+  slow.go(left, Turn{words, at, Utf8.Whole{}, Read.Read{Lex.Str{}, Octets.onto(txt, []), Read.Start{}, []}, True{}})
+
+# --- the end of a run ---
+
+# the text of a run that a quote ended, and past the quote; else read on
 def text.at(quote: Bool, count: Nat, words: Array<U32>, left: Nat, +at: U32) -> Out<String>:
   match quote:
     case True{}:
       text.copy(Octets.copy(count, words, at), left, U32.add(at, 1))
     case False{}:
-      Out{Cur{words, 1n+left, at}, None{}}
+      slow(Octets.copy(count, words, at), 1n+left, at)
 
-# the text that a run of plain octets is, when a quote ends it
+# the text that a run of plain octets starts
 def text.ran(ran: Octets.Ran) -> Out<String>:
   match ran:
     case Octets.Ran{words, 0n, at, _, _}:
       Out{Cur{words, 0n, at}, None{}}
-    case Octets.Ran{words, 1n+left, at, count, octet}:
+    case Octets.Ran{words, 1n+left, +at, count, octet}:
       text.at(U32.is_eq(octet, 34), count, words, left, at)
 
 # the text that starts here, after its quote
@@ -185,7 +239,7 @@ def text.open(past: Past) -> Out<String>:
     case Past{st, False{}}:
       Out{st, None{}}
 
-# a text of plain ASCII
+# a text
 def text(st: Cur) -> Out<String>:
   text.open(token(st, 7))
 
