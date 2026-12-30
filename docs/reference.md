@@ -306,10 +306,10 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 
 Limits:
 
-- One list literal holds about 240 routes, and a route takes 49 inputs. Past
-  that the build fails with `an arity over 247`, which is Bend's limit on what a
-  function has at hand. More routes go in several lists, joined with
-  `List.append`.
+- One list literal holds about 240 routes, and a route takes 49 inputs with a
+  default (`T.or`), and more of the others. Past that the build fails with
+  `an arity over 247`, which is Bend's limit on what a function has at hand.
+  More routes go in several lists, joined with `List.append`.
 - A handler takes its inputs in the order they are declared. Two texts beside
   each other can be swapped there and still compile: Bend has no names for
   arguments to check.
