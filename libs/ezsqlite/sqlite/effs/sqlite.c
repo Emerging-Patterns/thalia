@@ -7,8 +7,70 @@
 // on a helper thread of Bend's runtime, so the program's other work goes on meanwhile. What that
 // rests on is at stmt.step below.
 
-#ifndef SQLITE_EFFS
-#define SQLITE_EFFS
+#ifndef EZSQLITE_EFFS
+#define EZSQLITE_EFFS
+
+// A program may import bend-kit-sqlite too, and both files are then in one C file: every name here
+// is made this copy's own, and given back at the end.
+#define SqliteDb           ez_SqliteDb
+#define SqliteSt           ez_SqliteSt
+#define SqliteSlot         ez_SqliteSlot
+#define SqliteReg          ez_SqliteReg
+#define SqliteTime         ez_SqliteTime
+#define sqlite_lib         ez_sqlite_lib
+#define sqlite_load        ez_sqlite_load
+#define sqlite_dbs         ez_sqlite_dbs
+#define sqlite_sts         ez_sqlite_sts
+#define sqlite_hash        ez_sqlite_hash
+#define sqlite_rehash      ez_sqlite_rehash
+#define sqlite_put         ez_sqlite_put
+#define sqlite_get         ez_sqlite_get
+#define sqlite_set         ez_sqlite_set
+#define sqlite_del         ez_sqlite_del
+#define sqlite_unit        ez_sqlite_unit
+#define sqlite_bad         ez_sqlite_bad
+#define sqlite_nul         ez_sqlite_nul
+#define sqlite_range       ez_sqlite_range
+#define sqlite_err         ez_sqlite_err
+#define sqlite_bound       ez_sqlite_bound
+#define sqlite_bind_at     ez_sqlite_bind_at
+#define sqlite_column_at   ez_sqlite_column_at
+#define sqlite_column_of   ez_sqlite_column_of
+#define sqlite_times       ez_sqlite_times
+#define sqlite_time        ez_sqlite_time
+#define sqlite_timed       ez_sqlite_timed
+#define sqlite_now         ez_sqlite_now
+#define sqlite_stepped     ez_sqlite_stepped
+#define sqlite_step_call   ez_sqlite_step_call
+#define sqlite_step_pack   ez_sqlite_step_pack
+#define db_open_run        ez_db_open_run
+#define db_open_use        ez_db_open_use
+#define db_close_run       ez_db_close_run
+#define db_close_use       ez_db_close_use
+#define stmt_prepare_run   ez_stmt_prepare_run
+#define stmt_prepare_use   ez_stmt_prepare_use
+#define stmt_finalize_run  ez_stmt_finalize_run
+#define stmt_finalize_use  ez_stmt_finalize_use
+#define stmt_bind_text_run ez_stmt_bind_text_run
+#define stmt_bind_text_use ez_stmt_bind_text_use
+#define stmt_bind_int_run  ez_stmt_bind_int_run
+#define stmt_bind_int_use  ez_stmt_bind_int_use
+#define stmt_bind_null_run ez_stmt_bind_null_run
+#define stmt_bind_null_use ez_stmt_bind_null_use
+#define stmt_bind_blob_run ez_stmt_bind_blob_run
+#define stmt_bind_blob_use ez_stmt_bind_blob_use
+#define stmt_step_run      ez_stmt_step_run
+#define stmt_step_use      ez_stmt_step_use
+#define stmt_reset_run     ez_stmt_reset_run
+#define stmt_reset_use     ez_stmt_reset_use
+#define stmt_column_kind_run ez_stmt_column_kind_run
+#define stmt_column_kind_use ez_stmt_column_kind_use
+#define stmt_column_text_run ez_stmt_column_text_run
+#define stmt_column_text_use ez_stmt_column_text_use
+#define stmt_column_int_run ez_stmt_column_int_run
+#define stmt_column_int_use ez_stmt_column_int_use
+#define stmt_column_blob_run ez_stmt_column_blob_run
+#define stmt_column_blob_use ez_stmt_column_blob_use
 
 #if defined(CID(db.open)) || defined(CID(db.close)) || defined(CID(stmt.prepare)) || defined(CID(stmt.finalize)) \
   || defined(CID(stmt.bind.text)) || defined(CID(stmt.bind.int)) || defined(CID(stmt.bind.null))                 \
@@ -111,7 +173,8 @@ typedef struct { void* st; SqliteDb* db; bool row; u64 key; bool stepped; } Sqli
 // Backward-shift deletion avoids tombstones; capacity scales with live handles (floor 64).
 typedef struct { u32 id; void* ptr; } SqliteSlot;
 typedef struct { SqliteSlot* at; u32 next; u32 len; u32 cap; } SqliteReg;
-static SqliteReg sqlite_dbs;
+// Database ids start apart from bend-kit-sqlite's, so that an id of one is "bad handle" to the other.
+static SqliteReg sqlite_dbs = { NULL, 0x80000000u, 0, 0 };
 static SqliteReg sqlite_sts;
 
 static u32 sqlite_hash(u32 id, u32 mask) {
@@ -729,5 +792,65 @@ static void __attribute__((constructor)) stmt_column_blob_use(void) {
 }
 
 #endif
+
+#undef SqliteDb
+#undef SqliteSt
+#undef SqliteSlot
+#undef SqliteReg
+#undef SqliteTime
+#undef sqlite_lib
+#undef sqlite_load
+#undef sqlite_dbs
+#undef sqlite_sts
+#undef sqlite_hash
+#undef sqlite_rehash
+#undef sqlite_put
+#undef sqlite_get
+#undef sqlite_set
+#undef sqlite_del
+#undef sqlite_unit
+#undef sqlite_bad
+#undef sqlite_nul
+#undef sqlite_range
+#undef sqlite_err
+#undef sqlite_bound
+#undef sqlite_bind_at
+#undef sqlite_column_at
+#undef sqlite_column_of
+#undef sqlite_times
+#undef sqlite_time
+#undef sqlite_timed
+#undef sqlite_now
+#undef sqlite_stepped
+#undef sqlite_step_call
+#undef sqlite_step_pack
+#undef db_open_run
+#undef db_open_use
+#undef db_close_run
+#undef db_close_use
+#undef stmt_prepare_run
+#undef stmt_prepare_use
+#undef stmt_finalize_run
+#undef stmt_finalize_use
+#undef stmt_bind_text_run
+#undef stmt_bind_text_use
+#undef stmt_bind_int_run
+#undef stmt_bind_int_use
+#undef stmt_bind_null_run
+#undef stmt_bind_null_use
+#undef stmt_bind_blob_run
+#undef stmt_bind_blob_use
+#undef stmt_step_run
+#undef stmt_step_use
+#undef stmt_reset_run
+#undef stmt_reset_use
+#undef stmt_column_kind_run
+#undef stmt_column_kind_use
+#undef stmt_column_text_run
+#undef stmt_column_text_use
+#undef stmt_column_int_run
+#undef stmt_column_int_use
+#undef stmt_column_blob_run
+#undef stmt_column_blob_use
 
 #endif

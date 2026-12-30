@@ -334,6 +334,15 @@ kind = "hub"
 [packages.0xd8f70327683b21776ccf8aa205a4e092.files]
 LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
 "lemmas.bend" = "fc848fece6ee661ae4954231dc0c9e70eee88d60195478344b67e3a6ea79fd23"
+[packages.0xe3cc6010236fe2d0aabf60228a1714fb]
+[packages.0xe3cc6010236fe2d0aabf60228a1714fb.source]
+kind = "hub"
+[packages.0xe3cc6010236fe2d0aabf60228a1714fb.files]
+LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
+"README.md" = "7bb130a132b38e14853d67846be82b7d486592e82d27e310dd018eb9c1a7ea35"
+"effs/sqlite.c" = "ee4be58ed37ab3e46afa74721769a02d89d9a4a4b7655d73b2b53858af83eff8"
+"effs/sqlite.js" = "e1bcfc6c2037856573fcb7b4374297a1d6496d01facedb9d8d6ca5a12720cc2a"
+"sqlite.bend" = "5219db84dd9bc47d6291ed064e6e1884c7829b46f1cd8035eb24e9af6642c3a2"
 [packages.0xea2956cd4e05ac318643319cb7fb3c29]
 [packages.0xea2956cd4e05ac318643319cb7fb3c29.source]
 kind = "hub"
@@ -369,6 +378,7 @@ LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
 "bend-kit-fmt@0.1.0.0" = "0xea2956cd4e05ac318643319cb7fb3c29"
 "bend-kit-int@0.3.1.0" = "0xeca1c3537b42876d472ee1c355185815"
 "bend-kit-lemmas@0.1.5.1" = "0xd8f70327683b21776ccf8aa205a4e092"
+"bend-kit-sqlite@0.1.1.0" = "0xe3cc6010236fe2d0aabf60228a1714fb"
 "bend-kit-time@0.6.2.0" = "0x4e982b26b5388721c65584e949efd2fe"
 "bend-kit-wire@0.4.6.1" = "0x1afdf90dbe41c30b1df4594db039b02a"
 "bend-kit-wire@0.4.9.0" = "0xc1fb34aef5cf0595c94f35a289f8ab70"
@@ -397,6 +407,10 @@ entry = "main.bend"
 hash = "0x00ab0049f96d3c366190927083777426"
 hub = "ezjson@1.14.0.0"
 entry = "main.bend"
+[deps.bend-kit-sqlite]
+hash = "0xe3cc6010236fe2d0aabf60228a1714fb"
+hub = "bend-kit-sqlite@0.1.1.0"
+entry = "sqlite.bend"
 [tools]
 [tools.bolt]
 hub = "bolt@1.93.0.0"

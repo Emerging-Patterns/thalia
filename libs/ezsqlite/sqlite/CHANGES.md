@@ -11,6 +11,12 @@ This is [bend-kit-sqlite](https://github.com/paymog/bend-kit/tree/main/sqlite)
   handle"), and its database can't be closed.
 - A database is opened with `SQLITE_OPEN_FULLMUTEX`, and error texts are read
   under the connection's mutex.
+- Its C names and include guard are its own (`ez_`, by `#define` at the top,
+  undone at the end), so that a program may import bend-kit-sqlite as well, and
+  database ids start at 2147483648 so that neither takes the other's id for one
+  of its own. This part is for living side by side, not for upstream. In
+  JavaScript both share one table of ids, as two copies of bend-kit-sqlite
+  would.
 - Three more functions of libsqlite3 are loaded: `sqlite3_db_mutex`,
   `sqlite3_mutex_enter`, `sqlite3_mutex_leave`.
 - The build fails when Bend's `io_work` is missing or of another type.
