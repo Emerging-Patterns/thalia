@@ -11,7 +11,8 @@
 # method, with what is told of the first, the one that answers
 # (laws/FirstRouteAnswers.bend), its path inputs under the names in that path.
 # Nothing else of it is renamed. Every route's path is told of under one that is
-# there. What is told of a route is what
+# there. No two operations may have one operationId, so of the routes with the
+# same name for programs the first has it and the others are told of without. What is told of a route is what
 # it was declared with, and its inputs are those its handler gets. That no name
 # is in an object twice is ezschema's law (NamesComeOnce).
 import Base
@@ -21,6 +22,8 @@ import ezjson@1.10.0.0/src/value.bend as Value
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/shape.bend as S
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/check.bend as Check
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/object.bend as Object
+import 0xa3bd90e7b67e3adaedd3d8710b548541/src/declared.bend as Shapes
+import ezjson@1.10.0.0/main.bend as Json
 import ./defs/Documents.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I
@@ -100,8 +103,8 @@ law paths_there:
   for version: String
   for +docs: List<&2, D.Doc>
   {Check.member(D.document(title, version, docs), "paths")
-    == Some{Object.object(D.paths(D.listed(docs), D.listed(docs)))}
-    : Maybe<&2, Value.Json>}
+    == Some{Object.object(D.paths(D.once_ids(D.listed(docs), Nil{}),
+      D.once_ids(D.listed(docs), Nil{})))} : Maybe<&2, Value.Json>}
 
 # LAW: a path is there exactly when it is the first of the routes' alike
 law path_there:
@@ -197,3 +200,34 @@ law name_past:
   for +differ: {String.eq(one, name) == False{} : Bool}
   {D.renamed(one <> from, other <> to, name) == D.renamed(from, to, name)
     : String}
+
+# LAW: a route keeps its name for programs when none before it has it, and else
+# has none; nothing else of it changes
+law id_once:
+  for +verb: String
+  for +path: String
+  for +id: String
+  for +says: String
+  for +inputs: List<&2, I.Input>
+  for +status: U32
+  for +answer: S.Shape
+  for +more: List<&2, D.Doc>
+  for +seen: List<&2, String>
+  {D.once_ids(D.Doc{verb, path, id, says, inputs, status, answer} <> more, seen)
+    == D.Doc{verb, path, Bool.pick(String, Shapes.has(id, seen), "", id), says,
+        inputs, status, answer} <> D.once_ids(more, id <> seen)
+    : List<&2, D.Doc>}
+
+# LAW: a route's operation has its name for programs, when it has one
+law id_told:
+  for +verb: String
+  for +path: String
+  for +id: String
+  for +says: String
+  for +inputs: List<&2, I.Input>
+  for +status: U32
+  for +answer: S.Shape
+  {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
+    answer}), "operationId")
+    == Bool.pick(Maybe<&2, Value.Json>, String.is_empty(id), None{},
+      Some{Json.str(id)}) : Maybe<&2, Value.Json>}

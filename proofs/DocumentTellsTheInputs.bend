@@ -87,16 +87,15 @@ def body_same(fields):
 
 # its parameters
 law first_parameters:
-  for +id: String
   for +has: Bool
   for +says: String
   for +params: List<&2, Value.Json>
   for +fields: List<&2, S.Field>
   for +responses: Value.Json
-  {Members.first_of(Operations.members(id, has, says, params, fields, responses),
+  {Members.first_of(Operations.members(has, says, params, fields, responses),
     "parameters") == Defs.unless_empty(params) : Maybe<&2, Value.Json>}
 
-def first_parameters(id, has, says, params, fields, responses):
+def first_parameters(has, says, params, fields, responses):
   match has params fields:
     case True{} Nil{} Nil{}:
       {==}
@@ -113,16 +112,15 @@ def first_parameters(id, has, says, params, fields, responses):
 
 # its body
 law first_body:
-  for +id: String
   for +has: Bool
   for +says: String
   for +params: List<&2, Value.Json>
   for +fields: List<&2, S.Field>
   for +responses: Value.Json
-  {Members.first_of(Operations.members(id, has, says, params, fields, responses),
+  {Members.first_of(Operations.members(has, says, params, fields, responses),
     "requestBody") == said_body(D.body(fields)) : Maybe<&2, Value.Json>}
 
-def first_body(id, has, says, params, fields, responses):
+def first_body(has, says, params, fields, responses):
   match has params fields:
     case True{} Nil{} Nil{}:
       {==}
@@ -144,8 +142,11 @@ def first_body(id, has, says, params, fields, responses):
 def Laws.parameters_told(verb, path, id, says, inputs, status, answer):
   +has = Bool.not(String.is_empty(says))
   +responses = Object.object(D.answers(status, answer, inputs))
-  +all = Operations.members(id, has, says, D.parameters(inputs), D.bodies(inputs),
+  +named = Bool.not(String.is_empty(id))
+  +rest = Operations.members(has, says, D.parameters(inputs), D.bodies(inputs),
     responses)
+  +all = List.append(&2, Object.Member(),
+    J.when(named, [("operationId", Json.str(id))]), rest)
   Equal.trans(Maybe<&2, Value.Json>,
     Cells.lookup(Object.cells(all, Nil{}), "parameters"),
     Members.first_of(all, "parameters"), Defs.unless_empty(Defs.outside(inputs)),
@@ -153,8 +154,11 @@ def Laws.parameters_told(verb, path, id, says, inputs, status, answer):
     Equal.trans(Maybe<&2, Value.Json>, Members.first_of(all, "parameters"),
       Defs.unless_empty(D.parameters(inputs)),
       Defs.unless_empty(Defs.outside(inputs)),
-      first_parameters(id, has, says, D.parameters(inputs), D.bodies(inputs),
-        responses),
+      Equal.trans(Maybe<&2, Value.Json>, Members.first_of(all, "parameters"),
+        Members.first_of(rest, "parameters"), Defs.unless_empty(D.parameters(inputs)),
+        Operations.past_id(named, id, rest, "parameters", {==}),
+        first_parameters(has, says, D.parameters(inputs), D.bodies(inputs),
+        responses)),
       Equal.cong(List<&2, Value.Json>, Maybe<&2, Value.Json>,
         xx => Defs.unless_empty(xx), D.parameters(inputs), Defs.outside(inputs),
         outside_same(inputs))))
@@ -162,16 +166,22 @@ def Laws.parameters_told(verb, path, id, says, inputs, status, answer):
 def Laws.body_told(verb, path, id, says, inputs, status, answer):
   +has = Bool.not(String.is_empty(says))
   +responses = Object.object(D.answers(status, answer, inputs))
-  +all = Operations.members(id, has, says, D.parameters(inputs), D.bodies(inputs),
+  +named = Bool.not(String.is_empty(id))
+  +rest = Operations.members(has, says, D.parameters(inputs), D.bodies(inputs),
     responses)
+  +all = List.append(&2, Object.Member(),
+    J.when(named, [("operationId", Json.str(id))]), rest)
   Equal.trans(Maybe<&2, Value.Json>,
     Cells.lookup(Object.cells(all, Nil{}), "requestBody"),
     Members.first_of(all, "requestBody"), Defs.body_of(Defs.inside(inputs)),
     Objects.object_first(all, "requestBody"),
     Equal.trans(Maybe<&2, Value.Json>, Members.first_of(all, "requestBody"),
       said_body(D.body(D.bodies(inputs))), Defs.body_of(Defs.inside(inputs)),
-      first_body(id, has, says, D.parameters(inputs), D.bodies(inputs),
-        responses),
+      Equal.trans(Maybe<&2, Value.Json>, Members.first_of(all, "requestBody"),
+        Members.first_of(rest, "requestBody"), said_body(D.body(D.bodies(inputs))),
+        Operations.past_id(named, id, rest, "requestBody", {==}),
+        first_body(has, says, D.parameters(inputs), D.bodies(inputs),
+        responses)),
       Equal.trans(Maybe<&2, Value.Json>, said_body(D.body(D.bodies(inputs))),
         Defs.body_of(D.bodies(inputs)), Defs.body_of(Defs.inside(inputs)),
         body_same(D.bodies(inputs)),

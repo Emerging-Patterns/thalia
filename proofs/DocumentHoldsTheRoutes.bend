@@ -10,9 +10,13 @@ import 0xa3bd90e7b67e3adaedd3d8710b548541/src/object.bend as Object
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/facts/defs/objects.bend as Members
 import ../laws/DocumentHoldsTheRoutes.bend as Laws
 import ../laws/defs/Documents.bend as Defs
+import 0xa3bd90e7b67e3adaedd3d8710b548541/src/json_schema.bend as J
 import ../src/input.bend as I
 import ../src/declared.bend as Declared
 import ./lemmas/Paths.bend as Paths
+import ./lemmas/Operations.bend as Operations
+import ezjson@1.10.0.0/main.bend as Json
+import 0xa3bd90e7b67e3adaedd3d8710b548541/src/shape.bend as S
 import ../src/document.bend as D
 import ../src/route.bend as R
 
@@ -74,7 +78,8 @@ def Laws.listed_exactly(docs):
         Defs.placed(more), Laws.listed_exactly(more))
 
 def Laws.paths_there(title, version, docs):
-  %Paths.keyed_paths(D.listed(docs), D.listed(docs)) :
+  %Paths.keyed_paths(D.once_ids(D.listed(docs), Nil{}),
+    D.once_ids(D.listed(docs), Nil{})) :
     {Check.member(D.document(title, version, docs), "paths")
       == Some{Object.object(_)} : Maybe<&2, Value.Json>}
   {==}
@@ -241,3 +246,81 @@ def Laws.name_past(one, other, from, to, name, differ):
     {D.or_else(String, _, other, _u => D.renamed(from, to, name))
       == D.renamed(from, to, name) : String}
   {==}
+
+def Laws.id_once(
+  _verb,
+  _path,
+  _id,
+  _says,
+  _inputs,
+  _status,
+  _answer,
+  _more,
+  _seen
+):
+  {==}
+
+# nothing after its name for programs is one
+law no_other_id:
+  for +has: Bool
+  for +says: String
+  for +params: List<&2, Value.Json>
+  for +fields: List<&2, S.Field>
+  for +responses: Value.Json
+  {Members.first_of(Operations.members(has, says, params, fields, responses),
+    "operationId") == None{} : Maybe<&2, Value.Json>}
+
+def no_other_id(has, says, params, fields, responses):
+  match has params fields:
+    case True{} Nil{} Nil{}:
+      {==}
+    case True{} Nil{} Con{_, _}:
+      {==}
+    case True{} Con{_, _} Nil{}:
+      {==}
+    case True{} Con{_, _} Con{_, _}:
+      {==}
+    case False{} Nil{} Nil{}:
+      {==}
+    case False{} Nil{} Con{_, _}:
+      {==}
+    case False{} Con{_, _} Nil{}:
+      {==}
+    case False{} Con{_, _} Con{_, _}:
+      {==}
+
+# the name comes first, when there is one
+law id_first:
+  for +id: String
+  for +rest: List<&2, Object.Member()>
+  for +none: {Members.first_of(rest, "operationId") == None{}
+    : Maybe<&2, Value.Json>}
+  {Members.first_of(List.append(&2, Object.Member(),
+      J.when(Bool.not(String.is_empty(id)), [("operationId", Json.str(id))]),
+      rest), "operationId")
+    == Bool.pick(Maybe<&2, Value.Json>, String.is_empty(id), None{},
+      Some{Json.str(id)}) : Maybe<&2, Value.Json>}
+
+def id_first(id, rest, none):
+  match id:
+    case SNil{}:
+      none
+    case SCon{_, _}:
+      {==}
+
+def Laws.id_told(_verb, _path, id, says, inputs, status, answer):
+  +named = Bool.not(String.is_empty(id))
+  +rest = Operations.members(Bool.not(String.is_empty(says)), says,
+    D.parameters(inputs), D.bodies(inputs),
+    Object.object(D.answers(status, answer, inputs)))
+  +all = List.append(&2, Object.Member(),
+    J.when(named, [("operationId", Json.str(id))]), rest)
+  Equal.trans(Maybe<&2, Value.Json>,
+    Check.member(Object.object(all), "operationId"),
+    Members.first_of(all, "operationId"),
+    Bool.pick(Maybe<&2, Value.Json>, String.is_empty(id), None{},
+      Some{Json.str(id)}),
+    Objects.object_first(all, "operationId"),
+    id_first(id, rest, no_other_id(Bool.not(String.is_empty(says)), says,
+      D.parameters(inputs), D.bodies(inputs),
+      Object.object(D.answers(status, answer, inputs)))))

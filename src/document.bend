@@ -100,12 +100,17 @@ def answers(
       [answered(N.digits(status), "Successful Response", answer),
         answered("422", "Validation Error", refusal())]
 
+# the name of a route for programs, unless it has none
+def identified(+id: String) -> List<&2, Object.Member()>:
+  J.when(Bool.not(String.is_empty(id)), [("operationId", Json.str(id))])
+
 # all that is said of a route
 def operation(doc: Doc) -> Value.Json:
   match doc:
     case Doc{_, _, id, says, +inputs, status, answer}:
-      Object.object(("operationId", Json.str(id)) <> List.concat(&2,
-        Object.Member(), [J.said(says), given(parameters(inputs)),
+      Object.object(List.concat(&2,
+        Object.Member(), [identified(id), J.said(says),
+          given(parameters(inputs)),
           body(bodies(inputs)), [("responses", Object.object(answers(status, answer, inputs)))]]))
 
 # --- paths ---
@@ -330,13 +335,24 @@ def listed(docs: List<&2, Doc>) -> List<&2, Doc>:
     case Con{+doc, more}:
       I.with(Doc, placed(doc), doc, listed(more))
 
+# these routes, a name for programs left to the first that has it: in a
+# document no two have one
+def once_ids(docs: List<&2, Doc>, seen: List<&2, String>) -> List<&2, Doc>:
+  match docs:
+    case Nil{}:
+      Nil{}
+    case Con{Doc{verb, path, +id, says, inputs, status, answer}, more}:
+      +had = seen
+      Doc{verb, path, Bool.pick(String, Shapes.has(id, had), "", id), says,
+        inputs, status, answer} <> once_ids(more, id <> had)
+
 # the document of these routes
 def document(
   title: String,
   version: String,
   +docs: List<&2, Doc>
 ) -> Value.Json:
-  +told = keyed(listed(docs))
+  +told = keyed(once_ids(listed(docs), Nil{}))
   Json.obj([("openapi", Json.str("3.1.0")),
     ("info", Json.obj([("title", Json.str(title)),
       ("version", Json.str(version))])),

@@ -150,6 +150,8 @@ Limits:
   `OPTIONS *`, a method that is not GET, PUT, POST, DELETE, OPTIONS, PATCH or
   TRACE in capitals. It is answered all the same, except HEAD, which is asked as
   GET.
+- When two routes have one name for programs, the document gives it to the
+  first and leaves `operationId` off the others.
 - Paths that differ only in the names of their inputs, such as `/users/{id}`
   and `/users/{name}`, are one path in the document, under the names of the
   route declared first. A 422 of another such route still says its own name in
