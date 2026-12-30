@@ -2,9 +2,9 @@
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
-import 0xedda8ad76d1b79eddcccc14afc591055/src/object.bend as Object
-import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/defs/schemas.bend as Schemas
+import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/shape.bend as S
+import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/object.bend as Object
+import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/facts/defs/schemas.bend as Schemas
 import ../../src/input.bend as I
 import ../../src/document.bend as D
 

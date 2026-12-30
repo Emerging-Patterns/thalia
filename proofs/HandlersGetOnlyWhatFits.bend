@@ -1,6 +1,6 @@
 # proofs of laws/HandlersGetOnlyWhatFits.bend
 import Base
-import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/defs/reads.bend as Reads
+import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/facts/defs/reads.bend as Reads
 import ../laws/HandlersGetOnlyWhatFits.bend as Laws
 import ../laws/defs/Fits.bend as Defs
 import ../src/input.bend as I

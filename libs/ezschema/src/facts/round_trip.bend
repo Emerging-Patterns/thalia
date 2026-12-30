@@ -2,6 +2,7 @@
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
+import ./defs/reads.bend as Defs
 import ./defs/values.bend as Values
 import ../number.bend as N
 import ../shape.bend as S
@@ -195,7 +196,7 @@ law not_lacking:
   for +values: List<&2, Value.Json>
   for +members: Value.Json
   for +there: {Writes.there(presence, values) == True{} : Bool}
-  {Check.lacking.in(presence, name,
+  {Defs.lacking.in(presence, name,
     Check.At{way, S.put(name, values, Value.JObj{members})}) == Nil{}
     : List<&2, Value.Json>}
 
@@ -206,7 +207,7 @@ def not_lacking(presence, way, name, values, members, there):
     case S.Optional{} Nil{}:
       {==}
     case S.Needed{} Nil{}:
-      Empty.absurd({Check.lacking.in(S.Needed{}, name,
+      Empty.absurd({Defs.lacking.in(S.Needed{}, name,
         Check.At{way, Value.JObj{members}}) == Nil{} : List<&2, Value.Json>},
         Bools.impossible(there))
     case S.Or{_} Nil{}:
@@ -312,9 +313,9 @@ law record_same:
   for +isobj: Bool
   for +one: Check.At
   for +two: Check.At
-  for +hh: {Bool.pick(List<&2, Value.Json>, isobj, Nil{}, Check.no.record(one))
+  for +hh: {Check.none.if(isobj, _u => Check.no.record(one))
     == Nil{} : List<&2, Value.Json>}
-  {Bool.pick(List<&2, Value.Json>, isobj, Nil{}, Check.no.record(two)) == Nil{}
+  {Check.none.if(isobj, _u => Check.no.record(two)) == Nil{}
     : List<&2, Value.Json>}
 
 # by the cases of isobj and one, with Bools.impossible
@@ -381,11 +382,12 @@ def aside(shape, value, way, name, values, obj, record, proper, alone, hold):
       (one, _none) = hold
       (Equal.trans(List<&2, Value.Json>,
         Check.not.record(Check.At{way, S.put(name, values, obj)}),
-        Bool.pick(List<&2, Value.Json>, Json.is_obj(obj), Nil{},
-          Check.no.record(Check.At{way, S.put(name, values, obj)})), Nil{},
+        Check.none.if(Json.is_obj(obj),
+          _u => Check.no.record(Check.At{way, S.put(name, values, obj)})),
+        Nil{},
         Equal.cong(Bool, List<&2, Value.Json>,
-          xx => Bool.pick(List<&2, Value.Json>, xx, Nil{},
-            Check.no.record(Check.At{way, S.put(name, values, obj)})),
+          xx => Check.none.if(xx,
+            _u => Check.no.record(Check.At{way, S.put(name, values, obj)})),
           Json.is_obj(S.put(name, values, obj)), Json.is_obj(obj),
           Writes.put_obj(name, values, obj)),
         record_same(Json.is_obj(obj), Check.At{way, obj},
@@ -399,7 +401,7 @@ def aside(shape, value, way, name, values, obj, record, proper, alone, hold):
         Bools.neither_left(String.eq(name, label),
           Declared.has(name, Declared.names(rest)), alone))
       (Equal.trans(List<&2, Value.Json>,
-        Check.lacking.in(presence, label, Check.At{way, new}),
+        Defs.lacking.in(presence, label, Check.At{way, new}),
         Bool.pick(List<&2, Value.Json>, Json.is_obj(obj),
           Check.lacking(presence, Json.str(label) <> way,
             Check.member(obj, label), new), Nil{}), Nil{},
@@ -781,15 +783,15 @@ def written(shape, values, ats, proper, fit, plain, same):
         Writes.record_past(rest, others, name, record, sound,
           Rows.alone(name, of, rest, proper)))
       %Equal.sym(Value.Json, json, S.put(name, js, Value.JObj{members}), this) :
-        {Check.lacking.in(presence, name, Check.At{way, _}) == Nil{}
+        {Defs.lacking.in(presence, name, Check.At{way, _}) == Nil{}
           : List<&2, Value.Json>}
           & Reads.Reads(of, held,
-            Check.given.in(presence, name, Check.At{way, _}))
+            Defs.given.in(presence, name, Check.At{way, _}))
           & Reads.Reads(rest, [others], [Check.At{way, _}])
           & Reads.Reads(row, more, ats)
       (not_lacking(presence, way, name, js, members, there),
         written(of, held,
-          Check.given.in(presence, name,
+          Defs.given.in(presence, name,
             Check.At{way, S.put(name, js, Value.JObj{members})}),
           Rows.inside(name, of, rest, proper),
           Bools.left(Values.fit(of, held), Values.fit(rest, [others]), fits),

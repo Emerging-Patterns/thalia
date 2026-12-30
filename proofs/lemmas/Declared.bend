@@ -1,8 +1,8 @@
 # What is so of a route that is declared right.
 import Base
-import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
-import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/bools.bend as Bools
-import 0xedda8ad76d1b79eddcccc14afc591055/src/declared.bend as Shapes
+import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/shape.bend as S
+import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/facts/bools.bend as Bools
+import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/declared.bend as Shapes
 import ../../src/input.bend as I
 import ../../src/declared.bend as Declared
 

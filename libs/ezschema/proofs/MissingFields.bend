@@ -2,6 +2,10 @@
 import Base
 import ../laws/MissingFields.bend as Laws
 import ../src/facts.bend as Facts
+import ../src/facts/cells.bend as Cells
+
+def Laws.member_told(value, name):
+  Cells.member_told(value, name)
 
 def Laws.missing_none(shape, way, input):
   Facts.missing_none(shape, way, input)

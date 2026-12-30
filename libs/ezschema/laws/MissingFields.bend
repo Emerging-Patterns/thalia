@@ -2,11 +2,21 @@
 # when it has one, and told of when it has to be there; one that it has is what
 # was written.
 import Base
+import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
 import ../src/facts/defs/values.bend as Values
 import ../src/shape.bend as S
 import ../src/check.bend as Check
 import ../src/declared.bend as Declared
+
+# LAW: a field that an object has is what ezjson gets for its name, and one that
+# ezjson says it doesn't have is missing
+law member_told:
+  for value: Value.Json
+  for +name: String
+  {Check.member(value, name) == Bool.pick(Maybe<&2, Value.Json>,
+    Json.has(value, name), Some{Json.get(value, name)}, None{})
+    : Maybe<&2, Value.Json>}
 
 # LAW: a missing optional is None
 law missing_none:

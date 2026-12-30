@@ -6,10 +6,10 @@ import Base
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/defs/values.bend as Values
-import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
-import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
-import 0xedda8ad76d1b79eddcccc14afc591055/src/declared.bend as Shapes
+import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/facts/defs/values.bend as Values
+import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/shape.bend as S
+import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/check.bend as Check
+import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/declared.bend as Shapes
 import ../src/input.bend as I
 
 # LAW: a missing optional is None
