@@ -12,27 +12,71 @@ Under construction.
 
 ### With ez
 
-Easily install with [`ez`](https://github.com/Emerging-Patterns/ez):
+Start a project with [`ez`](https://github.com/Emerging-Patterns/ez), and add thalia, thalia-auth and [ezhttp](https://github.com/Emerging-Patterns/ezhttp), the server in the example:
 
 ```bash
+git init myapp && cd myapp
+ez init myapp
+git add -A
+ez add Emerging-Patterns/thalia
 ez add Emerging-Patterns/thalia --package thalia-auth
+ez add ezhttp@0.48.0.0
 ```
+
+For each package `ez add` prints the line that imports it, `import 0x<hash>/main.bend as Main`. The hash is that of the version you added, so there is no name that stays the same: copy the line, and give it your own name after `as`. `ez lock --upgrade` rewrites these lines when you move to a newer version.
 
 ## Usage
 
+Put this in `main.bend`, with the lines `ez add` printed in place of those with `0x...`:
+
 ```bend
-import ./thalia-auth/main.bend as Auth
+import Base
+import ezhttp@0.48.0.0/main.bend as Http
+import ezhttp@0.48.0.0/src/http.bend as Msg
+import ezhttp@0.48.0.0/src/server.bend as Server
+import 0x.../main.bend as T  # the line ez add printed for thalia
+import 0x.../main.bend as Auth  # the line ez add printed for thalia-auth
+
+# the items there are
+def items() -> IO(T.Reply<String>):
+  IO.pure(T.Reply<String>, T.Ok{"an item"})
+
+# one item more, which needs a token
+def add() -> IO(T.Reply<Bool>):
+  IO.pure(T.Reply<Bool>, T.Ok{True{}})
 
 # whether a token is good, by whatever your program knows
 def is_good(token: String) -> IO(Bool):
-  ...
+  IO.pure(Bool, String.eq(token, "open-sesame"))
 
 # what needs no token
 def open() -> List<&2, String>:
-  ["GET /items", "/health"]
+  ["GET /items", "GET /openapi.json"]
 
-T.serve_with([Auth.bearer(open(), is_good), Auth.documented(open())],
-  "demo", "1.0", routes(), method, target, headers, body)
+# every route
+def routes() -> List<&1, T.Route()>:
+  [T.get("/items", "items", "The items.", [], T.text(), items()),
+    T.post("/items", "add", "One more item.", [], T.flag(), add())]
+
+# one request, from ezhttp's server
+def handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
+  Server.Raw{method, target, headers, body} = req
+  IO.bind(Msg.Reply, Server.Answer,
+    T.serve_with([Auth.bearer(open(), is_good), Auth.documented(open())],
+      "demo", "1.0", routes(), method, target, headers, body),
+    Server.server.text)
+
+# serve on 127.0.0.1:8000 until stopped
+@unsafe def main() -> IO(Unit):
+  Http.http.serve_forever_octets(~Unit, ~handle, Unit{}, "127.0.0.1", 8000, 0,
+    60000)
+```
+
+```bash
+git add -A
+ez lock
+ez build
+./bin/myapp.out
 ```
 
 Every request needs a token but those the list opens. A request without a good one gets a 401 and no route is asked.
