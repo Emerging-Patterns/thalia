@@ -52,3 +52,8 @@ GET /echo/hi?times=2     200  {"text":"hihi","length":4}
 GET /echo/hi?times=x     422  {"detail":[{"type":"int_parsing","loc":["query","times"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"x"}]}
 DELETE /echo/hi          405  {"detail":"Method Not Allowed"}
 ```
+
+## Benchmark
+
+<!-- benchmark -->
+<!-- /benchmark -->
