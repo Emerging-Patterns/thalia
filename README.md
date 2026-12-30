@@ -8,11 +8,7 @@ See [docs/reference.md](docs/reference.md) for every shape, what doesn't compile
 
 ### Bend (without ez)
 
-Take this folder and import it by its path:
-
-```bend
-import ./thalia/main.bend as T
-```
+Under construction.
 
 ### With ez
 
