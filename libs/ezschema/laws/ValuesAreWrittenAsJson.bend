@@ -4,8 +4,8 @@
 # null; a nullable that is None is null. A name for a shape is its schema's
 # alone. This is what others see, so it is said here word for word.
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ../src/facts/defs/values.bend as Defs
 import ../src/number.bend as N
 import ../src/shape.bend as S

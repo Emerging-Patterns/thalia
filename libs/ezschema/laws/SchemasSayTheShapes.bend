@@ -8,8 +8,8 @@
 # Schema has no meaning in Bend to hold it against, so that is by reading this
 # beside laws/ReadValuesFit.bend.
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ./defs/Schemas.bend as Defs
 import ../src/number.bend as N
 import ../src/shape.bend as S

@@ -1,7 +1,7 @@
 # proofs of laws/TextsAreReadAsNumbers.bend
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ../laws/TextsAreReadAsNumbers.bend as Laws
 import ../src/facts/defs/values.bend as Values
 import ../src/number.bend as N

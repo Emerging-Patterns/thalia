@@ -1,7 +1,7 @@
 # A whole number's text is a JSON number.
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ../number.bend as N
 import ./bools.bend as Bools
 import ./nat.bend as Nat

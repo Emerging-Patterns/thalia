@@ -1,7 +1,7 @@
 # What was written of values says these values, for every shape.
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ./defs/reads.bend as Defs
 import ./defs/values.bend as Values
 import ../number.bend as N

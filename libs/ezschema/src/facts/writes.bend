@@ -1,7 +1,7 @@
 # What is written of a record, and what is found in it.
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ../shape.bend as S
 import ../check.bend as Check
 import ../declared.bend as Declared

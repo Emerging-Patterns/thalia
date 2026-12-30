@@ -6,8 +6,8 @@
 # So is a handler that takes other values than the route's inputs, or answers
 # another, no function of the type it should have.
 import Base
-import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
-import 0xec459f228e20818849802d79858226b3/src/declared.bend as Shapes
+import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
+import 0x01090d774cdee8cae5967ca60c24784b/src/declared.bend as Shapes
 import ../main.bend as T
 import ../src/input.bend as I
 import ../src/declared.bend as Declared

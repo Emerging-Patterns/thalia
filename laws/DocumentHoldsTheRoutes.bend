@@ -5,11 +5,12 @@
 # it was declared with, and its inputs are those its handler gets. That no name
 # is in an object twice is ezschema's law (NamesComeOnce).
 import Base
-import ezhttp@0.36.0.0/src/http.bend as Http
-import ezjson@1.8.0.0/src/value.bend as Value
-import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
-import 0xec459f228e20818849802d79858226b3/src/check.bend as Check
-import 0xec459f228e20818849802d79858226b3/src/object.bend as Object
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/http.bend as Http
+import ezjson@1.10.0.0/src/value.bend as Value
+import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
+import 0x01090d774cdee8cae5967ca60c24784b/src/check.bend as Check
+import 0x01090d774cdee8cae5967ca60c24784b/src/object.bend as Object
 import ./defs/Documents.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I
@@ -22,7 +23,7 @@ law document_served:
   for title: String
   for version: String
   for routes: List<&1, R.Route>
-  for body: String
+  for body: Bytes.Bytes
   {R.serve(title, version, routes, "GET", "/openapi.json", body)
     == IO.pure(Http.Reply, R.reply(R.Said{200,
       D.document(title, version, R.docs(routes))})) : IO(Http.Reply)}
@@ -33,7 +34,7 @@ law document_only_got:
   for version: String
   for routes: List<&1, R.Route>
   for +method: String
-  for body: String
+  for body: Bytes.Bytes
   for +other: {String.eq(R.verb(method), "GET") == False{} : Bool}
   {R.serve(title, version, routes, method, "/openapi.json", body)
     == R.refuse(405, "Method Not Allowed") : IO(Http.Reply)}

@@ -1,6 +1,6 @@
 # Objects made of members, some of which may have the same name.
 import Base
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/src/value.bend as Value
 import ./declared.bend as Declared
 
 # a member of an object: its name and its value

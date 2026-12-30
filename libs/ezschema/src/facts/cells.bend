@@ -1,8 +1,8 @@
 # What the arrays and objects of ezjson hold, a cell at a time.
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/lazy.bend as Lazy
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/lazy.bend as Lazy
+import ezjson@1.10.0.0/src/value.bend as Value
 import ../check.bend as Check
 import ./text.bend as Text
 

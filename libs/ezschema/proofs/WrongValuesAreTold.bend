@@ -1,7 +1,7 @@
 # proofs of laws/WrongValuesAreTold.bend
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ../laws/WrongValuesAreTold.bend as Laws
 import ../src/check.bend as Check
 import ../src/facts.bend as Facts

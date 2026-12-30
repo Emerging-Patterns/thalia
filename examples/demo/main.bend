@@ -8,9 +8,9 @@
 #   GET  /less          whether one whole number is less than another
 #   POST /divide        one whole number by another, 400 when that is 0
 import Base
-import ezhttp@0.36.0.0/main.bend as Http
-import ezhttp@0.36.0.0/src/http.bend as Msg
-import ezhttp@0.36.0.0/src/server.bend as Server
+import ezhttp@0.39.0.0/main.bend as Http
+import ezhttp@0.39.0.0/src/http.bend as Msg
+import ezhttp@0.39.0.0/src/server.bend as Server
 import ../../main.bend as T
 
 # --- echo ---
@@ -109,8 +109,8 @@ def routes() -> List<&1, T.Route()>:
       quotient(), divide)]
 
 # one request, by ezhttp's server
-def handle(_state: Unit, req: Server.Req) -> IO(Server.Answer):
-  Server.Req{method, target, _headers, body, _bytes} = req
+def handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
+  Server.Raw{method, target, _headers, body} = req
   IO.bind(Msg.Reply, Server.Answer,
     T.serve("demo", "1.0.0", routes(), method, target, body), Server.server.text)
 
@@ -125,5 +125,5 @@ def port(args: List<String>) -> U32:
 # serve until stopped
 @unsafe def main() -> IO(Unit):
   IO.bind(List<String>, Unit, IO.args(),
-    args => Http.http.serve_forever_with(~Unit, ~handle, Unit{}, "127.0.0.1",
-      port(args), 0))
+    args => Http.http.serve_forever_octets(~Unit, ~handle, Unit{}, "127.0.0.1",
+      port(args), 0, 60000))

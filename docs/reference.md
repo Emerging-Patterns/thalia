@@ -50,7 +50,7 @@ T.then(A, B, first, a => second(a))
 
 ## Example
 
-[examples/demo](../examples/demo/main.bend) has an input in the path, the query and the body, behind ezhttp's server:
+[examples/demo](../examples/demo/main.bend) has an input in the path, the query and the body, behind ezhttp's server. `T.serve` takes a body as the octets that arrived, which is what `http.serve_octets` hands on:
 
 ```bash
 bend examples/demo/main.bend -o demo

@@ -1,11 +1,11 @@
 # The OpenAPI 3.1 document of a list of routes.
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
-import 0xec459f228e20818849802d79858226b3/src/number.bend as N
-import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
-import 0xec459f228e20818849802d79858226b3/src/object.bend as Object
-import 0xec459f228e20818849802d79858226b3/src/json_schema.bend as J
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
+import 0x01090d774cdee8cae5967ca60c24784b/src/number.bend as N
+import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
+import 0x01090d774cdee8cae5967ca60c24784b/src/object.bend as Object
+import 0x01090d774cdee8cae5967ca60c24784b/src/json_schema.bend as J
 import ./input.bend as I
 
 # a route as it is told of

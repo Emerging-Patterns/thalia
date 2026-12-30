@@ -3,10 +3,11 @@
 # which is then known under another method only, and 404 when none has that
 # either. /openapi.json is the document's (laws/DocumentHoldsTheRoutes.bend).
 import Base
-import ezhttp@0.36.0.0/src/http.bend as Http
-import ezhttp@0.36.0.0/src/qs.bend as Qs
-import ezjson@1.8.0.0/main.bend as Json
-import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/http.bend as Http
+import ezhttp@0.39.0.0/src/qs.bend as Qs
+import ezjson@1.10.0.0/main.bend as Json
+import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
 import ./defs/Finding.bend as Defs
 import ../src/input.bend as I
 import ../src/document.bend as D
@@ -53,7 +54,7 @@ law found_answers:
   for routes: List<&1, R.Route>
   for +method: String
   for +target: String
-  for body: String
+  for body: Bytes.Bytes
   for +other: {String.eq(Qs.target.path(target), "/openapi.json") == False{}
     : Bool}
   {R.serve(title, version, routes, method, target, body)
@@ -66,7 +67,7 @@ law here_answers:
   for run: R.Asked -> IO(R.Said)
   for path: List<&2, Qs.Kv()>
   for query: List<&2, Qs.Kv()>
-  for body: String
+  for body: Bytes.Bytes
   {R.answer(R.Here{run, path}, query, body)
     == IO.bind(R.Said, Http.Reply, run(R.Asked{path, query, body}),
       said => IO.pure(Http.Reply, R.reply(said))) : IO(Http.Reply)}
@@ -75,7 +76,7 @@ law here_answers:
 law else_refused:
   for +known: Bool
   for query: List<&2, Qs.Kv()>
-  for body: String
+  for body: Bytes.Bytes
   {R.answer(R.Elsewhere{known}, query, body) == IO.pure(Http.Reply,
     R.reply(Bool.pick(R.Said, known,
       R.Said{405, R.detail(Json.str("Method Not Allowed"))},

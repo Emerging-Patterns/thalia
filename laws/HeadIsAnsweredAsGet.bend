@@ -2,7 +2,8 @@
 # HEAD method is identical to GET except that the server MUST NOT send content
 # in the response". The server leaves the body out.
 import Base
-import ezhttp@0.36.0.0/src/http.bend as Http
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/http.bend as Http
 import ../src/route.bend as R
 
 # LAW: a HEAD is the same request as a GET
@@ -11,7 +12,7 @@ law head_as_get:
   for version: String
   for routes: List<&1, R.Route>
   for +target: String
-  for body: String
+  for body: Bytes.Bytes
   {R.serve(title, version, routes, "HEAD", target, body)
     == R.serve(title, version, routes, "GET", target, body) : IO(Http.Reply)}
 
