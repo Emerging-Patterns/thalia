@@ -1,7 +1,7 @@
 # proofs of laws/FirstRouteAnswers.bend
 import Base
-import ezhttp@0.49.0.0/src/http.bend as Http
-import ezhttp@0.49.0.0/src/qs.bend as Qs
+import ezhttp@0.50.0.0/src/http.bend as Http
+import ezhttp@0.50.0.0/src/qs.bend as Qs
 import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/bools.bend as Bools
 import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/text.bend as Text
 import ../laws/FirstRouteAnswers.bend as Laws

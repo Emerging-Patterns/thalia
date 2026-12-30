@@ -1,7 +1,7 @@
 # proofs of laws/MissingInputs.bend
 import Base
-import ezhttp@0.49.0.0/src/http.bend as Http
-import ezhttp@0.49.0.0/src/qs.bend as Qs
+import ezhttp@0.50.0.0/src/http.bend as Http
+import ezhttp@0.50.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0x543a8e04acb15acf46b0628ce1e80576/src/shape.bend as S
