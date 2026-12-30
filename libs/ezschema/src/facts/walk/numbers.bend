@@ -358,7 +358,8 @@ def digits.first(
   +e: {lead_on(Held.octet(tree, at)) == True{} : Bool},
   zero: {U32.is_eq(Held.octet(tree, at), 48) == False{} : Bool},
   out: Walk.Digs,
-  rest: Digged(tree, left, U32.add(at, 1), True{}, N.more(N.Size{0}, U32.to_nat(U32.sub(Held.octet(tree, at), 48))), out)
+  rest: Digged(tree, left, U32.add(at, 1), True{}, N.more(N.Size{0}, U32.to_nat(U32.sub(Held.octet(tree, at), 48))),
+    out)
 ) -> Digested(tree, 1n+left, at, out):
   match out:
     case Walk.Digs{Walk.Cur{words, +l, +a}, ok, +size}:

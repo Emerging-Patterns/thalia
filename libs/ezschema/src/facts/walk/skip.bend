@@ -506,8 +506,10 @@ def loop(
       ({==}, over_here(tree, pl, more, F.Going{F.MWord{}, buf, F.Top{}}, 0n, at, Unit{}))
     case 1n+(+n) Utf8.Whole{} F.Going{F.MWord{}, +buf, F.Top{}}:
       %Held.peek_same(tree, at) :
-        Skips(tree, pl, more, F.Going{F.MWord{}, buf, F.Top{}}, T.overu(F.placed(pl, more, F.Going{F.MWord{}, buf, F.Top{}}), Utf8.Whole{}, R.view(tree, 1n+n, at)),
-          Walk.skip.go(n, Walk.skip.ending(Walk.ending(_, Utf8.Whole{}), n, at, Utf8.Whole{}, F.alone(F.Going{F.MWord{}, buf, F.Top{}}))))
+        Skips(tree, pl, more, F.Going{F.MWord{}, buf, F.Top{}},
+          T.overu(F.placed(pl, more, F.Going{F.MWord{}, buf, F.Top{}}), Utf8.Whole{}, R.view(tree, 1n+n, at)),
+          Walk.skip.go(n, Walk.skip.ending(Walk.ending(_, Utf8.Whole{}), n, at, Utf8.Whole{},
+            F.alone(F.Going{F.MWord{}, buf, F.Top{}}))))
       in_word(tree, pl, more, n, at, buf, Read.kind(Held.octet(tree, at)), {==},
         t => u => loop(n, tree, pl, more, U32.add(at, 1), u, t))
     case 0n Utf8.Whole{} F.Going{F.MWord{}, +buf, F.Sub{+frame, +below}}:

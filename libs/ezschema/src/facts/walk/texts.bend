@@ -149,7 +149,8 @@ def fed(
   step: Utf8.Step,
   e: {Utf8.step(utf, Held.octet(tree, at)) == step : Utf8.Step},
   stepped: Str.Stepped(top, more, s, step),
-  ih: @t: Str.St -> @u: Utf8.Utf -> @between: Str.Between(Str.done(t), u) -> Loop(tree, top, more, left, U32.add(at, 1), u, t)
+  ih: @t: Str.St -> @u: Utf8.Utf -> @between: Str.Between(Str.done(t), u) ->
+    Loop(tree, top, more, left, U32.add(at, 1), u, t)
 ) -> Texted(tree, top, more, overu(Str.real(top, more, s), utf, R.view(tree, 1n+left, at)),
   Walk.slow.go(left, Walk.turn(Octets.one.fed(step, Held.held(tree), left, U32.add(at, 1), Str.fresh(s))))):
   match step:
@@ -387,13 +388,15 @@ def ended(
   match quote:
     case True{}:
       +o = Held.octet(tree, stop)
-      %Equal.sym(Array<U32> & String, Octets.copy(count, Held.held(tree), stop), (Held.held(tree), Utf8.text(run)), copied) :
+      %Equal.sym(Array<U32> & String, Octets.copy(count, Held.held(tree), stop), (Held.held(tree), Utf8.text(run)),
+        copied) :
         Texted(tree, top, more, R.over(opened(top, more), List.append(&2, U32, run, R.view(tree, 1n+l, stop))),
           Walk.text.copy(_, l, U32.add(stop, 1)))
       ({==}, quoted(tree, top, more, run, plain, l, stop, o, e))
     case False{}:
       +buf = Octets.onto(Utf8.text(run), [])
-      %Equal.sym(Array<U32> & String, Octets.copy(count, Held.held(tree), stop), (Held.held(tree), Utf8.text(run)), copied) :
+      %Equal.sym(Array<U32> & String, Octets.copy(count, Held.held(tree), stop), (Held.held(tree), Utf8.text(run)),
+        copied) :
         Texted(tree, top, more, R.over(opened(top, more), List.append(&2, U32, run, R.view(tree, 1n+l, stop))),
           Walk.slow(_, 1n+l, stop))
       moved(tree, top, more, R.over(opened(top, more), List.append(&2, U32, run, R.view(tree, 1n+l, stop))),
@@ -426,9 +429,11 @@ def stopped_at(
   +l: Nat,
   +stop: U32,
   +there: U32,
-  split: {R.view(tree, left, at) == List.append(&2, U32, R.view(tree, count, at), R.view(tree, 1n+l, stop)) : List<&2, U32>},
+  split: {R.view(tree, left, at) == List.append(&2, U32, R.view(tree, count, at), R.view(tree, 1n+l, stop)) : List<&2,
+    U32>},
   plain: Facts.Plain(R.view(tree, count, at)),
-  copied: {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree), Utf8.text(R.view(tree, count, at))) : Array<U32> & String},
+  copied: {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree),
+    Utf8.text(R.view(tree, count, at))) : Array<U32> & String},
   here: {there == Held.octet(tree, stop) : U32}
 ) -> Texted(tree, top, more, R.over(opened(top, more), R.view(tree, left, at)),
   Walk.text.at(U32.is_eq(there, 34), count, Held.held(tree), l, stop)):
@@ -460,7 +465,9 @@ def split_view(
   +count: Nat,
   +rest: Nat,
   +stop: U32,
-  split: {Octets.octets.go(left, Octets.peek(Held.held(tree), at), at) == List.append(&2, U32, Octets.octets.go(count, Octets.peek(Held.held(tree), at), at), Octets.octets.go(rest, Octets.peek(Held.held(tree), stop), stop)) : List<&2, U32>}
+  split: {Octets.octets.go(left, Octets.peek(Held.held(tree), at), at)
+    == List.append(&2, U32, Octets.octets.go(count, Octets.peek(Held.held(tree), at), at),
+    Octets.octets.go(rest, Octets.peek(Held.held(tree), stop), stop)) : List<&2, U32>}
 ) -> {R.view(tree, left, at) == List.append(&2, U32, R.view(tree, count, at), R.view(tree, rest, stop))
     : List<&2, U32>}:
   %same_view(tree, left, at) : {_ == List.append(&2, U32, R.view(tree, count, at), R.view(tree, rest, stop))
@@ -477,7 +484,8 @@ def copied_view(
   +count: Nat,
   +at: U32,
   +stop: U32,
-  copied: {Octets.copy(count, Held.held(tree), stop) ==(Held.held(tree), Utf8.text(Octets.octets.go(count, Octets.peek(Held.held(tree), at), at))) : Array<U32> & String}
+  copied: {Octets.copy(count, Held.held(tree), stop) ==(Held.held(tree),
+    Utf8.text(Octets.octets.go(count, Octets.peek(Held.held(tree), at), at))) : Array<U32> & String}
 ) -> {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree), Utf8.text(R.view(tree, count, at)))
     : Array<U32> & String}:
   %same_view(tree, count, at) : {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree), Utf8.text(_))
@@ -495,9 +503,11 @@ def ran_rest(
   +count: Nat,
   +stop: U32,
   +there: U32,
-  split: {R.view(tree, left, at) == List.append(&2, U32, R.view(tree, count, at), R.view(tree, rest, stop)) : List<&2, U32>},
+  split: {R.view(tree, left, at) == List.append(&2, U32, R.view(tree, count, at), R.view(tree, rest, stop)) : List<&2,
+    U32>},
   plain: Facts.Plain(R.view(tree, count, at)),
-  copied: {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree), Utf8.text(R.view(tree, count, at))) : Array<U32> & String},
+  copied: {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree),
+    Utf8.text(R.view(tree, count, at))) : Array<U32> & String},
   stops: Facts.Stop(rest, Held.held(tree), stop, there)
 ) -> Texted(tree, top, more, R.over(opened(top, more), R.view(tree, left, at)),
   Walk.text.ran(Octets.Ran{Held.held(tree), rest, stop, count, there})):

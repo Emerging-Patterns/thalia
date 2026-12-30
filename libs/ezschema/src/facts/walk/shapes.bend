@@ -533,7 +533,8 @@ def turns_one(
   vs: List<&2, Value.Json>,
   +names: List<&2, String>,
   +record: S.Shape
-) -> {Quick.read.turns(S.One{names}, vs, record) == Quick.read(S.One{names}, vs) : Maybe<&2, List<&2, S.Of(S.One{names})>>}:
+) -> {Quick.read.turns(S.One{names}, vs, record) == Quick.read(S.One{names}, vs) : Maybe<&2, List<&2,
+  S.Of(S.One{names})>>}:
   match vs:
     case Nil{}:
       {==}
@@ -546,7 +547,8 @@ def turns_whole(
   +low: U32,
   +high: Maybe<&2, U32>,
   +record: S.Shape
-) -> {Quick.read.turns(S.Whole{low, high}, vs, record) == Quick.read(S.Whole{low, high}, vs) : Maybe<&2, List<&2, S.Of(S.Whole{low, high})>>}:
+) -> {Quick.read.turns(S.Whole{low, high}, vs, record) == Quick.read(S.Whole{low, high}, vs) : Maybe<&2, List<&2,
+  S.Of(S.Whole{low, high})>>}:
   match vs:
     case Nil{}:
       {==}
@@ -559,7 +561,8 @@ def turns_signed(
   +low: Maybe<&2, N.Int>,
   +high: Maybe<&2, N.Int>,
   +record: S.Shape
-) -> {Quick.read.turns(S.Signed{low, high}, vs, record) == Quick.read(S.Signed{low, high}, vs) : Maybe<&2, List<&2, S.Of(S.Signed{low, high})>>}:
+) -> {Quick.read.turns(S.Signed{low, high}, vs, record) == Quick.read(S.Signed{low, high}, vs) : Maybe<&2, List<&2,
+  S.Of(S.Signed{low, high})>>}:
   match vs:
     case Nil{}:
       {==}
@@ -605,11 +608,14 @@ def reads_one(
   e: {Quick.one(names, Some{txt}) == Some{value} : Maybe<&2, String>}
 ) -> Reads(S.One{names}, Value.JStr{txt}, value):
   +vs =>
-    %Equal.sym(Maybe<&2, List<&2, S.Of(S.One{names})>>, Quick.read.turns(S.One{names}, vs, S.One{names}), Quick.read(S.One{names}, vs),
+    %Equal.sym(Maybe<&2, List<&2, S.Of(S.One{names})>>, Quick.read.turns(S.One{names}, vs, S.One{names}),
+      Quick.read(S.One{names}, vs),
         turns_one(vs, names, S.One{names})) :
-      {Quick.read.turns(S.One{names}, Value.JStr{txt} <> vs, S.One{names}) == Quick.cons(S.Of(S.One{names}), Some{value}, _)
+      {Quick.read.turns(S.One{names}, Value.JStr{txt} <> vs, S.One{names})
+        == Quick.cons(S.Of(S.One{names}), Some{value}, _)
         : Maybe<&2, List<&2, S.Of(S.One{names})>>}
-    %e : {Quick.read.turns(S.One{names}, Value.JStr{txt} <> vs, S.One{names}) == Quick.cons(S.Of(S.One{names}), _, Quick.read(S.One{names}, vs))
+    %e : {Quick.read.turns(S.One{names}, Value.JStr{txt} <> vs, S.One{names})
+      == Quick.cons(S.Of(S.One{names}), _, Quick.read(S.One{names}, vs))
       : Maybe<&2, List<&2, S.Of(S.One{names})>>}
     {==}
 
@@ -622,11 +628,14 @@ def reads_whole(
   e: {Quick.whole(low, high, Some{txt}) == Some{value} : Maybe<&2, U32>}
 ) -> Reads(S.Whole{low, high}, Value.JNum{txt}, value):
   +vs =>
-    %Equal.sym(Maybe<&2, List<&2, S.Of(S.Whole{low, high})>>, Quick.read.turns(S.Whole{low, high}, vs, S.Whole{low, high}), Quick.read(S.Whole{low, high}, vs),
+    %Equal.sym(Maybe<&2, List<&2, S.Of(S.Whole{low, high})>>,
+      Quick.read.turns(S.Whole{low, high}, vs, S.Whole{low, high}), Quick.read(S.Whole{low, high}, vs),
         turns_whole(vs, low, high, S.Whole{low, high})) :
-      {Quick.read.turns(S.Whole{low, high}, Value.JNum{txt} <> vs, S.Whole{low, high}) == Quick.cons(S.Of(S.Whole{low, high}), Some{value}, _)
+      {Quick.read.turns(S.Whole{low, high}, Value.JNum{txt} <> vs, S.Whole{low, high})
+        == Quick.cons(S.Of(S.Whole{low, high}), Some{value}, _)
         : Maybe<&2, List<&2, S.Of(S.Whole{low, high})>>}
-    %e : {Quick.read.turns(S.Whole{low, high}, Value.JNum{txt} <> vs, S.Whole{low, high}) == Quick.cons(S.Of(S.Whole{low, high}), _, Quick.read(S.Whole{low, high}, vs))
+    %e : {Quick.read.turns(S.Whole{low, high}, Value.JNum{txt} <> vs, S.Whole{low, high})
+      == Quick.cons(S.Of(S.Whole{low, high}), _, Quick.read(S.Whole{low, high}, vs))
       : Maybe<&2, List<&2, S.Of(S.Whole{low, high})>>}
     {==}
 
@@ -639,11 +648,14 @@ def reads_signed(
   e: {Quick.signed(low, high, Some{txt}) == Some{value} : Maybe<&2, N.Int>}
 ) -> Reads(S.Signed{low, high}, Value.JNum{txt}, value):
   +vs =>
-    %Equal.sym(Maybe<&2, List<&2, S.Of(S.Signed{low, high})>>, Quick.read.turns(S.Signed{low, high}, vs, S.Signed{low, high}), Quick.read(S.Signed{low, high}, vs),
+    %Equal.sym(Maybe<&2, List<&2, S.Of(S.Signed{low, high})>>,
+      Quick.read.turns(S.Signed{low, high}, vs, S.Signed{low, high}), Quick.read(S.Signed{low, high}, vs),
         turns_signed(vs, low, high, S.Signed{low, high})) :
-      {Quick.read.turns(S.Signed{low, high}, Value.JNum{txt} <> vs, S.Signed{low, high}) == Quick.cons(S.Of(S.Signed{low, high}), Some{value}, _)
+      {Quick.read.turns(S.Signed{low, high}, Value.JNum{txt} <> vs, S.Signed{low, high})
+        == Quick.cons(S.Of(S.Signed{low, high}), Some{value}, _)
         : Maybe<&2, List<&2, S.Of(S.Signed{low, high})>>}
-    %e : {Quick.read.turns(S.Signed{low, high}, Value.JNum{txt} <> vs, S.Signed{low, high}) == Quick.cons(S.Of(S.Signed{low, high}), _, Quick.read(S.Signed{low, high}, vs))
+    %e : {Quick.read.turns(S.Signed{low, high}, Value.JNum{txt} <> vs, S.Signed{low, high})
+      == Quick.cons(S.Of(S.Signed{low, high}), _, Quick.read(S.Signed{low, high}, vs))
       : Maybe<&2, List<&2, S.Of(S.Signed{low, high})>>}
     {==}
 
@@ -658,7 +670,8 @@ def reads_dec(
         turns_dec(vs, S.Dec{})) :
       {Quick.read.turns(S.Dec{}, Value.JNum{txt} <> vs, S.Dec{}) == Quick.cons(S.Of(S.Dec{}), Some{value}, _)
         : Maybe<&2, List<&2, S.Of(S.Dec{})>>}
-    %e : {Quick.read.turns(S.Dec{}, Value.JNum{txt} <> vs, S.Dec{}) == Quick.cons(S.Of(S.Dec{}), _, Quick.read(S.Dec{}, vs))
+    %e : {Quick.read.turns(S.Dec{}, Value.JNum{txt} <> vs, S.Dec{})
+      == Quick.cons(S.Of(S.Dec{}), _, Quick.read(S.Dec{}, vs))
       : Maybe<&2, List<&2, S.Of(S.Dec{})>>}
     {==}
 
@@ -891,7 +904,8 @@ def reads_row(
   +held: S.Held(presence, S.Of(of)),
   +after: S.Of(rest),
   turned: {Quick.turn(Value.JObj{members}, name) == (got, left) : Quick.Found()},
-  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, got), of)) == Some{held} : Maybe<&2, S.Held(presence, S.Of(of))>},
+  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, got), of)) == Some{held} : Maybe<&2,
+    S.Held(presence, S.Of(of))>},
   others: {Quick.read.turns(rest, [left], record) == Some{[after]} : Maybe<&2, List<&2, S.Of(rest)>>},
   +vs: List<&2, Value.Json>
 ) -> {Quick.read.turns(S.Row{name, says, presence, of, rest}, Value.JObj{members} <> vs, record)
@@ -988,7 +1002,8 @@ def record_of(
   +name: String,
   +of: S.Shape,
   +rest: S.Shape,
-  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))), Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
+  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
+    Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
 ) -> {Declared.is_record(rest) == True{} : Bool}:
   Bools.left(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest))),
     Bools.left(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
@@ -998,7 +1013,8 @@ def later_free(
   +name: String,
   +of: S.Shape,
   +rest: S.Shape,
-  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))), Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
+  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
+    Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
 ) -> {Declared.has(name, Declared.names(rest)) == False{} : Bool}:
   Bools.not_true(Declared.has(name, Declared.names(rest)),
     Bools.right(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest))),
@@ -1009,7 +1025,8 @@ def proper_of(
   +name: String,
   +of: S.Shape,
   +rest: S.Shape,
-  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))), Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
+  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
+    Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
 ) -> {Declared.proper(of) == True{} : Bool}:
   Bools.left(Declared.proper(of), Declared.proper(rest),
     Bools.right(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
@@ -1019,7 +1036,8 @@ def proper_rest(
   +name: String,
   +of: S.Shape,
   +rest: S.Shape,
-  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))), Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
+  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
+    Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
 ) -> {Declared.proper(rest) == True{} : Bool}:
   Bools.right(Declared.proper(of), Declared.proper(rest),
     Bools.right(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
@@ -1113,11 +1131,13 @@ def passed_by(
         Bools.impossible(record_is))
     case S.Whole{+x, +y}:
       Empty.absurd({Quick.read.turns(S.Whole{x, y}, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)
-        == Quick.read.turns(S.Whole{x, y}, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2, S.Of(S.Whole{x, y})>>},
+        == Quick.read.turns(S.Whole{x, y}, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2,
+          S.Of(S.Whole{x, y})>>},
         Bools.impossible(record_is))
     case S.Signed{+x, +y}:
       Empty.absurd({Quick.read.turns(S.Signed{x, y}, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)
-        == Quick.read.turns(S.Signed{x, y}, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2, S.Of(S.Signed{x, y})>>},
+        == Quick.read.turns(S.Signed{x, y}, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2,
+          S.Of(S.Signed{x, y})>>},
         Bools.impossible(record_is))
     case S.Dec{}:
       Empty.absurd({Quick.read.turns(S.Dec{}, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)
@@ -1137,7 +1157,8 @@ def passed_by(
         Bools.impossible(record_is))
     case S.Named{+x, +y}:
       Empty.absurd({Quick.read.turns(S.Named{x, y}, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)
-        == Quick.read.turns(S.Named{x, y}, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2, S.Of(S.Named{x, y})>>},
+        == Quick.read.turns(S.Named{x, y}, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2,
+          S.Of(S.Named{x, y})>>},
         Bools.impossible(record_is))
     case S.Obj{}:
       Empty.absurd({Quick.read.turns(S.Obj{}, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)

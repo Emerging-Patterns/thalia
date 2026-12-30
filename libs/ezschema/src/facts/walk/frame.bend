@@ -766,22 +766,26 @@ def word.step(
       (Going{MWord{}, ch <> buf, ft}, ({==}, in.word(pl, more, ch <> buf, ft)))
     case Lex.CPunct{+t} Top{}:
       Empty.absurd(Stepd(pl, more, Read.in_word(Lex.CPunct{t}, ch, buf, Read.Start{}, []),
-        Read.in_word(Lex.CPunct{t}, ch, buf, top.of(pl), more)), Bools.impossible(Equal.cong(Lex.Class, Bool, c => is_word(c), Lex.CPunct{t}, Lex.COther{}, ok)))
+        Read.in_word(Lex.CPunct{t}, ch, buf, top.of(pl), more)),
+          Bools.impossible(Equal.cong(Lex.Class, Bool, c => is_word(c), Lex.CPunct{t}, Lex.COther{}, ok)))
     case Lex.CPunct{+t} Sub{+frame, +below}:
       ended(pl, more, Lex.CPunct{t}, ch, Read.word(Lex.text(buf)), frame, below)
     case Lex.CQuote{} Top{}:
       Empty.absurd(Stepd(pl, more, Read.in_word(Lex.CQuote{}, ch, buf, Read.Start{}, []),
-        Read.in_word(Lex.CQuote{}, ch, buf, top.of(pl), more)), Bools.impossible(Equal.cong(Lex.Class, Bool, c => is_word(c), Lex.CQuote{}, Lex.COther{}, ok)))
+        Read.in_word(Lex.CQuote{}, ch, buf, top.of(pl), more)),
+          Bools.impossible(Equal.cong(Lex.Class, Bool, c => is_word(c), Lex.CQuote{}, Lex.COther{}, ok)))
     case Lex.CQuote{} Sub{+frame, +below}:
       ended(pl, more, Lex.CQuote{}, ch, Read.word(Lex.text(buf)), frame, below)
     case Lex.CBack{} Top{}:
       Empty.absurd(Stepd(pl, more, Read.in_word(Lex.CBack{}, ch, buf, Read.Start{}, []),
-        Read.in_word(Lex.CBack{}, ch, buf, top.of(pl), more)), Bools.impossible(Equal.cong(Lex.Class, Bool, c => is_word(c), Lex.CBack{}, Lex.COther{}, ok)))
+        Read.in_word(Lex.CBack{}, ch, buf, top.of(pl), more)),
+          Bools.impossible(Equal.cong(Lex.Class, Bool, c => is_word(c), Lex.CBack{}, Lex.COther{}, ok)))
     case Lex.CBack{} Sub{+frame, +below}:
       ended(pl, more, Lex.CBack{}, ch, Read.word(Lex.text(buf)), frame, below)
     case Lex.CSpace{} Top{}:
       Empty.absurd(Stepd(pl, more, Read.in_word(Lex.CSpace{}, ch, buf, Read.Start{}, []),
-        Read.in_word(Lex.CSpace{}, ch, buf, top.of(pl), more)), Bools.impossible(Equal.cong(Lex.Class, Bool, c => is_word(c), Lex.CSpace{}, Lex.COther{}, ok)))
+        Read.in_word(Lex.CSpace{}, ch, buf, top.of(pl), more)),
+          Bools.impossible(Equal.cong(Lex.Class, Bool, c => is_word(c), Lex.CSpace{}, Lex.COther{}, ok)))
     case Lex.CSpace{} Sub{+frame, +below}:
       ended(pl, more, Lex.CSpace{}, ch, Read.word(Lex.text(buf)), frame, below)
 

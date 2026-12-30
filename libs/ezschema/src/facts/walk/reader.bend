@@ -361,17 +361,20 @@ def class_back(cls, n, same, some):
       {==}
     case Lex.CPunct{Lex.TStr{+s}}:
       +one = Text.number_equal(0, n, same)
-      Empty.absurd({class.of(n) == Lex.CPunct{Lex.TStr{s}} : Lex.Class}, Bools.impossible(Equal.sym(Bool, True{}, False{},
+      Empty.absurd({class.of(n) == Lex.CPunct{Lex.TStr{s}} : Lex.Class},
+        Bools.impossible(Equal.sym(Bool, True{}, False{},
         %Equal.sym(U32, 0, n, one) : {U32.is_eq(_, 0) == False{} : Bool}
         some)))
     case Lex.CPunct{Lex.TWord{+raw}}:
       +one = Text.number_equal(0, n, same)
-      Empty.absurd({class.of(n) == Lex.CPunct{Lex.TWord{raw}} : Lex.Class}, Bools.impossible(Equal.sym(Bool, True{}, False{},
+      Empty.absurd({class.of(n) == Lex.CPunct{Lex.TWord{raw}} : Lex.Class},
+        Bools.impossible(Equal.sym(Bool, True{}, False{},
         %Equal.sym(U32, 0, n, one) : {U32.is_eq(_, 0) == False{} : Bool}
         some)))
     case Lex.CPunct{Lex.TBad{}}:
       +one = Text.number_equal(0, n, same)
-      Empty.absurd({class.of(n) == Lex.CPunct{Lex.TBad{}} : Lex.Class}, Bools.impossible(Equal.sym(Bool, True{}, False{},
+      Empty.absurd({class.of(n) == Lex.CPunct{Lex.TBad{}} : Lex.Class},
+        Bools.impossible(Equal.sym(Bool, True{}, False{},
         %Equal.sym(U32, 0, n, one) : {U32.is_eq(_, 0) == False{} : Bool}
         some)))
     case Lex.CQuote{}:

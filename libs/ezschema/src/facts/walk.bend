@@ -53,7 +53,8 @@ def ended_says(
   +json: Value.Json,
   reads: Sh.Reads(shape, json, value),
   closed: {Walked.closed(shape, json) == True{} : Bool},
-  chain: @stops: W.Stops(R.view(tree, l, a)) ->{R.over(Read.idle(Read.Start{}, []), R.view(tree, U32.to_nat(len), 0)) == R.over(Read.put(json, Read.Start{}, []), R.view(tree, l, a)) : Maybe<&2, Value.Json>},
+  chain: @stops: W.Stops(R.view(tree, l, a)) ->{R.over(Read.idle(Read.Start{}, []), R.view(tree, U32.to_nat(len), 0))
+    == R.over(Read.put(json, Read.Start{}, []), R.view(tree, l, a)) : Maybe<&2, Value.Json>},
   seen: Walk.Seen,
   blanked: R.Blanked(tree, l, a, Read.Root{json}, [], seen),
   stops: Mem.Ends(tree, seen) -> W.Stops(R.view(tree, l, a))

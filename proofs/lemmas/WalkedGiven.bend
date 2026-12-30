@@ -123,7 +123,8 @@ def has_step(
   +e: {String.eq(first, taken) == same : Bool},
   +more: List<&2, String>,
   +has: {Shapes.has(name, Walked.without(taken, first <> more)) == True{} : Bool},
-  rest: @h: {Shapes.has(name, Walked.without(taken, more)) == True{} : Bool} -> {Shapes.has(name, more) == True{} : Bool}
+  rest: @h: {Shapes.has(name, Walked.without(taken, more)) == True{} : Bool} ->
+    {Shapes.has(name, more) == True{} : Bool}
 ) -> {Shapes.has(name, first <> more) == True{} : Bool}:
   match same:
     case True{}:
@@ -316,7 +317,9 @@ def member_none(
       {==}
     case Value.JPair{+key, +value, +more}:
       +held = {only : {Walked.only(Value.JPair{key, value, more}, names) == True{} : Bool}}
-      member_none.on(key, value, more, names, name, Value.find.eq(key, name), {==}, Bools.left(Shapes.has(key, names), Walked.only(more, Walked.without(key, names)), held), not, member_none(more, Walked.without(key, names), name,
+      member_none.on(key, value, more, names, name, Value.find.eq(key, name), {==},
+        Bools.left(Shapes.has(key, names), Walked.only(more, Walked.without(key, names)), held), not,
+        member_none(more, Walked.without(key, names), name,
           Bools.right(Shapes.has(key, names), Walked.only(more, Walked.without(key, names)), held),
           not_left(name, key, names, Shapes.has(name, Walked.without(key, names)), {==}, not)))
     case Value.JNull{}:
@@ -350,13 +353,15 @@ def gone.on(
   match same:
     case True{}:
       %Equal.sym(Bool, String.eq(first, taken), True{}, e) :
-        {Shapes.has(taken, Bool.pick(List<&2, String>, _, more, first <> Walked.without(taken, more))) == False{} : Bool}
+        {Shapes.has(taken, Bool.pick(List<&2, String>, _, more, first <> Walked.without(taken, more)))
+          == False{} : Bool}
       %Text.text_equal(first, taken, e) : {Shapes.has(_, more) == False{} : Bool}
       Bools.not_true(Shapes.has(first, more),
         Bools.left(Bool.not(Shapes.has(first, more)), Shapes.distinct(more), once))
     case False{}:
       %Equal.sym(Bool, String.eq(first, taken), False{}, e) :
-        {Shapes.has(taken, Bool.pick(List<&2, String>, _, more, first <> Walked.without(taken, more))) == False{} : Bool}
+        {Shapes.has(taken, Bool.pick(List<&2, String>, _, more, first <> Walked.without(taken, more)))
+          == False{} : Bool}
       %Equal.sym(Bool, String.eq(taken, first), False{},
           Equal.trans(Bool, String.eq(taken, first), String.eq(first, taken), False{},
             Text.same_back(taken, first), e)) :
@@ -373,7 +378,8 @@ def gone(
     case Nil{}:
       {==}
     case Con{+first, +more}:
-      gone.on(taken, first, String.eq(first, taken), {==}, more, once, gone(taken, more, Bools.right(Bool.not(Shapes.has(first, more)), Shapes.distinct(more), once)))
+      gone.on(taken, first, String.eq(first, taken), {==}, more, once,
+        gone(taken, more, Bools.right(Bool.not(Shapes.has(first, more)), Shapes.distinct(more), once)))
 
 def once_left.on(
   +taken: String,
@@ -393,7 +399,8 @@ def once_left.on(
       %Equal.sym(Bool, String.eq(first, taken), False{}, e) :
         {Shapes.distinct(Bool.pick(List<&2, String>, _, more, first <> Walked.without(taken, more))) == True{} : Bool}
       %Equal.sym(Bool, Shapes.has(first, Walked.without(taken, more)), False{},
-          not_left(first, taken, more, Shapes.has(first, Walked.without(taken, more)), {==}, Bools.not_true(Shapes.has(first, more),
+          not_left(first, taken, more, Shapes.has(first, Walked.without(taken, more)), {==},
+            Bools.not_true(Shapes.has(first, more),
               Bools.left(Bool.not(Shapes.has(first, more)), Shapes.distinct(more), once)))) :
         {Bool.and(Bool.not(_), Shapes.distinct(Walked.without(taken, more))) == True{} : Bool}
       rest
@@ -408,7 +415,8 @@ def once_left(
     case Nil{}:
       {==}
     case Con{+first, +more}:
-      once_left.on(taken, first, String.eq(first, taken), {==}, more, once, once_left(taken, more, Bools.right(Bool.not(Shapes.has(first, more)), Shapes.distinct(more), once)))
+      once_left.on(taken, first, String.eq(first, taken), {==}, more, once,
+        once_left(taken, more, Bools.right(Bool.not(Shapes.has(first, more)), Shapes.distinct(more), once)))
 
 def second_none.on(
   +key: String,
@@ -416,7 +424,8 @@ def second_none.on(
   +name: String,
   same: Bool,
   +e: {Value.find.eq(key, name) == same : Bool},
-  found: @e: {Value.find.eq(key, name) == True{} : Bool} -> {Check.member.in(more, name) == None{} : Maybe<&2, Value.Json>},
+  found: @e: {Value.find.eq(key, name) == True{} : Bool} ->
+    {Check.member.in(more, name) == None{} : Maybe<&2, Value.Json>},
   +rest: {Check.second(more, name) == None{} : Maybe<&2, Value.Json>}
 ) -> {Check.second.on(same, more, name, _u => Check.second(more, name)) == None{} : Maybe<&2, Value.Json>}:
   match same:
@@ -440,11 +449,13 @@ def second_none(
       +held = {only : {Walked.only(Value.JPair{key, value, more}, names) == True{} : Bool}}
       +others = {Bools.right(Shapes.has(key, names), Walked.only(more, Walked.without(key, names)), held)
         : {Walked.only(more, Walked.without(key, names)) == True{} : Bool}}
-      second_none.on(key, more, name, Value.find.eq(key, name), {==}, e => member_none(more, Walked.without(key, names), name, others,
+      second_none.on(key, more, name, Value.find.eq(key, name), {==},
+        e => member_none(more, Walked.without(key, names), name, others,
           %Text.text_equal(key, name, Equal.trans(Bool, String.eq(key, name), Value.find.eq(key, name), True{},
               Equal.sym(Bool, Value.find.eq(key, name), String.eq(key, name), Text.find_as_text(key, name)), e)) :
             {Shapes.has(_, Walked.without(key, names)) == False{} : Bool}
-          gone(key, names, once)), second_none(more, Walked.without(key, names), name, others, once_left(key, names, once)))
+          gone(key, names, once)), second_none(more, Walked.without(key, names), name, others,
+            once_left(key, names, once)))
     case Value.JNull{}:
       not_both({Check.second(Value.JNull{}, name) == None{} : Maybe<&2, Value.Json>}, only)
     case Value.JBool{+b}:
@@ -687,7 +698,8 @@ def read_object(
       +tail = {record(more, json) : Check.Read<S.Of(I.body.shape(more))>}
       +both = {Check.both(S.Held(presence, S.Of(of)), S.Of(I.body.shape(more)), head, tail)
         : Check.Read<Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(I.body.shape(more))>>}
-      +rest = {second_part({head == Check.Good{one} : Check.Read<S.Held(presence, S.Of(of))>}, {tail == Check.Good{others} : Check.Read<S.Of(I.body.shape(more))>},
+      +rest = {second_part({head == Check.Good{one} : Check.Read<S.Held(presence, S.Of(of))>},
+        {tail == Check.Good{others} : Check.Read<S.Of(I.body.shape(more))>},
         both_good(S.Held(presence, S.Of(of)), S.Of(I.body.shape(more)), head, tail, one, others,
         Equal.trans(Check.Read<Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(I.body.shape(more))>>, both,
           Check.first(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(I.body.shape(more))>,
@@ -734,7 +746,8 @@ def gathered(
       +tail = {record(more, json) : Check.Read<S.Of(I.body.shape(more))>}
       +both = {Check.both(S.Held(presence, S.Of(of)), S.Of(I.body.shape(more)), head, tail)
         : Check.Read<Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(I.body.shape(more))>>}
-      +first = {first_part({head == Check.Good{one} : Check.Read<S.Held(presence, S.Of(of))>}, {tail == Check.Good{others} : Check.Read<S.Of(I.body.shape(more))>},
+      +first = {first_part({head == Check.Good{one} : Check.Read<S.Held(presence, S.Of(of))>},
+        {tail == Check.Good{others} : Check.Read<S.Of(I.body.shape(more))>},
         both_good(S.Held(presence, S.Of(of)), S.Of(I.body.shape(more)), head, tail, one, others,
         Equal.trans(Check.Read<Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(I.body.shape(more))>>, both,
           Check.first(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(I.body.shape(more))>,
@@ -748,7 +761,8 @@ def gathered(
             both, one_of(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(I.body.shape(more))>, both)),
           good)))
         : {head == Check.Good{one} : Check.Read<S.Held(presence, S.Of(of))>}}
-      +rest = {second_part({head == Check.Good{one} : Check.Read<S.Held(presence, S.Of(of))>}, {tail == Check.Good{others} : Check.Read<S.Of(I.body.shape(more))>},
+      +rest = {second_part({head == Check.Good{one} : Check.Read<S.Held(presence, S.Of(of))>},
+        {tail == Check.Good{others} : Check.Read<S.Of(I.body.shape(more))>},
         both_good(S.Held(presence, S.Of(of)), S.Of(I.body.shape(more)), head, tail, one, others,
         Equal.trans(Check.Read<Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(I.body.shape(more))>>, both,
           Check.first(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(I.body.shape(more))>,
@@ -832,7 +846,8 @@ def took(
   +headers: List<&2, Http.Header>,
   +json: Value.Json,
   value: S.Of(I.body.shape(inputs)),
-  +good: {I.gather(inputs, I.Asked{path, query, headers, Some{json}}) == Check.Good{I.body.given(inputs, value)} : Check.Read<I.Given(inputs)>},
+  +good: {I.gather(inputs, I.Asked{path, query, headers, Some{json}})
+    == Check.Good{I.body.given(inputs, value)} : Check.Read<I.Given(inputs)>},
   +strays: {I.strays(json, I.names(I.Body{}, inputs)) == [] : List<&2, Value.Json>},
   +doubled: {I.doubled(json, I.names(I.Body{}, inputs)) == [] : List<&2, Value.Json>}
 ) -> {I.take(inputs, path, query, headers, Check.Good{json}, I.names(I.Body{}, inputs))
@@ -1040,7 +1055,8 @@ def said_of(
   +all: {I.body.all(inputs) == True{} : Bool},
   +proper: {Shapes.proper(I.body.shape(inputs)) == True{} : Bool},
   +parsed: {Json.parse_octets(len, Held.held(tree)) == Some{json} : Maybe<&2, Value.Json>},
-  +read: {Walked.of(closed, I.body.shape(inputs), [Json.str("body")], json) == Some{value} : Maybe<&2, S.Of(I.body.shape(inputs))>}
+  +read: {Walked.of(closed, I.body.shape(inputs), [Json.str("body")], json) == Some{value} : Maybe<&2,
+    S.Of(I.body.shape(inputs))>}
 ) -> {Check.Good{I.body.given(inputs, value)} == I.given.tree(inputs, path, query, headers,
     Bytes.Bytes{len, Held.held(tree)}) : Check.Read<I.Given(inputs)>}:
   match closed:
@@ -1072,7 +1088,8 @@ def said(
   +proper: {Shapes.proper(I.body.shape(inputs)) == True{} : Bool},
   parsed: Maybe<&2, Value.Json>,
   +e: {Json.parse_octets(len, Held.held(tree)) == parsed : Maybe<&2, Value.Json>},
-  +read: {Walked.reading(I.body.shape(inputs), [Json.str("body")], parsed) == Some{value} : Maybe<&2, S.Of(I.body.shape(inputs))>}
+  +read: {Walked.reading(I.body.shape(inputs), [Json.str("body")], parsed) == Some{value} : Maybe<&2,
+    S.Of(I.body.shape(inputs))>}
 ) -> {Check.Good{I.body.given(inputs, value)} == I.given.tree(inputs, path, query, headers,
     Bytes.Bytes{len, Held.held(tree)}) : Check.Read<I.Given(inputs)>}:
   match parsed:
@@ -1117,7 +1134,8 @@ def walked_some(
   left: Array<U32>,
   +value: S.Of(I.body.shape(inputs)),
   +all: {I.body.all(inputs) == True{} : Bool},
-  +walked: {Walk.read(I.body.shape(inputs), len, Held.held(tree)) == Walk.Took{left, Some{value}} : Walk.Took<S.Of(I.body.shape(inputs))>}
+  +walked: {Walk.read(I.body.shape(inputs), len, Held.held(tree))
+    == Walk.Took{left, Some{value}} : Walk.Took<S.Of(I.body.shape(inputs))>}
 ) -> {Check.Good{I.body.given(inputs, value)} == I.given.tree(inputs, path, query, headers,
     Bytes.Bytes{len, Held.held(tree)}) : Check.Read<I.Given(inputs)>}:
   +shape = {I.body.shape(inputs) : S.Shape}
