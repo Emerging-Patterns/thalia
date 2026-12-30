@@ -1215,17 +1215,21 @@ def follows(  # noqa: L001,S010 only proofs read it
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Again{shape, skips, left, at, Walk.Out{Walk.Cur{_, l1, a1}, None{}}},
           Walk.walk(1n+fn, Walk.Again{shape, skips, left, at, Walk.Out{Walk.Cur{_, l1, a1}, None{}}}))
-      A.again_none(tree, shape, skips, U32.is_eq(a1, 4294967295), left, at,
-        Walk.walk(fn, Walk.Anew{shape, skips, U32.is_eq(a1, 4294967295), Walk.Cur{Held.held(tree), left, at}}),
-        follows(fn, Walk.Anew{shape, skips, U32.is_eq(a1, 4294967295), Walk.Cur{Held.held(tree), left, at}}, tree,
-          ({==}, (proper, record))))
-    case 1n+(+fn) Walk.Anew{+shape, +skips, True{}, Walk.Cur{words, +left, +at}}:
+      A.again_none(tree, shape, skips, left, at, Walk.again(a1, l1, Walk.Cur{Held.held(tree), left, at}),
+        A.again_back(tree, U32.is_eq(a1, 4294967295), l1, left, at),
+        Walk.walk(fn, Walk.Anew{shape, skips, Walk.again(a1, l1, Walk.Cur{Held.held(tree), left, at})}),
+        follows(fn, Walk.Anew{shape, skips, Walk.again(a1, l1, Walk.Cur{Held.held(tree), left, at})}, tree,
+          A.anew_pre(tree, shape, skips, left, at, Walk.again(a1, l1, Walk.Cur{Held.held(tree), left, at}),
+            A.again_back(tree, U32.is_eq(a1, 4294967295), l1, left, at),
+            proper, record)))
+    case 1n+(+fn) Walk.Anew{+shape, +skips,
+      Walk.Past{Walk.Cur{words, +left, +at}, True{}}}:
       (same, (proper0, record0)) = pre
       +proper = {proper0 : {Declared.proper(shape) == True{} : Bool}}
       +record = {record0 : {Declared.is_record(shape) == True{} : Bool}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
-        M.Claim(tree, Walk.Anew{shape, skips, True{}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+fn, Walk.Anew{shape, skips, True{}, Walk.Cur{_, left, at}}))
+        M.Claim(tree, Walk.Anew{shape, skips, Walk.Past{Walk.Cur{_, left, at}, True{}}},
+          Walk.walk(1n+fn, Walk.Anew{shape, skips, Walk.Past{Walk.Cur{_, left, at}, True{}}}))
       A.anew_done(tree, shape, skips, left, at, Walk.walk(fn,
         Walk.Pick{shape, skips, True{}, Walk.unread(shape), Walk.token(Walk.Cur{Held.held(tree), left, at}, 4)}),
         A.pick_on(tree, shape, skips, True{}, Walk.unread(shape), left, at,
@@ -1239,8 +1243,9 @@ def follows(  # noqa: L001,S010 only proofs read it
                 Walk.token(Walk.Cur{Held.held(tree), left, at}, 4),
                 R.token_ok(tree, left, at, Mem.obj_top(True{}, V.JNil{}), [], 4, {==})),
               proper, record))))
-    case 1n+(+fn) Walk.Anew{+shape, +skips, False{}, Walk.Cur{words, +left, +at}}:
-      M.lost_claim(Walk.Anew{shape, skips, False{}, Walk.Cur{words, left, at}},
+    case 1n+(+fn) Walk.Anew{+shape, +skips,
+      Walk.Past{Walk.Cur{words, +left, +at}, False{}}}:
+      M.lost_claim(Walk.Anew{shape, skips, Walk.Past{Walk.Cur{words, left, at}, False{}}},
         tree, pre)
     case 1n+(+fn) Walk.Pick{+shape, +skips, +first, +slots, Walk.Past{Walk.Cur{words, +left, +at}, True{}}}:
       (same, _) = pre

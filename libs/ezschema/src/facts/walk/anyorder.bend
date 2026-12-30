@@ -1,6 +1,7 @@
 # The walk over a record's members in any order follows the reader: the steps
 # its modes are made of.
 import Base
+import ezjson@1.14.0.0/src/octets.bend as Octets
 import ezjson@1.14.0.0/src/parse.bend as Parse
 import ezjson@1.14.0.0/src/read.bend as Read
 import ezjson@1.14.0.0/src/value.bend as V
@@ -1546,28 +1547,119 @@ def anew_done(  # noqa: L001 only proofs read it
     v => l => a => {True{} == True{} : Bool} & F.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a),
     v => l => a => spec => ({==}, pick_fields(tree, shape, skips, left, at, v, l, a, spec)), done)
 
-# the part after the mark
-def second(+b: Bool, -A: Type, both: {b == True{} : Bool} & A) -> A:  # noqa: L001 only proofs read it
-  (_, a) = both
-  a
+# --- the look back before a second reading ---
 
-# what was read again is what reading it says
-def again_none(  # noqa: L001 only proofs read it
+# the words stay the tree's through the scan
+def flat_words(
+  +tree: Held.Tree,
+  fuel: Nat,
+  +at: U32,
+  state: Walk.Nest
+) -> {cur_words(past_cur(Walk.flat.go(fuel, Octets.peek(Held.held(tree), at), at, state))) == Held.held(tree)
+  : Array<U32>}:
+  match fuel:
+    case 0n:
+      %Held.peek_same(tree, at) :
+        {cur_words(past_cur(Walk.flat.go(0n, _, at, state))) == Held.held(tree) : Array<U32>}
+      {==}
+    case 1n+more:
+      %Held.peek_same(tree, at) :
+        {cur_words(past_cur(Walk.flat.go(1n+more, _, at, state))) == Held.held(tree) : Array<U32>}
+      flat_words(tree, more, U32.add(at, 1), Walk.nest(state, Held.octet(tree, at)))
+
+# that a place is the one asked about, whatever the answer beside it
+def Back(+tree: Held.Tree, +left: Nat, +at: U32, past: Walk.Past) -> Type:  # noqa: L001 only proofs read it
+  match past:
+    case Walk.Past{Walk.Cur{words, l, a}, _}:
+      {words == Held.held(tree) : Array<U32>} & {l == left : Nat} & {a == at : U32}
+
+# the scan's answer is given at the place it was asked at
+def back_of(  # noqa: L001 only proofs read it
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  scanned: Walk.Past,
+  words: {cur_words(past_cur(scanned)) == Held.held(tree) : Array<U32>}
+) -> Back(tree, left, at, Walk.flat.back(scanned, left, at)):
+  match scanned:
+    case Walk.Past{Walk.Cur{_, _, _}, _}:
+      (words, ({==}, {==}))
+
+# whether a record is read again is told at its `{`
+def again_back(  # noqa: L001 only proofs read it
+  +tree: Held.Tree,
+  strayed: Bool,
+  +end: Nat,
+  +left: Nat,
+  +at: U32
+) -> Back(tree, left, at, Walk.again.on(strayed, end, Held.held(tree), left, at)):
+  match strayed:
+    case True{}:
+      back_of(tree, left, at, Walk.flat.go(Nat.sub(left, end), Octets.peek(Held.held(tree), at), at, Walk.Flat{}),
+        flat_words(tree, Nat.sub(left, end), at, Walk.Flat{}))
+    case False{}:
+      ({==}, ({==}, {==}))
+
+# anew pre
+def anew_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
   +skips: Bool,
-  +strayed: Bool,
   +left: Nat,
   +at: U32,
+  past: Walk.Past,
+  back: Back(tree, left, at, past),
+  proper: F.Proper(shape),
+  record: F.Record(shape)
+) -> F.Pre(tree, Walk.Anew{shape, skips, past}):
+  match past:
+    case Walk.Past{Walk.Cur{_, _, _}, _}:
+      (words, _) = back
+      (words, (proper, record))
+
+# the same, once the place is known to be that one
+def moved(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +skips: Bool,
+  +ok: Bool,
+  +l1: Nat,
+  +a1: U32,
+  +left: Nat,
+  +at: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
+  el: {l1 == left : Nat},
+  ea: {a1 == at : U32},
+  spec: {ok == True{} : Bool} & F.FieldsSpec(tree, shape, shape, skips, True{}, l1, a1, value, l, a)
+) -> F.FieldsSpec(tree, shape, shape, skips, True{}, left, at, value, l, a):
+  (_, fields) = spec
+  %el : F.FieldsSpec(tree, shape, shape, skips, True{}, _, at, value, l, a)
+  %ea : F.FieldsSpec(tree, shape, shape, skips, True{}, l1, _, value, l, a)
+  fields
+
+# what was read again is what reading it says, from the `{` it was asked at
+def again_none(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +skips: Bool,
+  +left: Nat,
+  +at: U32,
+  past: Walk.Past,
+  back: Back(tree, left, at, past),
   out: Walk.Out<S.Of(shape)>,
-  done: F.Done(S.Of(shape), tree, out, v => l => a => {strayed == True{} : Bool} &  # noqa: S003 a premise over one line
-    F.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a))
+  done: F.Claim(tree, Walk.Anew{shape, skips, past}, out)
 ) -> F.Done(S.Of(shape), tree, out, v => l => a => F.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a)):
-  F.done_map(S.Of(shape), tree, out,
-    v => l => a => {strayed == True{} : Bool} & F.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a),
-    v => l => a => F.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a),
-    v => l => a => spec => second(strayed, F.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a), spec),
-    done)
+  match past:
+    case Walk.Past{Walk.Cur{_, +l1, +a1}, +ok}:
+      (_, place) = back
+      (el, ea) = place
+      F.done_map(S.Of(shape), tree, out,
+        v => l => a => {ok == True{} : Bool} & F.FieldsSpec(tree, shape, shape, skips, True{}, l1, a1, v, l, a),
+        v => l => a => F.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a),
+        v => l => a => spec => moved(tree, shape, skips, ok, l1, a1, left, at, v, l, a, el, ea, spec),
+        done)
 
 # the members after a member that was skipped
 def passed_on(  # noqa: L001 only proofs read it

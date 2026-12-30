@@ -876,6 +876,73 @@ def slot.try(past: Past, name: String) -> Try:
     case Past{Cur{words, +left, +at}, ok}:
       try.name(Past{Cur{words, left, at}, ok}, name, left, at)
 
+# --- whether a record may be read again ---
+
+# where a scan of a record's octets stands: between members, in an object
+# among them, in a text in either, past a backslash there, or in an object
+# that is in one of those objects
+type Nest is Data:
+  Flat{}
+  Inner{}
+  Quoted{inner: Bool}
+  Escaped{inner: Bool}
+  Deeper{}
+
+# past one more octet: a quote is 34, a backslash 92, braces 123 and 125
+def nest(state: Nest, +octet: U32) -> Nest:
+  match state:
+    case Flat{}:
+      Bool.pick(Nest, U32.is_eq(octet, 34), Quoted{False{}}, Bool.pick(Nest, U32.is_eq(octet, 123), Inner{}, Flat{}))
+    case Inner{}:
+      Bool.pick(Nest, U32.is_eq(octet, 34), Quoted{True{}},
+        Bool.pick(Nest, U32.is_eq(octet, 123), Deeper{}, Bool.pick(Nest, U32.is_eq(octet, 125), Flat{}, Inner{})))
+    case Quoted{+inner}:
+      Bool.pick(Nest, U32.is_eq(octet, 92), Escaped{inner},
+        Bool.pick(Nest, U32.is_eq(octet, 34), Bool.pick(Nest, inner, Inner{}, Flat{}), Quoted{inner}))
+    case Escaped{inner}:
+      Quoted{inner}
+    case Deeper{}:
+      Deeper{}
+
+# whether no object was met in an object among the members
+def shallow(state: Nest) -> Bool:
+  match state:
+    case Deeper{}:
+      False{}
+    case _:
+      True{}
+
+# whether the `fuel` octets from a place hold no object in an object
+def flat.go(fuel: Nat, got: Array<U32> & U32, +at: U32, state: Nest) -> Past:
+  match fuel got:
+    case 0n Tuple{words, _}:
+      Past{Cur{words, 0n, at}, shallow(state)}
+    case 1n+more Tuple{words, octet}:
+      flat.go(more, Octets.peek(words, U32.add(at, 1)), U32.add(at, 1), nest(state, octet))
+
+# the place the scan was asked at, with its answer
+def flat.back(scanned: Past, left: Nat, at: U32) -> Past:
+  match scanned:
+    case Past{Cur{words, _, _}, ok}:
+      Past{Cur{words, left, at}, ok}
+
+def again.on(strayed: Bool, end: Nat, words: Array<U32>, +left: Nat, +at: U32) -> Past:
+  match strayed:
+    case True{}:
+      flat.back(flat.go(Nat.sub(left, end), Octets.peek(words, at), at, Flat{}), left, at)
+    case False{}:
+      Past{Cur{words, left, at}, False{}}
+
+# Whether a record whose reading failed, with `end` octets left, is read again
+# from its `{`, which left the cursor at `st`: when it failed at a member's name,
+# and no object read until then holds another. Without the second, a record in a
+# record in a record would be read twice at every depth, which doubles each
+# time; with it, no octet is walked more than a few times at any depth.
+def again(mark: U32, end: Nat, st: Cur) -> Past:
+  match st:
+    case Cur{words, left, at}:
+      again.on(U32.is_eq(mark, 4294967295), end, words, left, at)
+
 # --- a value of a shape ---
 
 # what is to be read next, with what the reading needs
@@ -913,8 +980,8 @@ type Mode is Type:
   Shutting{record: S.Shape, skips: Bool, skipped: Skipped}
   # after the fields were read in their order
   Again{+shape: S.Shape, skips: Bool, left: Nat, at: U32, out: Out<S.Of(shape)>}
-  # by whether that failed at a member's name
-  Anew{+shape: S.Shape, skips: Bool, strayed: Bool, st: Cur}
+  # by whether it may be read again
+  Anew{+shape: S.Shape, skips: Bool, past: Past}
   # the members left in any order, by whether the object's `}` was passed
   Pick{+shape: S.Shape, skips: Bool, first: Bool, slots: Slots(shape), past: Past}
   # after a member was given to the fields, from where it started
@@ -958,7 +1025,7 @@ def Reads(m: Mode) -> Data:
       Unit
     case Again{shape, _, _, _, _}:
       S.Of(shape)
-    case Anew{shape, _, _, _}:
+    case Anew{shape, _, _}:
       S.Of(shape)
     case Pick{shape, _, _, _, _}:
       S.Of(shape)
@@ -1002,7 +1069,7 @@ def lost(m: Mode) -> Out<Reads(m)>:
       Out{st, None{}}
     case Again{_, _, _, _, Out{st, _}}:
       Out{st, None{}}
-    case Anew{_, _, _, st}:
+    case Anew{_, _, Past{st, _}}:
       Out{st, None{}}
     case Pick{_, _, _, _, Past{st, _}}:
       Out{st, None{}}
@@ -1066,9 +1133,9 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
       walk(f, Again{shape, skips, left, at, walk(f, Fields{shape, shape, skips, True{}, Cur{words, left, at}})})
     case 1n+f Again{shape, _, _, _, Out{st, Some{value}}}:
       Out{st, Some{value}}
-    case 1n+f Again{shape, skips, left, at, Out{Cur{words, _, mark}, None{}}}:
-      walk(f, Anew{shape, skips, U32.is_eq(mark, 4294967295), Cur{words, left, at}})
-    case 1n+f Anew{+shape, skips, True{}, st}:
+    case 1n+f Again{shape, skips, left, at, Out{Cur{words, end, mark}, None{}}}:
+      walk(f, Anew{shape, skips, again(mark, end, Cur{words, left, at})})
+    case 1n+f Anew{+shape, skips, Past{st, True{}}}:
       walk(f, Pick{shape, skips, True{}, unread(shape), token(st, 4)})
     case 1n+f Fields{S.End{}, record, skips, first, st}:
       walk(f, Shut{record, skips, first, token(st, 4)})

@@ -880,9 +880,9 @@ def Claim(+tree: Held.Tree, m: Walk.Mode, out: Walk.Out<Walk.Reads(m)>) -> Type:
         {ok == True{} : Bool} & FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a))
     case Walk.Again{+shape, +skips, +left, +at, Walk.Out{Walk.Cur{_, +l1, +a1}, got}}:
       Done(S.Of(shape), tree, out, v => l => a => AgainSpec(tree, shape, got, skips, left, at, l1, a1, v, l, a))
-    case Walk.Anew{+shape, +skips, +strayed, Walk.Cur{_, +left, +at}}:
+    case Walk.Anew{+shape, +skips, Walk.Past{Walk.Cur{_, +left, +at}, +ok}}:
       Done(S.Of(shape), tree, out, v => l => a =>
-        {strayed == True{} : Bool} & FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a))
+        {ok == True{} : Bool} & FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a))
     case Walk.Pick{+shape, +skips, +first, +slots, Walk.Past{Walk.Cur{_, +left, +at}, +ok}}:
       Done(S.Of(shape), tree, out, v => l => a => PickPast(tree, ok, shape, skips, first, slots, left, at, v, l, a))
     case Walk.Picked{+shape, +skips, +first, +slots, +left, +at, Walk.Out{Walk.Cur{_, +l1, +a1}, got}}:
@@ -950,7 +950,7 @@ def Pre(+tree: Held.Tree, m: Walk.Mode) -> Type:  # noqa: L001 only proofs read 
       Words(tree, words)
     case Walk.Again{+shape, _, _, _, Walk.Out{Walk.Cur{words, _, _}, _}}:
       Words(tree, words) & Proper(shape) & Record(shape)
-    case Walk.Anew{+shape, _, _, Walk.Cur{words, _, _}}:
+    case Walk.Anew{+shape, _, Walk.Past{Walk.Cur{words, _, _}, _}}:
       Words(tree, words) & Proper(shape) & Record(shape)
     case Walk.Pick{+shape, _, _, _, Walk.Past{Walk.Cur{words, _, _}, _}}:
       Words(tree, words) & Proper(shape) & Record(shape)
@@ -1006,7 +1006,7 @@ def lost_claim(m: Walk.Mode, +tree: Held.Tree, pre: Pre(tree, m)) -> Claim(tree,
     case Walk.Again{_, _, _, _, Walk.Out{Walk.Cur{_, _, _}, _}}:
       (same, _) = pre
       (same, Unit{})
-    case Walk.Anew{_, _, _, Walk.Cur{_, _, _}}:
+    case Walk.Anew{_, _, Walk.Past{Walk.Cur{_, _, _}, _}}:
       (same, _) = pre
       (same, Unit{})
     case Walk.Pick{_, _, _, _, Walk.Past{Walk.Cur{_, _, _}, _}}:
