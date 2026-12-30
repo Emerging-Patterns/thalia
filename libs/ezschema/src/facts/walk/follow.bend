@@ -28,6 +28,23 @@ import ./shapes.bend as Sh
 import ./members.bend as M
 import ./slots.bend as P
 
+# what an optional field's value comes to, read as one that may be null: a null
+# in one that may be null is its none, not a missing field
+def cleared(of: S.Shape, value: Maybe<&2, S.Of(of)>) -> Maybe<&2, S.Of(of)>:  # noqa: L001 only proofs read it
+  match value:
+    case Some{value}:
+      Some{value}
+    case None{}:
+      S.unsent(of)
+
+# the same of what was read
+def cleared.out(of: S.Shape, out: Walk.Out<Maybe<&2, S.Of(of)>>) -> Walk.Out<Maybe<&2, S.Of(of)>>:
+  match out:
+    case Walk.Out{st, Some{value}}:
+      Walk.Out{st, Some{cleared(of, value)}}
+    case Walk.Out{st, None{}}:
+      Walk.Out{st, None{}}
+
 # --- lists ---
 
 # appending is one way either end first
@@ -853,6 +870,9 @@ def Claim(+tree: Held.Tree, m: Walk.Mode, out: Walk.Out<Walk.Reads(m)>) -> Type:
     case Walk.Null{+of, Walk.Perhaps{Walk.Cur{_, +left, +at}, +b}}:
       Done(Maybe<&2, S.Of(of)>, tree, out, v => l => a =>
         @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> NullSpec(tree, pl, more, of, b, left, at, v, l, a))
+    # nothing is claimed of it: a proof reads it as `Null` and then clears
+    case Walk.Opted{_, _}:
+      Unit
     case Walk.Record{+shape, Walk.Past{Walk.Cur{_, +left, +at}, +ok}, +skips}:
       Done(S.Of(shape), tree, out, v => l => a =>
         {ok == True{} : Bool} & FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a))
@@ -929,6 +949,8 @@ def Pre(+tree: Held.Tree, m: Walk.Mode) -> Type:  # noqa: L001 only proofs read 
     case Walk.Null{+of, Walk.Perhaps{Walk.Cur{words, +left, +at}, +b}}:
       Words(tree, words) & Proper(of) & {Walk.blank(Read.kind(R.seen.at(tree, left, at))) == False{} : Bool} &
         {U32.is_eq(R.seen.at(tree, left, at), 110) == b : Bool}
+    case Walk.Opted{_, _}:
+      Empty
     case Walk.Record{+shape, Walk.Past{Walk.Cur{words, _, _}, _}, _}:
       Words(tree, words) & Proper(shape) & Record(shape)
     case Walk.Fields{+shape, +record, _, _, Walk.Cur{words, _, _}}:
@@ -981,6 +1003,8 @@ def lost_claim(m: Walk.Mode, +tree: Held.Tree, pre: Pre(tree, m)) -> Claim(tree,
     case Walk.Null{_, Walk.Perhaps{Walk.Cur{_, _, _}, _}}:
       (same, _) = pre
       (same, Unit{})
+    case Walk.Opted{_, _}:
+      Unit{}
     case Walk.Record{_, Walk.Past{Walk.Cur{_, _, _}, _}, _}:
       (same, _) = pre
       (same, Unit{})
@@ -3624,7 +3648,7 @@ def kept(
   +of: S.Shape,
   x: Maybe<&2, S.Of(of)>,
   none: {S.unsent(of) == None{} : Maybe<&2, S.Of(of)>}
-) -> {Walk.cleared(of, x) == x : Maybe<&2, S.Of(of)>}:
+) -> {cleared(of, x) == x : Maybe<&2, S.Of(of)>}:
   match x:
     case None{}:
       none
@@ -3716,16 +3740,16 @@ def cleared_found(
   none: {Some{None{}} == Some{x} : Maybe<&2, Maybe<&2, S.Of(of)>>},
   found: &u: S.Of(of) -> {S.unsent(of) == Some{u} : Maybe<&2, S.Of(of)>} &  # noqa: S003 a premise over one line
     {Quick.read.turns(of, [V.JNull{}], of) == Some{[u]} : Maybe<&2, List<&2, S.Of(of)>>}
-) -> {Quick.perhaps(S.Of(of), Quick.read.turns(of, [json], of)) == Some{Walk.cleared(of, x)} : Maybe<&2, Maybe<&2,
+) -> {Quick.perhaps(S.Of(of), Quick.read.turns(of, [json], of)) == Some{cleared(of, x)} : Maybe<&2, Maybe<&2,
   S.Of(of)>>}:
   (+u, p) = found
   (unsent, reads) = p
   %Equal.sym(V.Json, json, V.JNull{}, is_json) :
-    {Quick.perhaps(S.Of(of), Quick.read.turns(of, [_], of)) == Some{Walk.cleared(of, x)}
+    {Quick.perhaps(S.Of(of), Quick.read.turns(of, [_], of)) == Some{cleared(of, x)}
       : Maybe<&2, Maybe<&2, S.Of(of)>>}
   %Equal.sym(Maybe<&2, List<&2, S.Of(of)>>, Quick.read.turns(of, [V.JNull{}], of), Some{[u]}, reads) :
-    {Quick.perhaps(S.Of(of), _) == Some{Walk.cleared(of, x)} : Maybe<&2, Maybe<&2, S.Of(of)>>}
-  %held_none(S.Of(of), x, none) : {Some{Some{u}} == Some{Walk.cleared(of, _)} : Maybe<&2, Maybe<&2, S.Of(of)>>}
+    {Quick.perhaps(S.Of(of), _) == Some{cleared(of, x)} : Maybe<&2, Maybe<&2, S.Of(of)>>}
+  %held_none(S.Of(of), x, none) : {Some{Some{u}} == Some{cleared(of, _)} : Maybe<&2, Maybe<&2, S.Of(of)>>}
   %Equal.sym(Maybe<&2, S.Of(of)>, S.unsent(of), Some{u}, unsent) : {Some{Some{u}} == Some{_} : Maybe<&2, Maybe<&2,
     S.Of(of)>>}
   {==}
@@ -3738,7 +3762,7 @@ def cleared_at(
   is_json: {json == V.JNull{} : V.Json},
   okay: {S.nullable(of) == True{} : Bool},
   none: {Some{None{}} == Some{x} : Maybe<&2, Maybe<&2, S.Of(of)>>}
-) -> {Quick.perhaps(S.Of(of), Quick.read.turns(of, [json], of)) == Some{Walk.cleared(of, x)} : Maybe<&2, Maybe<&2,
+) -> {Quick.perhaps(S.Of(of), Quick.read.turns(of, [json], of)) == Some{cleared(of, x)} : Maybe<&2, Maybe<&2,
   S.Of(of)>>}:
   cleared_found(of, json, x, is_json, none, Sh.null_reads(of, okay))
 
@@ -3805,7 +3829,7 @@ def full(
   x: Maybe<&2, S.Of(of)>,
   okay: {S.nullable(of) == True{} : Bool},
   reads: {Quick.perhaps(S.Of(of), Quick.read.turns(of, [json], of)) == Some{x} : Maybe<&2, Maybe<&2, S.Of(of)>>}
-) -> {Walk.cleared(of, x) == x : Maybe<&2, S.Of(of)>}:
+) -> {cleared(of, x) == x : Maybe<&2, S.Of(of)>}:
   match x:
     case Some{_}:
       {==}
@@ -3824,7 +3848,7 @@ def cleared_null(
   +reads: {Quick.perhaps(S.Of(of), Quick.read.turns(of, Quick.unless.null(json), of)) == Some{x} :
     Maybe<&2, Maybe<&2,
     S.Of(of)>>}
-) -> {Quick.perhaps(S.Of(of), Quick.read.turns(of, [json], of)) == Some{Walk.cleared(of, x)} : Maybe<&2, Maybe<&2,
+) -> {Quick.perhaps(S.Of(of), Quick.read.turns(of, [json], of)) == Some{cleared(of, x)} : Maybe<&2, Maybe<&2,
   S.Of(of)>>}:
   match null:
     case True{}:
@@ -3836,7 +3860,7 @@ def cleared_null(
             unsent_read(of, json, null_is)),
           reads))
     case False{}:
-      %Equal.sym(Maybe<&2, S.Of(of)>, Walk.cleared(of, x), x, full(of, json, x, okay,
+      %Equal.sym(Maybe<&2, S.Of(of)>, cleared(of, x), x, full(of, json, x, okay,
           sent_read(of, json, x, null_is, reads))) :
         {Quick.perhaps(S.Of(of), Quick.read.turns(of, [json], of)) == Some{_} : Maybe<&2, Maybe<&2, S.Of(of)>>}
       sent_read(of, json, x, null_is, reads)
@@ -3852,10 +3876,10 @@ def cleared_read(
     Maybe<&2, Maybe<&2,
     S.Of(of)>>}
 ) -> {Quick.perhaps(S.Of(of), Quick.read.turns(of, Quick.given( Bool.pick(S.Presence, nullable, S.Needed{},
-  S.Optional{}), Some{json}), of)) == Some{Walk.cleared(of, x)} : Maybe<&2, Maybe<&2, S.Of(of)>>}:
+  S.Optional{}), Some{json}), of)) == Some{cleared(of, x)} : Maybe<&2, Maybe<&2, S.Of(of)>>}:
   match nullable:
     case False{}:
-      %Equal.sym(Maybe<&2, S.Of(of)>, Walk.cleared(of, x), x, kept(of, x, Sh.never_unsent(of, okay))) :
+      %Equal.sym(Maybe<&2, S.Of(of)>, cleared(of, x), x, kept(of, x, Sh.never_unsent(of, okay))) :
         {Quick.perhaps(S.Of(of), Quick.read.turns(of, Quick.unless.null(json), of)) == Some{_}
           : Maybe<&2, Maybe<&2, S.Of(of)>>}
       reads
@@ -3875,7 +3899,7 @@ def slot_optional(  # noqa: L001,S009 only proofs read it
   +more: List<&2, Parse.Frame>,
   +pairs: V.Json,
   spec: ValSpec(tree, F.Member{pairs, name}, more, S.Opt{of}, left0, at0, x, l, a)
-) -> Slot(tree, name, S.Optional{}, of, left0, at0, Walk.cleared(of, x), l, a, more, pairs):
+) -> Slot(tree, name, S.Optional{}, of, left0, at0, cleared(of, x), l, a, more, pairs):
   (+json, p) = spec
   (reads, p2) = p
   (_, chain) = p2
@@ -3939,7 +3963,7 @@ def slots_optional(  # noqa: L001 only proofs read it
   out: Walk.Out<Maybe<&2, S.Of(of)>>,
   done: Done(Maybe<&2, S.Of(of)>, tree, out, v => l => a => @+pl: F.Place -> @+more: List<&2,  # noqa: S003
     Parse.Frame> -> ValSpec(tree, pl, more, S.Opt{of}, left0, at0, v, l, a))
-) -> Slots(tree, name, S.Optional{}, of, left0, at0, Walk.cleared.out(of, out)):
+) -> Slots(tree, name, S.Optional{}, of, left0, at0, cleared.out(of, out)):
   match out:
     case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
       done

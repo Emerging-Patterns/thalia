@@ -1726,7 +1726,7 @@ def value_optional(  # noqa: L001 only proofs read it
   out: Walk.Out<Maybe<&2, S.Of(of)>>,
   done: F.Done(Maybe<&2, S.Of(of)>, tree, out, v => l => a => @+pl: Fr.Place -> @+more: List<&2,  # noqa: S003
     Parse.Frame> -> F.ValSpec(tree, pl, more, S.Opt{of}, left, at, v, l, a))
-) -> F.Done(Maybe<&2, S.Of(of)>, tree, Walk.cleared.out(of, out), v => l => a => @+name: String -> @+more: List<&2,
+) -> F.Done(Maybe<&2, S.Of(of)>, tree, F.cleared.out(of, out), v => l => a => @+name: String -> @+more: List<&2,
   Parse.Frame> -> @+pairs: V.Json -> F.Slot(tree, name, S.Optional{}, of, left, at, v, l, a, more, pairs)):
   match out:
     case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:

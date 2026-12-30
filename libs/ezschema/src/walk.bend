@@ -759,20 +759,12 @@ def unread(shape: S.Shape) -> Slots(shape):
     case S.End{}:
       Unit{}
 
-# what an optional field's member was read as: a null in one that may be null is
-# its none, not a missing field
-def cleared(of: S.Shape, value: Maybe<&2, S.Of(of)>) -> Maybe<&2, S.Of(of)>:
-  match value:
-    case Some{value}:
-      Some{value}
-    case None{}:
-      S.unsent(of)
-
-def cleared.out(of: S.Shape, out: Out<Maybe<&2, S.Of(of)>>) -> Out<Maybe<&2, S.Of(of)>>:
-  match out:
-    case Out{st, Some{value}}:
-      Out{st, Some{cleared(of, value)}}
-    case Out{st, None{}}:
+# a null that was passed, in an optional field
+def cleared.null(of: S.Shape, past: Past) -> Out<Maybe<&2, S.Of(of)>>:
+  match past:
+    case Past{st, True{}}:
+      Out{st, Some{S.unsent(of)}}
+    case Past{st, False{}}:
       Out{st, None{}}
 
 # a field that no member had
@@ -975,6 +967,8 @@ type Mode is Type:
   Comma{+of: S.Shape, past: Past, acc: List<&2, S.Of(of)>}
   # a value that may be null
   Null{+of: S.Shape, perhaps: Perhaps}
+  # an optional field's value, by whether it is null
+  Opted{+of: S.Shape, perhaps: Perhaps}
   # a record, after its `{`
   Record{shape: S.Shape, past: Past, skips: Bool}
   # a record's fields from here; `record` is its whole shape, `first` when no member
@@ -1025,6 +1019,8 @@ def Reads(m: Mode) -> Data:
       List<&2, S.Of(of)>
     case Null{of, _}:
       Maybe<&2, S.Of(of)>
+    case Opted{of, _}:
+      Maybe<&2, S.Of(of)>
     case Record{shape, _, _}:
       S.Of(shape)
     case Fields{shape, _, _, _, _}:
@@ -1068,6 +1064,8 @@ def lost(m: Mode) -> Out<Reads(m)>:
     case Comma{_, Past{st, _}, _}:
       Out{st, None{}}
     case Null{_, Perhaps{st, _}}:
+      Out{st, None{}}
+    case Opted{_, Perhaps{st, _}}:
       Out{st, None{}}
     case Record{_, Past{st, _}, _}:
       Out{st, None{}}
@@ -1145,6 +1143,10 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
       null(S.Of(of), lit("null", st))
     case 1n+f Null{of, Perhaps{st, False{}}}:
       just(S.Of(of), walk(f, Val{of, st}))
+    case 1n+f Opted{of, Perhaps{st, True{}}}:
+      cleared.null(of, lit("null", st))
+    case 1n+f Opted{of, Perhaps{st, False{}}}:
+      just(S.Of(of), walk(f, Val{of, st}))
     case 1n+f Record{+shape, Past{Cur{words, +left, +at}, True{}}, +skips}:
       walk(f, Again{shape, skips, left, at, walk(f, Fields{shape, shape, skips, True{}, Cur{words, left, at}})})
     case 1n+f Again{shape, _, _, _, Out{st, Some{value}}}:
@@ -1166,7 +1168,7 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
     case 1n+(+f) Field{_, _, S.Needed{}, +of, +rest, record, skips, _, Try{st, True{}}}:
       walk(f, Then{S.Needed{}, of, rest, record, skips, False{}, walk(f, Val{of, st})})
     case 1n+(+f) Field{_, _, S.Optional{}, +of, +rest, record, skips, _, Try{st, True{}}}:
-      walk(f, Then{S.Optional{}, of, rest, record, skips, False{}, cleared.out(of, walk(f, Val{S.Opt{of}, st}))})
+      walk(f, Then{S.Optional{}, of, rest, record, skips, False{}, walk(f, Opted{of, perhaps(next(st))})})
     case 1n+(+f) Field{_, _, S.Or{value}, +of, +rest, record, skips, _, Try{st, True{}}}:
       walk(f, Then{S.Or{value}, of, rest, record, skips, False{}, walk(f, Val{of, st})})
     case 1n+f Field{name, says, presence, of, rest, +record, +skips, +first, Try{st, False{}}}:
@@ -1198,7 +1200,7 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
     case 1n+(+f) Hit{S.Needed{}, +of, rest, others, Try{st, True{}}}:
       stored(S.Of(of), Slots(rest), walk(f, Val{of, st}), others)
     case 1n+(+f) Hit{S.Optional{}, +of, rest, others, Try{st, True{}}}:
-      stored(Maybe<&2, S.Of(of)>, Slots(rest), cleared.out(of, walk(f, Val{S.Opt{of}, st})), others)
+      stored(Maybe<&2, S.Of(of)>, Slots(rest), walk(f, Opted{of, perhaps(next(st))}), others)
     case 1n+(+f) Hit{S.Or{_}, +of, rest, others, Try{st, True{}}}:
       stored(S.Of(of), Slots(rest), walk(f, Val{of, st}), others)
     case 1n+f Hit{presence, of, rest, others, Try{st, False{}}}:
