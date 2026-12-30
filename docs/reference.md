@@ -98,6 +98,7 @@ It answers in place of the routes, or asks for their reply, once, and hands it o
 | :-- | :-- |
 | [thalia-auth](../libs/thalia-auth/) | asks for a bearer token before any route answers |
 | [thalia-cors](../libs/thalia-cors/) | lets pages of other origins ask the API |
+| [thalia-docs](../libs/thalia-docs/) | serves a page where a person reads the endpoints and tries them |
 | [thalia-log](../libs/thalia-log/) | writes a line for each request answered |
 
 ## Example
