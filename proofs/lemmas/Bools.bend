@@ -87,3 +87,31 @@ def not_true(aa, hh):
       {==}
     case True{}:
       Empty.absurd({True{} == False{} : Bool}, impossible(hh))
+
+# one of two holds when the first does
+law or_left:
+  for aa: Bool
+  for -bb: Bool
+  for hh: {aa == True{} : Bool}
+  {Bool.or(aa, bb) == True{} : Bool}
+
+def or_left(aa, bb, hh):
+  match aa:
+    case True{}:
+      {==}
+    case False{}:
+      Empty.absurd({bb == True{} : Bool}, impossible(hh))
+
+# and when the second does
+law or_right:
+  for aa: Bool
+  for -bb: Bool
+  for hh: {bb == True{} : Bool}
+  {Bool.or(aa, bb) == True{} : Bool}
+
+def or_right(aa, bb, hh):
+  match aa:
+    case True{}:
+      {==}
+    case False{}:
+      hh

@@ -213,3 +213,67 @@ def find_as_text(aa, bb):
       {==}
     case SCon{+ac, +at} SCon{+bc, +bt}:
       find_as_text.at(at, bt, Char.is_eq(ac, bc), find_as_text(at, bt))
+
+# two texts differ either way round, once it is named whether they do
+law differ_back.at:
+  for +aa: String
+  for +bb: String
+  for +back: Bool
+  for +eb: {String.eq(bb, aa) == back : Bool}
+  for +hh: {String.eq(aa, bb) == False{} : Bool}
+  {back == False{} : Bool}
+
+def differ_back.at(aa, bb, back, eb, hh):
+  match back:
+    case False{}:
+      {==}
+    case True{}:
+      Equal.trans(Bool, True{}, String.eq(aa, bb), False{},
+        Equal.trans(Bool, True{}, String.eq(aa, aa), String.eq(aa, bb),
+          Equal.sym(Bool, String.eq(aa, aa), True{}, text_same(aa)),
+          Equal.cong(String, Bool, xx => String.eq(aa, xx), aa, bb,
+            Equal.sym(String, bb, aa, text_equal(bb, aa, eb)))), hh)
+
+# two texts differ either way round
+law differ_back:
+  for +aa: String
+  for +bb: String
+  for +hh: {String.eq(aa, bb) == False{} : Bool}
+  {String.eq(bb, aa) == False{} : Bool}
+
+def differ_back(aa, bb, hh):
+  differ_back.at(aa, bb, String.eq(bb, aa), {==}, hh)
+
+# one text is another as that one is it, once it is named whether they are
+law same_back.at:
+  for +aa: String
+  for +bb: String
+  for +one: Bool
+  for +two: Bool
+  for +e1: {String.eq(aa, bb) == one : Bool}
+  for +e2: {String.eq(bb, aa) == two : Bool}
+  {one == two : Bool}
+
+def same_back.at(aa, bb, one, two, e1, e2):
+  match one two:
+    case True{} True{}:
+      {==}
+    case False{} False{}:
+      {==}
+    case False{} two:
+      Equal.sym(Bool, two, False{}, Equal.trans(Bool, two, String.eq(bb, aa),
+        False{}, Equal.sym(Bool, String.eq(bb, aa), two, e2),
+        differ_back(aa, bb, e1)))
+    case one False{}:
+      Equal.trans(Bool, one, String.eq(aa, bb), False{},
+        Equal.sym(Bool, String.eq(aa, bb), one, e1),
+        differ_back(bb, aa, e2))
+
+# one text is another as that one is it
+law same_back:
+  for +aa: String
+  for +bb: String
+  {String.eq(aa, bb) == String.eq(bb, aa) : Bool}
+
+def same_back(aa, bb):
+  same_back.at(aa, bb, String.eq(aa, bb), String.eq(bb, aa), {==}, {==})

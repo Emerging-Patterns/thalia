@@ -10,38 +10,6 @@ import ./Cells.bend as Cells
 import ./Rows.bend as Rows
 import ./Text.bend as Text
 
-# --- names ---
-
-# two names differ either way round, once it is named whether they do
-law differ_back.at:
-  for +aa: String
-  for +bb: String
-  for +back: Bool
-  for +eb: {String.eq(bb, aa) == back : Bool}
-  for +hh: {String.eq(aa, bb) == False{} : Bool}
-  {back == False{} : Bool}
-
-def differ_back.at(aa, bb, back, eb, hh):
-  match back:
-    case False{}:
-      {==}
-    case True{}:
-      Equal.trans(Bool, True{}, String.eq(aa, bb), False{},
-        Equal.trans(Bool, True{}, String.eq(aa, aa), String.eq(aa, bb),
-          Equal.sym(Bool, String.eq(aa, aa), True{}, Text.text_same(aa)),
-          Equal.cong(String, Bool, xx => String.eq(aa, xx), aa, bb,
-            Equal.sym(String, bb, aa, Text.text_equal(bb, aa, eb)))), hh)
-
-# two names differ either way round
-law differ_back:
-  for +aa: String
-  for +bb: String
-  for +hh: {String.eq(aa, bb) == False{} : Bool}
-  {String.eq(bb, aa) == False{} : Bool}
-
-def differ_back(aa, bb, hh):
-  differ_back.at(aa, bb, String.eq(bb, aa), {==}, hh)
-
 # --- how many values are written ---
 
 # nothing is written of nothing
@@ -384,7 +352,7 @@ def record_past(shape, value, name, record, proper, past):
           value)), S.json(rest, others)), name),
         Check.member(S.json(rest, others), name), None{},
         put_past(label, S.write(of, S.held(presence, S.Of(of), value)),
-          S.json(rest, others), name, differ_back(name, label,
+          S.json(rest, others), name, Text.differ_back(name, label,
             Bools.neither_left(String.eq(name, label),
               Declared.has(name, Declared.names(rest)), past))),
         record_past(rest, others, name, Rows.record(label, of, rest, proper),

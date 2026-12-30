@@ -9,7 +9,6 @@ import ../src/route.bend as R
 import ./lemmas/Bools.bend as Bools
 import ./lemmas/Declared.bend as Sound
 import ./lemmas/Text.bend as Text
-import ./lemmas/Writes.bend as Writes
 
 # whether there is a text exactly when there should be, and never an empty one
 def there(value: Maybe<&2, String>, wanted: Bool) -> Bool:
@@ -33,40 +32,6 @@ def there_some(value, hh):
       Empty.absurd({False{} == True{} : Bool}, Bools.impossible(hh))
     case Some{_}:
       hh
-
-# one text is another as that one is it, once it is named whether they are
-law same_back.at:
-  for +aa: String
-  for +bb: String
-  for +one: Bool
-  for +two: Bool
-  for +e1: {String.eq(aa, bb) == one : Bool}
-  for +e2: {String.eq(bb, aa) == two : Bool}
-  {one == two : Bool}
-
-def same_back.at(aa, bb, one, two, e1, e2):
-  match one two:
-    case True{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-    case False{} two:
-      Equal.sym(Bool, two, False{}, Equal.trans(Bool, two, String.eq(bb, aa),
-        False{}, Equal.sym(Bool, String.eq(bb, aa), two, e2),
-        Writes.differ_back(aa, bb, e1)))
-    case one False{}:
-      Equal.trans(Bool, one, String.eq(aa, bb), False{},
-        Equal.sym(Bool, String.eq(aa, bb), one, e1),
-        Writes.differ_back(bb, aa, e2))
-
-# one text is another as that one is it
-law same_back:
-  for +aa: String
-  for +bb: String
-  {String.eq(aa, bb) == String.eq(bb, aa) : Bool}
-
-def same_back(aa, bb):
-  same_back.at(aa, bb, String.eq(aa, bb), String.eq(bb, aa), {==}, {==})
 
 # one more input of the path, with a text that isn't empty
 law one_more:
@@ -124,7 +89,7 @@ def slot_paired(key, got, full, ee, rest, name, wanted, hh):
     case True{} None{}:
       {==}
     case True{} Some{+pairs}:
-      %same_back(key, name) :
+      %Text.same_back(key, name) :
         {there(Qs.get.pick(Qs.get(pairs, name), got, String.eq(key, name)),
           Bool.or(_, wanted)) == True{} : Bool}
       one_more(Qs.get(pairs, name), wanted, got, String.eq(key, name), ee, hh)

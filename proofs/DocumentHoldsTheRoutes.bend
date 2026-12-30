@@ -1,0 +1,123 @@
+# proofs of laws/DocumentHoldsTheRoutes.bend
+import Base
+import ezjson@1.8.0.0/src/value.bend as Value
+import ../laws/DocumentHoldsTheRoutes.bend as Laws
+import ../laws/defs/Documents.bend as Defs
+import ../src/check.bend as Check
+import ../src/input.bend as I
+import ../src/document.bend as D
+import ./lemmas/Objects.bend as Objects
+import ./lemmas/Text.bend as Text
+
+def Laws.document_served(_title, _version, _routes, _body):
+  {==}
+
+def Laws.route_told(_verb, _path, _id, _says, _inputs, _status, _answer,
+  _handler):
+  {==}
+
+def Laws.paths_there(_title, _version, _docs):
+  {==}
+
+# a member that is there or not, before others
+law with_first:
+  for +cond: Bool
+  for +other: String
+  for +value: Value.Json
+  for +more: List<&2, D.Member()>
+  for +name: String
+  for +rest: Maybe<&2, Value.Json>
+  for +ih: {Defs.first_of(more, name) == rest : Maybe<&2, Value.Json>}
+  {Defs.first_of(I.with(D.Member(), cond, (other, value), more), name)
+    == Bool.pick(Maybe<&2, Value.Json>,
+      Bool.and(cond, String.eq(other, name)), Some{value}, rest)
+    : Maybe<&2, Value.Json>}
+
+def with_first(cond, other, value, more, name, rest, ih):
+  match cond:
+    case True{}:
+      Equal.cong(Maybe<&2, Value.Json>, Maybe<&2, Value.Json>,
+        xx => Bool.pick(Maybe<&2, Value.Json>, String.eq(other, name),
+          Some{value}, xx), Defs.first_of(more, name), rest, ih)
+    case False{}:
+      ih
+
+# the first method of a path is that of the first route that has both
+law method_first:
+  for +docs: List<&2, D.Doc>
+  for +path: String
+  for +verb: String
+  {Defs.first_of(D.in.path(docs, path), verb)
+    == Defs.first_route(docs, path, verb) : Maybe<&2, Value.Json>}
+
+def method_first(docs, path, verb):
+  match docs:
+    case Nil{}:
+      {==}
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+      with_first(String.eq(at, path), String.to_lower(of),
+        D.operation(D.Doc{of, at, id, says, inputs, status, answer}),
+        D.in.path(more, path), verb, Defs.first_route(more, path, verb),
+        method_first(more, path, verb))
+
+def Laws.method_there(docs, path, verb):
+  Equal.trans(Maybe<&2, Value.Json>,
+    Check.member(D.object(D.in.path(docs, path)), verb),
+    Defs.first_of(D.in.path(docs, path), verb),
+    Defs.first_route(docs, path, verb),
+    Objects.object_first(D.in.path(docs, path), verb),
+    method_first(docs, path, verb))
+
+# a path before others, once it is named whether it is the one
+law path_one:
+  for +same: Bool
+  for +at: String
+  for +path: String
+  for +all: List<&2, D.Doc>
+  for +others: Bool
+  for +rest: Maybe<&2, Value.Json>
+  for +ee: {String.eq(at, path) == same : Bool}
+  for +ih: {rest == Bool.pick(Maybe<&2, Value.Json>, others,
+    Some{D.object(D.in.path(all, path))}, None{}) : Maybe<&2, Value.Json>}
+  {Bool.pick(Maybe<&2, Value.Json>, same, Some{D.object(D.in.path(all, at))},
+    rest) == Bool.pick(Maybe<&2, Value.Json>, Bool.or(same, others),
+      Some{D.object(D.in.path(all, path))}, None{}) : Maybe<&2, Value.Json>}
+
+def path_one(same, at, path, all, others, rest, ee, ih):
+  match same:
+    case True{}:
+      Equal.cong(String, Maybe<&2, Value.Json>,
+        xx => Some{D.object(D.in.path(all, xx))}, at, path,
+        Text.text_equal(at, path, ee))
+    case False{}:
+      ih
+
+# the first of a path is there when a route has it
+law path_first:
+  for +docs: List<&2, D.Doc>
+  for +all: List<&2, D.Doc>
+  for +path: String
+  {Defs.first_of(D.paths(docs, all), path) == Bool.pick(Maybe<&2, Value.Json>,
+    Defs.has_path(docs, path), Some{D.object(D.in.path(all, path))}, None{})
+    : Maybe<&2, Value.Json>}
+
+def path_first(docs, all, path):
+  match docs:
+    case Nil{}:
+      {==}
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+      path_one(String.eq(at, path), at, path, all, Defs.has_path(more, path),
+        Defs.first_of(D.paths(more, all), path), {==},
+        path_first(more, all, path))
+
+def Laws.path_there(docs, path):
+  Equal.trans(Maybe<&2, Value.Json>,
+    Check.member(D.object(D.paths(docs, docs)), path),
+    Defs.first_of(D.paths(docs, docs), path),
+    Bool.pick(Maybe<&2, Value.Json>, Defs.has_path(docs, path),
+      Some{D.object(D.in.path(docs, path))}, None{}),
+    Objects.object_first(D.paths(docs, docs), path),
+    path_first(docs, docs, path))
+
+def Laws.names_once(members):
+  Objects.cells_once(members, Nil{})
