@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.7.0...ezsqlite-v0.8.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* ezsqlite's kill test reads the tables only once they are there ([#49](https://github.com/Emerging-Patterns/thalia/issues/49)) ([8877a40](https://github.com/Emerging-Patterns/thalia/commit/8877a40b38207f10a120bfb92a5f2e2505fddfef))
+
 ## [0.7.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.6.0...ezsqlite-v0.7.0) (2026-12-30)
 
 
