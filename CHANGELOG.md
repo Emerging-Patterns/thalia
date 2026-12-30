@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.12.0](https://github.com/Emerging-Patterns/thalia/compare/v0.11.0...v0.12.0) (2026-12-30)
+
+
+### Features
+
+* thalia-docs, a plugin that serves a page to read and try an API ([#52](https://github.com/Emerging-Patterns/thalia/issues/52)) ([e6fc6f9](https://github.com/Emerging-Patterns/thalia/commit/e6fc6f94de426a3532d9c5d25421d9553550e2f2))
+
+
+### Bug Fixes
+
+* a route whose own status is 422 keeps the errors in its document ([#54](https://github.com/Emerging-Patterns/thalia/issues/54)) ([83b9a4b](https://github.com/Emerging-Patterns/thalia/commit/83b9a4b5185cf85450c91e38384947ad2bae134e))
+
 ## [0.11.0](https://github.com/Emerging-Patterns/thalia/compare/v0.10.0...v0.11.0) (2026-12-30)
 
 
