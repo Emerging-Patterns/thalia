@@ -24,6 +24,7 @@ import ./laws/PathInputsAreGiven.bend as PathInputsAreGiven
 import ./laws/PathsMatchPartByPart.bend as PathsMatchPartByPart
 import ./laws/PluginsGoAround.bend as PluginsGoAround
 import ./laws/RepeatedNamesRefused.bend as RepeatedNamesRefused
+import ./laws/RepliesFitTheirStatus.bend as RepliesFitTheirStatus
 import ./laws/StepsStopAtARefusal.bend as StepsStopAtARefusal
 import ./laws/UnknownMembersRefused.bend as UnknownMembersRefused
 import ./laws/WrongRoutesDoNotCompile.bend as WrongRoutesDoNotCompile

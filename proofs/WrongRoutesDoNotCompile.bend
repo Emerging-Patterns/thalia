@@ -14,6 +14,30 @@ import ../src/declared.bend as Declared
 import ../src/input.bend as I
 import ./lemmas/Declared.bend as Sound
 
+# once it is known whether the status is one
+law status_sound:
+  for +is_one: Bool
+  for +trouble: Maybe<&2, String>
+  for +sound: {Declared.status.first(is_one, trouble) == None{}
+    : Maybe<&2, String>}
+  ({is_one == True{} : Bool} & {trouble == None{} : Maybe<&2, String>})
+
+def status_sound(is_one, trouble, sound):
+  match is_one:
+    case True{}:
+      ({==}, sound)
+    case False{}:
+      Empty.absurd(({False{} == True{} : Bool}
+          & {trouble == None{} : Maybe<&2, String>}),
+        Bools.absurd(Equal.cong(Maybe<&2, String>, Bool,
+          xx => Maybe.is_some(&2, String, xx),
+          Some{"the status is not one that ends an exchange, which are 200 to 599"}, None{},
+          sound)))
+
+def Laws.status_right(status, path, inputs, answer, sound):
+  status_sound(Declared.is_status(status),
+    Declared.trouble(path, inputs, answer), sound)
+
 def Laws.right_handler(_inputs, _answer):
   {==}
 

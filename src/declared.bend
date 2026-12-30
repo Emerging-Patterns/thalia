@@ -264,3 +264,36 @@ def trouble(
   answer: S.Shape
 ) -> Maybe<&2, String>:
   first(checks(path, inputs, answer))
+
+# --- a status ---
+
+# whether a reply of this status ends an exchange: 200 to 599. After a 1xx a
+# client waits for another reply (RFC 9110 §15.2), and HTTP has no others
+def is_status(+status: U32) -> Bool:
+  Bool.and(U32.is_ge(status, 200), U32.is_lt(status, 600))
+
+# whether HTTP gives a reply of this status no body (RFC 9110 §15.3.5,
+# §15.3.6, §15.4.5)
+def bodiless(+status: U32) -> Bool:
+  Bool.or(U32.is_eq(status, 204),
+    Bool.or(U32.is_eq(status, 205), U32.is_eq(status, 304)))
+
+# what is wrong with a route, unless its status is one and nothing else is
+def status.first(
+  is_one: Bool,
+  trouble: Maybe<&2, String>
+) -> Maybe<&2, String>:
+  match is_one:
+    case True{}:
+      trouble
+    case False{}:
+      Some{"the status is not one that ends an exchange, which are 200 to 599"}
+
+# what is wrong with a route of this status, path, inputs and answer
+def refused(
+  status: U32,
+  +path: String,
+  +inputs: List<&2, I.Input>,
+  answer: S.Shape
+) -> Maybe<&2, String>:
+  status.first(is_status(status), trouble(path, inputs, answer))

@@ -3,7 +3,9 @@
 # answer already see to most of it; what they don't see is a text that is none
 # of a shape's names, a number out of its bounds or whose digits are no number,
 # and an `object()` that is none. Such an answer isn't sent: the client gets 500
-# and what is wrong with it.
+# and what is wrong with it. A status without a body has nothing sent
+# (RepliesFitTheirStatus), but its answer is held against its shape all the
+# same.
 import Base
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value

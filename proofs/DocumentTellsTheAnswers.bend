@@ -17,6 +17,8 @@ import ../laws/defs/Documents.bend as Defs
 import ezjson@1.10.0.0/main.bend as Json
 import ../src/input.bend as I
 import ../src/document.bend as D
+import ../src/declared.bend as Declared
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/number.bend as N
 import ./lemmas/Operations.bend as Operations
 
 # the answers are the last members of an operation
@@ -65,11 +67,66 @@ def Laws.responses_told(_verb, _path, id, says, inputs, status, answer):
         first_responses(has, says, D.parameters(inputs), D.bodies(inputs),
       responses)))
 
-def Laws.status_told(_status, _answer):
+def Laws.status_told(status, answer, has):
+  %Equal.sym(Bool, Declared.bodiless(status), False{}, has) :
+    {[D.succeeded(_, N.digits(status), answer)] == [(N.digits(status),
+      Defs.answer_of("Successful Response",
+        J.json_schema(D.shapes(), answer)))] : List<&2, Object.Member()>}
   {==}
 
-def Laws.refusal_told(_status, _answer, _input, _more):
+def Laws.refusal_told(status, answer, _input, _more, has):
+  %Equal.sym(Bool, Declared.bodiless(status), False{}, has) :
+    {[D.succeeded(_, N.digits(status), answer),
+      D.answered("422", "Validation Error", D.refusal())] == [(N.digits(status),
+        Defs.answer_of("Successful Response",
+          J.json_schema(D.shapes(), answer))),
+      ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
+        Json.str("#/components/schemas/HTTPValidationError"))])))]
+      : List<&2, Object.Member()>}
   {==}
+
+# without inputs
+law bodiless_alone:
+  for +status: U32
+  for +answer: S.Shape
+  for +none: {Declared.bodiless(status) == True{} : Bool}
+  {D.answers(status, answer, Nil{}) == [(N.digits(status),
+    Json.obj([("description", Json.str("Successful Response"))]))]
+    : List<&2, Object.Member()>}
+
+def bodiless_alone(status, answer, none):
+  %Equal.sym(Bool, Declared.bodiless(status), True{}, none) :
+    {[D.succeeded(_, N.digits(status), answer)] == [(N.digits(status),
+      Json.obj([("description", Json.str("Successful Response"))]))]
+      : List<&2, Object.Member()>}
+  {==}
+
+# with them
+law bodiless_given:
+  for +status: U32
+  for +answer: S.Shape
+  for +input: I.Input
+  for +more: List<&2, I.Input>
+  for +none: {Declared.bodiless(status) == True{} : Bool}
+  {D.answers(status, answer, input <> more) == [(N.digits(status),
+      Json.obj([("description", Json.str("Successful Response"))])),
+    ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
+      Json.str("#/components/schemas/HTTPValidationError"))])))]
+    : List<&2, Object.Member()>}
+
+def bodiless_given(status, answer, input, more, none):
+  %Equal.sym(Bool, Declared.bodiless(status), True{}, none) :
+    {[D.succeeded(_, N.digits(status), answer),
+      D.answered("422", "Validation Error", D.refusal())] == [(N.digits(status),
+        Json.obj([("description", Json.str("Successful Response"))])),
+      ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
+        Json.str("#/components/schemas/HTTPValidationError"))])))]
+      : List<&2, Object.Member()>}
+  {==}
+
+def Laws.bodiless_told(status, answer, input, more, none):
+  (bodiless_alone(status, answer, none),
+    bodiless_given(status, answer, input, more, none))
 
 def Laws.components_there(_title, _version, _docs):
   {==}

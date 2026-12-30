@@ -1,5 +1,7 @@
 # What the document says of a route's answers is what it answers: its own status
-# with its answer's schema, and, when it has inputs, 422 with the errors'. Every
+# with its answer's schema, or with no content when it is 204, 205 or 304, which
+# are sent with no body (RepliesFitTheirStatus), and, when it has inputs, 422
+# with the errors'. Every
 # shape by name that a route has, in an input or an answer, however deep, is
 # under `components`, so that no `$ref` leads nowhere.
 #
@@ -15,6 +17,7 @@ import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/object.bend as Object
 import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/json_schema.bend as J
 import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
 import ./defs/Documents.bend as Defs
+import ./defs/Statuses.bend as Statuses
 import ../src/input.bend as I
 import ../src/document.bend as D
 
@@ -36,6 +39,7 @@ law responses_told:
 law status_told:
   for +status: U32
   for +answer: S.Shape
+  for +has: {Statuses.is_bodiless(status) == False{} : Bool}
   {D.answers(status, answer, Nil{}) == [(N.digits(status),
     Defs.answer_of("Successful Response", J.json_schema(D.shapes(), answer)))]
     : List<&2, Object.Member()>}
@@ -46,11 +50,28 @@ law refusal_told:
   for +answer: S.Shape
   for +input: I.Input
   for +more: List<&2, I.Input>
+  for +has: {Statuses.is_bodiless(status) == False{} : Bool}
   {D.answers(status, answer, input <> more) == [(N.digits(status),
       Defs.answer_of("Successful Response", J.json_schema(D.shapes(), answer))),
     ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
       Json.str("#/components/schemas/HTTPValidationError"))])))]
     : List<&2, Object.Member()>}
+
+# LAW: a status without a body has no content, without inputs or with them
+law bodiless_told:
+  for +status: U32
+  for +answer: S.Shape
+  for +input: I.Input
+  for +more: List<&2, I.Input>
+  for +none: {Statuses.is_bodiless(status) == True{} : Bool}
+  ({D.answers(status, answer, Nil{}) == [(N.digits(status),
+      Json.obj([("description", Json.str("Successful Response"))]))]
+      : List<&2, Object.Member()>}
+    & {D.answers(status, answer, input <> more) == [(N.digits(status),
+        Json.obj([("description", Json.str("Successful Response"))])),
+      ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
+        Json.str("#/components/schemas/HTTPValidationError"))])))]
+      : List<&2, Object.Member()>})
 
 # LAW: the document's components are the shapes by name
 law components_there:
