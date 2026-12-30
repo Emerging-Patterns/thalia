@@ -33,9 +33,9 @@
 # is gone when it ends.
 import Base
 import bend-kit-sqlite@0.1.1.0/sqlite.bend as Sql
-import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/main.bend as E
-import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/shape.bend as S
-import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/number.bend as N
+import 0x47a1e0e144caeab1654bae1c4b77d92b/main.bend as E
+import 0x47a1e0e144caeab1654bae1c4b77d92b/src/shape.bend as S
+import 0x47a1e0e144caeab1654bae1c4b77d92b/src/number.bend as N
 import ./src/reply.bend as R
 import ./src/text.bend as Text
 import ./src/query.bend as Q

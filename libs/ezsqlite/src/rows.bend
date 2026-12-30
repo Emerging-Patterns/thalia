@@ -4,8 +4,8 @@ import Base
 import ezjson@1.13.0.0/main.bend as Json
 import ezjson@1.13.0.0/src/value.bend as Value
 import ./reply.bend as R
-import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/shape.bend as S
-import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/check.bend as Check
+import 0x47a1e0e144caeab1654bae1c4b77d92b/src/shape.bend as S
+import 0x47a1e0e144caeab1654bae1c4b77d92b/src/check.bend as Check
 import ./text.bend as Text
 import ./query.bend as Q
 
