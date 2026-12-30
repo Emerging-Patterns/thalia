@@ -3,7 +3,7 @@
 # is then what the request gives for that name. A part is compared as it was
 # before it was percent-encoded, so that an encoded slash stays in its part.
 import Base
-import ezhttp@0.46.0.0/src/qs.bend as Qs
+import ezhttp@0.47.0.0/src/qs.bend as Qs
 import ../src/declared.bend as Declared
 import ../src/route.bend as R
 
