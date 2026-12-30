@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "always-update": true,
+  "packages": {
+    ".": {
+      "release-type": "go",
+      "include-component-in-tag": false,
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "flake.nix"
+        },
+        {
+          "type": "generic",
+          "path": "README.md"
+        }
+      ],
+      "versioning": "always-bump-minor",
+      "initial-version": "0.1.0"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+result
+bin/
+.ez/*
+!.ez/lib
+.ez/lib/*
+.gate/
+*.gpu
+.claude/
+examples/*/*
+!examples/*/*.bend
