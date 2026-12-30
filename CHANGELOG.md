@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.7.0](https://github.com/Emerging-Patterns/thalia/compare/v0.6.0...v0.7.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* names that the document can't have don't compile ([#37](https://github.com/Emerging-Patterns/thalia/issues/37))
+
+### Features
+
+* on ezhttp 0.47, a request's size is limited ([#34](https://github.com/Emerging-Patterns/thalia/issues/34)) ([779c865](https://github.com/Emerging-Patterns/thalia/commit/779c8653a8f808ecf84f3de66cbe465995e1b8e4))
+
+
+### Bug Fixes
+
+* names that the document can't have don't compile ([#37](https://github.com/Emerging-Patterns/thalia/issues/37)) ([54f1738](https://github.com/Emerging-Patterns/thalia/commit/54f1738f35c8fe3a9f3c5d1c9db41be0a0db562a))
+
 ## [0.6.0](https://github.com/Emerging-Patterns/thalia/compare/v0.5.0...v0.6.0) (2026-12-30)
 
 
