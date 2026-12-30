@@ -1,15 +1,20 @@
 # What the document says of a route's answers is what it answers: its own status
 # with its answer's schema, or with no content when it is 204, 205 or 304, which
 # are sent with no body (RepliesFitTheirStatus), and, when it has inputs, 422
-# with the errors'. Every
+# with the errors'. An operation has each status once: when the route's own is
+# 422 and it has inputs, the one answer under it is either of the two, its own
+# first. Every
 # shape by name that a route has, in an input or an answer, however deep, is
 # under `components`, so that no `$ref` leads nowhere.
 #
 # Two different shapes of one name are not told apart: the document has the
-# first. A refusal of a handler's own, such as its 404, is not in the document.
+# first. A refusal of a handler's own, such as its 404, is not in the document:
+# one with 422 has a text as its `detail`, which is not what the document says
+# of a 422.
 import Base
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/defs/objects.bend as Members
 import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/number.bend as N
 import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/shape.bend as S
 import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/check.bend as Check
@@ -44,18 +49,41 @@ law status_told:
     Defs.answer_of("Successful Response", J.json_schema(D.shapes(), answer)))]
     : List<&2, Object.Member()>}
 
-# LAW: with inputs, 422 too
+# LAW: with inputs, 422 too, beside an own status that is another
 law refusal_told:
   for +status: U32
   for +answer: S.Shape
   for +input: I.Input
   for +more: List<&2, I.Input>
   for +has: {Statuses.is_bodiless(status) == False{} : Bool}
+  for +other: {U32.is_eq(status, 422) == False{} : Bool}
   {D.answers(status, answer, input <> more) == [(N.digits(status),
       Defs.answer_of("Successful Response", J.json_schema(D.shapes(), answer))),
     ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
       Json.str("#/components/schemas/HTTPValidationError"))])))]
     : List<&2, Object.Member()>}
+
+# LAW: an own status of 422 is told of together with it, as one of the two
+law both_told:
+  for +status: U32
+  for +answer: S.Shape
+  for +input: I.Input
+  for +more: List<&2, I.Input>
+  for +same: {U32.is_eq(status, 422) == True{} : Bool}
+  {D.answers(status, answer, input <> more) == [(N.digits(status),
+    Defs.answer_of("Successful Response or Validation Error", Json.obj([
+      ("anyOf", Json.arr([J.json_schema(D.shapes(), answer), Json.obj([("$ref",
+        Json.str("#/components/schemas/HTTPValidationError"))])]))])))]
+    : List<&2, Object.Member()>}
+
+# LAW: no route has a status twice among its answers, so none of them is left
+# out of its operation
+law statuses_once:
+  for +status: U32
+  for +answer: S.Shape
+  for +inputs: List<&2, I.Input>
+  {Shapes.distinct(Members.keys(D.answers(status, answer, inputs))) == True{}
+    : Bool}
 
 # LAW: a status without a body has no content, without inputs or with them
 law bodiless_told:

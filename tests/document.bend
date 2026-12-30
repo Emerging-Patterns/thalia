@@ -142,6 +142,13 @@ def beside() -> List<&1, T.Route()>:
         T.header(T.field("X-List", T.list(T.text())))],
       T.flag(), heard)]
 
+# own statuses that are also what refuses a request: thalia's 422, and the 401
+# of thalia-auth
+def refusing() -> List<&1, T.Route()>:
+  [T.route("GET", "/taken/{id}", "taken", "",
+      [T.path(T.field("id", T.text()))], 422, item(), one),
+    T.route("GET", "/denied", "denied", "", [], 401, T.text(), bare)]
+
 # every shape in a body
 def in_body() -> List<&1, T.Route()>:
   [T.route("POST", "/items", "made", "A new item.",
@@ -174,7 +181,8 @@ def others() -> List<&1, T.Route()>:
 def routes() -> List<&1, T.Route()>:
   List.append(&1, T.Route(), in_path(),
     List.append(&1, T.Route(), beside(),
-      List.append(&1, T.Route(), in_body(), others())))
+      List.append(&1, T.Route(), in_body(),
+        List.append(&1, T.Route(), refusing(), others()))))
 
 # --- the documents ---
 
