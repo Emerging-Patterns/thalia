@@ -8,6 +8,7 @@ import 0xa5afbcffeb87f21e7984edd01b11c026/src/check.bend as Check
 import 0xa5afbcffeb87f21e7984edd01b11c026/src/declared.bend as Declared
 import ../laws/RepeatedNamesRefused.bend as Laws
 import ../src/input.bend as I
+import ./lemmas/WalkedGiven.bend as Walked
 import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/bools.bend as Bools
 import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/text.bend as Text
 
@@ -180,12 +181,17 @@ def Laws.none_read(
   +taken = {I.take(inputs, path, query, headers, Check.Good{body}, known)
     : Check.Read<I.Given(inputs)>}
   +read = {Equal.trans(Check.Read<I.Given(inputs)>, taken,
-      I.given(inputs, path, query, headers, octets), Check.Good{values},
+      I.given.tree(inputs, path, query, headers, octets), Check.Good{values},
       Equal.cong(Check.Read<Value.Json>, Check.Read<I.Given(inputs)>,
         x => I.take(inputs, path, query, headers, x, known), Check.Good{body},
         I.body.for(known, octets),
         Equal.sym(Check.Read<Value.Json>, I.body.for(known, octets),
-          Check.Good{body}, parsed)), good)
+          Check.Good{body}, parsed)),
+      Equal.trans(Check.Read<I.Given(inputs)>, I.given.tree(inputs, path, query, headers, octets),
+        I.given(inputs, path, query, headers, octets), Check.Good{values},
+        Equal.sym(Check.Read<I.Given(inputs)>, I.given(inputs, path, query, headers, octets),
+          I.given.tree(inputs, path, query, headers, octets),
+          Walked.given_same(inputs, path, query, headers, octets)), good))
     : {taken == Check.Good{values} : Check.Read<I.Given(inputs)>}}
   none_told(I.doubled(body, known),
     nothing_of(inputs, taken, values,

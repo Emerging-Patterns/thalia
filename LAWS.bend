@@ -26,4 +26,5 @@ import ./laws/PluginsGoAround.bend as PluginsGoAround
 import ./laws/RepeatedNamesRefused.bend as RepeatedNamesRefused
 import ./laws/StepsStopAtARefusal.bend as StepsStopAtARefusal
 import ./laws/UnknownMembersRefused.bend as UnknownMembersRefused
+import ./laws/WalkedBodiesAreRead.bend as WalkedBodiesAreRead
 import ./laws/WrongRoutesDoNotCompile.bend as WrongRoutesDoNotCompile

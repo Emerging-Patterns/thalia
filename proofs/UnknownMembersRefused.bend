@@ -11,6 +11,7 @@ import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/defs/reads.bend as Reads
 import ../laws/UnknownMembersRefused.bend as Laws
 import ../laws/defs/Bodies.bend as Defs
 import ../src/input.bend as I
+import ./lemmas/WalkedGiven.bend as Walked
 
 def Laws.unknown_told(key, value, more, known, other):
   %Equal.sym(Bool, List.contains(~String, ~String.eq, known, key), False{},
@@ -228,5 +229,10 @@ def Laws.none_unknown(
         Equal.sym(Check.Read<Value.Json>, I.body.for(known, Bytes.Bytes{len, words}),
           I.body.at(way, U32.is_zero(len), Some{body}), read)),
       Equal.cong(Check.Read<I.Given(inputs)>, Bool,
-        xx => is_good(I.Given(inputs), xx), I.given(inputs, path, query, headers, Bytes.Bytes{len, words}),
-        Check.Good{values}, good)))
+        xx => is_good(I.Given(inputs), xx), I.given.tree(inputs, path, query, headers, Bytes.Bytes{len, words}),
+        Check.Good{values},
+        Equal.trans(Check.Read<I.Given(inputs)>, I.given.tree(inputs, path, query, headers, Bytes.Bytes{len, words}),
+          I.given(inputs, path, query, headers, Bytes.Bytes{len, words}), Check.Good{values},
+          Equal.sym(Check.Read<I.Given(inputs)>, I.given(inputs, path, query, headers, Bytes.Bytes{len, words}),
+            I.given.tree(inputs, path, query, headers, Bytes.Bytes{len, words}),
+            Walked.given_same(inputs, path, query, headers, Bytes.Bytes{len, words})), good))))
