@@ -9,6 +9,7 @@ import ./facts/defs/values.bend as Values
 import ./number.bend as N
 import ./shape.bend as S
 import ./check.bend as Check
+import ./declared.bend as Declared
 
 # --- what was read, or nothing ---
 
@@ -226,6 +227,91 @@ def read(
           first(S.Of(rest), read(rest, [value]))),
         read(S.Row{name, says, presence, of, rest}, more))
 
+# --- a record's members in turn ---
+
+# a field's value in an object, and what the fields after it are read from
+def Found() -> Data:
+  Sigma<&2, &2, Maybe<&2, Value.Json>, _ => Value.Json>
+
+# `turn`, by whether the first member has the name
+def turn.on(
+  same: Bool,
+  key: String,
+  val: Value.Json,
+  others: Value.Json,
+  name: String
+) -> Found():
+  match same:
+    case True{}:
+      (Some{val}, Value.JObj{others})
+    case False{}:
+      +all = {Value.JObj{Value.JPair{key, val, others}} : Value.Json}
+      (Check.member(all, name), all)
+
+# the field of a name in a value. An object mostly has its members in the order
+# of the fields, so when the first one is it, the fields after it are read from
+# the others, and the object isn't kept for them
+def turn(value: Value.Json, +name: String) -> Found():
+  match value:
+    case Value.JObj{Value.JPair{+key, val, others}}:
+      turn.on(Value.find.eq(key, name), key, val, others, name)
+    case +other:
+      (Check.member(other, name), other)
+
+# what is made of what was found
+def apart(
+  -R: Data,
+  found: Found(),
+  go: Maybe<&2, Value.Json> -> Value.Json -> R
+) -> R:
+  match found:
+    case Tuple{got, rest}:
+      go(got)(rest)
+
+# as `read`, of a shape that is declared right: records are read member by
+# member, and an array's values without keeping the array
+def read.turns(
+  +shape: S.Shape,
+  values: List<&2, Value.Json>
+) -> Maybe<&2, List<&2, S.Of(shape)>>:
+  match shape values:
+    case _ Nil{}:
+      Some{Nil{}}
+    case S.Many{+of} Con{Value.JArr{cells}, more}:
+      cons(List<&2, S.Of(of)>, read.turns(of, Json.items(Value.JArr{cells})),
+        read.turns(S.Many{of}, more))
+    case S.Many{_} Con{_, _}:
+      None{}
+    case S.Opt{+of} Con{value, more}:
+      cons(Maybe<&2, S.Of(of)>,
+        perhaps(S.Of(of), read.turns(of, unless.null(value))),
+        read.turns(S.Opt{of}, more))
+    case S.Named{+name, +of} Con{value, more}:
+      cons(S.Of(of), first(S.Of(of), read.turns(of, [value])),
+        read.turns(S.Named{name, of}, more))
+    case S.Row{+name, +says, +presence, +of, +rest} Con{value, more}:
+      cons(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+        apart(Maybe<&2, Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>>,
+          turn(value, name),
+          got => left => both(S.Held(presence, S.Of(of)), S.Of(rest),
+            held(presence, S.Of(of), read.turns(of, given(presence, got))),
+            first(S.Of(rest), read.turns(rest, [left])))),
+        read.turns(S.Row{name, says, presence, of, rest}, more))
+    case shape values:
+      read(shape, values)
+
+# `read`, in turns when the shape is declared right
+def read.by(
+  proper: Bool,
+  +shape: S.Shape,
+  values: List<&2, Value.Json>
+) -> Maybe<&2, List<&2, S.Of(shape)>>:
+  match proper:
+    case True{}:
+      read.turns(shape, values)
+    case False{}:
+      read(shape, values)
+
 # what was read, or what is read in its place
 def else(
   -A: Data,
@@ -247,7 +333,8 @@ def field(
   input: Value.Json
 ) -> Check.Read<S.Held(presence, S.Of(shape))>:
   else(S.Held(presence, S.Of(shape)),
-    held(presence, S.Of(shape), read(shape, given(presence, got))),
+    held(presence, S.Of(shape),
+      read.by(Declared.proper(shape), shape, given(presence, got))),
     _u => Check.field(presence, shape, way, got, input))
 
 # one value, as check.bend's `read` reads it
@@ -256,5 +343,6 @@ def value(
   way: List<&2, Value.Json>,
   +json: Value.Json
 ) -> Check.Read<S.Of(shape)>:
-  else(S.Of(shape), first(S.Of(shape), read(shape, [json])),
+  else(S.Of(shape),
+    first(S.Of(shape), read.by(Declared.proper(shape), shape, [json])),
     _u => Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}])))

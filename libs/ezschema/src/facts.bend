@@ -11,6 +11,7 @@ import ./sure.bend as Sure
 import ./facts/defs/reads.bend as Reads
 import ./facts/defs/values.bend as Values
 import ./facts/bools.bend as Bools
+import ./facts/turns.bend as Turns
 import ./facts/quick.bend as QuickFacts
 import ./facts/reads.bend as Reading
 import ./facts/round_trip.bend as RoundTrip
@@ -73,6 +74,16 @@ law quick_field:
 
 # by whether it was read quickly
 def quick_field(presence, shape, way, got, input):
+  +values = {Quick.given(presence, got) : List<&2, Value.Json>}
+  %Equal.sym(Maybe<&2, List<&2, S.Of(shape)>>,
+      Quick.read.by(Declared.proper(shape), shape, values),
+      Quick.read(shape, values),
+      Turns.read_by_same(Declared.proper(shape), shape, values, {==})) :
+    {Quick.else(S.Held(presence, S.Of(shape)),
+      Quick.held(presence, S.Of(shape), _),
+      _u => Check.field(presence, shape, way, got, input))
+      == Check.field(presence, shape, way, got, input)
+      : Check.Read<S.Held(presence, S.Of(shape))>}
   QuickFacts.field_same.at(presence, shape, way, got, input,
     Quick.held(presence, S.Of(shape),
       Quick.read(shape, Quick.given(presence, got))), {==})
@@ -88,6 +99,14 @@ law quick_value:
 
 # by whether it was read quickly
 def quick_value(shape, way, json):
+  %Equal.sym(Maybe<&2, List<&2, S.Of(shape)>>,
+      Quick.read.by(Declared.proper(shape), shape, [json]),
+      Quick.read(shape, [json]),
+      Turns.read_by_same(Declared.proper(shape), shape, [json], {==})) :
+    {Quick.else(S.Of(shape), Quick.first(S.Of(shape), _),
+      _u => Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}])))
+      == Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}]))
+      : Check.Read<S.Of(shape)>}
   QuickFacts.value_same.at(shape, way, json,
     Quick.first(S.Of(shape), Quick.read(shape, [json])), {==})
 
