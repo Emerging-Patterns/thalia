@@ -160,6 +160,9 @@ Limits:
   `OPTIONS *`, a method that is not GET, PUT, POST, DELETE, OPTIONS, PATCH or
   TRACE in capitals. It is answered all the same, except HEAD, which is asked as
   GET.
+- So a route of the method `HEAD` is never asked: a HEAD gets what the path's
+  GET route answers, with or without one. On a path with no GET route it makes
+  405s whose `allow` names HEAD, a method that is refused too.
 - When two routes have one name for programs, the document gives it to the
   first and leaves `operationId` off the others.
 - Paths that differ only in the names of their inputs, such as `/users/{id}`
