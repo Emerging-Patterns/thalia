@@ -295,13 +295,183 @@ def checks(
     (written.all(inputs), "a default of an input is no JSON value"),
     (written(answer), "a default in the answer is no JSON value")]
 
-# what is wrong with such a route
-def trouble(
+# --- the same for a route that is right, without a list ---
+#
+# A server looks at the declaration of the route that is asked for every
+# request, and the list of `checks` with its messages is work that a right
+# route has no use for. So `fine` says yes or no first, and the list is only
+# made when it says no. A yes is sure: `checks` holds nothing that is wrong
+# then (proofs/lemmas/Fine.bend). A no need not be
+
+# what a part of a path is: text with no brace, the name of an input in braces,
+# or something else
+type Part is Data:
+  Lit{}
+  Slot{name: String}
+  Bad{}
+
+# whether a text's next character is this one
+def opens(text: String, char: Char) -> Bool:
+  match text:
+    case SNil{}:
+      False{}
+    case SCon{first, _}:
+      Char.is_eq(first, char)
+
+# whether a text has no brace in it, in one walk
+def clean(text: String) -> Bool:
+  match text:
+    case SNil{}:
+      True{}
+    case SCon{+char, more}:
+      Bool.and(Bool.not(Char.is_eq(char, '{')),
+        Bool.and(Bool.not(Char.is_eq(char, '}')), clean(more)))
+
+# a name with a character before it
+def kept(char: Char, part: Part) -> Part:
+  match part:
+    case Slot{name}:
+      Slot{SCon{char, name}}
+    case _:
+      Bad{}
+
+# what follows the `{` of a part: a name with no brace and then a `}`, which
+# ends it. `close` and `open` are whether the next character is a `}` or a `{`
+def inner(text: String, close: Bool, open: Bool) -> Part:
+  match text close open:
+    case SCon{_, SNil{}} True{} False{}:
+      Slot{""}
+    case SCon{+char, +rest} False{} False{}:
+      kept(char, inner(rest, opens(rest, '}'), opens(rest, '{')))
+    case _ _ _:
+      Bad{}
+
+# an input has a name
+def filled(part: Part) -> Part:
+  match part:
+    case Slot{SCon{char, name}}:
+      Slot{SCon{char, name}}
+    case _:
+      Bad{}
+
+# text with no brace
+def literal(is_clean: Bool) -> Part:
+  match is_clean:
+    case True{}:
+      Lit{}
+    case False{}:
+      Bad{}
+
+# what a part is, by whether it starts with a `{`
+def classed(brace: Bool, part: String) -> Part:
+  match brace part:
+    case True{} SCon{_, +rest}:
+      filled(inner(rest, opens(rest, '}'), opens(rest, '{')))
+    case True{} SNil{}:
+      Bad{}
+    case False{} text:
+      literal(clean(text))
+
+# what a part of a path is
+def classify(+part: String) -> Part:
+  classed(opens(part, '{'), part)
+
+# whether the parts of a path are all right, and the names of their inputs
+type Walked is Data:
+  Walked{right: Bool, names: List<&2, String>}
+
+# one part more
+def added(part: Part, walked: Walked) -> Walked:
+  match part walked:
+    case Lit{} Walked{right, names}:
+      Walked{right, names}
+    case Slot{name} Walked{right, names}:
+      Walked{right, name <> names}
+    case Bad{} Walked{_, names}:
+      Walked{False{}, names}
+
+# the parts of a path, walked once: what `slots` and `braced.all` say of them
+def walk(parts: List<&2, String>) -> Walked:
+  match parts:
+    case Nil{}:
+      Walked{True{}, Nil{}}
+    case Con{+part, more}:
+      added(classify(part), walk(more))
+
+# the checks, each as `checks` has it, but for the parts of the path, which are
+# given, and for whether the braces are right, which the walk has said
+def fine.rest(
+  +path: String,
+  +inputs: List<&2, I.Input>,
+  +answer: S.Shape,
+  braces: Bool,
+  +slots: List<&2, String>,
+  +named: List<&2, String>,
+  +shapes: List<&2, String>
+) -> Bool:
+  Bool.and(within(slots, named),
+  Bool.and(within(named, slots),
+  Bool.and(Shapes.distinct(slots),
+  Bool.and(Shapes.distinct(named),
+  Bool.and(Shapes.distinct(I.names(I.Query{}, inputs)),
+  Bool.and(Shapes.distinct(I.names(I.Body{}, inputs)),
+  Bool.and(Shapes.distinct(small(I.names(I.Header{}, inputs))),
+  Bool.and(proper.all(inputs),
+  Bool.and(Shapes.proper(answer),
+  Bool.and(rooted(path),
+  Bool.and(needed.all(inputs),
+  Bool.and(reads.all(I.Path{}, inputs),
+  Bool.and(reads.all(I.Query{}, inputs),
+  Bool.and(reads.all(I.Header{}, inputs),
+  Bool.and(Bool.not(String.eq(path, "/openapi.json")),
+  Bool.and(braces,
+  Bool.and(askable.all(named),
+  Bool.and(free(shapes),
+  Bool.and(writable(shapes),
+  Bool.and(written.all(inputs),
+  Bool.and(written(answer), True{})))))))))))))))))))))
+
+# whether nothing is wrong, by what the walk of the path says
+def fine.on(
+  walked: Walked,
+  +path: String,
+  +inputs: List<&2, I.Input>,
+  +answer: S.Shape
+) -> Bool:
+  match walked:
+    case Walked{right, names}:
+      Bool.and(right, fine.rest(path, inputs, answer, True{}, names,
+        I.names(I.Path{}, inputs),
+        List.append(&2, String, Names.names_in(answer), titles(inputs))))
+
+# whether nothing is wrong with such a route
+def fine(
+  +path: String,
+  +inputs: List<&2, I.Input>,
+  +answer: S.Shape
+) -> Bool:
+  fine.on(walk(String.split(path, '/')), path, inputs, answer)
+
+# what is wrong, looked for only when `fine` doesn't say that nothing is
+def trouble.on(
+  is_fine: Bool,
   +path: String,
   +inputs: List<&2, I.Input>,
   answer: S.Shape
 ) -> Maybe<&2, String>:
-  first(checks(path, inputs, answer))
+  match is_fine:
+    case True{}:
+      None{}
+    case False{}:
+      first(checks(path, inputs, answer))
+
+# what is wrong with such a route
+def trouble(
+  +path: String,
+  +inputs: List<&2, I.Input>,
+  +answer: S.Shape
+) -> Maybe<&2, String>:
+  trouble.on(fine(path, inputs, answer), path, inputs, answer)
 
 # --- a status ---
 

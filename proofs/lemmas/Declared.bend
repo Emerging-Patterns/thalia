@@ -5,6 +5,7 @@ import 0xb06a19d9062fe92fc63425765ec216e8/src/facts/bools.bend as Bools
 import 0xb06a19d9062fe92fc63425765ec216e8/src/declared.bend as Shapes
 import ../../src/input.bend as I
 import ../../src/declared.bend as Declared
+import ./Fine.bend as Fine
 
 # whether the check at a place holds
 def holds(
@@ -57,7 +58,8 @@ law inputs_proper:
   {Declared.proper.all(inputs) == True{} : Bool}
 
 def inputs_proper(path, inputs, answer, sound):
-  all_hold(Declared.checks(path, inputs, answer), 7n, sound)
+  all_hold(Declared.checks(path, inputs, answer), 7n,
+    Fine.listed(path, inputs, answer, sound))
 
 # nor has its answer
 law answer_proper:
@@ -69,7 +71,8 @@ law answer_proper:
   {Shapes.proper(answer) == True{} : Bool}
 
 def answer_proper(path, inputs, answer, sound):
-  all_hold(Declared.checks(path, inputs, answer), 8n, sound)
+  all_hold(Declared.checks(path, inputs, answer), 8n,
+    Fine.listed(path, inputs, answer, sound))
 
 # each of its path inputs is in the path
 law slots_there:
@@ -82,4 +85,5 @@ law slots_there:
     Declared.slots(String.split(path, '/'))) == True{} : Bool}
 
 def slots_there(path, inputs, answer, sound):
-  all_hold(Declared.checks(path, inputs, answer), 1n, sound)
+  all_hold(Declared.checks(path, inputs, answer), 1n,
+    Fine.listed(path, inputs, answer, sound))

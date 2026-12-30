@@ -11,6 +11,7 @@ import ../src/declared.bend as Declared
 import ../src/value.bend as V
 import ./lemmas/Declared.bend as Sound
 import ./lemmas/Written.bend as Written
+import ./lemmas/Fine.bend as Fine
 
 def Laws.no_value_refused(status, answer, value, none):
   (Written.refused(status, answer, value, V.loose(answer), {==}, none), {==})
@@ -28,8 +29,10 @@ def Laws.cells_are_none(_key, _size, _head, _tail):
   ({==}, ({==}, ({==}, {==})))
 
 def Laws.defaults_judged(path, inputs, answer, sound):
-  (Sound.all_hold(Declared.checks(path, inputs, answer), 19n, sound),
-    Sound.all_hold(Declared.checks(path, inputs, answer), 20n, sound))
+  (Sound.all_hold(Declared.checks(path, inputs, answer), 19n,
+    Fine.listed(path, inputs, answer, sound)),
+    Sound.all_hold(Declared.checks(path, inputs, answer), 20n,
+    Fine.listed(path, inputs, answer, sound)))
 
 def Laws.defaults_found(_place, _name, _says, _default, _of, _rest, _more):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))
