@@ -2,12 +2,12 @@
 # When ezjson is released with them, this directory goes and its users import the package.
 # the octet reader in a string: the octets that stand for themselves at once
 import Base
-import ezjson@1.10.0.0/src/value.bend as V
-import ezjson@1.10.0.0/src/lex.bend as Lex
-import ezjson@1.10.0.0/src/parse.bend as Parse
-import ezjson@1.10.0.0/src/read.bend as Read
-import ezjson@1.10.0.0/src/utf8.bend as Utf8
-import ezjson@1.10.0.0/src/octets.bend as Octets
+import ezjson@1.13.0.0/src/value.bend as V
+import ezjson@1.13.0.0/src/lex.bend as Lex
+import ezjson@1.13.0.0/src/parse.bend as Parse
+import ezjson@1.13.0.0/src/read.bend as Read
+import ezjson@1.13.0.0/src/utf8.bend as Utf8
+import ezjson@1.13.0.0/src/octets.bend as Octets
 import ../words.bend as Words
 import ./held.bend as M3
 import ./fed.bend as M4

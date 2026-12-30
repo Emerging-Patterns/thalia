@@ -2,8 +2,8 @@
 # When ezjson is released with them, this directory goes and its users import the package.
 # what a run of plain octets passes over, and what is copied of it
 import Base
-import ezjson@1.10.0.0/src/lex.bend as Lex
-import ezjson@1.10.0.0/src/octets.bend as Octets
+import ezjson@1.13.0.0/src/lex.bend as Lex
+import ezjson@1.13.0.0/src/octets.bend as Octets
 import ../words.bend as Words
 import ./held.bend as Held
 import ./fed.bend as M4

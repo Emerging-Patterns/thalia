@@ -3,7 +3,7 @@
 # src/facts/words: lemmas of U32 words, for the proofs of src/facts/octets and
 # of proofs/. They may change in any release.
 import Base
-import ezjson@1.10.0.0/src/facts.bend as Facts
+import ezjson@1.13.0.0/src/facts.bend as Facts
 
 # words that compare equal, bit by bit past the first: the rest equal, the
 # first bits the same. From bolt's cfg4.weq.arm

@@ -6,9 +6,9 @@
 # (ezjson's laws/OctetsReadAsText.bend).
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
-import 0x6de282ceca762e206192ee95ad2d83f1/src/check.bend as Check
+import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.13.0.0/src/value.bend as Value
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/check.bend as Check
 import ./defs/Errors.bend as Defs
 import ../src/input.bend as I
 

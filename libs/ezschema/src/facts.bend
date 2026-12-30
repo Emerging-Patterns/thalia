@@ -2,7 +2,7 @@
 # package to import. Those here are guarantees, like the ones under laws/;
 # their lemmas are in facts/, and what they are said with in facts/defs/.
 import Base
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/src/value.bend as Value
 import ./shape.bend as S
 import ./check.bend as Check
 import ./declared.bend as Declared

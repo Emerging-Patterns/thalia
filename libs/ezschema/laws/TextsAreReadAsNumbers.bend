@@ -2,8 +2,8 @@
 # `false` as those, for what has nothing but texts to give: `"2"` gives 2 where a
 # whole number is asked for. Spaces around a number are no part of it.
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../src/facts/defs/values.bend as Values
 import ../src/number.bend as N
 import ../src/shape.bend as S

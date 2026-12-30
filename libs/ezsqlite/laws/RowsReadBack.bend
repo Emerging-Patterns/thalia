@@ -13,10 +13,10 @@
 # in them. For a number by its digits that is the number, not its spelling:
 # 12.40 in a REAL column is 12.4.
 import Base
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../src/reply.bend as R
-import 0x6de282ceca762e206192ee95ad2d83f1/src/shape.bend as S
-import 0x6de282ceca762e206192ee95ad2d83f1/src/declared.bend as Declared
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/shape.bend as S
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/declared.bend as Declared
 import ../src/query.bend as Q
 import ../src/rows.bend as Rows
 import ./defs/Columns.bend as Columns

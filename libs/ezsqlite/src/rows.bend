@@ -1,11 +1,11 @@
 # What goes to SQLite and what comes back, decided without it: a query that is
 # declared right, its parameters as a text, and texts as rows.
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.13.0.0/src/value.bend as Value
 import ./reply.bend as R
-import 0x6de282ceca762e206192ee95ad2d83f1/src/shape.bend as S
-import 0x6de282ceca762e206192ee95ad2d83f1/src/check.bend as Check
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/shape.bend as S
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/check.bend as Check
 import ./text.bend as Text
 import ./query.bend as Q
 

@@ -1,6 +1,6 @@
 # proofs of laws/LongNumbersAreWhole.bend
 import Base
-import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.13.0.0/main.bend as Json
 import ../src/number.bend as N
 import ../src/check.bend as Check
 import ../src/long.bend as Long

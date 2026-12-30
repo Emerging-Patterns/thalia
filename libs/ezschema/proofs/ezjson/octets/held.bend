@@ -3,7 +3,7 @@
 # arrays of words as data, which a proof may use more than once, and the
 # octets read from them
 import Base
-import ezjson@1.10.0.0/src/octets.bend as Octets
+import ezjson@1.13.0.0/src/octets.bend as Octets
 import ../words.bend as Words
 
 # an array of words

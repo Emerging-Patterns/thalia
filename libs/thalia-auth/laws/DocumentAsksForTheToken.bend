@@ -18,8 +18,8 @@
 # not that to another path, nor one that isn't 200.
 import Base
 import ezhttp@0.48.0.0/src/http.bend as Http
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../main.bend as Auth
 import ../src/openapi.bend as Openapi
 import ./defs/Names.bend as Names

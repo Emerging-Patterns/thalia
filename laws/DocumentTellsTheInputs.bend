@@ -11,11 +11,11 @@
 # `minimum`, says what is checked is in the words of the same shape, but not a
 # law here: JSON Schema has no meaning in Bend to hold it against.
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
-import 0x6de282ceca762e206192ee95ad2d83f1/src/shape.bend as S
-import 0x6de282ceca762e206192ee95ad2d83f1/src/check.bend as Check
-import 0x6de282ceca762e206192ee95ad2d83f1/src/json_schema.bend as J
+import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.13.0.0/src/value.bend as Value
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/shape.bend as S
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/check.bend as Check
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/json_schema.bend as J
 import ./defs/Documents.bend as Defs
 import ../src/input.bend as I
 import ../src/document.bend as D

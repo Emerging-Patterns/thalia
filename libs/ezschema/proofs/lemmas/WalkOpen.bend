@@ -1,10 +1,10 @@
 # NOT PROVEN. What laws/WalkedIsReading.bend still rests on, all of it here, as
 # the two hypotheses under which proofs/WalkedIsReading.bend proves it.
 import Base
-import ezjson@1.10.0.0/main.bend as Ezjson
-import ezjson@1.10.0.0/src/octets.bend as Octets
-import ezjson@1.10.0.0/src/utf8.bend as Utf8
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/main.bend as Ezjson
+import ezjson@1.13.0.0/src/octets.bend as Octets
+import ezjson@1.13.0.0/src/utf8.bend as Utf8
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../../src/declared.bend as Declared
 import ../../src/shape.bend as S
 import ../../src/walk.bend as Walk

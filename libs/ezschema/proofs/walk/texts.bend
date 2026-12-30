@@ -1,12 +1,12 @@
 # A text as the walk reads it is the text the reader reads: the plain run copied
 # at once, and from an escape or an octet above 127 on, octet by octet.
 import Base
-import ezjson@1.10.0.0/src/lex.bend as Lex
-import ezjson@1.10.0.0/src/octets.bend as Octets
-import ezjson@1.10.0.0/src/parse.bend as Parse
-import ezjson@1.10.0.0/src/read.bend as Read
-import ezjson@1.10.0.0/src/utf8.bend as Utf8
-import ezjson@1.10.0.0/src/value.bend as V
+import ezjson@1.13.0.0/src/lex.bend as Lex
+import ezjson@1.13.0.0/src/octets.bend as Octets
+import ezjson@1.13.0.0/src/parse.bend as Parse
+import ezjson@1.13.0.0/src/read.bend as Read
+import ezjson@1.13.0.0/src/utf8.bend as Utf8
+import ezjson@1.13.0.0/src/value.bend as V
 import ../../src/walk.bend as Walk
 import ../../src/facts/bools.bend as Bools
 import ../ezjson/octets.bend as Facts

@@ -5,11 +5,11 @@
 # under laws/; the rest, and everything under octets/ and words.bend, are
 # their lemmas, which may change in any release.
 import Base
-import ezjson@1.10.0.0/main.bend as Ezjson
-import ezjson@1.10.0.0/src/value.bend as V
-import ezjson@1.10.0.0/src/read.bend as Read
-import ezjson@1.10.0.0/src/octets.bend as Octets
-import ezjson@1.10.0.0/src/utf8.bend as Utf8
+import ezjson@1.13.0.0/main.bend as Ezjson
+import ezjson@1.13.0.0/src/value.bend as V
+import ezjson@1.13.0.0/src/read.bend as Read
+import ezjson@1.13.0.0/src/octets.bend as Octets
+import ezjson@1.13.0.0/src/utf8.bend as Utf8
 import ./octets/held.bend as Held
 import ./octets/follow.bend as Follow
 import ./octets/fed.bend as Fed

@@ -2,8 +2,8 @@
 # fields' order, and one that is not the next is absent. What fits so is what
 # the reading in turn and the plain reading give (laws/WalkedIsReading.bend).
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../../src/check.bend as Check
 import ../../src/declared.bend as Declared
 import ../../src/quick.bend as Quick

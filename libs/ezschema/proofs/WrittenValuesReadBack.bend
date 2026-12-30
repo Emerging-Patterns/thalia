@@ -1,6 +1,6 @@
 # proofs of laws/WrittenValuesReadBack.bend
 import Base
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../laws/WrittenValuesReadBack.bend as Laws
 import ../main.bend as E
 import ../src/shape.bend as S

@@ -2,10 +2,10 @@
 # only under the two hypotheses of proofs/lemmas/WalkOpen.bend, and
 # walk_leaves_words has no proof
 import Base
-import ezjson@1.10.0.0/main.bend as Ezjson
-import ezjson@1.10.0.0/src/octets.bend as Octets
-import ezjson@1.10.0.0/src/utf8.bend as Utf8
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/main.bend as Ezjson
+import ezjson@1.13.0.0/src/octets.bend as Octets
+import ezjson@1.13.0.0/src/utf8.bend as Utf8
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../laws/WalkedIsReading.bend as Laws
 import ../laws/defs/Walked.bend as Walked
 import ../src/declared.bend as Declared

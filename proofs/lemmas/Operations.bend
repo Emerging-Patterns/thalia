@@ -1,11 +1,11 @@
 # The members of an operation, which are there or not.
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
-import 0x6de282ceca762e206192ee95ad2d83f1/src/shape.bend as S
-import 0x6de282ceca762e206192ee95ad2d83f1/src/object.bend as Object
-import 0x6de282ceca762e206192ee95ad2d83f1/src/json_schema.bend as J
-import 0x6de282ceca762e206192ee95ad2d83f1/src/facts/defs/objects.bend as Members
+import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.13.0.0/src/value.bend as Value
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/shape.bend as S
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/object.bend as Object
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/json_schema.bend as J
+import 0xcf2bebc73fe4bfb1b4ac1499c92cd7ef/src/facts/defs/objects.bend as Members
 import ../../src/document.bend as D
 
 # the members of an operation after its name for programs, for texts and lists
