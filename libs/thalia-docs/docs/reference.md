@@ -13,7 +13,7 @@
 
 ## The page
 
-It asks for `openapi.json` and shows each endpoint: method, path, text, inputs (where they go, type, bounds, default, whether required), the body's and each answer's schema by status. A `$ref` within the document is followed; a schema that holds itself is named the second time. Under "Try it" a form sends the request and shows the status, the headers and the body. An input left empty is not sent. A list takes one value a line. The body is JSON as you type it, started with what is required.
+It asks for `openapi.json` and shows each endpoint: method, path, text, inputs (where they go, type, bounds, default, whether required), the body's and each answer's schema by status. A `$ref` within the document is followed; a schema that holds itself is named the second time. Under "Try it" a form sends the request and shows the status, the headers and the body. An input left empty is not sent. A list takes one value a line, except in a header: a browser sends a header once, so the page sends one value of it and says so when given more. The body is JSON as you type it, started with what is required.
 
 When the document has a bearer scheme, as with [thalia-auth](../../thalia-auth/)'s `documented`, or when `openapi.json` is answered 401, there is a field for the token. The token is sent in `Authorization` to the API, to load the document and with each request. The page keeps it in that field alone: not in storage, a cookie or a URL.
 

@@ -191,7 +191,7 @@ function field(p) {
   if (own(at, "default") !== undefined) box.placeholder = "default " + show(at.default);
   if (p.in === "path") box.required = true;
   const says = [p.name, " ", el("span", {className: "dim"}, "(" + p.in +
-    (p.required ? ", required" : "") + (list ? ", one a line" : "") + ")")];
+    (p.required ? ", required" : "") + (list && p.in !== "header" ? ", one a line" : "") + ")")];
   const values = () => (list ? box.value.split("\n") : [box.value]).filter(v => v !== "");
   return {p, values, node: el("div", {}, el("label", {htmlFor: box.id}, ...says), box)};
 }
@@ -209,7 +209,12 @@ async function send(method, path, fields, body, out) {
       } else if (f.p.in === "query") {
         for (const v of values)
           query.push(encodeURIComponent(name) + "=" + encodeURIComponent(v));
-      } else if (f.p.in === "header" && values.length) headers[name] = values.join(", ");
+      } else if (f.p.in === "header" && values.length) {
+        if (values.length > 1)
+          throw new Error("a browser sends a header once, so this page cannot send the " +
+            values.length + " values of " + name + " apart. Give one line, or use another client");
+        headers[name] = values[0];
+      }
     }
     if ($("token").value) headers.Authorization = "Bearer " + $("token").value;
     const init = {method: method.toUpperCase(), headers, cache: "no-store"};
