@@ -94,6 +94,56 @@ def optional_sound(shape, null, at, got, hh):
     xx => Values.fit(shape, xx), null, at, got, hh, fit_none(shape),
     _xx => ee => ee)
 
+# an optional field, by whether a null is its value
+law optional_field:
+  for +nullable: Bool
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  for +input: Value.Json
+  for +ih: {Defs.sound(List<&2, S.Of(shape)>,
+    xx => all_fit(Check.given(
+      Bool.pick(S.Presence, nullable, S.Needed{}, S.Optional{}), way, got),
+      shape, xx),
+    Check.read(shape, Check.given(
+      Bool.pick(S.Presence, nullable, S.Needed{}, S.Optional{}), way, got)))
+    == True{} : Bool}
+  {Defs.sound(Maybe<&2, S.Of(shape)>,
+    xx => Defs.fit.held(S.Optional{}, shape, xx),
+    Check.after(Maybe<&2, S.Of(shape)>, Nil{}, Check.perhaps(S.Of(shape),
+      Check.read(shape, Check.given(
+        Bool.pick(S.Presence, nullable, S.Needed{}, S.Optional{}), way, got)))))
+    == True{} : Bool}
+
+# by the cases of nullable and got
+def optional_field(nullable, shape, way, got, input, ih):
+  match nullable got:
+    case True{} None{}:
+      +at = {Check.At{way, input} : Check.At}
+      Sound.after_sound(Maybe<&2, S.Of(shape)>,
+        xx => Defs.fit.held(S.Optional{}, shape, xx), Nil{},
+        Check.perhaps(S.Of(shape), Check.read(shape, Nil{})),
+        optional_sound(shape, True{}, at, Check.read(shape, Nil{}), ih))
+    case False{} None{}:
+      +at = {Check.At{way, input} : Check.At}
+      Sound.after_sound(Maybe<&2, S.Of(shape)>,
+        xx => Defs.fit.held(S.Optional{}, shape, xx), Nil{},
+        Check.perhaps(S.Of(shape), Check.read(shape, Nil{})),
+        optional_sound(shape, True{}, at, Check.read(shape, Nil{}), ih))
+    case True{} Some{+value}:
+      +at = {Check.At{way, value} : Check.At}
+      Sound.after_sound(Maybe<&2, S.Of(shape)>,
+        xx => Defs.fit.held(S.Optional{}, shape, xx), Nil{},
+        Check.perhaps(S.Of(shape), Check.read(shape, [at])),
+        optional_sound(shape, False{}, at, Check.read(shape, [at]), ih))
+    case False{} Some{+value}:
+      +at = {Check.At{way, value} : Check.At}
+      Sound.after_sound(Maybe<&2, S.Of(shape)>,
+        xx => Defs.fit.held(S.Optional{}, shape, xx), Nil{},
+        Check.perhaps(S.Of(shape), Check.read(shape, Check.unless.null(at))),
+        optional_sound(shape, Check.is_null(value), at,
+          Check.read(shape, Check.unless.null(at)), ih))
+
 # a field's value, by what was given for it: `ih` is what is read of that
 law field_sound:
   for +presence: S.Presence
@@ -102,8 +152,9 @@ law field_sound:
   for +got: Maybe<&2, Value.Json>
   for +input: Value.Json
   for +ih: {Defs.sound(List<&2, S.Of(shape)>,
-    xx => all_fit(Check.given(presence, way, got), shape, xx),
-    Check.read(shape, Check.given(presence, way, got))) == True{} : Bool}
+    xx => all_fit(Check.given(S.sent(presence, shape), way, got), shape, xx),
+    Check.read(shape, Check.given(S.sent(presence, shape), way, got)))
+    == True{} : Bool}
   {Defs.sound(S.Held(presence, S.Of(shape)),
     xx => Defs.fit.held(presence, shape, xx),
     Check.field(presence, shape, way, got, input)) == True{} : Bool}
@@ -111,19 +162,8 @@ law field_sound:
 # by the cases of presence and got
 def field_sound(presence, shape, way, got, input, ih):
   match presence got:
-    case S.Optional{} None{}:
-      +at = {Check.At{way, input} : Check.At}
-      Sound.after_sound(Maybe<&2, S.Of(shape)>,
-        xx => Defs.fit.held(S.Optional{}, shape, xx), Nil{},
-        Check.perhaps(S.Of(shape), Check.read(shape, Nil{})),
-        optional_sound(shape, True{}, at, Check.read(shape, Nil{}), ih))
-    case S.Optional{} Some{+value}:
-      +at = {Check.At{way, value} : Check.At}
-      Sound.after_sound(Maybe<&2, S.Of(shape)>,
-        xx => Defs.fit.held(S.Optional{}, shape, xx), Nil{},
-        Check.perhaps(S.Of(shape), Check.read(shape, Check.unless.null(at))),
-        optional_sound(shape, Check.is_null(value), at,
-          Check.read(shape, Check.unless.null(at)), ih))
+    case S.Optional{} _:
+      optional_field(S.nullable(shape), shape, way, got, input, ih)
     case S.Needed{} None{}:
       Sound.after_told(S.Of(shape), xx => Defs.fit.held(S.Needed{}, shape, xx),
         [Check.missing(way, input)],
@@ -273,7 +313,7 @@ def no_record(shape, at, record, proper, hh):
         Check.after(S.Held(presence, S.Of(of)),
           Defs.lacking.in(presence, name, at),
           Check.held(presence, S.Of(of),
-            Check.read(of, Defs.given.in(presence, name, at)))))
+            Check.read(of, Defs.given.in(S.sent(presence, of), name, at)))))
         : Check.Read<S.Held(presence, S.Of(of))>}
       +two = {Check.first(S.Of(rest), Check.read(rest, [at]))
         : Check.Read<S.Of(rest)>}
@@ -394,8 +434,8 @@ law row_sound:
   for +twice: List<&2, Value.Json>
   for +ee: {Json.is_obj(Check.value.of(at)) == isobj : Bool}
   for +h1: {Defs.sound(List<&2, S.Of(of)>,
-    xx => all_fit(Defs.given.in(presence, name, at), of, xx),
-    Check.read(of, Defs.given.in(presence, name, at))) == True{} : Bool}
+    xx => all_fit(Defs.given.in(S.sent(presence, of), name, at), of, xx),
+    Check.read(of, Defs.given.in(S.sent(presence, of), name, at))) == True{} : Bool}
   for +h2: {Defs.sound(List<&2, S.Of(rest)>, xx => all_fit([at], rest, xx),
     Check.read(rest, [at])) == True{} : Bool}
   {Defs.sound(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
@@ -407,7 +447,7 @@ law row_sound:
             Json.str(name) <> Check.way.of(at),
             Check.member(Check.value.of(at), name), Check.value.of(at)), Nil{}),
           Check.held(presence, S.Of(of),
-            Check.read(of, Defs.given.in(presence, name, at))))),
+            Check.read(of, Defs.given.in(S.sent(presence, of), name, at))))),
       Check.first(S.Of(rest), Check.read(rest, [at])))) == True{} : Bool}
 
 # by the cases of isobj
@@ -432,7 +472,7 @@ def row_sound(
         Check.after(S.Held(presence, S.Of(of)), twice,
           Check.after(S.Held(presence, S.Of(of)), Nil{},
             Check.held(presence, S.Of(of),
-              Check.read(of, Defs.given.in(presence, name, at))))),
+              Check.read(of, Defs.given.in(S.sent(presence, of), name, at))))),
         Check.first(S.Of(rest), Check.read(rest, [at])),
         no_record(rest, at, record, proper, ee))
     case True{}:
@@ -606,14 +646,14 @@ def read_sound(shape, ats, proper):
             Check.after(S.Held(presence, S.Of(of)),
               Defs.lacking.in(presence, name, at),
               Check.held(presence, S.Of(of),
-                Check.read(of, Defs.given.in(presence, name, at))))),
+                Check.read(of, Defs.given.in(S.sent(presence, of), name, at))))),
           Check.first(S.Of(rest), Check.read(rest, [at]))),
         Check.read(S.Row{name, says, presence, of, rest}, ats),
         row_sound(name, presence, of, rest, at,
           Rows.record(name, of, rest, proper),
           Rows.proper(name, of, rest, proper),
           Json.is_obj(Check.value.of(at)), Defs.repeated.in(name, at), {==},
-          read_sound(of, Defs.given.in(presence, name, at),
+          read_sound(of, Defs.given.in(S.sent(presence, of), name, at),
             Rows.inside(name, of, rest, proper)),
           read_sound(rest, [at], Rows.proper(name, of, rest, proper))),
         read_sound(S.Row{name, says, presence, of, rest}, ats, proper),

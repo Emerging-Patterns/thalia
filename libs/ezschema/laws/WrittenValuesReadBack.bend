@@ -4,9 +4,11 @@
 # declared as a value arrives as that value. The shape is declared right when
 # no record in it has two fields of one name (src/declared.bend, `proper`).
 #
-# Two values have no JSON of their own (`plain`): a null inside an optional or
-# a nullable, which reads as none, and `-0`, which `minus` never makes. A number
-# by its digits keeps them all, `12.40` too.
+# Two values have no JSON of their own (`plain`): a null inside a nullable, or
+# inside an optional whose shape isn't nullable (an `any` that holds null),
+# which reads as none, and `-0`, which `minus` never makes. An optional nullable
+# keeps both of its nones apart: one is left out, the other written as null. A
+# number by its digits keeps them all, `12.40` too.
 import Base
 import ezjson@1.14.0.0/src/value.bend as Value
 import ../src/facts/defs/values.bend as Values

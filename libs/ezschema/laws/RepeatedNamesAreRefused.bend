@@ -63,7 +63,7 @@ law once_passes:
       Check.errors.of(S.Held(presence, S.Of(of)),
         Check.own(S.Of(of), presence, Value.JStr{name} <> way,
           Check.member(value, name), Check.At{way, value},
-          Check.read(of, Check.given(presence, Value.JStr{name} <> way,
+          Check.read(of, Check.given(S.sent(presence, of), Value.JStr{name} <> way,
             Check.member(value, name))))),
       Check.errors.of(List<&2, S.Of(rest)>,
         Check.read(rest, [Check.At{way, value}])))

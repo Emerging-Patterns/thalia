@@ -662,7 +662,7 @@ def row_same(name, says, presence, of, rest, one, two, here, twice, after):
           Check.repeated(Nil{}, two, name),
           Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
             Quick.held(presence, S.Of(of),
-              Quick.read(of, Quick.given(presence, _))),
+              Quick.read(of, Quick.given(S.sent(presence, of), _))),
             Quick.first(S.Of(rest), Quick.read(rest, [two])))),
         Some{Nil{}})
       : Maybe<&2, List<&2, S.Of(S.Row{name, says, presence, of, rest})>>}
@@ -674,7 +674,7 @@ def row_same(name, says, presence, of, rest, one, two, here, twice, after):
           Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>, _,
           Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
             Quick.held(presence, S.Of(of),
-              Quick.read(of, Quick.given(presence, Check.member(one, name)))),
+              Quick.read(of, Quick.given(S.sent(presence, of), Check.member(one, name)))),
             Quick.first(S.Of(rest), Quick.read(rest, [two])))),
         Some{Nil{}})
       : Maybe<&2, List<&2, S.Of(S.Row{name, says, presence, of, rest})>>}
@@ -687,7 +687,7 @@ def row_same(name, says, presence, of, rest, one, two, here, twice, after):
           Check.repeated(Nil{}, one, name),
           Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
             Quick.held(presence, S.Of(of),
-              Quick.read(of, Quick.given(presence, Check.member(one, name)))),
+              Quick.read(of, Quick.given(S.sent(presence, of), Check.member(one, name)))),
             Quick.first(S.Of(rest), _))),
         Some{Nil{}})
       : Maybe<&2, List<&2, S.Of(S.Row{name, says, presence, of, rest})>>}
@@ -1138,7 +1138,7 @@ def picked(  # noqa: L001 only proofs read it
     found,
     got => kept => Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
       Quick.held(presence, S.Of(of),
-        Quick.read.turns(of, Quick.given(presence, got), of)),
+        Quick.read.turns(of, Quick.given(S.sent(presence, of), got), of)),
       Quick.first(S.Of(rest), Quick.read.turns(rest, [kept], record))))
 
 # when a record is read, so is what its first field is taken out to be
@@ -1201,7 +1201,7 @@ def gone(rest, value, record, name, is_record, proper, declared, free, hh):
       +inner = {Bool.and(Declared.proper(of), Declared.proper(after)) : Bool}
       +kept = {left(value, next) : Value.Json}
       +one = {Quick.held(presence, S.Of(of), Quick.read.turns(of,
-        Quick.given(presence, Check.member(value, next)), of))
+        Quick.given(S.sent(presence, of), Check.member(value, next)), of))
         : Maybe<&2, S.Held(presence, S.Of(of))>}
       +two = {Quick.first(S.Of(after), Quick.read.turns(after, [kept], record))
         : Maybe<&2, S.Of(after)>}
@@ -1504,7 +1504,7 @@ def turns_same(shape, values, record, proper, within, hh):
         inside(Declared.names(rest), Declared.names(record)), within)
       +got = {Check.member(value, name) : Maybe<&2, Value.Json>}
       +kept = {left(value, name) : Value.Json}
-      +given = {Quick.given(presence, got) : List<&2, Value.Json>}
+      +given = {Quick.given(S.sent(presence, of), got) : List<&2, Value.Json>}
       +held = {Quick.held(presence, S.Of(of), Quick.read.turns(of, given, of))
         : Maybe<&2, S.Held(presence, S.Of(of))>}
       +after = {Quick.first(S.Of(rest), Quick.read.turns(rest, [kept], record))

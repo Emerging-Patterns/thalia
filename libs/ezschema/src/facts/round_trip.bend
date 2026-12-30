@@ -133,29 +133,76 @@ def is_inside(obj, hh):
       Empty.absurd({Value.JObj{Value.JNil{}} == Value.JBind{aa, bb, cc, dd}
         : Value.Json}, Bools.impossible(hh))
 
+# nothing there is nothing to read, however it is read
+law none_given:
+  for +nullable: Bool
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  for +none: {got == None{} : Maybe<&2, Value.Json>}
+  {values.of(Check.given(
+    Bool.pick(S.Presence, nullable, S.Needed{}, S.Optional{}), way, got)) == Nil{}
+    : List<&2, Value.Json>}
+
+# by the cases of nullable
+def none_given(nullable, way, got, none):
+  match nullable:
+    case True{}:
+      Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
+        xx => values.of(Check.given(S.Needed{}, way, xx)), got, None{}, none)
+    case False{}:
+      Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
+        xx => values.of(Check.given(S.Optional{}, way, xx)), got, None{}, none)
+
+# what an optional field has is read, a null too when it may be one
+law optional_given:
+  for +nullable: Bool
+  for +way: List<&2, Value.Json>
+  for +value: Value.Json
+  for +got: Maybe<&2, Value.Json>
+  for +there: {got == Some{value} : Maybe<&2, Value.Json>}
+  for +told: {Bool.or(nullable, Values.told([value])) == True{} : Bool}
+  {values.of(Check.given(
+    Bool.pick(S.Presence, nullable, S.Needed{}, S.Optional{}), way, got))
+    == [value] : List<&2, Value.Json>}
+
+# by the cases of nullable, with perhaps_same
+def optional_given(nullable, way, value, got, there, told):
+  match nullable:
+    case True{}:
+      Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
+        xx => values.of(Check.given(S.Needed{}, way, xx)), got, Some{value},
+        there)
+    case False{}:
+      Equal.trans(List<&2, Value.Json>,
+        values.of(Check.given(S.Optional{}, way, got)),
+        values.of(Check.unless.null(Check.At{way, value})), [value],
+        Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
+          xx => values.of(Check.given(S.Optional{}, way, xx)), got, Some{value},
+          there),
+        perhaps_same([value], way, {==}, told))
+
 # what a record gives for its first field is what was written of it
 law given_same:
   for +presence: S.Presence
+  for +of: S.Shape
   for +way: List<&2, Value.Json>
   for +name: String
   for +values: List<&2, Value.Json>
   for +members: Value.Json
   for +short: {Writes.short(values) == True{} : Bool}
-  for +told: {Values.told.in(presence, values) == True{} : Bool}
+  for +told: {Values.told.in(presence, of, values) == True{} : Bool}
   for +there: {Writes.there(presence, values) == True{} : Bool}
   for +past: {Cells.lookup(members, name) == None{} : Maybe<&2, Value.Json>}
-  {values.of(Check.given(presence, way,
+  {values.of(Check.given(S.sent(presence, of), way,
     Check.member(S.put(name, values, Value.JObj{members}), name))) == values
     : List<&2, Value.Json>}
 
 # by the cases of presence and values, with Bools.impossible, Cells.member_here
 # and perhaps_same
-def given_same(presence, way, name, values, members, short, told, there, past):
+def given_same(presence, of, way, name, values, members, short, told, there, past):
   match presence values:
     case S.Optional{} Nil{}:
-      Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
-        xx => values.of(Check.given(S.Optional{}, way, xx)),
-        Cells.lookup(members, name), None{}, past)
+      none_given(S.nullable(of), way, Cells.lookup(members, name), past)
     case S.Needed{} Nil{}:
       Empty.absurd({values.of(Check.given(S.Needed{}, way,
         Cells.lookup(members, name))) == Nil{} : List<&2, Value.Json>},
@@ -165,15 +212,9 @@ def given_same(presence, way, name, values, members, short, told, there, past):
         Cells.lookup(members, name))) == Nil{} : List<&2, Value.Json>},
         Bools.impossible(there))
     case S.Optional{} Con{+value, Nil{}}:
-      Equal.trans(List<&2, Value.Json>,
-        values.of(Check.given(S.Optional{}, way,
-          Cells.lookup(Value.JPair{name, value, members}, name))),
-        values.of(Check.unless.null(Check.At{way, value})), [value],
-        Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
-          xx => values.of(Check.given(S.Optional{}, way, xx)),
-          Cells.lookup(Value.JPair{name, value, members}, name), Some{value},
-          Cells.member_here(name, value, members)),
-        perhaps_same([value], way, {==}, told))
+      optional_given(S.nullable(of), way, value,
+        Cells.lookup(Value.JPair{name, value, members}, name),
+        Cells.member_here(name, value, members), told)
     case S.Needed{} Con{+value, Nil{}}:
       Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
         xx => values.of(Check.given(S.Needed{}, way, xx)),
@@ -185,7 +226,7 @@ def given_same(presence, way, name, values, members, short, told, there, past):
         Cells.lookup(Value.JPair{name, value, members}, name), Some{value},
         Cells.member_here(name, value, members))
     case +presence Con{+value, Con{+next, +more}}:
-      Empty.absurd({values.of(Check.given(presence, way,
+      Empty.absurd({values.of(Check.given(S.sent(presence, of), way,
         Check.member(S.put(name, value <> next <> more, Value.JObj{members}),
           name))) == value <> next <> more : List<&2, Value.Json>},
         Bools.impossible(short))
@@ -497,12 +538,12 @@ def aside(shape, value, way, name, values, obj, record, proper, alone, hold):
         lacking_same(presence, Json.str(label) <> way, Json.is_obj(obj),
           Check.member(obj, label), obj, new, bare))),
         reads_at(of, S.held(presence, S.Of(of), value),
-          Check.given(presence, Json.str(label) <> way,
+          Check.given(S.sent(presence, of), Json.str(label) <> way,
             Check.member(obj, label)),
-          Check.given(presence, Json.str(label) <> way,
+          Check.given(S.sent(presence, of), Json.str(label) <> way,
             Check.member(new, label)),
           Equal.cong(Maybe<&2, Value.Json>, List<&2, Check.At>,
-            xx => Check.given(presence, Json.str(label) <> way, xx),
+            xx => Check.given(S.sent(presence, of), Json.str(label) <> way, xx),
             Check.member(obj, label), Check.member(new, label),
             Equal.sym(Maybe<&2, Value.Json>, Check.member(new, label),
               Check.member(obj, label), same)), one),
@@ -846,10 +887,10 @@ def written(shape, values, ats, proper, fit, plain, same):
         Writes.record_obj(rest, others, record, sound))
       +fits = Bools.left(Bool.and(Values.fit(of, held),
         Values.fit(rest, [others])), Values.fit(row, more), fit)
-      +plains = Bools.left(Bool.and(Bool.and(Values.told.in(presence, js),
+      +plains = Bools.left(Bool.and(Bool.and(Values.told.in(presence, of, js),
         Values.plain(of, held)), Values.plain(rest, [others])),
         Values.plain(row, more), plain)
-      +first = Bools.left(Bool.and(Values.told.in(presence, js),
+      +first = Bools.left(Bool.and(Values.told.in(presence, of, js),
         Values.plain(of, held)), Values.plain(rest, [others]), plains)
       +there = Writes.held_there(of, presence, value)
       +this = Equal.trans(Value.Json, json,
@@ -874,27 +915,27 @@ def written(shape, values, ats, proper, fit, plain, same):
           & {Defs.lacking.in(presence, name, Check.At{way, _}) == Nil{}
             : List<&2, Value.Json>})
           & Reads.Reads(of, held,
-            Defs.given.in(presence, name, Check.At{way, _}))
+            Defs.given.in(S.sent(presence, of), name, Check.At{way, _}))
           & Reads.Reads(rest, [others], [Check.At{way, _}])
           & Reads.Reads(row, more, ats)
       ((put_once(Json.str(name) <> way, name, js, members, past),
         not_lacking(presence, way, name, js, members, there)),
         written(of, held,
-          Defs.given.in(presence, name,
+          Defs.given.in(S.sent(presence, of), name,
             Check.At{way, S.put(name, js, Value.JObj{members})}),
           Rows.inside(name, of, rest, proper),
           Bools.left(Values.fit(of, held), Values.fit(rest, [others]), fits),
-          Bools.right(Values.told.in(presence, js), Values.plain(of, held),
+          Bools.right(Values.told.in(presence, of, js), Values.plain(of, held),
             first),
-          given_same(presence, Json.str(name) <> way, name, js, members,
+          given_same(presence, of, Json.str(name) <> way, name, js, members,
             Writes.short_held(of, presence, value),
-            Bools.left(Values.told.in(presence, js), Values.plain(of, held),
+            Bools.left(Values.told.in(presence, of, js), Values.plain(of, held),
               first), there, past)),
         aside(rest, others, way, name, js, Value.JObj{members}, record, sound,
           Rows.alone(name, of, rest, proper),
           written(rest, [others], [Check.At{way, Value.JObj{members}}], sound,
             Bools.right(Values.fit(of, held), Values.fit(rest, [others]), fits),
-            Bools.right(Bool.and(Values.told.in(presence, js),
+            Bools.right(Bool.and(Values.told.in(presence, of, js),
               Values.plain(of, held)), Values.plain(rest, [others]), plains),
             Equal.trans(List<&2, Value.Json>, [Value.JObj{members}],
               [S.json(rest, others)], S.write(rest, [others]),
@@ -905,7 +946,7 @@ def written(shape, values, ats, proper, fit, plain, same):
         written(row, more, ats, proper,
           Bools.right(Bool.and(Values.fit(of, held),
             Values.fit(rest, [others])), Values.fit(row, more), fit),
-          Bools.right(Bool.and(Bool.and(Values.told.in(presence, js),
+          Bools.right(Bool.and(Bool.and(Values.told.in(presence, of, js),
             Values.plain(of, held)), Values.plain(rest, [others])),
             Values.plain(row, more), plain),
           rest_same(json, S.put(name, js, S.json(rest, others)),

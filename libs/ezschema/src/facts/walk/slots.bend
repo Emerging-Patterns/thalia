@@ -27,7 +27,7 @@ def Picked(  # noqa: L001,S010
           {h == x : S.Held(presence, S.Of(of))} & {Sh.free(ms, name) == True{} : Bool} &
             Picked(rest, after, others, ms, record)
         case None{}:
-          {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence,
+          {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(S.sent(presence, of),
             Check.member.in(Sh.chain(ms), name)), of)) == Some{h} : Maybe<&2, S.Held(presence, S.Of(of))>} &
             Picked(rest, after, others, Sh.drop(ms, name), record)
     case S.End{} _ _:
@@ -186,10 +186,13 @@ def absent_held(
   +of: S.Shape,
   +h: S.Held(presence, S.Of(of)),
   e: {Walk.absent(presence, of) == Some{h} : Maybe<&2, S.Held(presence, S.Of(of))>}
-) -> {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, None{}), of)) == Some{h} : Maybe<&2,
-  S.Held(presence, S.Of(of))>}:
+) -> {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(S.sent(presence, of), None{}), of))
+  == Some{h} : Maybe<&2, S.Held(presence, S.Of(of))>}:
   match presence:
     case S.Optional{}:
+      %Equal.sym(List<&2, Value.Json>, Quick.given(S.sent(S.Optional{}, of), None{}), [],
+        Sh.nil_given(S.nullable(of))) :
+        {Quick.perhaps(S.Of(of), Quick.read.turns(of, _, of)) == Some{h} : Maybe<&2, Maybe<&2, S.Of(of)>>}
       %Equal.sym(Maybe<&2, List<&2, S.Of(of)>>, Quick.read.turns(of, [], of), Some{[]}, Sh.turns_nil(of, of)) :
         {Quick.perhaps(S.Of(of), _) == Some{h} : Maybe<&2, Maybe<&2, S.Of(of)>>}
       e
@@ -276,14 +279,15 @@ def pick_here(
   +record: S.Shape,
   +x: S.Held(presence, S.Of(of)),
   +after: S.Of(rest),
-  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, Some{json}), of))  # noqa: S003
+  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(S.sent(presence, of),  # noqa: S003
+    Some{json}), of))
     == Some{x} : Maybe<&2, S.Held(presence, S.Of(of))>},
   later: Picked(rest, after, others, ms, record)
-) -> {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence,
+) -> {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(S.sent(presence, of),
   Check.member.in(Sh.chain(Sh.Mem{name, json} <> ms), name)), of)) == Some{x} : Maybe<&2, S.Held(presence, S.Of(of))>} &
     Picked(rest, after, others, Sh.drop(Sh.Mem{name, json} <> ms, name), record):
   %Equal.sym(Bool, Value.find.eq(name, name), True{}, Sh.find_same(name)) :
-    {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence,
+    {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(S.sent(presence, of),
       Check.member.on(_, json, _u => Check.member.in(Sh.chain(ms), name))), of)) == Some{x}
         : Maybe<&2, S.Held(presence, S.Of(of))>} &
       Picked(rest, after, others, Sh.drop.on(_, Sh.Mem{name, json}, ms, Sh.drop(ms, name)), record)
@@ -304,14 +308,14 @@ def pick_pass(
   +after: S.Of(rest),
   +no: {Value.find.eq(key, name) == False{} : Bool},
   holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of,  # noqa: S003 a premise over one line
-    Quick.given(presence, Check.member.in(Sh.chain(ms), name)), of)) == Some{h} : Maybe<&2,
+    Quick.given(S.sent(presence, of), Check.member.in(Sh.chain(ms), name)), of)) == Some{h} : Maybe<&2,
     S.Held(presence, S.Of(of))>},
   later: Picked(rest, after, others, Sh.Mem{key, json} <> Sh.drop(ms, name), record)
-) -> {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence,
+) -> {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(S.sent(presence, of),
   Check.member.in(Sh.chain(Sh.Mem{key, json} <> ms), name)), of)) == Some{h} : Maybe<&2, S.Held(presence, S.Of(of))>} &
     Picked(rest, after, others, Sh.drop(Sh.Mem{key, json} <> ms, name), record):
   %Equal.sym(Bool, Value.find.eq(key, name), False{}, no) :
-    {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence,
+    {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(S.sent(presence, of),
       Check.member.on(_, json, _u => Check.member.in(Sh.chain(ms), name))), of)) == Some{h}
         : Maybe<&2, S.Held(presence, S.Of(of))>} &
       Picked(rest, after, others, Sh.drop.on(_, Sh.Mem{key, json}, ms, Sh.drop(ms, name)), record)

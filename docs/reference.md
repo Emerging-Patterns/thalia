@@ -18,10 +18,7 @@ A field is `field(name, shape)`, or `needed(name, says, shape)` with a text for
 the document, `optional(name, says, shape)`, a `Maybe`, or
 `or(name, says, shape, value)` with the value that stands in for a missing one.
 
-A `null` in an `optional` or a `nullable` field reads as `None`, and so does a
-missing `optional`. So `optional("due", "", nullable(text()))` gives a `Maybe`
-of a `Maybe`, but never `Some{None}`: a handler can't tell `{}` from
-`{"due":null}`, and a PATCH can't clear a field that way.
+A missing `optional` is `None`. A `null` in one is `None` too, unless its shape is `nullable`: then it is `Some{None}`. So `optional("due", "", nullable(text()))` gives `None` for `{}`, `Some{None}` for `{"due":null}` and `Some{Some{..}}` for a text, and a PATCH can clear a field or leave it alone. An answer writes them back the same way: `None` is left out, `Some{None}` written as `null`. A query or a header has no `null`: there such a field is `None` or `Some{Some{..}}`.
 
 A record's value is a tuple of its fields' values in the order they are
 declared, with `Unit{}` at the end. A field is read by taking the tuple apart.
@@ -90,6 +87,8 @@ The status of a `route` is 200 to 599. A handler refuses with `T.No{status, why}
 | `body(field)` | a member of the JSON object in the body |
 
 A name that comes twice in the query or the headers gives its last value, or all of them when the field is a `list`.
+
+A body must be UTF-8, and a `\u` escape in it may not be half of a surrogate pair without its other half: a route with a body input refuses either with 422, as `json_invalid`, wherever in the body it stands. A text of thalia can't hold half a pair, so taking such a body would hand the handler something the client didn't send. U+FFFD that was sent, well formed, is taken like any character. In the path, the query and the headers, octets that are not UTF-8, sent raw or as `%` escapes, are not refused: they are read as U+FFFD.
 
 A JSON body may not have the name of a body input twice, and no record inside it the name of one of its fields: the second is refused with 422, as `duplicate_forbidden`, with the way to the name and its value. Names are compared as they are read, so `"a"` and `"\u0061"` are one. Without this thalia would take one value while a proxy in front of it may take the other. A name that nothing reads is treated as other such names are, however often it comes, and what a handler takes as raw JSON, `object()` or `any()`, is handed on as it came.
 

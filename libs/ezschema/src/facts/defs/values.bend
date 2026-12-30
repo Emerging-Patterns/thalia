@@ -78,10 +78,10 @@ def told(values: List<&2, Value.Json>) -> Bool:
       Bool.not(Check.is_null(value))
 
 # those of a field that may be missing
-def told.in(presence: S.Presence, values: List<&2, Value.Json>) -> Bool:
+def told.in(presence: S.Presence, +of: S.Shape, values: List<&2, Value.Json>) -> Bool:
   match presence:
     case S.Optional{}:
-      told(values)
+      Bool.or(S.nullable(of), told(values))
     case _:
       True{}
 
@@ -109,7 +109,7 @@ def plain(+shape: S.Shape, values: List<&2, S.Of(shape)>) -> Bool:
       Bool.and(plain(of, [value]), plain(S.Named{name, of}, more))
     case S.Row{+name, +says, +presence, +of, +rest} Con{(+value, others), more}:
       Bool.and(Bool.and(Bool.and(
-        told.in(presence, S.write(of, S.held(presence, S.Of(of), value))),
+        told.in(presence, of, S.write(of, S.held(presence, S.Of(of), value))),
         plain(of, S.held(presence, S.Of(of), value))), plain(rest, [others])),
         plain(S.Row{name, says, presence, of, rest}, more))
     case +shape Con{_, more}:

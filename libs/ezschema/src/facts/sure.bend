@@ -187,13 +187,14 @@ law tells_told:
   for +shape: S.Shape
   for +values: List<&2, S.Of(shape)>
   for +tells: {Sure.tells(presence, shape) == True{} : Bool}
-  {Values.told.in(presence, S.write(shape, values)) == True{} : Bool}
+  {Values.told.in(presence, shape, S.write(shape, values)) == True{} : Bool}
 
 # by the cases of presence, with never_told
 def tells_told(presence, shape, values, tells):
   match presence:
     case S.Optional{}:
-      never_told(shape, values, tells)
+      Bools.or_right(S.nullable(shape), Values.told(S.write(shape, values)),
+        never_told(shape, values, tells))
     case S.Needed{}:
       {==}
     case S.Or{_}:
@@ -313,7 +314,7 @@ def free_plain(shape, values, free):
       +held = {S.held(presence, S.Of(of), value) : List<&2, S.Of(of)>}
       +row = {S.Row{name, says, presence, of, rest} : S.Shape}
       +this = {Bool.and(Sure.tells(presence, of), Sure.free(of)) : Bool}
-      +told = {Values.told.in(presence, S.write(of, held)) : Bool}
+      +told = {Values.told.in(presence, of, S.write(of, held)) : Bool}
       +first = Bools.left(this, Sure.free(rest), free)
       Bools.both(Bool.and(Bool.and(told, Values.plain(of, held)),
         Values.plain(rest, [others])), Values.plain(row, more),

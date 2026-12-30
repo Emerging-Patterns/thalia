@@ -200,6 +200,37 @@ def some(-A: Data, value: Maybe<&2, A>) -> List<&2, A>:
     case Some{value}:
       [value]
 
+# the none of a shape that may be null, when it is one
+def unsent(shape: Shape) -> Maybe<&2, Of(shape)>:
+  match shape:
+    case Opt{_}:
+      Some{None{}}
+    case Named{_, of}:
+      unsent(of)
+    case _:
+      None{}
+
+# whether a null is a value of a shape
+def nullable(shape: Shape) -> Bool:
+  match shape:
+    case Opt{_}:
+      True{}
+    case Named{_, of}:
+      nullable(of)
+    case _:
+      False{}
+
+# the presence a field's member is read by: a null in an optional field is its
+# value when the shape may be null, and none at all when it may not
+def sent(presence: Presence, +of: Shape) -> Presence:
+  match presence:
+    case Optional{}:
+      Bool.pick(Presence, nullable(of), Needed{}, Optional{})
+    case Needed{}:
+      Needed{}
+    case Or{value}:
+      Or{value}
+
 # what there is of a field's value
 def held(
   presence: Presence,

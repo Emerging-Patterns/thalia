@@ -1,10 +1,10 @@
 # Facts on statuses as numbers and as the document writes them.
 import Base
-import 0x543a8e04acb15acf46b0628ce1e80576/src/object.bend as Object
-import 0x543a8e04acb15acf46b0628ce1e80576/src/number.bend as N
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/bools.bend as Bools
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/digits.bend as Digits
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/text.bend as Text
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/object.bend as Object
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/number.bend as N
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/bools.bend as Bools
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/digits.bend as Digits
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/text.bend as Text
 
 # the number a text said
 def size.of(said: N.Size) -> U32:

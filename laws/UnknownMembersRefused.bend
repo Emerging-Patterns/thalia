@@ -7,8 +7,10 @@ import ezhttp@0.50.0.0/src/http.bend as Http
 import ezhttp@0.50.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x543a8e04acb15acf46b0628ce1e80576/src/check.bend as Check
+import ezjson@1.14.0.0/src/octets.bend as Octets
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/check.bend as Check
 import ./defs/Bodies.bend as Defs
+import ../src/unicode.bend as Unicode
 import ../src/input.bend as I
 
 # LAW: a member of another name is told, before those after it
@@ -34,6 +36,7 @@ law none_unknown:
   for +name: String
   for +names: List<&2, String>
   for +some: {I.names(I.Body{}, inputs) == name <> names : List<&2, String>}
+  for +said: {Unicode.holds(Octets.octets(len, words)) == True{} : Bool}
   for +parsed: {Json.parse_octets(len, words) == Some{body} : Maybe<&2, Value.Json>}
   for +good: {I.given(inputs, path, query, headers, Bytes.Bytes{len, words})
     == Check.Good{values} : Check.Read<I.Given(inputs)>}

@@ -680,7 +680,7 @@ def read(+shape: S.Shape, ats: List<&2, At>) -> Read<List<&2, S.Of(shape)>>:
       cons(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
         both(S.Held(presence, S.Of(of)), S.Of(rest),
           own.once(S.Of(of), presence, way, name, got, at,
-            read(of, given(presence, way, got))), first(S.Of(rest), read(rest, [at]))),
+            read(of, given(S.sent(presence, of), way, got))), first(S.Of(rest), read(rest, [at]))),
         read(S.Row{name, says, presence, of, rest}, more))
 
 # a field: what was given for it, or what is wrong with that. `input` is what
@@ -693,4 +693,4 @@ def field(
   input: Value.Json
 ) -> Read<S.Held(presence, S.Of(shape))>:
   after(S.Held(presence, S.Of(shape)), lacking(presence, way, got, input),
-    held(presence, S.Of(shape), read(shape, given(presence, way, got))))
+    held(presence, S.Of(shape), read(shape, given(S.sent(presence, shape), way, got))))

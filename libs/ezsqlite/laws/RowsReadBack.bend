@@ -3,6 +3,9 @@
 # told (ezschema's laws/WrongValuesAreTold.bend), never read as something else.
 #
 # A column of texts holds a text by being it, and null is nothing in any column.
+# In the column of a field that is optional and nullable it is that null,
+# Some{None}: a column is always there, so such a field of a row is never None
+# (laws/defs/Columns.bend, `stored`).
 # Every other holds a value by its JSON, however that is spelled.
 #
 # also rests on: ezschema's laws/WrittenValuesReadBack.bend; for a column of
@@ -15,8 +18,8 @@
 import Base
 import ezjson@1.14.0.0/src/value.bend as Value
 import ../src/reply.bend as R
-import 0x543a8e04acb15acf46b0628ce1e80576/src/shape.bend as S
-import 0x543a8e04acb15acf46b0628ce1e80576/src/declared.bend as Declared
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/shape.bend as S
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/declared.bend as Declared
 import ../src/query.bend as Q
 import ../src/rows.bend as Rows
 import ./defs/Columns.bend as Columns

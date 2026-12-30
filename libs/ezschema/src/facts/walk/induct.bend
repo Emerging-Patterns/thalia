@@ -172,10 +172,9 @@ def opt_here(  # noqa: L001,S009 only proofs read it
   -words: Array<U32>,
   +octet: U32,
   first: R.Blanked(tree, left, at, Read.Start{}, [], Walk.Seen{words, l, a, octet}),
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> ->  # noqa: S003
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> ->  # noqa: S003 a premise over one line
     R.Blanked(tree, left, at, top, more, Walk.Seen{words, l, a, octet}),
-  turned: @n: {U32.is_eq(octet, 110) == True{} : Bool} ->{
-    Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))),
+  turned: @n: {U32.is_eq(octet, 110) == True{} : Bool} ->{Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))),
     U32.is_eq(R.seen.at(tree, left, at), 110)) == True{} : Bool},
   out: Walk.Out<Maybe<&2, S.Of(of)>>,
   done: M.Claim(tree, Walk.Null{of, Walk.Perhaps{Walk.Cur{words, l, a}, U32.is_eq(octet, 110)}}, out)
@@ -197,8 +196,7 @@ def opt_seen(  # noqa: L001,S009 only proofs read it
   +at: U32,
   seen: Walk.Seen,
   first: R.Blanked(tree, left, at, Read.Start{}, [], seen),
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> ->  # noqa: S003
-    R.Blanked(tree, left, at, top, more, seen),
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left, at, top, more, seen),
   rested: Mem.Rested(tree, left, at, seen),
   out: Walk.Out<Maybe<&2, S.Of(of)>>,
   done: M.Claim(tree, Walk.Null{of, Walk.perhaps(seen)}, out)
@@ -217,8 +215,8 @@ def record_opened(  # noqa: L001 only proofs read it
   +at: U32,
   out: Walk.Out<S.Of(shape)>,
   done: M.Fielded(tree, shape, shape, skips, True{}, left, at, out)
-) -> M.Done(S.Of(shape), tree, out, v => l => a =>
-    {True{} == True{} : Bool} & M.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a)):
+) -> M.Done(S.Of(shape), tree, out, v => l => a => {True{} == True{} : Bool} &
+  M.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a)):
   M.done_map(S.Of(shape), tree, out, v => l => a => M.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a),
     v => l => a => {True{} == True{} : Bool} & M.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a),
     _v => _l => _a => spec => ({==}, spec), done)
@@ -232,9 +230,8 @@ def shutting_yes(  # noqa: L001 only proofs read it
   +at: U32,
   out: Walk.Out<Unit>,
   done: M.Fielded(tree, S.End{}, record, skips, False{}, left, at, out)
-) -> M.Done(Unit, tree, out, v => l => a =>
-    {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l,
-      a)):
+) -> M.Done(Unit, tree, out, v => l => a => {True{} == True{} : Bool} &
+  M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a)):
   M.done_map(Unit, tree, out, v => l => a => M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a),
     v => l => a => {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a),
     _v => _l => _a => spec => ({==}, spec), done)
@@ -337,8 +334,7 @@ def shut_spec(  # noqa: L001,S009 only proofs read it
   +value: Unit,
   +l: Nat,
   +a: U32,
-  spec: {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at,  # noqa: S003
-    value, l, a)
+  spec: {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a)
 ) -> M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a):
   (_, fields) = spec
   fields
@@ -354,8 +350,7 @@ def shut_no(  # noqa: L001,S009 only proofs read it
   +value: Unit,
   +l: Nat,
   +a: U32,
-  spec: {False{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at,  # noqa: S003
-    value, l, a)
+  spec: {False{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a)
 ) -> M.FieldsSpec(tree, S.End{}, record, skips, first, left, at, value, l, a):
   (no, _) = spec
   Empty.absurd(M.FieldsSpec(tree, S.End{}, record, skips, first, left, at, value, l, a), Bools.impossible(no))
@@ -408,8 +403,7 @@ def skip_stops(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
-  went: {Mem.went(Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}))  # noqa: S003
-    == True{} : Bool},
+  went: {Mem.went(Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})) == True{} : Bool},
   later: {first == False{} : Bool}
 ) -> W.Stops(R.view(tree, left, at)):
   match skips first:
@@ -421,6 +415,44 @@ def skip_stops(  # noqa: L001 only proofs read it
       Mem.token_stops(tree, left, at, 6, {==},
         Mem.skip_comma_passed(Walk.token(Walk.Cur{Held.held(tree), left, at}, 6), Declared.names(record), left, at,
           went))
+
+# a null that was passed, cleared at once or after being read as one
+def opted_null(
+  +of: S.Shape,
+  past: Walk.Past
+) -> {Walk.cleared.null(of, past) == M.cleared.out(of, Walk.null(S.Of(of), past)) : Walk.Out<Maybe<&2, S.Of(of)>>}:
+  match past:
+    case Walk.Past{_, True{}}:
+      {==}
+    case Walk.Past{_, False{}}:
+      {==}
+
+# a value that is there is not cleared
+def opted_value(
+  +of: S.Shape,
+  out: Walk.Out<S.Of(of)>
+) -> {Walk.just(S.Of(of), out) == M.cleared.out(of, Walk.just(S.Of(of), out)) : Walk.Out<Maybe<&2, S.Of(of)>>}:
+  match out:
+    case Walk.Out{_, None{}}:
+      {==}
+    case Walk.Out{_, Some{_}}:
+      {==}
+
+# an optional field's value is what reading it as one that may be null, and
+# clearing that, gives
+def opted_same(
+  fuel: Nat,
+  +of: S.Shape,
+  perhaps: Walk.Perhaps
+) -> {Walk.walk(fuel, Walk.Opted{of, perhaps}) == M.cleared.out(of, Walk.walk(fuel, Walk.Null{of, perhaps}))
+    : Walk.Out<Maybe<&2, S.Of(of)>>}:
+  match fuel perhaps:
+    case 0n Walk.Perhaps{Walk.Cur{_, _, _}, _}:
+      {==}
+    case 1n+_ Walk.Perhaps{st, True{}}:
+      opted_null(of, Walk.lit("null", st))
+    case 1n++f Walk.Perhaps{st, False{}}:
+      opted_value(of, Walk.walk(f, Walk.Val{of, st}))
 
 # every mode's walk says what it should, whatever the fuel
 def follows(  # noqa: L001,S010 only proofs read it
@@ -716,6 +748,8 @@ def follows(  # noqa: L001,S010 only proofs read it
           Walk.walk(1n+fn, Walk.Null{of, Walk.Perhaps{Walk.Cur{_, left, at}, False{}}}))
       M.just_claim(tree, of, left, at, blank, other, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
         follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Opted{of, perhaps}:
+      Empty.absurd(Unit, pre)
     case 1n+(+fn) Walk.Record{S.Row{+name, +says, +presence, +of, +rest},
       Walk.Past{Walk.Cur{words, +left, +at}, True{}},
       +skips}:
@@ -957,22 +991,46 @@ def follows(  # noqa: L001,S010 only proofs read it
           Walk.Try{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+fn,
           Walk.Field{name, says, S.Optional{}, of, rest, record, skips, first,
           Walk.Try{Walk.Cur{_, left, at}, True{}}}))
+      %Equal.sym(Walk.Out<Maybe<&2, S.Of(of)>>, Walk.walk(fn,
+        Walk.Opted{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}),
+          M.cleared.out(of, Walk.walk(fn, Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))})),
+          opted_same(fn, of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at})))) :
+        M.Claim(tree, Walk.Field{name, says, S.Optional{}, of, rest, record, skips, first,
+          Walk.Try{Walk.Cur{Held.held(tree), left, at}, True{}}},
+          Walk.walk(fn, Walk.Then{S.Optional{}, of, rest, record, skips, False{}, _}))
       M.present_claim(tree, name, S.Optional{}, of, rest, record, skips, left, at,
-        Walk.walk(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
+        M.cleared.out(of, Walk.walk(fn, Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))})),
         M.slots_optional(tree, name, of, left, at, Walk.walk(fn,
-          Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
-          follows(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}, tree,
-            ({==}, Sh.proper_of(name, of, rest, proper)))),
+          Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}),
+          opt_seen(tree, of, left, at, Walk.next(Walk.Cur{Held.held(tree), left, at}),
+            R.next_blanked(tree, left, at, Read.Start{}, []), top => more => R.next_blanked(tree, left, at, top, more),
+            Mem.rested(tree, left, at), Walk.walk(fn, Walk.Null{of,
+              Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}),
+            follows(fn, Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}, tree,
+              null_pre(tree, of, Sh.proper_of(name, of, rest, proper), left, at,
+                Walk.next(Walk.Cur{Held.held(tree), left, at}),
+                R.next_blanked(tree, left, at, Read.Start{}, []), Mem.rested(tree, left, at))))),
         Walk.walk(fn, Walk.Then{S.Optional{}, of, rest, record, skips, False{},
-          Walk.walk(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}})}),
+          M.cleared.out(of, Walk.walk(fn, Walk.Null{of, Walk.perhaps(
+            Walk.next(Walk.Cur{Held.held(tree), left, at}))}))}),
         follows(fn, Walk.Then{S.Optional{}, of, rest, record, skips, False{},
-          Walk.walk(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}})}, tree,
+          M.cleared.out(of, Walk.walk(fn, Walk.Null{of, Walk.perhaps(
+            Walk.next(Walk.Cur{Held.held(tree), left, at}))}))}, tree,
           then_pre(tree, S.Optional{}, of, rest, record, skips, False{},
-            Walk.walk(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
-            v => l => a => @+pl: F.Place -> @+more: List<&2,
-              Parse.Frame> -> M.ValSpec(tree, pl, more, S.Opt{of}, left, at, v, l, a),
-            follows(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}, tree,
-              ({==}, Sh.proper_of(name, of, rest, proper))),
+            M.cleared.out(of, Walk.walk(fn, Walk.Null{of, Walk.perhaps(
+              Walk.next(Walk.Cur{Held.held(tree), left, at}))})),
+            v => l => a => @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
+              M.Slot(tree, name, S.Optional{}, of, left, at, v, l, a, more, pairs),
+        M.slots_optional(tree, name, of, left, at, Walk.walk(fn,
+          Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}),
+          opt_seen(tree, of, left, at, Walk.next(Walk.Cur{Held.held(tree), left, at}),
+            R.next_blanked(tree, left, at, Read.Start{}, []), top => more => R.next_blanked(tree, left, at, top, more),
+            Mem.rested(tree, left, at), Walk.walk(fn, Walk.Null{of,
+              Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}),
+            follows(fn, Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}, tree,
+              null_pre(tree, of, Sh.proper_of(name, of, rest, proper), left, at,
+                Walk.next(Walk.Cur{Held.held(tree), left, at}),
+                R.next_blanked(tree, left, at, Read.Start{}, []), Mem.rested(tree, left, at))))),
             Sh.proper_rest(name, of, rest, proper), Sh.record_of(name, of, rest, proper),
             within_rest(name, rest, record, within))))
     case 1n+(+fn) Walk.Field{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
@@ -1428,10 +1486,23 @@ def follows(  # noqa: L001,S010 only proofs read it
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Hit{S.Optional{}, of, rest, others, Walk.Try{Walk.Cur{_, left, at}, True{}}},
           Walk.walk(1n+fn, Walk.Hit{S.Optional{}, of, rest, others, Walk.Try{Walk.Cur{_, left, at}, True{}}}))
+      %Equal.sym(Walk.Out<Maybe<&2, S.Of(of)>>, Walk.walk(fn,
+        Walk.Opted{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}),
+          M.cleared.out(of, Walk.walk(fn, Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))})),
+          opted_same(fn, of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at})))) :
+        M.Claim(tree, Walk.Hit{S.Optional{}, of, rest, others, Walk.Try{Walk.Cur{Held.held(tree), left, at}, True{}}},
+          Walk.stored(Maybe<&2, S.Of(of)>, Walk.Slots(rest), _, others))
       A.hit_yes(tree, S.Optional{}, of, rest, others, left, at,
-        Walk.walk(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
-        A.value_optional(tree, of, left, at, Walk.walk(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
-          follows(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper))))
+        M.cleared.out(of, Walk.walk(fn, Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))})),
+        A.value_optional(tree, of, left, at, Walk.walk(fn, Walk.Null{of,
+          Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}),
+          opt_seen(tree, of, left, at, Walk.next(Walk.Cur{Held.held(tree), left, at}),
+            R.next_blanked(tree, left, at, Read.Start{}, []), top => more => R.next_blanked(tree, left, at, top, more),
+            Mem.rested(tree, left, at), Walk.walk(fn, Walk.Null{of,
+              Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}),
+            follows(fn, Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}, tree,
+              null_pre(tree, of, proper, left, at, Walk.next(Walk.Cur{Held.held(tree), left, at}),
+                R.next_blanked(tree, left, at, Read.Start{}, []), Mem.rested(tree, left, at))))))
     case 1n+(+fn) Walk.Hit{S.Or{+value}, +of, +rest, +others, Walk.Try{Walk.Cur{words, +left, +at}, True{}}}:
       (same, (proper0, _)) = pre
       +proper = {proper0 : {Declared.proper(of) == True{} : Bool}}

@@ -1,6 +1,8 @@
 # A field that an object doesn't have is None when it is optional, its default
 # when it has one, and told of when it has to be there; one that it has is what
-# was written.
+# was written. A null in an optional field that may be null is that null, not a
+# missing field: a change can clear what it could leave alone. In any other
+# optional field a null is None.
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
@@ -57,3 +59,31 @@ law there_read:
   for +plain: {Values.plain(shape, [value]) == True{} : Bool}
   {Check.field(S.Needed{}, shape, way, Some{S.json(shape, value)}, input)
     == Check.Good{value} : Check.Read<S.Of(shape)>}
+
+# LAW: a null in an optional nullable is there, and none
+law null_there:
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +input: Value.Json
+  {Check.field(S.Optional{}, S.Opt{shape}, way, Some{Value.JNull{}}, input)
+    == Check.Good{Some{None{}}}
+    : Check.Read<Maybe<&2, Maybe<&2, S.Of(shape)>>>}
+
+# LAW: and so is one in an optional nullable that has a name
+law null_there_named:
+  for +name: String
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +input: Value.Json
+  {Check.field(S.Optional{}, S.Named{name, S.Opt{shape}}, way,
+    Some{Value.JNull{}}, input) == Check.Good{Some{None{}}}
+    : Check.Read<Maybe<&2, Maybe<&2, S.Of(shape)>>>}
+
+# LAW: a null in an optional of a shape that isn't nullable is None
+law null_unset:
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +input: Value.Json
+  for +plain: {S.nullable(shape) == False{} : Bool}
+  {Check.field(S.Optional{}, shape, way, Some{Value.JNull{}}, input)
+    == Check.Good{None{}} : Check.Read<Maybe<&2, S.Of(shape)>>}

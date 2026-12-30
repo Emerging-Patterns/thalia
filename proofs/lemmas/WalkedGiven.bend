@@ -11,17 +11,20 @@ import ezjson@1.14.0.0/src/utf8.bend as Utf8
 import ezjson@1.14.0.0/src/value.bend as Value
 import ezjson@1.14.0.0/src/facts/octets.bend as JsonFacts
 import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
-import 0x543a8e04acb15acf46b0628ce1e80576/src/shape.bend as S
-import 0x543a8e04acb15acf46b0628ce1e80576/src/check.bend as Check
-import 0x543a8e04acb15acf46b0628ce1e80576/src/quick.bend as Quick
-import 0x543a8e04acb15acf46b0628ce1e80576/src/walk.bend as Walk
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts.bend as Facts
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/bools.bend as Bools
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/text.bend as Text
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/walk.bend as Walks
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/defs/walked.bend as Walked
-import 0x543a8e04acb15acf46b0628ce1e80576/src/declared.bend as Shapes
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/shape.bend as S
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/check.bend as Check
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/quick.bend as Quick
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/walk.bend as Walk
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts.bend as Facts
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/bools.bend as Bools
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/text.bend as Text
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/walk.bend as Walks
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/defs/walked.bend as Walked
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/declared.bend as Shapes
 import ../../src/input.bend as I
+import ../../src/unicode.bend as U
+import ./Parsed.bend as Parsed
+import ./Scanned.bend as Scanned
 
 # --- names ---
 
@@ -700,7 +703,7 @@ def read_object(
       +way = {[Json.str("body")] : List<&2, Value.Json>}
       +named = {Json.str(name) <> way : List<&2, Value.Json>}
       +head = {Check.own.once(S.Of(of), presence, named, name, Check.member(json, name), Check.At{way, json},
-          Check.read(of, Check.given(presence, named, Check.member(json, name))))
+          Check.read(of, Check.given(S.sent(presence, of), named, Check.member(json, name))))
         : Check.Read<S.Held(presence, S.Of(of))>}
       +tail = {record(more, json) : Check.Read<S.Of(I.body.shape(more))>}
       +both = {Check.both(S.Held(presence, S.Of(of)), S.Of(I.body.shape(more)), head, tail)
@@ -749,7 +752,7 @@ def gathered(
       +named = {Json.str(name) <> way : List<&2, Value.Json>}
       +got = {Check.member(json, name) : Maybe<&2, Value.Json>}
       +head = {Check.own.once(S.Of(of), presence, named, name, got, Check.At{way, json},
-          Check.read(of, Check.given(presence, named, got)))
+          Check.read(of, Check.given(S.sent(presence, of), named, got)))
         : Check.Read<S.Held(presence, S.Of(of))>}
       +tail = {record(more, json) : Check.Read<S.Of(I.body.shape(more))>}
       +both = {Check.both(S.Held(presence, S.Of(of)), S.Of(I.body.shape(more)), head, tail)
@@ -786,13 +789,14 @@ def gathered(
         : {tail == Check.Good{others} : Check.Read<S.Of(I.body.shape(more))>}}
       +owned = {after_good(S.Held(presence, S.Of(of)), Check.repeated(named, json, name),
           Check.own(S.Of(of), presence, named, got, Check.At{way, json},
-            Check.read(of, Check.given(presence, named, got))), one, first)
+            Check.read(of, Check.given(S.sent(presence, of), named, got))), one, first)
         : {Check.own(S.Of(of), presence, named, got, Check.At{way, json},
-            Check.read(of, Check.given(presence, named, got))) == Check.Good{one}
+            Check.read(of, Check.given(S.sent(presence, of), named, got))) == Check.Good{one}
           : Check.Read<S.Held(presence, S.Of(of))>}}
       +fielded = {%object : {Check.after(S.Held(presence, S.Of(of)),
             Bool.pick(List<&2, Value.Json>, _, Check.lacking(presence, named, got, json), []),
-            Check.held(presence, S.Of(of), Check.read(of, Check.given(presence, named, got)))) == Check.Good{one}
+            Check.held(presence, S.Of(of), Check.read(of, Check.given(S.sent(presence, of), named, got))))
+              == Check.Good{one}
           : Check.Read<S.Held(presence, S.Of(of))>}
         owned : {Check.field(presence, of, named, got, json) == Check.Good{one}
           : Check.Read<S.Held(presence, S.Of(of))>}}
@@ -985,6 +989,7 @@ def body_for(
   +json: Value.Json,
   +len: U32,
   +tree: Held.Tree,
+  +clean: {U.holds(Octets.octets(len, Held.held(tree))) == True{} : Bool},
   +all: {I.body.all(inputs) == True{} : Bool},
   +object: {Json.is_obj(json) == True{} : Bool},
   +parsed: {Json.parse_octets(len, Held.held(tree)) == Some{json} : Maybe<&2, Value.Json>}
@@ -995,7 +1000,8 @@ def body_for(
       not_both({I.body.for(I.names(I.Body{}, []), Bytes.Bytes{len, Held.held(tree)}) == Check.Good{json}
         : Check.Read<Value.Json>}, all)
     case Con{I.Input{I.Body{}, S.Field{_, _, _, _}}, _}:
-      %Equal.sym(Maybe<&2, Value.Json>, Json.parse_octets(len, Held.held(tree)), Some{json}, parsed) :
+      %Equal.sym(Maybe<&2, Value.Json>, I.body.parsed(len, U.scan(len, Held.held(tree))), Some{json},
+          Parsed.clean(len, Held.held(tree), Some{json}, clean, parsed)) :
         {I.body.at([Json.str("body")], U32.is_zero(len), _) == Check.Good{json} : Check.Read<Value.Json>}
       body_read(len, U32.is_zero(len), json, tree, {==}, object, parsed)
     case Con{I.Input{I.Path{}, +field}, +more}:
@@ -1030,6 +1036,7 @@ def said_good(
   +headers: List<&2, Http.Header>,
   +len: U32,
   +tree: Held.Tree,
+  +clean: {U.holds(Octets.octets(len, Held.held(tree))) == True{} : Bool},
   +value: S.Of(I.body.shape(inputs)),
   +json: Value.Json,
   +all: {I.body.all(inputs) == True{} : Bool},
@@ -1042,7 +1049,7 @@ def said_good(
   +known = {I.names(I.Body{}, inputs) : List<&2, String>}
   +object = {read_object(inputs, json, value, good) : {Json.is_obj(json) == True{} : Bool}}
   %Equal.sym(Check.Read<Value.Json>, I.body.for(known, Bytes.Bytes{len, Held.held(tree)}), Check.Good{json},
-      body_for(inputs, json, len, tree, all, object, parsed)) :
+      body_for(inputs, json, len, tree, clean, all, object, parsed)) :
     {Check.Good{I.body.given(inputs, value)} == I.take(inputs, path, query, headers, _, known)
       : Check.Read<I.Given(inputs)>}
   Equal.sym(Check.Read<I.Given(inputs)>, I.take(inputs, path, query, headers, Check.Good{json}, known),
@@ -1057,6 +1064,7 @@ def said_of(
   +headers: List<&2, Http.Header>,
   +len: U32,
   +tree: Held.Tree,
+  +clean: {U.holds(Octets.octets(len, Held.held(tree))) == True{} : Bool},
   +value: S.Of(I.body.shape(inputs)),
   +json: Value.Json,
   +shut: {Walked.closed(I.body.shape(inputs), json) == closed : Bool},
@@ -1074,7 +1082,7 @@ def said_of(
         Equal.cong(Maybe<&2, S.Of(I.body.shape(inputs))>, Bool,
           m => Maybe.is_some(&2, S.Of(I.body.shape(inputs)), m), None{}, Some{value}, read))
     case True{}:
-      said_good(inputs, path, query, headers, len, tree, value, json, all, proper, parsed, shut,
+      said_good(inputs, path, query, headers, len, tree, clean, value, json, all, proper, parsed, shut,
         Equal.trans(Check.Read<S.Of(I.body.shape(inputs))>, record(inputs, json),
           Quick.value(I.body.shape(inputs), [Json.str("body")], json), Check.Good{value},
           Equal.sym(Check.Read<S.Of(I.body.shape(inputs))>,
@@ -1091,6 +1099,7 @@ def said(
   +headers: List<&2, Http.Header>,
   +len: U32,
   +tree: Held.Tree,
+  +clean: {U.holds(Octets.octets(len, Held.held(tree))) == True{} : Bool},
   +value: S.Of(I.body.shape(inputs)),
   +all: {I.body.all(inputs) == True{} : Bool},
   +proper: {Shapes.proper(I.body.shape(inputs)) == True{} : Bool},
@@ -1107,7 +1116,7 @@ def said(
         Equal.cong(Maybe<&2, S.Of(I.body.shape(inputs))>, Bool,
           m => Maybe.is_some(&2, S.Of(I.body.shape(inputs)), m), None{}, Some{value}, read))
     case Some{+json}:
-      said_of(Walked.closed(I.body.shape(inputs), json), inputs, path, query, headers, len, tree, value, json,
+      said_of(Walked.closed(I.body.shape(inputs), json), inputs, path, query, headers, len, tree, clean, value, json,
         {==}, all, proper, e, read)
 
 # a shape declared otherwise is not walked
@@ -1140,6 +1149,7 @@ def walked_some(
   +headers: List<&2, Http.Header>,
   +len: U32,
   +tree: Held.Tree,
+  +clean: {U.holds(Octets.octets(len, Held.held(tree))) == True{} : Bool},
   left: Array<U32>,
   +value: S.Of(I.body.shape(inputs)),
   +all: {I.body.all(inputs) == True{} : Bool},
@@ -1148,7 +1158,7 @@ def walked_some(
 ) -> {Check.Good{I.body.given(inputs, value)} == I.given.tree(inputs, path, query, headers,
     Bytes.Bytes{len, Held.held(tree)}) : Check.Read<I.Given(inputs)>}:
   +shape = {I.body.shape(inputs) : S.Shape}
-  said(inputs, path, query, headers, len, tree, value, all,
+  said(inputs, path, query, headers, len, tree, clean, value, all,
     walked_proper(shape, len, tree, left, value, Shapes.proper(shape), {==}, walked),
     Json.parse_octets(len, Held.held(tree)), {==},
     Walks.walked_is_reading(shape, len, Held.held(tree), [Json.str("body")], left, value, walked))
@@ -1161,6 +1171,7 @@ def walked_same(
   +headers: List<&2, Http.Header>,
   +len: U32,
   +tree: Held.Tree,
+  +clean: {U.holds(Octets.octets(len, Held.held(tree))) == True{} : Bool},
   +all: {I.body.all(inputs) == True{} : Bool},
   took: Walk.Took<S.Of(I.body.shape(inputs))>,
   +walked: {Walk.read(I.body.shape(inputs), len, Held.held(tree))  # noqa: S003
@@ -1170,12 +1181,33 @@ def walked_same(
     Bytes.Bytes{len, Held.held(tree)}) : Check.Read<I.Given(inputs)>}:
   match took:
     case Walk.Took{left, Some{+value}}:
-      walked_some(inputs, path, query, headers, len, tree, left, value, all, walked)
+      walked_some(inputs, path, query, headers, len, tree, clean, left, value, all, walked)
     case Walk.Took{left, None{}}:
       %Equal.sym(Array<U32>, left, Held.held(tree),
           Walks.walk_leaves_words(I.body.shape(inputs), len, Held.held(tree), left, None{}, walked)) :
         {I.given.tree(inputs, path, query, headers, Bytes.Bytes{len, _}) == I.given.tree(inputs, path, query,
           headers, Bytes.Bytes{len, Held.held(tree)}) : Check.Read<I.Given(inputs)>}
+      {==}
+
+# by what the octets say
+def scanned_same(
+  ok: Bool,
+  +inputs: List<&2, I.Input>,
+  +all: {I.body.all(inputs) == True{} : Bool},
+  +path: List<&2, Qs.Kv()>,
+  +query: List<&2, Qs.Kv()>,
+  +headers: List<&2, Http.Header>,
+  +len: U32,
+  +tree: Held.Tree,
+  +e: {U.holds(Octets.octets(len, Held.held(tree))) == ok : Bool}
+) -> {I.given.scanned(inputs, path, query, headers, len, (Held.held(tree), ok))
+    == I.given.tree(inputs, path, query, headers,
+      Bytes.Bytes{len, Held.held(tree)}) : Check.Read<I.Given(inputs)>}:
+  match ok:
+    case True{}:
+      walked_same(inputs, path, query, headers, len, tree, e, all,
+        Walk.read(I.body.shape(inputs), len, Held.held(tree)), {==})
+    case False{}:
       {==}
 
 # by whether the body is walked
@@ -1193,8 +1225,12 @@ def walk_same(
       Bytes.Bytes{len, Held.held(tree)}) : Check.Read<I.Given(inputs)>}:
   match all:
     case True{}:
-      walked_same(inputs, path, query, headers, len, tree, e,
-        Walk.read(I.body.shape(inputs), len, Held.held(tree)), {==})
+      %Equal.sym(Array<U32> & Bool, U.scan(len, Held.held(tree)),
+          (Held.held(tree), U.holds(Octets.octets(len, Held.held(tree)))), Scanned.held(len, tree)) :
+        {I.given.scanned(inputs, path, query, headers, len, _)
+          == I.given.tree(inputs, path, query, headers, Bytes.Bytes{len, Held.held(tree)})
+            : Check.Read<I.Given(inputs)>}
+      scanned_same(U.holds(Octets.octets(len, Held.held(tree))), inputs, e, path, query, headers, len, tree, {==})
     case False{}:
       {==}
 

@@ -82,7 +82,7 @@ law quick_field.at:
   for +input: Value.Json
   for +read: Maybe<&2, List<&2, S.Of(shape)>>
   for agreed: Turns.Agrees(List<&2, S.Of(shape)>, read,
-    Quick.read(shape, Quick.given(presence, got)))
+    Quick.read(shape, Quick.given(S.sent(presence, shape), got)))
   {Quick.else(S.Held(presence, S.Of(shape)),
       Quick.held(presence, S.Of(shape), read),
       _u => Check.field(presence, shape, way, got, input))
@@ -104,11 +104,11 @@ def quick_field.at(presence, shape, way, got, input, read, agreed):
         Equal.cong(Maybe<&2, List<&2, S.Of(shape)>>,
           Maybe<&2, S.Held(presence, S.Of(shape))>,
           x => Quick.held(presence, S.Of(shape), x),
-          Quick.read(shape, Quick.given(presence, got)), Some{values}, agreed))
+          Quick.read(shape, Quick.given(S.sent(presence, shape), got)), Some{values}, agreed))
 
 # by whether it was read quickly
 def quick_field(presence, shape, way, got, input):
-  +values = {Quick.given(presence, got) : List<&2, Value.Json>}
+  +values = {Quick.given(S.sent(presence, shape), got) : List<&2, Value.Json>}
   quick_field.at(presence, shape, way, got, input,
     Quick.read.by(Declared.proper(shape), shape, values),
     Turns.read_by_agrees(Declared.proper(shape), shape, values, {==}))
@@ -246,13 +246,97 @@ law missing_none:
   {Check.field(S.Optional{}, shape, way, None{}, input) == Check.Good{None{}}
     : Check.Read<Maybe<&2, S.Of(shape)>>}
 
+# nothing is given of a member that isn't there
+def none_sent(
+  nullable: Bool,
+  +way: List<&2, Value.Json>
+) -> {Check.given(Bool.pick(S.Presence, nullable, S.Needed{}, S.Optional{}), way, None{}) == Nil{}
+    : List<&2, Check.At>}:
+  match nullable:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 # nothing is read of it
-def missing_none(shape, _way, _input):
+def missing_none(shape, way, _input):
+  %Equal.sym(List<&2, Check.At>, Check.given(S.sent(S.Optional{}, shape), way, None{}), Nil{},
+      none_sent(S.nullable(shape), way)) :
+    {Check.after(Maybe<&2, S.Of(shape)>, Nil{}, Check.perhaps(S.Of(shape), Check.read(shape, _)))
+      == Check.Good{None{}} : Check.Read<Maybe<&2, S.Of(shape)>>}
   Equal.cong(Check.Read<List<&2, S.Of(shape)>>,
     Check.Read<Maybe<&2, S.Of(shape)>>,
     xx => Check.after(Maybe<&2, S.Of(shape)>, Nil{},
       Check.perhaps(S.Of(shape), xx)),
     Check.read(shape, Nil{}), Check.Good{Nil{}}, Reading.read_none(shape))
+
+# a null is read as no value of a nullable
+def null_read(
+  +shape: S.Shape,
+  +way: List<&2, Value.Json>
+) -> {Check.read(S.Opt{shape}, [Check.At{way, Value.JNull{}}]) == Check.Good{[None{}]}
+    : Check.Read<List<&2, Maybe<&2, S.Of(shape)>>>}:
+  %Equal.sym(Check.Read<List<&2, S.Of(shape)>>, Check.read(shape, Nil{}), Check.Good{Nil{}},
+      Reading.read_none(shape)) :
+    {Check.cons(Maybe<&2, S.Of(shape)>, Check.perhaps(S.Of(shape), _), Check.read(S.Opt{shape}, Nil{}))
+      == Check.Good{[None{}]} : Check.Read<List<&2, Maybe<&2, S.Of(shape)>>>}
+  %Equal.sym(Check.Read<List<&2, Maybe<&2, S.Of(shape)>>>, Check.read(S.Opt{shape}, Nil{}), Check.Good{Nil{}},
+      Reading.read_none(S.Opt{shape})) :
+    {Check.cons(Maybe<&2, S.Of(shape)>, Check.Good{None{}}, _) == Check.Good{[None{}]}
+      : Check.Read<List<&2, Maybe<&2, S.Of(shape)>>>}
+  {==}
+
+# so an optional nullable field holds it
+def null_there(
+  +shape: S.Shape,
+  +way: List<&2, Value.Json>
+) -> {Check.after(Maybe<&2, Maybe<&2, S.Of(shape)>>, Nil{}, Check.perhaps(Maybe<&2, S.Of(shape)>,
+    Check.read(S.Opt{shape}, [Check.At{way, Value.JNull{}}]))) == Check.Good{Some{None{}}}
+    : Check.Read<Maybe<&2, Maybe<&2, S.Of(shape)>>>}:
+  %Equal.sym(Check.Read<List<&2, Maybe<&2, S.Of(shape)>>>, Check.read(S.Opt{shape}, [Check.At{way, Value.JNull{}}]),
+      Check.Good{[None{}]}, null_read(shape, way)) :
+    {Check.after(Maybe<&2, Maybe<&2, S.Of(shape)>>, Nil{}, Check.perhaps(Maybe<&2, S.Of(shape)>, _))
+      == Check.Good{Some{None{}}} : Check.Read<Maybe<&2, Maybe<&2, S.Of(shape)>>>}
+  {==}
+
+# and by a name too
+def null_there_named(
+  +name: String,
+  +shape: S.Shape,
+  +way: List<&2, Value.Json>
+) -> {Check.after(Maybe<&2, Maybe<&2, S.Of(shape)>>, Nil{}, Check.perhaps(Maybe<&2, S.Of(shape)>,
+    Check.read(S.Named{name, S.Opt{shape}}, [Check.At{way, Value.JNull{}}]))) == Check.Good{Some{None{}}}
+    : Check.Read<Maybe<&2, Maybe<&2, S.Of(shape)>>>}:
+  %Equal.sym(Check.Read<List<&2, Maybe<&2, S.Of(shape)>>>, Check.read(S.Opt{shape}, [Check.At{way, Value.JNull{}}]),
+      Check.Good{[None{}]}, null_read(shape, way)) :
+    {Check.after(Maybe<&2, Maybe<&2, S.Of(shape)>>, Nil{}, Check.perhaps(Maybe<&2, S.Of(shape)>,
+      Check.cons(Maybe<&2, S.Of(shape)>, Check.first(Maybe<&2, S.Of(shape)>, _),
+        Check.read(S.Named{name, S.Opt{shape}}, Nil{})))) == Check.Good{Some{None{}}}
+      : Check.Read<Maybe<&2, Maybe<&2, S.Of(shape)>>>}
+  %Equal.sym(Check.Read<List<&2, Maybe<&2, S.Of(shape)>>>, Check.read(S.Named{name, S.Opt{shape}}, Nil{}),
+      Check.Good{Nil{}}, Reading.read_none(S.Named{name, S.Opt{shape}})) :
+    {Check.after(Maybe<&2, Maybe<&2, S.Of(shape)>>, Nil{}, Check.perhaps(Maybe<&2, S.Of(shape)>,
+      Check.cons(Maybe<&2, S.Of(shape)>, Check.Good{None{}}, _))) == Check.Good{Some{None{}}}
+      : Check.Read<Maybe<&2, Maybe<&2, S.Of(shape)>>>}
+  {==}
+
+# in any other a null is nothing
+def null_unset(
+  +shape: S.Shape,
+  +way: List<&2, Value.Json>,
+  plain: {S.nullable(shape) == False{} : Bool}
+) -> {Check.after(Maybe<&2, S.Of(shape)>, Nil{}, Check.perhaps(S.Of(shape),
+    Check.read(shape, Check.given(S.sent(S.Optional{}, shape), way, Some{Value.JNull{}}))))
+    == Check.Good{None{}} : Check.Read<Maybe<&2, S.Of(shape)>>}:
+  %Equal.sym(Bool, S.nullable(shape), False{}, plain) :
+    {Check.after(Maybe<&2, S.Of(shape)>, Nil{}, Check.perhaps(S.Of(shape), Check.read(shape,
+      Check.given(Bool.pick(S.Presence, _, S.Needed{}, S.Optional{}), way, Some{Value.JNull{}}))))
+      == Check.Good{None{}} : Check.Read<Maybe<&2, S.Of(shape)>>}
+  %Equal.sym(Check.Read<List<&2, S.Of(shape)>>, Check.read(shape, Nil{}), Check.Good{Nil{}},
+      Reading.read_none(shape)) :
+    {Check.after(Maybe<&2, S.Of(shape)>, Nil{}, Check.perhaps(S.Of(shape), _)) == Check.Good{None{}}
+      : Check.Read<Maybe<&2, S.Of(shape)>>}
+  {==}
 
 # LAW: one with a default is that
 law missing_default:

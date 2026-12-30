@@ -18,6 +18,8 @@ A field is `field(name, shape)`, or `needed(name, says, shape)` with a text for
 the schema, `optional(name, says, shape)`, a `Maybe`, or
 `or(name, says, shape, value)` with the value that stands in for a missing one.
 
+A missing `optional` is `None`. A `null` in one is `None` too, unless its shape is `nullable`: then it is `Some{None}`, so that `{}` and `{"due":null}` are told apart. It is written back the same way: `None` is left out, and `Some{None}` written as `null`.
+
 A record's value is a tuple of its fields' values in their order, with `Unit{}` at the end: `(title, (pages, (lent, Unit{})))`.
 
 An `E.Int()` is `plus(size)` or `minus(size)`; `size`, `is_below` and `is_less` ask it. An `E.Decimal()` is `digits("12.40")`, and `digits.of` gives them back.
@@ -95,5 +97,5 @@ Each line is a file under [laws/](../laws/), said for every shape and every valu
 Limits:
 
 - `one_of` gives a `String`. Its names are checked in all that is read, not by the compiler.
-- Two values have no JSON of their own: a null inside an optional or a nullable, which reads as none, and a `-0`, which `minus` never makes.
+- Two values have no JSON of their own: a null inside a `nullable`, or inside an `optional` whose shape isn't nullable (an `any` that holds one), which reads as none, and a `-0`, which `minus` never makes.
 - That a schema takes exactly the values that are read is not proven: JSON Schema has no meaning in Bend to hold it against.

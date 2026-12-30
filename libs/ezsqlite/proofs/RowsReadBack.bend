@@ -2,16 +2,16 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/defs/values.bend as Values
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/defs/values.bend as Values
 import ../src/reply.bend as R
-import 0x543a8e04acb15acf46b0628ce1e80576/src/shape.bend as S
-import 0x543a8e04acb15acf46b0628ce1e80576/src/check.bend as Check
-import 0x543a8e04acb15acf46b0628ce1e80576/src/declared.bend as Declared
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/bools.bend as Bools
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/reads.bend as Reads
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/round_trip.bend as RoundTrip
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/rows.bend as Fields
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/writes.bend as Writes
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/shape.bend as S
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/check.bend as Check
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/declared.bend as Declared
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/bools.bend as Bools
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/reads.bend as Reads
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/round_trip.bend as RoundTrip
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/rows.bend as Fields
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/writes.bend as Writes
 import ../src/query.bend as Q
 import ../src/rows.bend as Rows
 import ../laws/RowsReadBack.bend as Laws
@@ -33,21 +33,48 @@ def Laws.null_is_nothing(kept):
 
 # --- a field ---
 
-# what is given for a field is what was written of it, null for nothing
-law given_same:
-  for +presence: S.Presence
+# what an optional field's column gives is what was written of it
+law optional_same:
+  for +nullable: Bool
   for +way: List<&2, Value.Json>
   for +values: List<&2, Value.Json>
   for +short: {Writes.short(values) == True{} : Bool}
-  for +told: {Values.told.in(presence, values) == True{} : Bool}
-  for +there: {Writes.there(presence, values) == True{} : Bool}
-  {RoundTrip.values.of(Check.given(presence, way, Some{S.head(values)}))
+  for +told: {Bool.or(nullable, Values.told(values)) == True{} : Bool}
+  for +full: {Columns.full(nullable, S.Optional{}, values) == True{} : Bool}
+  {RoundTrip.values.of(Check.given(
+    Bool.pick(S.Presence, nullable, S.Needed{}, S.Optional{}), way, Some{S.head(values)}))
     == values : List<&2, Value.Json>}
 
-def given_same(presence, way, values, short, told, there):
+def optional_same(nullable, way, values, short, told, full):
+  match nullable values:
+    case False{} +values:
+      RoundTrip.perhaps_same(values, way, short, told)
+    case True{} Con{_, Nil{}}:
+      {==}
+    case True{} Nil{}:
+      Empty.absurd({[Value.JNull{}] == Nil{} : List<&2, Value.Json>},
+        Bools.impossible(full))
+    case True{} Con{+value, Con{+next, +more}}:
+      Empty.absurd({[value] == value <> next <> more : List<&2, Value.Json>},
+        Bools.impossible(short))
+
+# what is given for a field is what was written of it, null for nothing
+law given_same:
+  for +presence: S.Presence
+  for +of: S.Shape
+  for +way: List<&2, Value.Json>
+  for +values: List<&2, Value.Json>
+  for +short: {Writes.short(values) == True{} : Bool}
+  for +told: {Values.told.in(presence, of, values) == True{} : Bool}
+  for +there: {Writes.there(presence, values) == True{} : Bool}
+  for +full: {Columns.full(S.nullable(of), presence, values) == True{} : Bool}
+  {RoundTrip.values.of(Check.given(S.sent(presence, of), way, Some{S.head(values)}))
+    == values : List<&2, Value.Json>}
+
+def given_same(presence, of, way, values, short, told, there, full):
   match presence values:
     case S.Optional{} +values:
-      RoundTrip.perhaps_same(values, way, short, told)
+      optional_same(S.nullable(of), way, values, short, told, full)
     case S.Needed{} Con{_, Nil{}}:
       {==}
     case S.Or{_} Con{_, Nil{}}:
@@ -91,8 +118,9 @@ law field_back:
   for +cell: Rows.Cell
   for +proper: {Declared.proper(of) == True{} : Bool}
   for +fit: {Values.fit(of, S.held(presence, S.Of(of), value)) == True{} : Bool}
-  for +told: {Values.told.in(presence,
+  for +told: {Values.told.in(presence, of,
     S.write(of, S.held(presence, S.Of(of), value))) == True{} : Bool}
+  for +stored: {Columns.stored(presence, of, value) == True{} : Bool}
   for +plain: {Values.plain(of, S.held(presence, S.Of(of), value)) == True{}
     : Bool}
   for +says: {Rows.said(Q.kept(of), cell)
@@ -100,11 +128,11 @@ law field_back:
   {Rows.field(presence, of, name, cell) == Check.Good{value}
     : Check.Read<S.Held(presence, S.Of(of))>}
 
-def field_back(presence, of, name, value, cell, proper, fit, told, plain, says):
+def field_back(presence, of, name, value, cell, proper, fit, told, stored, plain, says):
   +held = {S.held(presence, S.Of(of), value) : List<&2, S.Of(of)>}
   +json = {Columns.json(presence, of, value) : Value.Json}
   +way = {[Json.str(name)] : List<&2, Value.Json>}
-  +ats = {Check.given(presence, way, Some{json}) : List<&2, Check.At>}
+  +ats = {Check.given(S.sent(presence, of), way, Some{json}) : List<&2, Check.At>}
   Equal.trans(Check.Read<S.Held(presence, S.Of(of))>,
     Rows.field(presence, of, name, cell),
     Check.field(presence, of, way, Some{json}, Json.null()), Check.Good{value},
@@ -118,9 +146,9 @@ def field_back(presence, of, name, value, cell, proper, fit, told, plain, says):
       Reads.held_good(presence, S.Of(of), value, Check.read(of, ats),
         Reads.reads_good(of, ats, held,
           RoundTrip.written(of, held, ats, proper, fit, plain,
-            given_same(presence, way, S.write(of, held),
+            given_same(presence, of, way, S.write(of, held),
               Writes.short_held(of, presence, value), told,
-              Writes.held_there(of, presence, value)))))))
+              Writes.held_there(of, presence, value), stored))))))
 
 # --- a row ---
 
@@ -143,15 +171,16 @@ def record_back(gives, row, cells, proper, fit, plain, hold):
         Bools.left(Values.plain(of, [row]), True{}, plain), hold)
     case S.Row{+name, _, +presence, +of, +rest} Tuple{+value, +others}
       Con{+cell, +more}:
-      (says, holds) = hold
+      (says, kept) = hold
+      (stored, holds) = kept
       +held = {S.held(presence, S.Of(of), value) : List<&2, S.Of(of)>}
       +fits = Bools.left(Bool.and(Values.fit(of, held),
         Values.fit(rest, [others])), True{}, fit)
       +plains = Bools.left(Bool.and(Bool.and(
-        Values.told.in(presence, S.write(of, held)), Values.plain(of, held)),
+        Values.told.in(presence, of, S.write(of, held)), Values.plain(of, held)),
         Values.plain(rest, [others])), True{}, plain)
       +first = Bools.left(Bool.and(
-        Values.told.in(presence, S.write(of, held)), Values.plain(of, held)),
+        Values.told.in(presence, of, S.write(of, held)), Values.plain(of, held)),
         Values.plain(rest, [others]), plains)
       Reads.both_good(S.Held(presence, S.Of(of)), S.Of(rest),
         Rows.field(presence, of, name, cell), Rows.record(rest, more), value,
@@ -159,13 +188,14 @@ def record_back(gives, row, cells, proper, fit, plain, hold):
         field_back(presence, of, name, value, cell,
           Fields.inside(name, of, rest, proper),
           Bools.left(Values.fit(of, held), Values.fit(rest, [others]), fits),
-          Bools.left(Values.told.in(presence, S.write(of, held)),
+          Bools.left(Values.told.in(presence, of, S.write(of, held)),
             Values.plain(of, held), first),
-          Bools.right(Values.told.in(presence, S.write(of, held)),
+          stored,
+          Bools.right(Values.told.in(presence, of, S.write(of, held)),
             Values.plain(of, held), first), says),
         record_back(rest, others, more, Fields.proper(name, of, rest, proper),
           Bools.right(Values.fit(of, held), Values.fit(rest, [others]), fits),
-          Bools.right(Bool.and(Values.told.in(presence, S.write(of, held)),
+          Bools.right(Bool.and(Values.told.in(presence, of, S.write(of, held)),
             Values.plain(of, held)), Values.plain(rest, [others]), plains),
           holds))
     case S.End{} Unit{} Nil{}:

@@ -7,18 +7,19 @@ import ezhttp@0.50.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
-import 0x543a8e04acb15acf46b0628ce1e80576/src/shape.bend as S
-import 0x543a8e04acb15acf46b0628ce1e80576/src/check.bend as Check
-import 0x543a8e04acb15acf46b0628ce1e80576/src/quick.bend as Quick
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts.bend as Facts
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/bools.bend as Bools
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/sound.bend as Sound
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/sound_leaves.bend as Leaves
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/sound_values.bend as Values
-import 0x543a8e04acb15acf46b0628ce1e80576/src/declared.bend as Shapes
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/defs/reads.bend as Reads
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/shape.bend as S
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/check.bend as Check
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/quick.bend as Quick
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts.bend as Facts
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/bools.bend as Bools
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/sound.bend as Sound
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/sound_leaves.bend as Leaves
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/sound_values.bend as Values
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/declared.bend as Shapes
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/defs/reads.bend as Reads
 import ../../laws/defs/Fits.bend as Defs
 import ../../src/input.bend as I
+import ../../src/unicode.bend as U
 import ./WalkedGiven.bend as Walked
 import ../../src/declared.bend as Declared
 
@@ -103,7 +104,7 @@ def one_sound(place, presence, shape, name, path, query, headers, body, proper):
     {Reads.sound(S.Held(presence, S.Of(shape)),
       xx => Reads.fit.held(presence, shape, xx), _) == True{} : Bool}
   Values.field_sound(presence, shape, way, got, I.source(place, asked),
-    Values.read_sound(shape, Check.given(presence, way, got), proper))
+    Values.read_sound(shape, Check.given(S.sent(presence, shape), way, got), proper))
 
 # the values of all inputs, when the body is an object
 law gather_sound:
@@ -243,7 +244,7 @@ def for_sound(inputs, path, query, headers, names, octets, known, proper):
         {==})
     case Con{_, _} Bytes.Bytes{+len, words}:
       at_sound(inputs, path, query, headers, U32.is_zero(len),
-        Json.parse_octets(len, words), known, proper)
+        I.body.parsed(len, U.scan(len, words)), known, proper)
 
 # of a body whose words some data says, as of one read as a value first
 def held_sound(

@@ -169,8 +169,8 @@ def pick_end(  # noqa: L001,S009 only proofs read it
   +value: S.Of(shape),
   there: P.Picked(shape, value, slots, [], shape),
   stops: {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
-  closes: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->{  # noqa: S003
-    R.over(Read.idle(M.obj_top(first, pairs), more),
+  closes: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->{R.over(Read.idle(M.obj_top(first, pairs),  # noqa: S003
+    more),
     R.view(tree, left, at)) == R.over(R.passed(4, M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2,
     V.Json>}
 ) -> F.PickSpec(tree, shape, skips, first, slots, left, at, value, l1, a1):
@@ -207,8 +207,8 @@ def pick_closed(  # noqa: L001,S009 only proofs read it
   +a: U32,
   there: {l == l1 : Nat} & {a == a1 : U32} & P.Picked(shape, value, slots, [], shape),
   stops: {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
-  closes: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->{  # noqa: S003
-    R.over(Read.idle(M.obj_top(first, pairs), more),
+  closes: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->{R.over(Read.idle(M.obj_top(first, pairs),  # noqa: S003
+    more),
     R.view(tree, left, at)) == R.over(R.passed(4, M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2,
     V.Json>}
 ) -> F.PickSpec(tree, shape, skips, first, slots, left, at, value, l, a):
@@ -276,8 +276,8 @@ def pick_back(  # noqa: L001,S009 only proofs read it
   +a: U32,
   back: W.Stops(R.view(tree, l1, a1)) -> W.Stops(R.view(tree, left, at)),
   spec: F.PickSpec(tree, shape, skips, first, slots, l1, a1, value, l, a),
-  blanks: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->{  # noqa: S003
-    R.over(Read.idle(M.obj_top(first, pairs), more),
+  blanks: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->{R.over(Read.idle(M.obj_top(first, pairs),  # noqa: S003
+    more),
     R.view(tree, left, at)) == R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2,
     V.Json>}
 ) -> F.PickSpec(tree, shape, skips, first, slots, left, at, value, l, a):
@@ -464,8 +464,8 @@ def pick_member(  # noqa: L001,S009 only proofs read it
   +value: S.Of(shape),
   +l: Nat,
   +a: U32,
-  opened: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->{  # noqa: S003
-    R.over(M.between_members(first, pairs, more),
+  opened: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->{R.over(M.between_members(first, pairs,  # noqa: S003
+    more),
     R.view(tree, left, at)) == R.over(T.opened(M.key_top(M.base(first, pairs)), more), R.view(tree, lq, aq)) : Maybe<&2,
     V.Json>},
   stops: {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
@@ -553,8 +553,8 @@ def skipped_at(  # noqa: L001,S009 only proofs read it
   +more: List<&2, Parse.Frame>,
   +pairs: V.Json,
   +yes: {skips == True{} : Bool},
-  took: M.Took(tree, left, at, Declared.names(shape), M.between_members(first, pairs, more),  # noqa: S003
-    M.base(first, pairs), more,
+  took: M.Took(tree, left, at, Declared.names(shape), M.between_members(first, pairs, more), M.base(first,  # noqa: S003
+    pairs), more,
     l1, a1, True{}),
   members: @+b: V.Json -> &ms: List<&2, Sh.Mem> -> {Sh.keys(ms, Declared.names(shape), Declared.names(shape), skips)
     == True{} : Bool} & (@closed: {skips == False{} : Bool} ->
@@ -728,8 +728,8 @@ def passed_filled(  # noqa: L001,S009 only proofs read it
   +ms: List<&2, Sh.Mem>,
   value: S.Of(S.Row{name, says, presence, of, rest}),
   got: P.Picked(S.Row{name, says, presence, of, rest}, value, (Some{x}, filled), ms, record),
-  later: @+ms: List<&2, Sh.Mem> -> @+value: S.Of(rest) ->  # noqa: S003
-    @got: P.Picked(rest, value, filled, ms, record) ->
+  later: @+ms: List<&2, Sh.Mem> -> @+value: S.Of(rest) -> @got: P.Picked(rest, value, filled, ms,  # noqa: S003
+    record) ->
     P.Picked(rest, value, others, Sh.Mem{key, json} <> ms, record)
 ) -> P.Picked(S.Row{name, says, presence, of, rest}, value, (Some{x}, others), Sh.Mem{key, json} <> ms, record):
   match value:
@@ -754,8 +754,8 @@ def passed_empty(  # noqa: L001,S009 only proofs read it
   +ms: List<&2, Sh.Mem>,
   value: S.Of(S.Row{name, says, presence, of, rest}),
   got: P.Picked(S.Row{name, says, presence, of, rest}, value, (None{}, filled), ms, record),
-  later: @+ms: List<&2, Sh.Mem> -> @+value: S.Of(rest) ->  # noqa: S003
-    @got: P.Picked(rest, value, filled, ms, record) ->
+  later: @+ms: List<&2, Sh.Mem> -> @+value: S.Of(rest) -> @got: P.Picked(rest, value, filled, ms,  # noqa: S003
+    record) ->
     P.Picked(rest, value, others, Sh.Mem{key, json} <> ms, record)
 ) -> P.Picked(S.Row{name, says, presence, of, rest}, value, (None{}, others), Sh.Mem{key, json} <> ms, record):
   match value:
@@ -774,7 +774,8 @@ def filled_here(  # noqa: L001,S009 only proofs read it
   +others: Walk.Slots(rest),
   +x: S.Held(presence, S.Of(of)),
   +json: V.Json,
-  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, Some{json}), of))  # noqa: S003
+  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(S.sent(presence, of),  # noqa: S003
+    Some{json}), of))
     == Some{x} : Maybe<&2, S.Held(presence, S.Of(of))>},
   +record: S.Shape,
   +ms: List<&2, Sh.Mem>,
@@ -787,7 +788,8 @@ def filled_here(  # noqa: L001,S009 only proofs read it
       (_, after_) = p
       P.pick_here(name, presence, of, rest, others, json, ms, record, h, after,
         Equal.trans(Maybe<&2, S.Held(presence, S.Of(of))>,
-          Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, Some{json}), of)), Some{x},
+          Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(S.sent(presence, of), Some{json}), of)),
+            Some{x},
           Some{h}, holds,
           Equal.cong(S.Held(presence, S.Of(of)), Maybe<&2, S.Held(presence, S.Of(of))>, v => Some{v}, x, h,
             Equal.sym(S.Held(presence, S.Of(of)), h, x, eq))),
@@ -812,9 +814,8 @@ def level_filled(  # noqa: L001,S009 only proofs read it
   +pairs: V.Json,
   +free: {Declared.has(name, Declared.names(rest)) == False{} : Bool},
   put: Placed(tree, rest, others, lq, aq, filled, l, a, more, pairs)
-) -> Placed(tree, S.Row{name, says, presence, of, rest}, (Some{taken}, others), lq, aq,
-  (Some{taken}, filled), l, a, more,
-  pairs):
+) -> Placed(tree, S.Row{name, says, presence, of, rest}, (Some{taken}, others), lq, aq, (Some{taken}, filled), l, a,
+  more, pairs):
   (+key, p0) = put
   (+json, p1) = p0
   (read, p2) = p1
@@ -973,8 +974,7 @@ def hit_yes(  # noqa: L001,S009 only proofs read it
   +left: Nat,
   +at: U32,
   out: Walk.Out<S.Held(presence, S.Of(of))>,
-  done: F.Done(S.Held(presence, S.Of(of)), tree, out,  # noqa: S003
-    x => l => a => @+name: String -> @+more: List<&2,
+  done: F.Done(S.Held(presence, S.Of(of)), tree, out, x => l => a => @+name: String -> @+more: List<&2,  # noqa: S003
     Parse.Frame> -> @+pairs: V.Json -> F.Slot(tree, name, presence, of, left, at, x, l, a, more, pairs))
 ) -> F.Done(Sigma<&2, &2, Maybe<&2, S.Held(presence, S.Of(of))>, _ => Walk.Slots(rest)>, tree,
   Walk.stored(S.Held(presence, S.Of(of)), Walk.Slots(rest), out, others),
@@ -1555,8 +1555,8 @@ def flat_words(
   fuel: Nat,
   +at: U32,
   state: Walk.Nest
-) -> {cur_words(past_cur(Walk.flat.go(fuel, Octets.peek(Held.held(tree), at), at, state))) == Held.held(tree)
-  : Array<U32>}:
+) -> {cur_words(past_cur(Walk.flat.go(fuel, Octets.peek(Held.held(tree), at), at, state)))
+  == Held.held(tree) : Array<U32>}:
   match fuel:
     case 0n:
       %Held.peek_same(tree, at) :
@@ -1726,13 +1726,12 @@ def value_optional(  # noqa: L001 only proofs read it
   out: Walk.Out<Maybe<&2, S.Of(of)>>,
   done: F.Done(Maybe<&2, S.Of(of)>, tree, out, v => l => a => @+pl: Fr.Place -> @+more: List<&2,  # noqa: S003
     Parse.Frame> -> F.ValSpec(tree, pl, more, S.Opt{of}, left, at, v, l, a))
-) -> F.Done(Maybe<&2, S.Of(of)>, tree, out, v => l => a => @+name: String -> @+more: List<&2,
+) -> F.Done(Maybe<&2, S.Of(of)>, tree, F.cleared.out(of, out), v => l => a => @+name: String -> @+more: List<&2,
   Parse.Frame> -> @+pairs: V.Json -> F.Slot(tree, name, S.Optional{}, of, left, at, v, l, a, more, pairs)):
-  F.done_map(Maybe<&2, S.Of(of)>, tree, out,
-    v => l => a => @+pl: Fr.Place -> @+more: List<&2, Parse.Frame>
-      -> F.ValSpec(tree, pl, more, S.Opt{of}, left, at, v, l, a),
-    v => l => a => @+name: String -> @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
-      F.Slot(tree, name, S.Optional{}, of, left, at, v, l, a, more, pairs),
-    v => l => a => spec => name => more => pairs => F.slot_optional(tree, name, of, left, at, v, l, a, more, pairs,
-      spec(Fr.Member{pairs, name}, more)),
-    done)
+  match out:
+    case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
+      done
+    case Walk.Out{Walk.Cur{words, +l, +a}, Some{+v}}:
+      (same, spec) = done
+      (same, name => more => pairs => F.slot_optional(tree, name, of, left, at, v, l, a, more, pairs,
+        spec(Fr.Member{pairs, name}, more)))
