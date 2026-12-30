@@ -4,8 +4,8 @@
 #
 #   T.serve_with([Auth.bearer(["/health"], token => is_good(token))], ...)
 import Base
-import ezhttp@0.45.0.0/src/http.bend as Http
-import ezhttp@0.45.0.0/src/qs.bend as Qs
+import ezhttp@0.46.0.0/src/http.bend as Http
+import ezhttp@0.46.0.0/src/qs.bend as Qs
 import ./src/token.bend as Token
 
 # --- what is refused ---
