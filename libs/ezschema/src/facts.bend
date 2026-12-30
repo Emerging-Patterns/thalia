@@ -20,6 +20,7 @@ import ./facts/sure.bend as SureFacts
 import ./facts/writes.bend as Writes
 import ./facts/objects.bend as _Objects
 import ./facts/schemas.bend as _Schemas
+import ./facts/walk.bend as _Walks
 
 # --- what is written ---
 
