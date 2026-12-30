@@ -91,6 +91,12 @@ bend examples/demo/main.bend -o demo
 ./demo 8000
 ```
 
+ezhttp refuses a request whose head is over 64 KiB with 431. A body may be of any size, unless the server is started with a limit, here 16 MiB; a larger one is answered 413 before thalia sees it:
+
+```bend
+Http.http.serve_forever_octets_within(~Unit, ~handle, Unit{}, "127.0.0.1", 8000, 0, 60000, 16777216)
+```
+
 A program that names ezhttp or ezjson too takes the versions in [ez.toml](../ez.toml), so that the types agree. Shapes, fields and values are [ezschema](../libs/ezschema/)'s: what is declared with it, or for [ezsqlite](../libs/ezsqlite/), is taken here as it is, when all of them come from one tag.
 
 ## Benchmark

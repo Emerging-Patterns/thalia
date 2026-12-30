@@ -1,6 +1,6 @@
 # proofs of laws/PathInputsAreGiven.bend
 import Base
-import ezhttp@0.46.0.0/src/qs.bend as Qs
+import ezhttp@0.47.0.0/src/qs.bend as Qs
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/bools.bend as Bools
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/text.bend as Text
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/declared.bend as Shapes

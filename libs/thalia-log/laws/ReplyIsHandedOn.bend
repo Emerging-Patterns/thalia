@@ -4,7 +4,7 @@
 # with the milliseconds from before it was asked to after. That the clock and
 # the printing do what Base says of them is not proved.
 import Base
-import ezhttp@0.46.0.0/src/http.bend as Http
+import ezhttp@0.47.0.0/src/http.bend as Http
 import ../main.bend as Log
 import ../src/line.bend as Line
 
