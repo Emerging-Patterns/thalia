@@ -1,7 +1,7 @@
 # thalia: HTTP APIs in JSON, declared once. A route says what it is given, what
-# it answers and what both mean. From that come the arguments its handler
-# takes, the checks of a request, the answer's JSON and the OpenAPI document at
-# /openapi.json.
+# it answers and what both mean. By that thalia checks each request, calls the
+# handler with typed values, writes what it returns as JSON and describes the
+# route in the OpenAPI document at /openapi.json.
 #
 #   def echoed() -> T.Shape():
 #     T.named("Echo", T.record([
