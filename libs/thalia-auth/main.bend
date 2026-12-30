@@ -6,8 +6,8 @@
 #
 # `documented`, with the same paths, has the OpenAPI document say so.
 import Base
-import ezhttp@0.47.0.0/src/http.bend as Http
-import ezhttp@0.47.0.0/src/qs.bend as Qs
+import ezhttp@0.48.0.0/src/http.bend as Http
+import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ./src/openapi.bend as Openapi
 import ./src/token.bend as Token
 

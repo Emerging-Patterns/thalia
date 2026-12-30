@@ -3,7 +3,7 @@
 #
 #   T.serve_with([Log.requests()], ...)
 import Base
-import ezhttp@0.47.0.0/src/http.bend as Http
+import ezhttp@0.48.0.0/src/http.bend as Http
 import ./src/line.bend as Line
 
 # the status that a reply is answered with: a torn one is a 500
