@@ -37,6 +37,8 @@ A name that comes twice in the query or the headers gives its last value, or all
 
 A JSON body may not have the name of a body input twice, and no record inside it the name of one of its fields: the second is refused with 422, as `duplicate_forbidden`, with the way to the name and its value. Names are compared as they are read, so `"a"` and `"\u0061"` are one. Without this thalia would take one value while a proxy in front of it may take the other. A name that nothing reads is treated as other such names are, however often it comes, and what a handler takes as raw JSON, `object()` or `any()`, is handed on as it came.
 
+What `object()` and `any()` take is ezjson's `Json`, whose type also has the cells that arrays and objects are made of (`JNil`, `JCons`, `JPair`, `JBind`), and numbers of any text. No request brings one in, but a handler can make one. An answer that holds one isn't sent: it is 500, `json_type`. As a default it doesn't compile, and neither does a default of such a shape that isn't a literal: use an `optional` field and put the value in its place in the handler.
+
 ```
 POST /divide {"a":7,"a":9,"b":1}
 422 {"detail":[{"type":"duplicate_forbidden","loc":["body","a"],"msg":"Duplicate inputs are not permitted","input":9}]}
@@ -145,6 +147,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | What is written and read again is the same value | [WrittenValuesReadBack](../libs/ezschema/laws/WrittenValuesReadBack.bend) |
 | The JSON of each shape, word for word | [ValuesAreWrittenAsJson](../libs/ezschema/laws/ValuesAreWrittenAsJson.bend) |
 | An answer that doesn't fit its shape is not sent, but 500 | [AnswersFitTheirShape](../laws/AnswersFitTheirShape.bend) |
+| An answer or a default that is no JSON value is never written | [OnlyJsonIsSent](../laws/OnlyJsonIsSent.bend) |
 | A handler stops at the first step that refuses | [StepsStopAtARefusal](../laws/StepsStopAtARefusal.bend) |
 | **Which route answers** | |
 | The first with the path and the method; 405 exactly when the path is known under another method only, else 404 | [FirstRouteAnswers](../laws/FirstRouteAnswers.bend) |

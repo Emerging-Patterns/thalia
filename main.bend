@@ -34,6 +34,7 @@ import ./src/declared.bend as Declared
 import ./src/document.bend as D
 import ./src/plugin.bend as P
 import ./src/route.bend as R
+import ./src/value.bend as V
 
 # --- what a value may be ---
 
@@ -264,11 +265,27 @@ def held(
       sent(List<&2, S.Of(answer)>, status, sends,
         Check.read(answer, [Check.At{[Json.str("response")], sends}]))
 
+# what `held` says of an answer in JSON, when it is a JSON value at all
+def judged(
+  whole: Bool,
+  +status: U32,
+  +answer: S.Shape,
+  +sends: Value.Json
+) -> R.Said:
+  match whole:
+    case True{}:
+      held(Sure.sure(answer), status, answer, sends)
+    case False{}:
+      R.Said{500, R.detail(Json.arr([Check.wrong("json_type",
+        [Json.str("response")], "Input should be a JSON value", Json.null(),
+        Nil{})]))}
+
 # a handler's answer in JSON, when it fits its shape
 def said(+status: U32, +answer: S.Shape, reply: Reply<S.Of(answer)>) -> R.Said:
   match reply:
     case Ok{value}:
-      held(Sure.sure(answer), status, answer, S.json(answer, value))
+      +sends = S.json(answer, value)
+      judged(V.fit(V.loose(answer), sends), status, answer, sends)
     case No{status, why}:
       R.Said{status, R.detail(Json.str(why))}
 

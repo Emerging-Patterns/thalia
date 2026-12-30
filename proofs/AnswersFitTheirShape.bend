@@ -8,6 +8,7 @@ import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/sure.bend as Sure
 import ../laws/AnswersFitTheirShape.bend as Laws
 import ../main.bend as T
 import ../src/route.bend as R
+import ../src/value.bend as V
 
 # what isn't read again is what reading it says
 law held_read:
@@ -45,25 +46,31 @@ law said_read:
   for +same: {Check.read(answer,
     [Check.At{[Json.str("response")], S.json(answer, value)}]) == read
     : Check.Read<List<&2, S.Of(answer)>>}
+  for +json: {V.fit(V.loose(answer), S.json(answer, value)) == True{} : Bool}
   {T.said(status, answer, T.Ok{value}) == T.sent(List<&2, S.Of(answer)>, status,
     S.json(answer, value), read) : R.Said}
 
 # from held_read
-def said_read(status, answer, value, read, same):
-  %same : {T.said(status, answer, T.Ok{value}) == T.sent(List<&2, S.Of(answer)>,
-    status, S.json(answer, value), _) : R.Said}
+def said_read(status, answer, value, read, same, json):
+  %Equal.sym(Bool, V.fit(V.loose(answer), S.json(answer, value)), True{},
+    json) : {T.judged(_, status, answer, S.json(answer, value))
+    == T.sent(List<&2, S.Of(answer)>, status, S.json(answer, value), read)
+    : R.Said}
+  %same : {T.held(Sure.sure(answer), status, answer, S.json(answer, value))
+    == T.sent(List<&2, S.Of(answer)>, status, S.json(answer, value), _)
+    : R.Said}
   held_read(Sure.sure(answer), status, answer, value, {==})
 
-def Laws.fitting_sent(status, answer, value, proper, fit, plain):
+def Laws.fitting_sent(status, answer, value, proper, fit, plain, json):
   said_read(status, answer, value, Check.Good{[value]},
     Facts.value_back(answer, value, [Json.str("response")], proper, fit,
-      plain))
+      plain), json)
 
-def Laws.unfit_refused(status, answer, value, errors, wrong):
-  said_read(status, answer, value, Check.Wrong{errors}, wrong)
+def Laws.unfit_refused(status, answer, value, errors, wrong, json):
+  said_read(status, answer, value, Check.Wrong{errors}, wrong, json)
 
-def Laws.sent_fits(status, answer, value, values, proper, good):
-  (said_read(status, answer, value, Check.Good{values}, good),
+def Laws.sent_fits(status, answer, value, values, proper, good, json):
+  (said_read(status, answer, value, Check.Good{values}, good, json),
     Facts.read_fits(answer,
       [Check.At{[Json.str("response")], S.json(answer, value)}], values, proper,
       good))
