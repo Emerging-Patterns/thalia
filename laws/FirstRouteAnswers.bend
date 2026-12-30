@@ -1,7 +1,7 @@
 # A request is answered by the first route, in the order they are listed, that
 # has its path and its method. When none has: 405 when some route has the path,
-# which is then known under another method only, and 404 when none has that
-# either. /openapi.json is the document's (laws/DocumentHoldsTheRoutes.bend).
+# which is then known under other methods only (laws/AllowNamesTheMethods.bend),
+# and 404 when none has that either. /openapi.json is the document's (laws/DocumentHoldsTheRoutes.bend).
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.39.0.0/src/http.bend as Http
@@ -28,7 +28,7 @@ law first_found:
   for after: List<&1, R.Route>
   for +parts: List<&2, String>
   for +pairs: List<&2, Qs.Kv()>
-  for +seen: Bool
+  for +seen: List<&2, String>
   for +none: {Defs.any_answers(before, verb, parts) == False{} : Bool}
   for +has: {R.slots(String.split(path, '/'), parts) == Some{pairs}
     : Maybe<&2, List<&2, Qs.Kv()>>}
@@ -36,15 +36,15 @@ law first_found:
     R.Route{D.Doc{verb, path, id, says, inputs, status, answer}, run} <> after),
     verb, parts, seen) == R.Here{run, pairs} : R.Found}
 
-# LAW: when none has both, it is known whether some route has the path
+# LAW: when none has both, it is known which methods the routes of the path have
 law none_found:
   for routes: List<&1, R.Route>
   for +verb: String
   for +parts: List<&2, String>
-  for +seen: Bool
+  for +seen: List<&2, String>
   for +none: {Defs.any_answers(routes, verb, parts) == False{} : Bool}
   {R.find(routes, verb, parts, seen)
-    == R.Elsewhere{Bool.or(seen, Defs.any_known(routes, parts))} : R.Found}
+    == R.Elsewhere{Defs.known_as(routes, parts, seen)} : R.Found}
 
 # LAW: a request for another path than the document's is answered by the route
 # that is found for it
@@ -59,7 +59,7 @@ law found_answers:
     : Bool}
   {R.serve(title, version, routes, method, target, body)
     == R.answer(R.find(routes, R.verb(method),
-      R.parts(String.split(Qs.target.path(target), '/')), False{}),
+      R.parts(String.split(Qs.target.path(target), '/')), Nil{}),
       Qs.parse(Qs.target.query(target)), body) : IO(Http.Reply)}
 
 # LAW: with what it is asked, and nothing else
@@ -72,12 +72,9 @@ law here_answers:
     == IO.bind(R.Said, Http.Reply, run(R.Asked{path, query, body}),
       said => IO.pure(Http.Reply, R.reply(said))) : IO(Http.Reply)}
 
-# LAW: a path that is known under another method only is 405, any other 404
+# LAW: a path that no route has is 404
 law else_refused:
-  for +known: Bool
   for query: List<&2, Qs.Kv()>
   for body: Bytes.Bytes
-  {R.answer(R.Elsewhere{known}, query, body) == IO.pure(Http.Reply,
-    R.reply(Bool.pick(R.Said, known,
-      R.Said{405, R.detail(Json.str("Method Not Allowed"))},
-      R.Said{404, R.detail(Json.str("Not Found"))}))) : IO(Http.Reply)}
+  {R.answer(R.Elsewhere{Nil{}}, query, body) == IO.pure(Http.Reply,
+    R.reply(R.Said{404, R.detail(Json.str("Not Found"))})) : IO(Http.Reply)}

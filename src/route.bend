@@ -5,8 +5,10 @@ import ezhttp@0.39.0.0/src/http.bend as Http
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/declared.bend as Shapes
 import ./declared.bend as Declared
 import ./document.bend as D
+import ./input.bend as I
 
 # what a route is asked: the parts of the path that are inputs, the query and
 # the body's octets
@@ -68,40 +70,41 @@ def slots(
     case _ _:
       None{}
 
-# a route that was found, or whether there is one of the path for another method
+# a route that was found, or the methods of those that have the path
 type Found is Type:
   Here{run: Asked -> IO(Said), path: List<&2, Qs.Kv()>}
-  Elsewhere{other_method: Bool}
+  Elsewhere{verbs: List<&2, String>}
 
 # what is found from this route on: this one when it has the path and the
-# method, else what is found after it, knowing whether a path was seen
+# method, else what is found after it, knowing the methods the path was seen with
 def found(
   slots: Maybe<&2, List<&2, Qs.Kv()>>,
   same: Bool,
+  verb: String,
   run: Asked -> IO(Said),
-  rest: Bool -> Found,
-  seen: Bool
+  rest: List<&2, String> -> Found,
+  seen: List<&2, String>
 ) -> Found:
   match slots same:
     case Some{path} True{}:
       Here{run, path}
     case Some{_} False{}:
-      rest(True{})
+      rest(verb <> seen)
     case None{} _:
       rest(seen)
 
-# the first route of this path and method, or whether there is one of the path
+# the first route of this path and method, or the methods of those of the path
 def find(
   routes: List<&1, Route>,
   +verb: String,
   +parts: List<&2, String>,
-  seen: Bool
+  seen: List<&2, String>
 ) -> Found:
   match routes:
     case Nil{}:
       Elsewhere{seen}
-    case Con{Route{D.Doc{of, path, _, _, _, _, _}, run}, more}:
-      found(slots(String.split(path, '/'), parts), String.eq(of, verb), run,
+    case Con{Route{D.Doc{+of, path, _, _, _, _, _}, run}, more}:
+      found(slots(String.split(path, '/'), parts), String.eq(of, verb), of, run,
         seen => find(more, verb, parts, seen), seen)
 
 # the parts of a path, each as it was before it was written into one
@@ -136,6 +139,25 @@ def reply(said: Said) -> Http.Reply:
 def refuse(status: U32, why: String) -> IO(Http.Reply):
   IO.pure(Http.Reply, reply(Said{status, detail(Json.str(why))}))
 
+# each of these texts once
+def once(texts: List<&2, String>) -> List<&2, String>:
+  match texts:
+    case Nil{}:
+      Nil{}
+    case Con{+txt, +more}:
+      I.with(String, Bool.not(Shapes.has(txt, more)), txt, once(more))
+
+# the methods a path may be asked with, when its routes have these: HEAD is
+# answered as GET
+def allowed(+verbs: List<&2, String>) -> List<&2, String>:
+  once(I.with(String, Shapes.has("GET", verbs), "HEAD", verbs))
+
+# why a path isn't answered for a method, and the methods that it is for
+def not_allowed(verbs: List<&2, String>) -> Http.Reply:
+  Http.Reply{405, [Http.H{"allow", String.join(allowed(verbs), ", ")},
+    Http.H{"content-type", "application/json"}],
+    Json.print(detail(Json.str("Method Not Allowed")))}
+
 # what the route that was found answers
 def answer(
   found: Found,
@@ -146,10 +168,10 @@ def answer(
     case Here{run, path}:
       IO.bind(Said, Http.Reply, run(Asked{path, query, body}),
         said => IO.pure(Http.Reply, reply(said)))
-    case Elsewhere{True{}}:
-      refuse(405, "Method Not Allowed")
-    case Elsewhere{False{}}:
+    case Elsewhere{Nil{}}:
       refuse(404, "Not Found")
+    case Elsewhere{verbs}:
+      IO.pure(Http.Reply, not_allowed(verbs))
 
 # HEAD is answered as GET; the server leaves the body out
 def verb(+method: String) -> String:
@@ -170,10 +192,10 @@ def serve.on(
       IO.pure(Http.Reply,
         reply(Said{200, D.document(title, version, docs(routes))}))
     case True{} False{}:
-      refuse(405, "Method Not Allowed")
+      IO.pure(Http.Reply, not_allowed(["GET"]))
     case False{} _:
       answer(find(routes, verb,
-          parts(String.split(Qs.target.path(target), '/')), False{}),
+          parts(String.split(Qs.target.path(target), '/')), Nil{}),
         Qs.parse(Qs.target.query(target)), body)
 
 # what these routes, and the document of them at /openapi.json, answer to a

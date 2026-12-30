@@ -8,6 +8,7 @@
 # Trusted, not proved: that ezjson's parse and print are what JSON is, and
 # that ezhttp's server gives a request as it came; both have their own laws.
 import Base
+import ./laws/AllowNamesTheMethods.bend as AllowNamesTheMethods
 import ./laws/AnswersFitTheirShape.bend as AnswersFitTheirShape
 import ./laws/BodiesAreObjects.bend as BodiesAreObjects
 import ./laws/DocumentHoldsTheRoutes.bend as DocumentHoldsTheRoutes

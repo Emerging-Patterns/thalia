@@ -37,7 +37,7 @@ law document_only_got:
   for body: Bytes.Bytes
   for +other: {String.eq(R.verb(method), "GET") == False{} : Bool}
   {R.serve(title, version, routes, method, "/openapi.json", body)
-    == R.refuse(405, "Method Not Allowed") : IO(Http.Reply)}
+    == IO.pure(Http.Reply, R.not_allowed(["GET"])) : IO(Http.Reply)}
 
 # LAW: what is told of a route is what it is declared with, and what it does is
 # done with the same inputs, status and answer
