@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/Emerging-Patterns/thalia/compare/v0.10.0...v0.11.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* what any() and object() hold is sent only when it is JSON ([#50](https://github.com/Emerging-Patterns/thalia/issues/50)) ([c160e43](https://github.com/Emerging-Patterns/thalia/commit/c160e43f6cbd301e6871cacc76e165bb5024fc8a))
+
 ## [0.10.0](https://github.com/Emerging-Patterns/thalia/compare/v0.9.0...v0.10.0) (2026-12-30)
 
 
