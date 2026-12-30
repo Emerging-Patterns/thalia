@@ -1,9 +1,9 @@
 # Whether a route is declared right. What is wrong shows in the error of the
 # compiler, so that a route there is has none of it.
 import Base
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/shape.bend as S
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/defs/schemas.bend as Names
+import 0x8c00037805e89daaefbdef662f8e859e/src/shape.bend as S
+import 0x8c00037805e89daaefbdef662f8e859e/src/declared.bend as Shapes
+import 0x8c00037805e89daaefbdef662f8e859e/src/facts/defs/schemas.bend as Names
 import ./input.bend as I
 import ./value.bend as V
 
