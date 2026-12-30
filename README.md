@@ -5,9 +5,8 @@ a route once: what it is given, what it answers, and what both mean. From that
 come the types of its handler, the checks of every request, the answer's JSON
 and the OpenAPI document at `/openapi.json`.
 
-If you know Elysia or FastAPI you know the idea. What is different: a mistake in
-a declaration is an error of the compiler, and what thalia promises about
-requests is proven, not tested.
+A mistake in a declaration is an error of the compiler, and what thalia promises
+about requests is proven, not tested.
 
 It has no server of its own: [ezhttp](https://github.com/Emerging-Patterns/ezhttp)
 takes the requests.
@@ -18,53 +17,40 @@ takes the requests.
 import ./thalia/main.bend as T
 
 # what is answered
-def model() -> T.Shape():
-  T.named("Model", T.record([
-    T.field("id", T.whole()),
-    T.field("state", T.one_of(["draft", "printed"])),
-    T.needed("grams", "before slicing", T.nullable(T.decimal()))]))
+def echoed() -> T.Shape():
+  T.named("Echo", T.record([
+    T.field("text", T.text()),
+    T.needed("length", "in characters", T.whole())]))
 
 # the handler: a function of the route's inputs
-def show(+id: U32, +full: Bool) -> IO(T.Reply<T.Of(model())>):
-  IO.pure(T.Reply<T.Of(model())>, T.Ok{T.make(model())(
-    "id", id, "state", "draft", "grams", None{})})
+def echo(+text: String, +times: U32) -> IO(T.Reply<T.Of(echoed())>):
+  +back = String.repeat(text, U32.to_nat(times))
+  IO.pure(T.Reply<T.Of(echoed())>, T.Ok{T.make(echoed())(
+    "text", back, "length", U32.from_nat(String.length(back)))})
 
 def routes() -> List<&1, T.Route()>:
-  [T.get("/models/{id}", "get_model", "A model by its number.",
-    [T.path(T.field("id", T.whole())),
-      T.query(T.or("full", "with its parts", T.flag(), False{}))],
-    model(), show)]
+  [T.get("/echo/{text}", "echo", "The text back.",
+    [T.path(T.field("text", T.text())),
+      T.query(T.or("times", "how many times", T.between(1, 10), 1))],
+    echoed(), echo)]
 
-# one request: T.serve("models", "1.0", routes(), method, target, body)
+# one request: T.serve("demo", "1.0", routes(), method, target, body)
 ```
 
 ```
-GET /models/7            200  {"id":7,"state":"draft","grams":null}
-GET /models/x            422  {"detail":[{"type":"int_parsing","loc":["path","id"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"x"}]}
-DELETE /models/7         405  {"detail":"Method Not Allowed"}
+GET /echo/hi?times=2     200  {"text":"hihi","length":4}
+GET /echo/hi?times=x     422  {"detail":[{"type":"int_parsing","loc":["query","times"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"x"}]}
+DELETE /echo/hi          405  {"detail":"Method Not Allowed"}
 GET /openapi.json        200  the document
 ```
 
-Errors have the form FastAPI's have. A whole program with a server around it is
-[examples/rooms/main.bend](examples/rooms/main.bend):
+Errors have the form pydantic's have. A whole program with a server around it is
+[examples/demo/main.bend](examples/demo/main.bend):
 
 ```
-bend examples/rooms/main.bend -o rooms
-./rooms 8000
+bend examples/demo/main.bend -o demo
+./demo 8000
 ```
-
-## Beside FastAPI and Elysia
-
-| | FastAPI | Elysia | thalia |
-| :-- | :-- | :-- | :-- |
-| A record | `class Model(BaseModel)` | `t.Object({...})` | `T.record([...])` |
-| Its type | `Model` | `typeof model.static` | `T.Of(model())` |
-| An input | a parameter, `Query()`, `Body()` | `params`, `query`, `body` | `T.path`, `T.query`, `T.body` |
-| Optional | `x: int \| None = None` | `t.Optional(t.Number())` | `T.optional("x", "", T.whole())` |
-| A default | `x: int = 10` | `t.Number({ default: 10 })` | `T.or("x", "", T.whole(), 10)` |
-| Bounds | `Query(ge=1, le=50)` | `t.Integer({ minimum: 1, maximum: 50 })` | `T.between(1, 50)` |
-| One of some names | `Literal["a", "b"]` | `t.UnionEnum(["a", "b"])` | `T.one_of(["a", "b"])` |
-| Refuse | `raise HTTPException(404, "...")` | `status(404, "...")` | `T.No{404, "..."}` |
 
 ## What a value may be
 
@@ -72,7 +58,7 @@ bend examples/rooms/main.bend -o rooms
 | :-- | :-- |
 | `text()`, `one_of(names)` | `String` |
 | `whole()`, `between(1, 50)` | `U32`, 0 to 4294967295 |
-| `integer()`, `integer.between(T.minus(20), T.plus(60))` | `T.Int()`, as far below 0 as above |
+| `integer()`, `integer.between(T.minus(10), T.plus(10))` | `T.Int()`, as far below 0 as above |
 | `decimal()` | `T.Decimal()`: its digits as they were sent, `12.40` too |
 | `flag()` | `Bool` |
 | `list(shape)` | `List<&2, T.Of(shape)>` |
@@ -90,16 +76,16 @@ A record is filled by its fields' names. Two that are swapped, one left out or
 one typed wrong are errors:
 
 ```
-T.make(seed())("id", 1, "from", "Peru", "name", "Bean")
+T.make(echoed())("length", 2, "text", "hi")
 - expected : a function type
-- observed : TheNextFieldIs<"name", "from">
+- observed : TheNextFieldIs<"text", "length">
 ```
 
 So is a route whose path and inputs don't agree, and a handler of other types
 than its route's:
 
 ```
-T.get("/seeds/{no}", "get_seed", "", [T.path(T.field("id", T.whole()))], T.text(), show)
+T.get("/echo/{words}", "echo", "", [T.path(T.field("text", T.text()))], echoed(), echo)
 - expected : RouteDeclaredWrong<"a {name} in the path has no path input">
 ```
 
@@ -109,7 +95,7 @@ T.get("/seeds/{no}", "get_seed", "", [T.path(T.field("id", T.whole()))], T.text(
 does so with a last step that needs no IO.
 
 ```
-T.then(User, Model, signed_in(token), user => find(user, id))
+T.then(A, B, first, a => second(a))
 ```
 
 ## What it guarantees
@@ -173,10 +159,10 @@ Not proven, and why:
 
 ## Install
 
-thalia is not on [the hub](https://hub.bend-lang.com) yet. Until it is, take the
-folder: `import ./thalia/main.bend as T`. It is built and checked on the Bend that
-[flake.nix](flake.nix) pins, with the ezhttp and ezjson that [ez.toml](ez.toml)
-names; use the same ones, so that the types agree.
+Take the folder and import it: `import ./thalia/main.bend as T`. A program that
+names ezhttp or ezjson too takes the versions that [ez.toml](ez.toml) names, so
+that the types agree. thalia is built and checked on the Bend that
+[flake.nix](flake.nix) pins:
 
 ```
 nix develop

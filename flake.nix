@@ -53,40 +53,40 @@
                 {
                   echo 'import Base'
                   echo 'import ./thalia/main.bend as T'
-                  echo 'def seed() -> T.Shape():'
-                  echo '  T.record([T.field("name", T.text()), T.field("from", T.text())])'
-                  echo 'def go(+id: U32) -> IO(T.Reply<String>):'
-                  echo '  IO.pure(T.Reply<String>, T.Ok{"x"})'
+                  echo 'def pair() -> T.Shape():'
+                  echo '  T.record([T.field("a", T.text()), T.field("b", T.text())])'
+                  echo 'def back(+text: String) -> IO(T.Reply<String>):'
+                  echo '  IO.pure(T.Reply<String>, T.Ok{text})'
                   cat
                 } > one.bend
                 got=$(bend one.bend --check-only 2>&1 || true)
                 grep -qF "$1" <<< "$got" || { echo "$got"; echo "not said: $1" >&2; exit 1; }
               }
               says 'ALL PROOFS CHECK' <<'EOF'
-              def one() -> T.Of(seed()):
-                T.make(seed())("name", "Bean", "from", "Peru")
+              def one() -> T.Of(pair()):
+                T.make(pair())("a", "1", "b", "2")
               def two() -> T.Route():
-                T.get("/seeds/{id}", "s", "", [T.path(T.field("id", T.whole()))], T.text(), go)
+                T.get("/echo/{text}", "echo", "", [T.path(T.field("text", T.text()))], T.text(), back)
               EOF
-              says 'TheNextFieldIs<"name", "from">' <<'EOF'
-              def one() -> T.Of(seed()):
-                T.make(seed())("from", "Peru", "name", "Bean")
+              says 'TheNextFieldIs<"a", "b">' <<'EOF'
+              def one() -> T.Of(pair()):
+                T.make(pair())("b", "2", "a", "1")
               EOF
-              says 'Next(String.eq(given, "from")' <<'EOF'
-              def one() -> T.Of(seed()):
-                T.make(seed())("name", "Bean")
+              says 'Next(String.eq(given, "b")' <<'EOF'
+              def one() -> T.Of(pair()):
+                T.make(pair())("a", "1")
               EOF
               says 'a {name} in the path has no path input' <<'EOF'
               def one() -> T.Route():
-                T.get("/seeds/{no}", "s", "", [T.path(T.field("id", T.whole()))], T.text(), go)
+                T.get("/echo/{words}", "echo", "", [T.path(T.field("text", T.text()))], T.text(), back)
               EOF
-              says 'expected : @+value:String' <<'EOF'
+              says 'expected : @+value:U32' <<'EOF'
               def one() -> T.Route():
-                T.get("/seeds/{id}", "s", "", [T.path(T.field("id", T.text()))], T.text(), go)
+                T.get("/echo/{text}", "echo", "", [T.path(T.field("text", T.whole()))], T.text(), back)
               EOF
               touch $out
             '';
-            # examples/rooms on the C lane, on loopback: that the library
+            # examples/demo on the C lane, on loopback: that the library
             # compiles into a server and answers through ezhttp. Not evidence
             # for any guarantee.
             smoke = pkgs.runCommand "thalia-smoke" {
@@ -95,10 +95,10 @@
               BEND_NO_TELEMETRY = "1";
             } ''
               export HOME=$TMPDIR CC=${llvm.clang}/bin/clang
-              cp -r ${self} src && chmod -R u+w src && cd src/examples/rooms
-              bend main.bend -o rooms
-              ./rooms 18766 &
-              rooms=$!
+              cp -r ${self} src && chmod -R u+w src && cd src/examples/demo
+              bend main.bend -o demo
+              ./demo 18766 &
+              demo=$!
               at=http://127.0.0.1:18766
               for i in $(seq 50); do curl -s -m 5 -o /dev/null $at/ && break; sleep 0.1; done
               # the status and the body of a request
@@ -107,18 +107,20 @@
                 got=$(curl -s -m 5 -w ' %{http_code}' "$@")
                 [ "$got" = "$want" ] || { echo "$*: $got, not $want" >&2; exit 1; }
               }
-              asked '{"id":3,"name":"Loft","kind":"attic","degrees":-3} 200' $at/rooms/3
-              asked '{"detail":"no room 9"} 404' $at/rooms/9
-              asked '[{"id":3,"name":"Loft","kind":"attic","degrees":-3}] 200' "$at/rooms?below=0&kind=attic"
-              asked '{"id":4,"name":"Den","kind":"cellar","degrees":-5} 201' -d '{"name":"Den","kind":"cellar","degrees":-5}' $at/rooms
-              asked '{"detail":[{"type":"extra_forbidden","loc":["body","nmae"],"msg":"Extra inputs are not permitted","input":1}]} 422' \
-                -d '{"name":"Den","kind":"cellar","degrees":-5,"nmae":1}' $at/rooms
-              asked '{"detail":"Method Not Allowed"} 405' -X DELETE $at/rooms/3
+              asked '{"text":"hihi","length":4} 200' "$at/echo/hi?times=2"
+              asked '[1,2,3] 200' "$at/count?to=3"
+              asked '[2,4] 200' "$at/count?to=5&only=even"
+              asked 'true 200' "$at/less?a=-3&b=2"
+              asked '{"times":3,"rest":1} 200' -d '{"a":7,"b":2}' $at/divide
+              asked '{"detail":"b is 0"} 400' -d '{"a":7,"b":0}' $at/divide
+              asked '{"detail":[{"type":"extra_forbidden","loc":["body","c"],"msg":"Extra inputs are not permitted","input":1}]} 422' \
+                -d '{"a":7,"b":2,"c":1}' $at/divide
+              asked '{"detail":"Method Not Allowed"} 405' -X DELETE $at/echo/hi
               asked '{"detail":"Not Found"} 404' $at/nothing
               curl -s -m 5 $at/openapi.json | jq -e '
-                (.paths | keys) == ["/rooms", "/rooms/{id}"]
-                and (.components.schemas.Room.required == ["id", "name", "kind", "degrees"])'
-              kill $rooms
+                (.paths | keys) == ["/count", "/divide", "/echo/{text}", "/less"]
+                and (.components.schemas.Echo.required == ["text", "length"])'
+              kill $demo
               touch $out
             '';
           };
