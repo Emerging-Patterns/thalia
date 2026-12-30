@@ -278,12 +278,30 @@ kind = "hub"
 LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
 "README.md" = "2736ffbcd238fd12a899516cb47bb54e026249623ae4c40de69698852ccb1917"
 "int.bend" = "ffd0a660adc20cef59058500e6a42075ad134ad2a1eb5a92dea83209c3970e9d"
-[packages.0xedda8ad76d1b79eddcccc14afc591055]
-[packages.0xedda8ad76d1b79eddcccc14afc591055.source]
+[packages.0xf7ff1ef69fa8d5ee834cd39e8a465ea4]
+[packages.0xf7ff1ef69fa8d5ee834cd39e8a465ea4.source]
+kind = "hub"
+[packages.0xf7ff1ef69fa8d5ee834cd39e8a465ea4.files]
+LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
+"README.md" = "0b462a808b697572601c9fdd076e08a5cd309efeed3b8f4195cdb63d775afb56"
+"array-proof.bend" = "edcca8d9695c9302ae3d97294f46ab8f1db9c62d79102764562bef769c770856"
+"ascii-proof.bend" = "ce95ead94efb885e174b78823e3389bdff67ebaa55fde97fb397744bcf246c24"
+"bytes.bend" = "bf6e6437cc920ef2ec5b582b0d80c2970bddde1e1077597463a6bbc79fa2e885"
+"canonical-proof.bend" = "ea09ee25fe27341dd9aa6595c8628376d591db5fb59f831d9d16015b5d57fdc4"
+"codec-proof.bend" = "9a53e22e81a14797eb0a65e199800fb7945b9216b9ea13224eaa54304657160e"
+"decimal-proof.bend" = "6222877cafc2f091edb3a721615cc2930dbc7c995de4054de2634a6203371a78"
+"packed-proof.bend" = "922c5101feea0ee83da761ad63599d6a79a911a887921d6806e59ebf2aba9332"
+"publish.bend" = "28ef3caa7f4a127ded7b484f140219add6fe9e7ad396c0e10178ecf8cc2347a4"
+"roundtrip-proof.bend" = "55bb6a816cf194eecca5828a2b5106a50a72097a14b7e2f0e22c74278d0172c7"
+"word-proof.bend" = "6ba4b1699ba97977b6052629c3014bfe06fe1c73aa82b24a8ccd5f7ba3b8916d"
+[packages.0xfe1c5bb14c44218c9d4180a414d1e560]
+[packages.0xfe1c5bb14c44218c9d4180a414d1e560.source]
 kind = "member"
 path = "libs/ezschema"
 entry = "libs/ezschema/main.bend"
-[packages.0xedda8ad76d1b79eddcccc14afc591055.files]
+[packages.0xfe1c5bb14c44218c9d4180a414d1e560.files]
+LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
+"README.md" = "65e0786d537c23aad1d49843e37240c0e104c7e9ad1ffd2318e80cb4cb107d2b"
 "main.bend" = "b0de157f3adda2ef7cf4d5d20ebc6659092cbdbece30e4fe1eb0604d3f657133"
 "src/check.bend" = "52a302aee4ec8ab0b49b780b0b5e9aba926428aeeb944510437468877f945cea"
 "src/declared.bend" = "a74aee88bd543a5e4501c89365973e7f19d29887432fe7e02fcd79b7e89bf553"
@@ -313,22 +331,6 @@ entry = "libs/ezschema/main.bend"
 "src/number.bend" = "b9c6c2ea7d5bde274cc3c296aaa8a6f980a41f95608c8d5d9e674a512fc8f24a"
 "src/object.bend" = "c9d69c586c518ac40069ba9455421665ae7b8e8a1634e8ac13ba1ef1924fe33e"
 "src/shape.bend" = "ca2d7e6dca7d274e48911f34fbbd2a22578a59a0116b0dee9167461b02b38e01"
-[packages.0xf7ff1ef69fa8d5ee834cd39e8a465ea4]
-[packages.0xf7ff1ef69fa8d5ee834cd39e8a465ea4.source]
-kind = "hub"
-[packages.0xf7ff1ef69fa8d5ee834cd39e8a465ea4.files]
-LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
-"README.md" = "0b462a808b697572601c9fdd076e08a5cd309efeed3b8f4195cdb63d775afb56"
-"array-proof.bend" = "edcca8d9695c9302ae3d97294f46ab8f1db9c62d79102764562bef769c770856"
-"ascii-proof.bend" = "ce95ead94efb885e174b78823e3389bdff67ebaa55fde97fb397744bcf246c24"
-"bytes.bend" = "bf6e6437cc920ef2ec5b582b0d80c2970bddde1e1077597463a6bbc79fa2e885"
-"canonical-proof.bend" = "ea09ee25fe27341dd9aa6595c8628376d591db5fb59f831d9d16015b5d57fdc4"
-"codec-proof.bend" = "9a53e22e81a14797eb0a65e199800fb7945b9216b9ea13224eaa54304657160e"
-"decimal-proof.bend" = "6222877cafc2f091edb3a721615cc2930dbc7c995de4054de2634a6203371a78"
-"packed-proof.bend" = "922c5101feea0ee83da761ad63599d6a79a911a887921d6806e59ebf2aba9332"
-"publish.bend" = "28ef3caa7f4a127ded7b484f140219add6fe9e7ad396c0e10178ecf8cc2347a4"
-"roundtrip-proof.bend" = "55bb6a816cf194eecca5828a2b5106a50a72097a14b7e2f0e22c74278d0172c7"
-"word-proof.bend" = "6ba4b1699ba97977b6052629c3014bfe06fe1c73aa82b24a8ccd5f7ba3b8916d"
 [names]
 "bend-kit-bytes@0.3.2.0" = "0x185ae03c75e3e75be1171471f68b43cb"
 "bend-kit-bytes@0.4.2.0" = "0xf7ff1ef69fa8d5ee834cd39e8a465ea4"
