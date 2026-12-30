@@ -1380,3 +1380,228 @@ def many_done(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, arr: Walk.
         v => l => a => ValSpec(tree, S.Many{of}, left0, at0, v, l, a),
         v => l => a => spec => many_at(tree, of, left0, at0, l1, a1, open, empty, v, l, a, at, spec), done)
 
+# --- the items of an array ---
+
+# the items after one that was read, to the reader
+def Itemed(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +acc: List<&2, S.Of(of)>,
+  out: Walk.Out<List<&2, S.Of(of)>>) -> Type:
+  Done(List<&2, S.Of(of)>, tree, out, v => l => a => ItemsSpec(tree, of, left0, at0, acc, v, l, a))
+
+def Aftered(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +acc: List<&2, S.Of(of)>,
+  out: Walk.Out<List<&2, S.Of(of)>>) -> Type:
+  Done(List<&2, S.Of(of)>, tree, out, v => l => a => AfterSpec(tree, of, left0, at0, acc, v, l, a))
+
+# the reader over the item, and then over those after it
+def item_chain(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +json: V.Json, +js: List<&2, V.Json>,
+  +l: Nat, +a: U32, +more: List<&2, Parse.Frame>, +before: V.Json,
+  item: {R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, left0, at0))
+    == R.over(arr_at(V.JCons{json, before}, Parse.SComma{}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  rest: {R.over(arr_at(V.JCons{json, before}, Parse.SComma{}, more), R.view(tree, l1, a1))
+    == R.over(arr_done(V.JCons{json, before}, js, more), R.view(tree, l, a)) : Maybe<&2, V.Json>})
+  -> {R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, left0, at0))
+    == R.over(arr_done(before, json <> js, more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
+  Equal.trans(Maybe<&2, V.Json>, R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, left0, at0)),
+    R.over(arr_at(V.JCons{json, before}, Parse.SComma{}, more), R.view(tree, l1, a1)),
+    R.over(arr_done(before, json <> js, more), R.view(tree, l, a)), item, rest)
+
+# an item, then what follows it
+def item_spec(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +value: S.Of(of),
+  +acc: List<&2, S.Of(of)>, +values: List<&2, S.Of(of)>, +l: Nat, +a: U32,
+  first: ValSpec(tree, of, left0, at0, value, l1, a1),
+  after: AfterSpec(tree, of, l1, a1, value <> acc, values, l, a))
+  -> ItemsSpec(tree, of, left0, at0, acc, values, l, a):
+  (+json, p) = first
+  (reads, p2) = p
+  (_, chain) = p2
+  (stops, q) = after
+  (+vs, q2) = q
+  (+js, q3) = q2
+  (same, q4) = q3
+  (all, later) = q4
+  (value <> vs, (json <> js,
+    (Equal.trans(List<&2, S.Of(of)>, values,
+        List.append(&2, S.Of(of), List.reverse(&2, S.Of(of), value <> acc), vs),
+        List.append(&2, S.Of(of), List.reverse(&2, S.Of(of), acc), value <> vs), same,
+        read_one(S.Of(of), value, acc, vs)),
+      (Sh.items_read(of, json, value, js, vs, reads, all),
+        more => before => item_chain(tree, left0, at0, l1, a1, json, js, l, a, more, before,
+          chain(F.Item{before}, more, stops), later(more, V.JCons{json, before}))))))
+
+def is_some(-A: Data, got: Maybe<&2, A>) -> Bool:
+  match got:
+    case None{}:
+      False{}
+    case Some{_}:
+      True{}
+
+def get_or(-A: Data, got: Maybe<&2, A>, other: A) -> A:
+  match got:
+    case None{}:
+      other
+    case Some{value}:
+      value
+
+# the same value was taken
+def some_one(-A: Data, +one: A, +value: A, eq: {Some{one} == Some{value} : Maybe<&2, A>}) -> {value == one : A}:
+  Equal.sym(A, one, value, Equal.cong(Maybe<&2, A>, A, m => get_or(A, m, one), Some{one}, Some{value}, eq))
+
+# the items after a value, said of one equal to it
+def after_same(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +value: S.Of(of), +one: S.Of(of),
+  +acc: List<&2, S.Of(of)>, +values: List<&2, S.Of(of)>, +l: Nat, +a: U32, e: {value == one : S.Of(of)},
+  after: AfterSpec(tree, of, left0, at0, value <> acc, values, l, a))
+  -> AfterSpec(tree, of, left0, at0, one <> acc, values, l, a):
+  %e : AfterSpec(tree, of, left0, at0, _ <> acc, values, l, a)
+  after
+
+# the value after is the one before's
+def items_next(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
+  +acc: List<&2, S.Of(of)>, +values: List<&2, S.Of(of)>, +l: Nat, +a: U32, got: Maybe<&2, S.Of(of)>,
+  item: Got(S.Of(of), got, l1, a1, v => l => a => ValSpec(tree, of, left0, at0, v, l, a)),
+  next: &value: S.Of(of) -> {got == Some{value} : Maybe<&2, S.Of(of)>} &
+    AfterSpec(tree, of, l1, a1, value <> acc, values, l, a))
+  -> ItemsSpec(tree, of, left0, at0, acc, values, l, a):
+  match got:
+    case None{}:
+      (+value, p) = next
+      (no, _) = p
+      Empty.absurd(ItemsSpec(tree, of, left0, at0, acc, values, l, a), Bools.impossible(
+        Equal.cong(Maybe<&2, S.Of(of)>, Bool, m => is_some(S.Of(of), m), None{}, Some{value}, no)))
+    case Some{+one}:
+      (+value, p) = next
+      (eq, after) = p
+      item_spec(tree, of, left0, at0, l1, a1, one, acc, values, l, a, item,
+        after_same(tree, of, l1, a1, value, one, acc, values, l, a, some_one(S.Of(of), one, value, eq), after))
+
+# the value an item's walk took, and the items after it
+def items_claim(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +acc: List<&2, S.Of(of)>,
+  before: Walk.Out<S.Of(of)>,
+  item: Done(S.Of(of), tree, before, v => l => a => ValSpec(tree, of, left0, at0, v, l, a)),
+  out: Walk.Out<List<&2, S.Of(of)>>, after: Claim(tree, Walk.After{of, before, acc}, out))
+  -> Itemed(tree, of, left0, at0, acc, out):
+  match before:
+    case Walk.Out{Walk.Cur{words, +l1, +a1}, got}:
+      (_, spec) = item
+      done_map(List<&2, S.Of(of)>, tree, out,
+        v => l => a => AfterClaim(tree, of, Walk.Out{Walk.Cur{words, l1, a1}, got}, acc, v, l, a),
+        v => l => a => ItemsSpec(tree, of, left0, at0, acc, v, l, a),
+        v => l => a => next => items_next(tree, of, left0, at0, l1, a1, acc, v, l, a, got, spec, next), after)
+
+# a comma was passed: the next item's start
+def after_comma(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
+  +acc: List<&2, S.Of(of)>, +values: List<&2, S.Of(of)>, +l: Nat, +a: U32,
+  stops: W.Stops(R.view(tree, left0, at0)), items: ItemsSpec(tree, of, l1, a1, acc, values, l, a),
+  comma: @+more: List<&2, Parse.Frame> -> @+before: V.Json ->
+    {R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0))
+      == R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
+  -> AfterSpec(tree, of, left0, at0, acc, values, l, a):
+  (+vs, p) = items
+  (+js, p2) = p
+  (same, p3) = p2
+  (all, onward) = p3
+  (stops, (vs, (js, (same, (all,
+    more => before => Equal.trans(Maybe<&2, V.Json>,
+      R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0)),
+      R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, l1, a1)),
+      R.over(arr_done(before, js, more), R.view(tree, l, a)), comma(more, before), onward(more, before)))))))
+
+# no comma: the same place, past the blanks
+def after_blanks(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
+  +acc: List<&2, S.Of(of)>, +values: List<&2, S.Of(of)>, +l: Nat, +a: U32,
+  back: W.Stops(R.view(tree, l1, a1)) -> W.Stops(R.view(tree, left0, at0)),
+  after: AfterSpec(tree, of, l1, a1, acc, values, l, a),
+  blanks: @+more: List<&2, Parse.Frame> -> @+before: V.Json ->
+    {R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0))
+      == R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
+  -> AfterSpec(tree, of, left0, at0, acc, values, l, a):
+  (stops, p0) = after
+  (+vs, p) = p0
+  (+js, p2) = p
+  (same, p3) = p2
+  (all, onward) = p3
+  (back(stops), (vs, (js, (same, (all,
+    more => before => Equal.trans(Maybe<&2, V.Json>,
+      R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0)),
+      R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, l1, a1)),
+      R.over(arr_done(before, js, more), R.view(tree, l, a)), blanks(more, before), onward(more, before)))))))
+
+# the value the walk had when it looked for a comma
+def after_claim(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, +value: S.Of(of), +acc: List<&2, S.Of(of)>,
+  past: Walk.Past,
+  nil: R.Tokened(tree, left, at, Read.Start{}, [], 6, past),
+  tokened: @+more: List<&2, Parse.Frame> -> @+before: V.Json
+    -> R.Tokened(tree, left, at, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more, 6, past),
+  stops: {M.passed_it(past) == True{} : Bool} -> W.Stops(R.view(tree, left, at)),
+  back: Back(tree, left, at, past),
+  out: Walk.Out<List<&2, S.Of(of)>>, done: Claim(tree, Walk.Comma{of, past, value <> acc}, out))
+  -> Done(List<&2, S.Of(of)>, tree, out, v => l => a =>
+    AfterClaim(tree, of, Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{value}}, acc, v, l, a)):
+  match past:
+    case Walk.Past{Walk.Cur{words, +l1, +a1}, True{}}:
+      done_map(List<&2, S.Of(of)>, tree, out,
+        v => l => a => ItemsSpec(tree, of, l1, a1, value <> acc, v, l, a),
+        v => l => a => AfterClaim(tree, of, Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{value}}, acc, v, l, a),
+        v => l => a => items => (value, ({==}, after_comma(tree, of, left, at, l1, a1, value <> acc, v, l, a,
+          stops({==}), items,
+          more => before => token_eq(tree, left, at, words, l1, a1, arr_at(before, Parse.SComma{}, more),
+            arr_at(before, Parse.SValue{}, more), tokened(more, before))))),
+        done)
+    case Walk.Past{Walk.Cur{words, +l1, +a1}, False{}}:
+      done_map(List<&2, S.Of(of)>, tree, out,
+        v => l => a => AfterSpec(tree, of, l1, a1, value <> acc, v, l, a),
+        v => l => a => AfterClaim(tree, of, Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{value}}, acc, v, l, a),
+        v => l => a => after => (value, ({==}, after_blanks(tree, of, left, at, l1, a1, value <> acc, v, l, a,
+          back, after,
+          more => before => token_eq(tree, left, at, words, l1, a1, arr_at(before, Parse.SComma{}, more),
+            arr_at(before, Parse.SComma{}, more), tokened(more, before))))),
+        done)
+
+def end_chain(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +more: List<&2, Parse.Frame>,
+  +before: V.Json,
+  eq: {R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0))
+    == R.over(R.passed(2, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more), R.view(tree, l1, a1))
+    : Maybe<&2, V.Json>})
+  -> {R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0))
+    == R.over(arr_done(before, [], more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}:
+  Equal.trans(Maybe<&2, V.Json>, R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0)),
+    R.over(R.passed(2, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more), R.view(tree, l1, a1)),
+    R.over(arr_done(before, [], more), R.view(tree, l1, a1)), eq,
+    Equal.cong(Read.Read, Maybe<&2, V.Json>, rd => R.over(rd, R.view(tree, l1, a1)),
+      R.passed(2, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more), arr_done(before, [], more),
+      closes_arr(before, more)))
+
+# no more items: the `]`
+def end_claim(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, +acc: List<&2, S.Of(of)>, past: Walk.Past,
+  nil: R.Tokened(tree, left, at, Read.Start{}, [], 2, past),
+  tokened: @+more: List<&2, Parse.Frame> -> @+before: V.Json
+    -> R.Tokened(tree, left, at, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more, 2, past),
+  stops: {M.passed_it(past) == True{} : Bool} -> W.Stops(R.view(tree, left, at)))
+  -> Aftered(tree, of, left, at, acc, Walk.items.end(S.Of(of), past, acc)):
+  match past:
+    case Walk.Past{Walk.Cur{words, +l1, +a1}, False{}}:
+      (words_of_token(tree, left, at, words, l1, a1, Read.idle(Read.Start{}, []), Read.idle(Read.Start{}, []), nil),
+        Unit{})
+    case Walk.Past{Walk.Cur{words, +l1, +a1}, True{}}:
+      (words_of_token(tree, left, at, words, l1, a1, Read.idle(Read.Start{}, []),
+          R.passed(2, Read.Start{}, []), nil),
+        (stops({==}), ([], ([], (Equal.sym(List<&2, S.Of(of)>,
+            List.append(&2, S.Of(of), List.reverse(&2, S.Of(of), acc), []), List.reverse(&2, S.Of(of), acc),
+            app_nil(S.Of(of), List.reverse(&2, S.Of(of), acc))),
+          (Sh.turns_nil(of, of),
+            more => before => end_chain(tree, left, at, l1, a1, more, before,
+              token_eq(tree, left, at, words, l1, a1, arr_at(before, Parse.SComma{}, more),
+                R.passed(2, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more), tokened(more, before)))))))))
+
+# --- an array that was opened ---
+
+def open_end(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32)
+  -> Claim(tree, Walk.Open{of, Walk.Arr{Walk.Cur{Held.held(tree), left, at}, True{}, True{}}},
+    Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{[]}}):
+  ({==}, ({==}, ({==}, ({==}, {==}))))
+
+def open_items(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, out: Walk.Out<List<&2, S.Of(of)>>,
+  done: Itemed(tree, of, left, at, [], out))
+  -> Claim(tree, Walk.Open{of, Walk.Arr{Walk.Cur{Held.held(tree), left, at}, True{}, False{}}}, out):
+  done_map(List<&2, S.Of(of)>, tree, out,
+    v => l => a => ItemsSpec(tree, of, left, at, [], v, l, a),
+    v => l => a => {True{} == True{} : Bool} & OpenSpec(tree, False{}, of, left, at, v, l, a),
+    v => l => a => items => ({==}, items), done)
