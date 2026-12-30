@@ -8,6 +8,7 @@ import ../laws/FirstRouteAnswers.bend as Laws
 import ../laws/defs/Finding.bend as Defs
 import ../src/document.bend as D
 import ../src/route.bend as R
+import ./lemmas/Near.bend as Near
 
 # one more route that doesn't answer leaves what the others give, once its
 # method was noted or not
@@ -68,6 +69,14 @@ def Laws.none_found(routes, verb, parts, seen, none):
     case Con{R.Route{D.Doc{+of, +path, _, _, _, _, _}, run}, more}:
       +slots = R.slots(String.split(path, '/'), parts)
       +this = {Bool.and(Defs.known(path, parts), String.eq(of, verb)) : Bool}
+      %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(path, parts),
+        R.slots(String.split(path, '/'), parts),
+        Near.matched_slots(path, parts)) :
+        {R.found(_, String.eq(of, verb), of, run,
+          saw => R.find(more, verb, parts, saw), seen)
+          == R.Elsewhere{Defs.known_as(more, parts, Bool.pick(List<&2, String>,
+            Maybe.is_some(&2, List<&2, Qs.Kv()>, slots), of <> seen, seen))}
+          : R.Found}
       passed_none(slots, String.eq(of, verb), of, run,
         saw => R.find(more, verb, parts, saw), seen, saw => Defs.known_as(more, parts, saw),
         Bools.neither_left(this, Defs.any_answers(more, verb, parts), none),
@@ -93,6 +102,12 @@ def Laws.first_found(
 ):
   match before:
     case Nil{}:
+      %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(path, parts),
+        R.slots(String.split(path, '/'), parts),
+        Near.matched_slots(path, parts)) :
+        {R.found(_, String.eq(verb, verb), verb, run,
+          saw => R.find(after, verb, parts, saw), seen) == R.Here{run, pairs}
+          : R.Found}
       %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>,
         R.slots(String.split(path, '/'), parts), Some{pairs}, has) :
         {R.found(_, String.eq(verb, verb), verb, run,
@@ -104,6 +119,12 @@ def Laws.first_found(
       {==}
     case Con{R.Route{D.Doc{+of, +at, _, _, _, _, _}, other}, more}:
       +this = {Bool.and(Defs.known(at, parts), String.eq(of, verb)) : Bool}
+      %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(at, parts),
+        R.slots(String.split(at, '/'), parts), Near.matched_slots(at, parts)) :
+        {R.found(_, String.eq(of, verb), of, other,
+          saw => R.find(List.append(&1, R.Route, more, R.Route{D.Doc{verb, path,
+            id, says, inputs, status, answer}, run} <> after), verb, parts, saw),
+          seen) == R.Here{run, pairs} : R.Found}
       passed_first(R.slots(String.split(at, '/'), parts), String.eq(of, verb),
         of, other,
         saw => R.find(List.append(&1, R.Route, more, R.Route{D.Doc{verb, path,

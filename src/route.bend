@@ -71,6 +71,77 @@ def slots(
     case _ _:
       None{}
 
+# --- a route that can't be it ---
+#
+# Splitting a route's path makes a list, and most routes a request is held
+# against aren't the one it asks. So a path is first walked along the parts of
+# the request, which makes nothing, and it is split only when that doesn't
+# already tell that it is another's (proofs/lemmas/Near.bend).
+
+# whether a path's next character is this one
+def starts(path: String, char: Char) -> Bool:
+  match path:
+    case SNil{}:
+      False{}
+    case SCon{first, _}:
+      Char.is_eq(first, char)
+
+# whether a route's path may still have these parts: `left` of one of them and
+# the parts after it. `so_far` is whether it has what came before, `skip`
+# whether this is a part that starts with a `{`, and `slash` whether its next
+# character is a `/`. Such a part may be an input, which any text is for, so it
+# is taken to fit: the walk goes on at the path's next `/`
+def near(
+  path: String,
+  so_far: Bool,
+  skip: Bool,
+  slash: Bool,
+  left: String,
+  more: List<&2, String>
+) -> Bool:
+  match path so_far skip slash left more:
+    case _ False{} _ _ _ _:
+      False{}
+    case SNil{} True{} True{} _ _ Nil{}:
+      True{}
+    case SNil{} True{} False{} _ SNil{} Nil{}:
+      True{}
+    case SCon{_, +rest} True{} True{} True{} _ Con{part, others}:
+      near(rest, True{}, starts(rest, '{'), starts(rest, '/'), part, others)
+    case SCon{_, +rest} True{} False{} True{} SNil{} Con{part, others}:
+      near(rest, True{}, starts(rest, '{'), starts(rest, '/'), part, others)
+    case SCon{_, +rest} True{} True{} False{} left others:
+      near(rest, True{}, True{}, starts(rest, '/'), left, others)
+    case SCon{char, +rest} True{} False{} False{} SCon{got, left} others:
+      near(rest, Char.is_eq(char, got), False{}, starts(rest, '/'), left, others)
+    case _ True{} _ _ _ _:
+      False{}
+
+# `slots` of a path's parts, unless the walk already told there are none
+def matched.on(
+  may: Bool,
+  path: String,
+  parts: List<&2, String>
+) -> Maybe<&2, List<&2, Qs.Kv()>>:
+  match may:
+    case True{}:
+      slots(String.split(path, '/'), parts)
+    case False{}:
+      None{}
+
+# what the parts of a request's path are for a route's path: `slots` of its
+# parts
+def matched(
+  +path: String,
+  +parts: List<&2, String>
+) -> Maybe<&2, List<&2, Qs.Kv()>>:
+  match parts:
+    case Nil{}:
+      slots(String.split(path, '/'), Nil{})
+    case Con{part, more}:
+      matched.on(near(path, True{}, starts(path, '{'), starts(path, '/'), part,
+        more), path, parts)
+
 # a route that was found, or the methods of those that have the path
 type Found is Type:
   Here{run: Asked -> IO(Said), path: List<&2, Qs.Kv()>}
@@ -105,7 +176,7 @@ def find(
     case Nil{}:
       Elsewhere{seen}
     case Con{Route{D.Doc{+of, path, _, _, _, _, _}, run}, more}:
-      found(slots(String.split(path, '/'), parts), String.eq(of, verb), of, run,
+      found(matched(path, parts), String.eq(of, verb), of, run,
         seen => find(more, verb, parts, seen), seen)
 
 # the parts of a path, each as it was before it was written into one
