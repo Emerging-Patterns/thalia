@@ -12,6 +12,8 @@ in {
   checks = {
     # What must not compile, and the reason the compiler gives for it.
     refused = tested "tests/uncompiled.sh" { };
+    # A list of 100 routes builds and is served.
+    many = tested "tests/many.sh" { inherit tools; };
     # examples/demo as a server that is asked. Not evidence for any guarantee.
     smoke = tested "tests/smoke.sh" { inherit tools; };
     # /openapi.json against the OpenAPI 3.1 schema. Not evidence either.

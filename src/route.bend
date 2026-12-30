@@ -20,9 +20,15 @@ type Asked is Type:
 type Said is Data:
   Said{status: U32, body: Value.Json}
 
-# a route: what is told of it, and what it does
+# a route: what is told of it, and what it does.
+#
+# `Never` is of nothing, as nothing is Empty. It is there for the compiler: a
+# type that holds itself is kept behind one word, another has each of its parts
+# kept apart, and a function, a list of routes too, can't be built with more
+# than 247 words at hand. Without it a list of about 30 routes didn't build
 type Route is Type:
   Route{doc: D.Doc, run: Asked -> IO(Said)}
+  Never{gone: Empty, of: Route}
 
 # --- finding ---
 
@@ -178,6 +184,8 @@ def find(
     case Con{Route{D.Doc{+of, path, _, _, _, _, _}, run}, more}:
       found(matched(path, parts), String.eq(of, verb), of, run,
         seen => find(more, verb, parts, seen), seen)
+    case Con{Never{gone, _}, _}:
+      match gone:
 
 # the parts of a path, each as it was before it was written into one
 def parts(texts: List<&2, String>) -> List<&2, String>:
@@ -196,6 +204,8 @@ def docs(routes: List<&1, Route>) -> List<&2, D.Doc>:
       Nil{}
     case Con{Route{doc, _}, more}:
       doc <> docs(more)
+    case Con{Never{gone, _}, _}:
+      match gone:
 
 # why there is no answer
 def detail(why: Value.Json) -> Value.Json:

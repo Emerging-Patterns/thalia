@@ -1,0 +1,126 @@
+# 100 routes in one list: tests/many.sh builds it. A list of about 30 didn't
+# build when the parts of a route were each kept apart (src/route.bend).
+import Base
+import ezhttp@0.49.0.0/main.bend as Http
+import ezhttp@0.49.0.0/src/http.bend as Msg
+import ezhttp@0.49.0.0/src/server.bend as Server
+import ../main.bend as T
+
+# the id in the path
+def same(+id: U32) -> IO(T.Reply<U32>):
+  IO.pure(T.Reply<U32>, T.Ok{id})
+
+# every route
+def routes() -> List<&1, T.Route()>:  # noqa: S010 one list is what is tested
+  [T.get("/r0/{id}", "r0", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r1/{id}", "r1", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r2/{id}", "r2", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r3/{id}", "r3", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r4/{id}", "r4", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r5/{id}", "r5", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r6/{id}", "r6", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r7/{id}", "r7", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r8/{id}", "r8", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r9/{id}", "r9", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r10/{id}", "r10", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r11/{id}", "r11", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r12/{id}", "r12", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r13/{id}", "r13", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r14/{id}", "r14", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r15/{id}", "r15", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r16/{id}", "r16", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r17/{id}", "r17", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r18/{id}", "r18", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r19/{id}", "r19", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r20/{id}", "r20", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r21/{id}", "r21", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r22/{id}", "r22", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r23/{id}", "r23", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r24/{id}", "r24", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r25/{id}", "r25", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r26/{id}", "r26", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r27/{id}", "r27", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r28/{id}", "r28", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r29/{id}", "r29", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r30/{id}", "r30", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r31/{id}", "r31", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r32/{id}", "r32", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r33/{id}", "r33", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r34/{id}", "r34", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r35/{id}", "r35", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r36/{id}", "r36", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r37/{id}", "r37", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r38/{id}", "r38", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r39/{id}", "r39", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r40/{id}", "r40", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r41/{id}", "r41", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r42/{id}", "r42", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r43/{id}", "r43", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r44/{id}", "r44", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r45/{id}", "r45", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r46/{id}", "r46", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r47/{id}", "r47", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r48/{id}", "r48", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r49/{id}", "r49", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r50/{id}", "r50", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r51/{id}", "r51", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r52/{id}", "r52", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r53/{id}", "r53", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r54/{id}", "r54", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r55/{id}", "r55", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r56/{id}", "r56", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r57/{id}", "r57", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r58/{id}", "r58", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r59/{id}", "r59", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r60/{id}", "r60", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r61/{id}", "r61", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r62/{id}", "r62", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r63/{id}", "r63", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r64/{id}", "r64", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r65/{id}", "r65", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r66/{id}", "r66", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r67/{id}", "r67", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r68/{id}", "r68", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r69/{id}", "r69", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r70/{id}", "r70", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r71/{id}", "r71", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r72/{id}", "r72", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r73/{id}", "r73", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r74/{id}", "r74", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r75/{id}", "r75", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r76/{id}", "r76", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r77/{id}", "r77", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r78/{id}", "r78", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r79/{id}", "r79", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r80/{id}", "r80", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r81/{id}", "r81", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r82/{id}", "r82", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r83/{id}", "r83", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r84/{id}", "r84", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r85/{id}", "r85", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r86/{id}", "r86", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r87/{id}", "r87", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r88/{id}", "r88", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r89/{id}", "r89", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r90/{id}", "r90", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r91/{id}", "r91", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r92/{id}", "r92", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r93/{id}", "r93", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r94/{id}", "r94", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r95/{id}", "r95", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r96/{id}", "r96", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r97/{id}", "r97", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r98/{id}", "r98", "", [T.path(T.field("id", T.whole()))], T.whole(), same),
+    T.get("/r99/{id}", "r99", "", [T.path(T.field("id", T.whole()))], T.whole(), same)]
+
+# one request, by ezhttp's server
+def handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
+  Server.Raw{method, target, headers, body} = req
+  IO.bind(Msg.Reply, Server.Answer,
+    T.serve("many", "1.0.0", routes(), method, target, headers, body),
+    Server.server.text)
+
+# serves on 127.0.0.1:18768 until stopped
+@unsafe def main() -> IO(Unit):
+  Http.http.serve_forever_octets(~Unit, ~handle, Unit{}, "127.0.0.1", 18768, 0,
+    60000)

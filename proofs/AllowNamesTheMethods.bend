@@ -78,6 +78,8 @@ def Laws.known_exactly(routes, parts, seen, method):
         {Shapes.has(method, Defs.known_as(more, parts, now))
           == Bool.or(_, Defs.any_answers(more, method, parts)) : Bool}
       Laws.known_exactly(more, parts, now, method)
+    case Con{R.Never{gone, _}, _}:
+      match gone:
 
 def Laws.others_told(_verb, _more, _query, _headers, _body):
   {==}
