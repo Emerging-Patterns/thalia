@@ -6,9 +6,9 @@ import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/shape.bend as S
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/check.bend as Check
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/quick.bend as Quick
+import 0xef223930550869011c2beec7301a3081/src/shape.bend as S
+import 0xef223930550869011c2beec7301a3081/src/check.bend as Check
+import 0xef223930550869011c2beec7301a3081/src/quick.bend as Quick
 
 # where in a request an input is
 type Place is Data:
@@ -245,6 +245,19 @@ def strays(body: Value.Json, +known: List<&2, String>) -> List<&2, Value.Json>:
     case _:
       Nil{}
 
+# what is told of the body inputs whose names the body has twice
+def doubled(
+  +body: Value.Json,
+  names: List<&2, String>
+) -> List<&2, Value.Json>:
+  match names:
+    case Nil{}:
+      Nil{}
+    case Con{+name, more}:
+      List.append(&2, Value.Json,
+        Check.repeated([Json.str(name), Json.str("body")], body, name),
+        doubled(body, more))
+
 # --- reading them ---
 
 # an input's value. In a body that is no object it isn't looked for: that has
@@ -296,14 +309,15 @@ def gather(
         one(place, presence, shape, name, asked), gather(more, asked))
 
 # the values of the inputs with the body that was read, or all that is wrong
-# with either: what is too much comes last
+# with either: what is too much comes last, the names of no input and then
+# those that came twice
 def take(
   +inputs: List<&2, Input>,
   path: List<&2, Qs.Kv()>,
   query: List<&2, Qs.Kv()>,
   headers: List<&2, Http.Header>,
   body: Check.Read<Value.Json>,
-  known: List<&2, String>
+  +known: List<&2, String>
 ) -> Check.Read<Given(inputs)>:
   match body:
     case Check.Wrong{errors}:
@@ -311,7 +325,8 @@ def take(
         gather(inputs, Asked{path, query, headers, None{}}))
     case Check.Good{+body}:
       before(Given(inputs),
-        gather(inputs, Asked{path, query, headers, Some{body}}), strays(body, known))
+        gather(inputs, Asked{path, query, headers, Some{body}}),
+        List.append(&2, Value.Json, strays(body, known), doubled(body, known)))
 
 # the values of a route's inputs from the parts of a path, a query, the
 # headers and a body's octets

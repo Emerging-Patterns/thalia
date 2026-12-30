@@ -29,7 +29,14 @@ Errors have the form pydantic's have: under `detail` a list, each with its `type
 | `header(field)` | a header, its name in small letters or capitals |
 | `body(field)` | a member of the JSON object in the body |
 
-A name that comes twice in the query or the headers gives its last value, or all of them when the field is a `list`. OpenAPI has tools ignore a header input named `Accept`, `Content-Type` or `Authorization`; the route is still given it.
+A name that comes twice in the query or the headers gives its last value, or all of them when the field is a `list`.
+
+A JSON body may not have the name of a body input twice, and no record inside it the name of one of its fields: the second is refused with 422, as `duplicate_forbidden`, with the way to the name and its value. Names are compared as they are read, so `"a"` and `"\u0061"` are one. Without this thalia would take one value while a proxy in front of it may take the other. A name that nothing reads is treated as other such names are, however often it comes, and what a handler takes as raw JSON, `object()` or `any()`, is handed on as it came.
+
+```
+POST /divide {"a":7,"a":9,"b":1}
+422 {"detail":[{"type":"duplicate_forbidden","loc":["body","a"],"msg":"Duplicate inputs are not permitted","input":9}]}
+``` OpenAPI has tools ignore a header input named `Accept`, `Content-Type` or `Authorization`; the route is still given it.
 
 ## What doesn't compile
 
@@ -128,6 +135,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | In pydantic's words, all of it under `detail` | [ErrorsSayWhatIsWrong](../laws/ErrorsSayWhatIsWrong.bend), [its errors](../libs/ezschema/laws/ErrorsSayWhatIsWrong.bend) |
 | A body that is missing, no JSON or no object | [BodiesAreObjects](../laws/BodiesAreObjects.bend) |
 | A member of the body that no input is for | [UnknownMembersRefused](../laws/UnknownMembersRefused.bend) |
+| An input's name that comes twice in the body, or a field's in a record in it | [RepeatedNamesRefused](../laws/RepeatedNamesRefused.bend), [in records](../libs/ezschema/laws/RepeatedNamesAreRefused.bend) |
 | **What is answered** | |
 | What is written and read again is the same value | [WrittenValuesReadBack](../libs/ezschema/laws/WrittenValuesReadBack.bend) |
 | The JSON of each shape, word for word | [ValuesAreWrittenAsJson](../libs/ezschema/laws/ValuesAreWrittenAsJson.bend) |

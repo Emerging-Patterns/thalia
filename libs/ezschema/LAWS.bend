@@ -7,6 +7,7 @@
 #
 # Trusted, not proved: that ezjson's parse and print are what JSON is, which its
 # own laws say.
+import ./laws/RepeatedNamesAreRefused.bend as RepeatedNamesAreRefused
 import Base
 import ./laws/ErrorsSayWhatIsWrong.bend as ErrorsSayWhatIsWrong
 import ./laws/LongNumbersAreWhole.bend as LongNumbersAreWhole

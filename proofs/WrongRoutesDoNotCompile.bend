@@ -2,11 +2,11 @@
 import Base
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/shape.bend as S
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/check.bend as Check
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/declared.bend as Shapes
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/bools.bend as Bools
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/defs/schemas.bend as Schemas
+import 0xef223930550869011c2beec7301a3081/src/shape.bend as S
+import 0xef223930550869011c2beec7301a3081/src/check.bend as Check
+import 0xef223930550869011c2beec7301a3081/src/declared.bend as Shapes
+import 0xef223930550869011c2beec7301a3081/src/facts/bools.bend as Bools
+import 0xef223930550869011c2beec7301a3081/src/facts/defs/schemas.bend as Schemas
 import ../laws/WrongRoutesDoNotCompile.bend as Laws
 import ../laws/defs/Documents.bend as Documents
 import ../laws/defs/Refused.bend as Defs
@@ -320,10 +320,12 @@ def read_refused(shape, txt, way, proper, other):
           Bool.not(Shapes.has(name, Shapes.names(rest)))),
           Bool.and(Shapes.proper(of), Shapes.proper(rest)), proper))
         : {Shapes.proper(rest) == True{} : Bool}}
-      +own = {Check.own(S.Of(of), presence, way,
-        Check.member(Json.str(txt), name), Check.At{way, Json.str(txt)},
-        Check.read(of, Check.given(presence, Json.str(name) <> way,
-          Check.member(Json.str(txt), name))))
+      +own = {Check.after(S.Held(presence, S.Of(of)),
+        Check.repeated(Json.str(name) <> way, Json.str(txt), name),
+        Check.own(S.Of(of), presence, way,
+          Check.member(Json.str(txt), name), Check.At{way, Json.str(txt)},
+          Check.read(of, Check.given(presence, Json.str(name) <> way,
+            Check.member(Json.str(txt), name)))))
         : Check.Read<S.Held(presence, S.Of(of))>}
       +others = {Check.first(S.Of(rest),
         Check.read(rest, [Check.At{way, Json.str(txt)}]))

@@ -11,6 +11,7 @@ import ./bools.bend as Bools
 import ./leaves.bend as Leaves
 import ./reads.bend as Reads
 import ./round_trip.bend as RoundTrip
+import ./turns.bend as Turns
 
 # --- what was read, taken apart ---
 
@@ -715,11 +716,113 @@ def some_read(shape, json, more, hh):
         Quick.read(S.End{}, more), hh)
     case S.Row{+name, +says, +presence, +of, +rest}:
       cons_some(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
-        Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
-        Quick.held(presence, S.Of(of), Quick.read(of,
-          Quick.given(presence, Check.member(json, name)))),
-        Quick.first(S.Of(rest), Quick.read(rest, [json]))),
+        Quick.clean(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+          Check.repeated(Nil{}, json, name),
+          Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
+            Quick.held(presence, S.Of(of), Quick.read(of,
+              Quick.given(presence, Check.member(json, name)))),
+            Quick.first(S.Of(rest), Quick.read(rest, [json])))),
         Quick.read(S.Row{name, says, presence, of, rest}, more), hh)
+
+# what was read past what there was to tell: there was nothing
+law clean_told:
+  for -A: Data
+  for +errors: List<&2, Value.Json>
+  for +got: Maybe<&2, A>
+  for +value: A
+  for +hh: {Quick.clean(A, errors, got) == Some{value} : Maybe<&2, A>}
+  {errors == Nil{} : List<&2, Value.Json>}
+
+# by the cases of errors
+def clean_told(A, errors, got, value, hh):
+  match errors:
+    case Nil{}:
+      {==}
+    case Con{+x, +xs}:
+      Empty.absurd({x <> xs == Nil{} : List<&2, Value.Json>},
+        Bools.impossible(Equal.cong(Maybe<&2, A>, Bool,
+          m => Turns.some(A, m), None{}, Some{value}, hh)))
+
+# and the value is what was there
+law clean_got:
+  for -A: Data
+  for +errors: List<&2, Value.Json>
+  for +got: Maybe<&2, A>
+  for +value: A
+  for +hh: {Quick.clean(A, errors, got) == Some{value} : Maybe<&2, A>}
+  {got == Some{value} : Maybe<&2, A>}
+
+# by the cases of errors
+def clean_got(A, errors, got, value, hh):
+  match errors:
+    case Nil{}:
+      hh
+    case Con{_, _}:
+      Empty.absurd({got == Some{value} : Maybe<&2, A>},
+        Bools.impossible(Equal.cong(Maybe<&2, A>, Bool,
+          m => Turns.some(A, m), None{}, Some{value}, hh)))
+
+# whether a list has something: false of one that has nothing
+def silent(errors: List<&2, Value.Json>) -> Bool:  # noqa: L001 only proofs read it
+  match errors:
+    case Nil{}:
+      False{}
+    case _:
+      True{}
+
+# by the cases of value, and of what is second
+law once_anywhere.got:
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  for +hh: {Check.twice(Nil{}, got) == Nil{} : List<&2, Value.Json>}
+  {Check.twice(way, got) == Nil{} : List<&2, Value.Json>}
+
+# nothing second, nothing told
+def once_anywhere.got(way, got, hh):
+  match got:
+    case None{}:
+      {==}
+    case Some{+value}:
+      Empty.absurd({Check.twice(way, Some{value}) == Nil{}
+        : List<&2, Value.Json>}, Bools.impossible(Equal.cong(
+          List<&2, Value.Json>, Bool, x => silent(x), Nil{},
+          Check.twice(Nil{}, Some{value}),
+          Equal.sym(List<&2, Value.Json>, Check.twice(Nil{}, Some{value}),
+            Nil{}, hh))))
+
+# nothing is told at one way when nothing is at another
+law once_anywhere:
+  for +way: List<&2, Value.Json>
+  for +value: Value.Json
+  for +name: String
+  for +hh: {Check.repeated(Nil{}, value, name) == Nil{} : List<&2, Value.Json>}
+  {Check.repeated(way, value, name) == Nil{} : List<&2, Value.Json>}
+
+# by the cases of value
+def once_anywhere(way, value, name, hh):
+  match value:
+    case Value.JObj{+members}:
+      once_anywhere.got(way, Check.second(members, name), hh)
+    case Value.JNull{}:
+      {==}
+    case Value.JBool{_}:
+      {==}
+    case Value.JNum{_}:
+      {==}
+    case Value.JStr{_}:
+      {==}
+    case Value.JArr{_}:
+      {==}
+    case Value.JNil{}:
+      {==}
+    case Value.JCons{_, _}:
+      {==}
+    case Value.JPair{_, _, _}:
+      {==}
+    case Value.JSpan{_, _}:
+      {==}
+    case Value.JBind{_, _, _, _}:
+      {==}
 
 # what there is of a value that may be null is the same
 law pick_same:
@@ -1036,15 +1139,22 @@ def quick_reads(shape, ats, values, hh):
     case S.Row{+name, +says, +presence, +of, +rest} Con{Check.At{+way, +json}, +ats}
       Con{Tuple{+value, +others}, +more}:
       +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
-      +this = {Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
+      +pair = {Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
         Quick.held(presence, S.Of(of), Quick.read(of,
           Quick.given(presence, Check.member(json, name)))),
         Quick.first(S.Of(rest), Quick.read(rest, [json])))
         : Maybe<&2, Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>>}
+      +twice = {Check.repeated(Nil{}, json, name) : List<&2, Value.Json>}
+      +this = {Quick.clean(
+        Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>, twice, pair)
+        : Maybe<&2, Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>>}
       +rest_of = {Quick.read(S.Row{name, says, presence, of, rest}, left)
         : Maybe<&2, List<&2, Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>>>}
-      +one = cons_one(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+      +was = cons_one(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
         this, rest_of, (value, others), more, hh)
+      +one = clean_got(
+        Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>, twice, pair,
+        (value, others), was)
       +got = {Check.member(json, name) : Maybe<&2, Value.Json>}
       +deep = {Json.str(name) <> way : List<&2, Value.Json>}
       +field = {Quick.held(presence, S.Of(of), Quick.read(of,
@@ -1053,8 +1163,11 @@ def quick_reads(shape, ats, values, hh):
         : Maybe<&2, S.Of(rest)>}
       +first = both_one(S.Held(presence, S.Of(of)), S.Of(rest), field, others_of,
         value, others, one)
-      (none_told(Json.is_obj(json), Check.lacking(presence, deep, got, json),
-        not_lacking(presence, of, deep, got, json, value, first)),
+      ((once_anywhere(deep, json, name, clean_told(
+          Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>, twice,
+          pair, (value, others), was)),
+        none_told(Json.is_obj(json), Check.lacking(presence, deep, got, json),
+          not_lacking(presence, of, deep, got, json, value, first))),
         (quick_reads(of, Check.given(presence, deep, got),
           S.held(presence, S.Of(of), value),
           given_read(presence, of, deep, got, value, first)),

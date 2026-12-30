@@ -559,6 +559,58 @@ def way.of(at: At) -> List<&2, Value.Json>:
   At{way, _value} = at
   way
 
+# --- a name that came twice ---
+
+# the member of a name after the first, once it is named whether this is it
+def second.on(
+  same: Bool,
+  others: Value.Json,
+  name: String,
+  other: Unit -> Maybe<&2, Value.Json>
+) -> Maybe<&2, Value.Json>:
+  match same:
+    case True{}:
+      member.in(others, name)
+    case False{}:
+      other(Unit{})
+
+# the second member of a name in a chain of members
+def second(members: Value.Json, +name: String) -> Maybe<&2, Value.Json>:
+  match members:
+    case Value.JPair{key, _, +others}:
+      second.on(Value.find.eq(key, name), others, name,
+        _u => second(others, name))
+    case Value.JBind{txt, size, _, +others}:
+      second.on(Value.span.eq(txt, size, name), others, name,
+        _u => second(others, name))
+    case _:
+      None{}
+
+# what is told of the second member of a name, at the way to the name
+def twice(
+  way: List<&2, Value.Json>,
+  got: Maybe<&2, Value.Json>
+) -> List<&2, Value.Json>:
+  match got:
+    case None{}:
+      Nil{}
+    case Some{value}:
+      [wrong("duplicate_forbidden", way, "Duplicate inputs are not permitted",
+        value, Nil{})]
+
+# what is told when an object has a name twice: only a name that is looked for
+# is told of
+def repeated(
+  way: List<&2, Value.Json>,
+  value: Value.Json,
+  name: String
+) -> List<&2, Value.Json>:
+  match value:
+    case Value.JObj{members}:
+      twice(way, second(members, name))
+    case _:
+      Nil{}
+
 # a field of a record, given the values read of it; a value that is no record
 # lacks none of its own, its end says so
 def own(
@@ -573,6 +625,19 @@ def own(
   after(S.Held(presence, A),
     Bool.pick(List<&2, Value.Json>, Json.is_obj(value),
       lacking(presence, way, got, value), Nil{}), held(presence, A, one))
+
+# `own`, after what is told of a name that the field's object has twice
+def own.once(
+  -A: Data,
+  +presence: S.Presence,
+  +way: List<&2, Value.Json>,
+  name: String,
+  got: Maybe<&2, Value.Json>,
+  +at: At,
+  one: Read<List<&2, A>>
+) -> Read<S.Held(presence, A)>:
+  after(S.Held(presence, A), repeated(way, value.of(at), name),
+    own(A, presence, way, got, at, one))
 
 # --- a value ---
 
@@ -614,8 +679,8 @@ def read(+shape: S.Shape, ats: List<&2, At>) -> Read<List<&2, S.Of(shape)>>:
       +got = member(value.of(at), name)
       cons(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
         both(S.Held(presence, S.Of(of)), S.Of(rest),
-          own(S.Of(of), presence, way, got, at, read(of, given(presence, way, got))),
-          first(S.Of(rest), read(rest, [at]))),
+          own.once(S.Of(of), presence, way, name, got, at,
+            read(of, given(presence, way, got))), first(S.Of(rest), read(rest, [at]))),
         read(S.Row{name, says, presence, of, rest}, more))
 
 # a field: what was given for it, or what is wrong with that. `input` is what

@@ -72,21 +72,45 @@ law quick_field:
     == Check.field(presence, shape, way, got, input)
     : Check.Read<S.Held(presence, S.Of(shape))>}
 
+# what was read quickly, once what there is to read of it is named
+law quick_field.at:
+  for +presence: S.Presence
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  for +input: Value.Json
+  for +read: Maybe<&2, List<&2, S.Of(shape)>>
+  for agreed: Turns.Agrees(List<&2, S.Of(shape)>, read,
+    Quick.read(shape, Quick.given(presence, got)))
+  {Quick.else(S.Held(presence, S.Of(shape)),
+      Quick.held(presence, S.Of(shape), read),
+      _u => Check.field(presence, shape, way, got, input))
+    == Check.field(presence, shape, way, got, input)
+    : Check.Read<S.Held(presence, S.Of(shape))>}
+
+# by the cases of read, with QuickFacts.field_same.at
+def quick_field.at(presence, shape, way, got, input, read, agreed):
+  match presence read:
+    case S.Optional{} None{}:
+      {==}
+    case S.Needed{} None{}:
+      {==}
+    case S.Or{_} None{}:
+      {==}
+    case +presence Some{+values}:
+      QuickFacts.field_same.at(presence, shape, way, got, input,
+        Quick.held(presence, S.Of(shape), Some{values}),
+        Equal.cong(Maybe<&2, List<&2, S.Of(shape)>>,
+          Maybe<&2, S.Held(presence, S.Of(shape))>,
+          x => Quick.held(presence, S.Of(shape), x),
+          Quick.read(shape, Quick.given(presence, got)), Some{values}, agreed))
+
 # by whether it was read quickly
 def quick_field(presence, shape, way, got, input):
   +values = {Quick.given(presence, got) : List<&2, Value.Json>}
-  %Equal.sym(Maybe<&2, List<&2, S.Of(shape)>>,
-      Quick.read.by(Declared.proper(shape), shape, values),
-      Quick.read(shape, values),
-      Turns.read_by_same(Declared.proper(shape), shape, values, {==})) :
-    {Quick.else(S.Held(presence, S.Of(shape)),
-      Quick.held(presence, S.Of(shape), _),
-      _u => Check.field(presence, shape, way, got, input))
-      == Check.field(presence, shape, way, got, input)
-      : Check.Read<S.Held(presence, S.Of(shape))>}
-  QuickFacts.field_same.at(presence, shape, way, got, input,
-    Quick.held(presence, S.Of(shape),
-      Quick.read(shape, Quick.given(presence, got))), {==})
+  quick_field.at(presence, shape, way, got, input,
+    Quick.read.by(Declared.proper(shape), shape, values),
+    Turns.read_by_agrees(Declared.proper(shape), shape, values, {==}))
 
 # and so is a value
 law quick_value:
@@ -97,18 +121,36 @@ law quick_value:
     == Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}]))
     : Check.Read<S.Of(shape)>}
 
+# what was read quickly, once what there is to read of it is named
+law quick_value.at:
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +json: Value.Json
+  for +read: Maybe<&2, List<&2, S.Of(shape)>>
+  for agreed: Turns.Agrees(List<&2, S.Of(shape)>, read,
+    Quick.read(shape, [json]))
+  {Quick.else(S.Of(shape), Quick.first(S.Of(shape), read),
+      _u => Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}])))
+    == Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}]))
+    : Check.Read<S.Of(shape)>}
+
+# by the cases of read, with QuickFacts.value_same.at
+def quick_value.at(shape, way, json, read, agreed):
+  match read:
+    case None{}:
+      {==}
+    case Some{+values}:
+      QuickFacts.value_same.at(shape, way, json,
+        Quick.first(S.Of(shape), Some{values}),
+        Equal.cong(Maybe<&2, List<&2, S.Of(shape)>>, Maybe<&2, S.Of(shape)>,
+          x => Quick.first(S.Of(shape), x), Quick.read(shape, [json]),
+          Some{values}, agreed))
+
 # by whether it was read quickly
 def quick_value(shape, way, json):
-  %Equal.sym(Maybe<&2, List<&2, S.Of(shape)>>,
-      Quick.read.by(Declared.proper(shape), shape, [json]),
-      Quick.read(shape, [json]),
-      Turns.read_by_same(Declared.proper(shape), shape, [json], {==})) :
-    {Quick.else(S.Of(shape), Quick.first(S.Of(shape), _),
-      _u => Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}])))
-      == Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}]))
-      : Check.Read<S.Of(shape)>}
-  QuickFacts.value_same.at(shape, way, json,
-    Quick.first(S.Of(shape), Quick.read(shape, [json])), {==})
+  quick_value.at(shape, way, json,
+    Quick.read.by(Declared.proper(shape), shape, [json]),
+    Turns.read_by_agrees(Declared.proper(shape), shape, [json], {==}))
 
 # --- what is read ---
 

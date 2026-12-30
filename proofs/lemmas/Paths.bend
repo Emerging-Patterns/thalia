@@ -1,12 +1,12 @@
 # Paths that differ in the names of their inputs at most.
 import Base
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/bools.bend as Bools
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/text.bend as Text
+import 0xef223930550869011c2beec7301a3081/src/facts/bools.bend as Bools
+import 0xef223930550869011c2beec7301a3081/src/facts/text.bend as Text
 import ../../laws/defs/Documents.bend as Defs
 import ../../src/input.bend as I
 import ../../src/document.bend as D
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/object.bend as Object
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/shape.bend as S
+import 0xef223930550869011c2beec7301a3081/src/object.bend as Object
+import 0xef223930550869011c2beec7301a3081/src/shape.bend as S
 
 # the code's parts without names are the laws'
 law bare_same:

@@ -6,16 +6,16 @@ import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/shape.bend as S
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/check.bend as Check
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/quick.bend as Quick
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts.bend as Facts
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/bools.bend as Bools
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/sound.bend as Sound
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/sound_leaves.bend as Leaves
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/sound_values.bend as Values
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/declared.bend as Shapes
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/defs/reads.bend as Reads
+import 0xef223930550869011c2beec7301a3081/src/shape.bend as S
+import 0xef223930550869011c2beec7301a3081/src/check.bend as Check
+import 0xef223930550869011c2beec7301a3081/src/quick.bend as Quick
+import 0xef223930550869011c2beec7301a3081/src/facts.bend as Facts
+import 0xef223930550869011c2beec7301a3081/src/facts/bools.bend as Bools
+import 0xef223930550869011c2beec7301a3081/src/facts/sound.bend as Sound
+import 0xef223930550869011c2beec7301a3081/src/facts/sound_leaves.bend as Leaves
+import 0xef223930550869011c2beec7301a3081/src/facts/sound_values.bend as Values
+import 0xef223930550869011c2beec7301a3081/src/declared.bend as Shapes
+import 0xef223930550869011c2beec7301a3081/src/facts/defs/reads.bend as Reads
 import ../../laws/defs/Fits.bend as Defs
 import ../../src/input.bend as I
 import ../../src/declared.bend as Declared
@@ -197,7 +197,9 @@ def take_sound(inputs, path, query, headers, body, known, proper, hh):
     case Check.Good{+body}:
       before_sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
         I.gather(inputs, I.Asked{path, query, headers, Some{body}}),
-        I.strays(body, known), gather_sound(inputs, path, query, headers, body, proper))
+        List.append(&2, Value.Json, I.strays(body, known),
+          I.doubled(body, known)),
+        gather_sound(inputs, path, query, headers, body, proper))
 
 # whatever a body's octets are parsed as
 law at_sound:

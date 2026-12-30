@@ -5,9 +5,9 @@ import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/check.bend as Check
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/bools.bend as Bools
-import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/defs/reads.bend as Reads
+import 0xef223930550869011c2beec7301a3081/src/check.bend as Check
+import 0xef223930550869011c2beec7301a3081/src/facts/bools.bend as Bools
+import 0xef223930550869011c2beec7301a3081/src/facts/defs/reads.bend as Reads
 import ../laws/UnknownMembersRefused.bend as Laws
 import ../laws/defs/Bodies.bend as Defs
 import ../src/input.bend as I
@@ -100,6 +100,22 @@ def before_none(A, got, errors, good):
     case Check.Wrong{_} Con{_, _}:
       Empty.absurd({True{} == False{} : Bool}, Bools.impossible(good))
 
+# when two lists together tell nothing, the first tells nothing
+law first_silent:
+  for +one: List<&2, Value.Json>
+  for +two: List<&2, Value.Json>
+  for +none: {Reads.told(List.append(&2, Value.Json, one, two)) == False{}
+    : Bool}
+  {Reads.told(one) == False{} : Bool}
+
+def first_silent(one, two, none):
+  match one:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      Empty.absurd({True{} == False{} : Bool},
+        Bools.impossible(Equal.sym(Bool, True{}, False{}, none)))
+
 # nothing was read when something was told before it
 law after_wrong:
   for -A: Data
@@ -131,9 +147,11 @@ law take_known:
 def take_known(inputs, path, query, headers, body, known, wrong, good):
   match wrong:
     case Nil{}:
-      none_told(body, known, before_none(I.Given(inputs),
-        I.gather(inputs, I.Asked{path, query, headers, Some{body}}),
-        I.strays(body, known), good))
+      none_told(body, known, first_silent(I.strays(body, known),
+        I.doubled(body, known), before_none(I.Given(inputs),
+          I.gather(inputs, I.Asked{path, query, headers, Some{body}}),
+          List.append(&2, Value.Json, I.strays(body, known),
+            I.doubled(body, known)), good)))
     case Con{+error, +errors}:
       Empty.absurd({Defs.all_known(body, known) == True{} : Bool},
         Bools.impossible(Equal.trans(Bool, False{}, is_good(I.Given(inputs),

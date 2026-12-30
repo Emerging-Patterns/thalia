@@ -1,5 +1,6 @@
 # The proofs: proofs/<name>.bend proves laws/<name>.bend. The gate:
 # `bend PROOF.bend` prints exactly `ALL PROOFS CHECK` as its first line.
+import ./proofs/RepeatedNamesAreRefused.bend as PRepeatedNamesAreRefused
 import Base
 import ./LAWS.bend as Laws
 import ./proofs/ErrorsSayWhatIsWrong.bend as PErrorsSayWhatIsWrong

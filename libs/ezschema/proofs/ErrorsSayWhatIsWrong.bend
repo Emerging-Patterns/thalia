@@ -25,3 +25,6 @@ def Laws.names_said(names, txt, way, other):
     xx => Check.unless(String, Bool.not(xx),
       _u => Check.none.of(Check.listed(names), at), Check.Good{txt}),
     List.contains(~String, ~String.eq, names, txt), False{}, other)
+
+def Laws.twice_said(way, value):
+  {==}
