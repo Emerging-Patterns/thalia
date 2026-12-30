@@ -431,6 +431,16 @@ def formed(form: Form.Form, out: Out<String>) -> Out<String>:
     case Out{st, got}:
       Out{st, Quick.formed(form, got)}
 
+# a text of a form, read from where it starts. It recurses, on 0 alone, so that
+# the compiler keeps it out of `walk`: put in there, the reading of the text made
+# every call of `walk` dearer, bounds or none
+def formed.text(n: Nat, form: Form.Form, st: Cur) -> Out<String>:
+  match n:
+    case 0n:
+      formed(form, text(st))
+    case 1n+m:
+      formed.text(m, form, st)
+
 # --- arrays ---
 
 # after a `[`: whether it was there, and whether the array ends at once
@@ -1123,7 +1133,7 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
     case 1n+f Val{S.One{names}, st}:
       among(names, text(st))
     case 1n+f Val{S.Formed{form}, st}:
-      formed(form, text(st))
+      formed.text(0n, form, st)
     case 1n+f Val{S.Whole{low, high}, st}:
       whole(low, high, digits(next(st)))
     case 1n+f Val{S.Signed{low, high}, st}:
