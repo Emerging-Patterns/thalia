@@ -58,10 +58,10 @@ Requests per second on one core of GitHub's runner (INTEL(R) XEON(R) PLATINUM 85
 
 | | Dynamic routing | JSON serialization | JSON deserialization |
 | :-- | --: | --: | --: |
-| Axum (Rust) | 123,679 | 32,712 | 8,079 |
-| Gin (Go) | 67,166 | 16,270 | 4,013 |
-| Express (Node.js) | 33,538 | 22,700 | 8,951 |
-| FastAPI (Python) | 11,234 | 8,235 | 4,257 |
-| **thalia (Bend)** | **9,499** | **1,821** | **164** |
+| Axum (Rust) | 126,083 | 32,881 | 7,911 |
+| Gin (Go) | 69,232 | 16,123 | 3,973 |
+| Express (Node.js) | 32,761 | 22,619 | 9,015 |
+| FastAPI (Python) | 11,161 | 8,164 | 4,234 |
+| **thalia (Bend)** | **10,318** | **2,777** | **739** |
 
 <!-- /benchmark -->
