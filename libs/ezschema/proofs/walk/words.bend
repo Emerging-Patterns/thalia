@@ -264,39 +264,35 @@ def in_word_ends(cls: Lex.Class, +ch: Char, +buf: List<&2, Char>, +top: Read.Top
       {==}
 
 # the word that was read, put where the reader is
-def word_put(+txt: String, +val: V.Json, said: {Read.word(txt) == Some{val} : Maybe<&2, V.Json>}, +top: Read.Top,
-  +more: List<&2, Parse.Frame>)
-  -> {Read.put.word(Read.word(Lex.text(Octets.onto(txt, []))), top, more) == Read.put(val, top, more) : Read.Read}:
-  %Equal.sym(String, Lex.text(Octets.onto(txt, [])), txt, T.said_alone(txt)) :
-    {Read.put.word(Read.word(_), top, more) == Read.put(val, top, more) : Read.Read}
-  %Equal.sym(Maybe<&2, V.Json>, Read.word(txt), Some{val}, said) :
+def word_put(+buf: List<&2, Char>, +val: V.Json, said: {Read.word(Lex.text(buf)) == Some{val} : Maybe<&2, V.Json>},
+  +top: Read.Top, +more: List<&2, Parse.Frame>)
+  -> {Read.put.word(Read.word(Lex.text(buf)), top, more) == Read.put(val, top, more) : Read.Read}:
+  %Equal.sym(Maybe<&2, V.Json>, Read.word(Lex.text(buf)), Some{val}, said) :
     {Read.put.word(_, top, more) == Read.put(val, top, more) : Read.Read}
   {==}
 
 # a word that says a value, once what stands after it is no part of one
 def word_end(
-  +txt: String,
+  +buf: List<&2, Char>,
   +val: V.Json,
-  said: {Read.word(txt) == Some{val} : Maybe<&2, V.Json>},
+  said: {Read.word(Lex.text(buf)) == Some{val} : Maybe<&2, V.Json>},
   rest: List<&2, U32>,
   stops: Stops(rest),
   +top: Read.Top,
   +more: List<&2, Parse.Frame>
-) -> {R.over(Read.Read{Lex.Word{}, Octets.onto(txt, []), top, more}, rest) == R.over(Read.put(val, top, more), rest)
+) -> {R.over(Read.Read{Lex.Word{}, buf, top, more}, rest) == R.over(Read.put(val, top, more), rest)
   : Maybe<&2, V.Json>}:
   match rest:
     case Nil{}:
-      +buf = Octets.onto(txt, [])
       +put = {Read.put(val, top, more) : Read.Read}
-      +done = word_put(txt, val, said, top, more)
+      +done = word_put(buf, val, said, top, more)
       %Equal.sym(Read.Read, Read.put.word(Read.word(Lex.text(buf)), top, more), put, done) :
         {Read.finish(_) == Read.finish.word(put) : Maybe<&2, V.Json>}
       Equal.sym(Maybe<&2, V.Json>, Read.finish.word(put), Read.finish(put),
         finish_same(put, settled(val, top, more)))
     case Con{+o, +others}:
-      +buf = Octets.onto(txt, [])
       +put = {Read.put(val, top, more) : Read.Read}
-      +done = word_put(txt, val, said, top, more)
+      +done = word_put(buf, val, said, top, more)
       +ends = {stops : {R.delim(Read.kind(o)) == True{} : Bool}}
       +ascii = R.kind_low(o, ends)
       +word = {Read.Read{Lex.Word{}, buf, top, more} : Read.Read}
