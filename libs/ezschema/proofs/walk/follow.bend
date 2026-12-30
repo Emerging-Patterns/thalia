@@ -478,3 +478,308 @@ def Claim(+tree: Held.Tree, m: Walk.Mode, out: Walk.Out<Walk.Reads(m)>) -> Type:
     case Walk.Shutting{+record, +skips, Walk.Skipped{Walk.Cur{_, +left, +at}, +ok}}:
       Done(Unit, tree, out, v => l => a =>
         {ok == True{} : Bool} & FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, Unit{}, l, a))
+
+# --- what each mode needs ---
+
+# the words are the tree's
+def Words(+tree: Held.Tree, words: Array<U32>) -> Type:
+  {words == Held.held(tree) : Array<U32>}
+
+# the names a record's fields may be met with are the whole record's
+def Within(shape: S.Shape, +record: S.Shape) -> Type:
+  {Sh.within(Declared.names(shape), Declared.names(record)) == True{} : Bool}
+
+def Proper(shape: S.Shape) -> Type:
+  {Declared.proper(shape) == True{} : Bool}
+
+def Record(shape: S.Shape) -> Type:
+  {Declared.is_record(shape) == True{} : Bool}
+
+def Pre(+tree: Held.Tree, m: Walk.Mode) -> Type:
+  match m:
+    case Walk.Top{+shape, Walk.Cur{words, _, _}}:
+      Words(tree, words) & Proper(shape)
+    case Walk.Val{+shape, Walk.Cur{words, _, _}}:
+      Words(tree, words) & Proper(shape)
+    case Walk.Open{+of, Walk.Arr{Walk.Cur{words, _, _}, _, _}}:
+      Words(tree, words) & Proper(of)
+    case Walk.After{+of, Walk.Out{Walk.Cur{words, _, _}, _}, _}:
+      Words(tree, words) & Proper(of)
+    case Walk.Comma{+of, Walk.Past{Walk.Cur{words, _, _}, _}, _}:
+      Words(tree, words) & Proper(of)
+    case Walk.Null{+of, Walk.Perhaps{Walk.Cur{words, +left, +at}, +b}}:
+      Words(tree, words) & Proper(of) & {Walk.blank(Read.kind(R.seen.at(tree, left, at))) == False{} : Bool} &
+        {U32.is_eq(R.seen.at(tree, left, at), 110) == b : Bool}
+    case Walk.Record{+shape, Walk.Past{Walk.Cur{words, _, _}, _}, _}:
+      Words(tree, words) & Proper(shape) & Record(shape)
+    case Walk.Fields{+shape, +record, _, _, Walk.Cur{words, _, _}}:
+      Words(tree, words) & Proper(shape) & Record(shape) & Within(shape, record)
+    case Walk.Field{+name, +says, +presence, +of, +rest, +record, _, _, Walk.Try{Walk.Cur{words, _, _}, _}}:
+      Words(tree, words) & Proper(S.Row{name, says, presence, of, rest}) &
+        Within(S.Row{name, says, presence, of, rest}, record)
+    case Walk.Miss{+name, +says, +presence, +of, +rest, +record, _, _, Walk.Skipped{Walk.Cur{words, _, _}, _}}:
+      Words(tree, words) & Proper(S.Row{name, says, presence, of, rest}) &
+        Within(S.Row{name, says, presence, of, rest}, record)
+    case Walk.Then{_, _, +rest, +record, _, _, Walk.Out{Walk.Cur{words, _, _}, _}}:
+      Words(tree, words) & Proper(rest) & Record(rest) & Within(rest, record)
+    case Walk.Shut{_, _, _, Walk.Past{Walk.Cur{words, _, _}, _}}:
+      Words(tree, words)
+    case Walk.Shutting{_, _, Walk.Skipped{Walk.Cur{words, _, _}, _}}:
+      Words(tree, words)
+
+# nothing is claimed of a walk that took nothing
+def lost_claim(m: Walk.Mode, +tree: Held.Tree, pre: Pre(tree, m)) -> Claim(tree, m, Walk.lost(m)):
+  match m:
+    case Walk.Top{_, Walk.Cur{_, _, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Val{_, Walk.Cur{_, _, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Open{_, Walk.Arr{Walk.Cur{_, _, _}, _, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.After{_, Walk.Out{Walk.Cur{_, _, _}, _}, _}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Comma{_, Walk.Past{Walk.Cur{_, _, _}, _}, _}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Null{_, Walk.Perhaps{Walk.Cur{_, _, _}, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Record{_, Walk.Past{Walk.Cur{_, _, _}, _}, _}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Fields{_, _, _, _, Walk.Cur{_, _, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Field{_, _, _, _, _, _, _, _, Walk.Try{Walk.Cur{_, _, _}, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Miss{_, _, _, _, _, _, _, _, Walk.Skipped{Walk.Cur{_, _, _}, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Then{_, _, _, _, _, _, Walk.Out{Walk.Cur{_, _, _}, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Shut{_, _, _, Walk.Past{Walk.Cur{_, _, _}, _}}:
+      (pre, Unit{})
+    case Walk.Shutting{_, _, Walk.Skipped{Walk.Cur{_, _, _}, _}}:
+      (pre, Unit{})
+
+# --- the values with no parts ---
+
+# from a text the walk read: what the reader reads over it
+def quoted_at(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +left0: Nat, +at0: U32, +txt: String,
+  +l: Nat, +a: U32,
+  eq: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
+    == R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>})
+  -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
+    == R.over(Read.put(V.JStr{txt}, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
+  Equal.trans(Maybe<&2, V.Json>, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)),
+    R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)),
+    R.over(Read.put(V.JStr{txt}, F.top.of(pl), more), R.view(tree, l, a)), eq,
+    Equal.cong(Read.Read, Maybe<&2, V.Json>, rd => R.over(rd, R.view(tree, l, a)),
+      Read.put.str(txt, F.top.of(pl), more), Read.put(V.JStr{txt}, F.top.of(pl), more), text_here(pl, txt, more)))
+
+# the reader over a text where a value has to stand
+def read_text(+tree: Held.Tree, +left0: Nat, +at0: U32, +pl: F.Place, +more: List<&2, Parse.Frame>)
+  -> T.Texted(tree, F.top.of(pl), more, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)),
+    Walk.text(Walk.Cur{Held.held(tree), left0, at0})):
+  T.text(tree, left0, at0, F.top.of(pl), more, opens_text(pl, more))
+
+# the reader's part of what a text read says
+def text_eq(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +left0: Nat, +at0: U32, +txt: String,
+  -words: Array<U32>, +l: Nat, +a: U32,
+  got: {words == Held.held(tree) : Array<U32>} &
+    {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
+      == R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>})
+  -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
+    == R.over(Read.put(V.JStr{txt}, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
+  (_, eq) = got
+  quoted_at(tree, pl, more, left0, at0, txt, l, a, eq)
+
+# a text
+def str_claim(+tree: Held.Tree, +left0: Nat, +at0: U32, out: Walk.Out<String>,
+  first: T.Texted(tree, Read.Start{}, [], R.over(Read.idle(Read.Start{}, []), R.view(tree, left0, at0)), out),
+  got: @+pl: F.Place -> @+more: List<&2, Parse.Frame>
+    -> T.Texted(tree, F.top.of(pl), more, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)), out))
+  -> Done(String, tree, out, v => l => a =>
+    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Str{}, left0, at0, v, l, a)):
+  match out:
+    case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
+      (same, _) = first
+      (same, Unit{})
+    case Walk.Out{Walk.Cur{words, +l, +a}, Some{+txt}}:
+      (same, _) = first
+      (same, pl => more => (V.JStr{txt}, (Sh.reads_str(txt), (Unit{},
+        stops => text_eq(tree, pl, more, left0, at0, txt, words, l, a, got(pl, more))))))
+
+# what a text that is one of the names says, by which it is
+def one_spec(+tree: Held.Tree, +left0: Nat, +at0: U32, +names: List<&2, String>, +txt: String,
+  -words: Array<U32>, +l: Nat, +a: U32, one: Maybe<&2, String>,
+  +e: {Quick.one(names, Some{txt}) == one : Maybe<&2, String>},
+  got: @+pl: F.Place -> @+more: List<&2, Parse.Frame>
+    -> {words == Held.held(tree) : Array<U32>} &
+      {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
+        == R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>})
+  -> Got(String, one, l, a, v => l => a =>
+    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.One{names}, left0, at0, v, l, a)):
+  match one:
+    case None{}:
+      Unit{}
+    case Some{+value}:
+      pl => more => (V.JStr{txt}, (Sh.reads_one(names, txt, value, e), (Unit{},
+        stops => text_eq(tree, pl, more, left0, at0, txt, words, l, a, got(pl, more)))))
+
+def one_claim(+tree: Held.Tree, +left0: Nat, +at0: U32, +names: List<&2, String>, out: Walk.Out<String>,
+  first: T.Texted(tree, Read.Start{}, [], R.over(Read.idle(Read.Start{}, []), R.view(tree, left0, at0)), out),
+  got: @+pl: F.Place -> @+more: List<&2, Parse.Frame>
+    -> T.Texted(tree, F.top.of(pl), more, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)), out))
+  -> Done(String, tree, Walk.among(names, out), v => l => a =>
+    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.One{names}, left0, at0, v, l, a)):
+  match out:
+    case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
+      (same, _) = first
+      (same, Unit{})
+    case Walk.Out{Walk.Cur{words, +l, +a}, Some{+txt}}:
+      (same, _) = first
+      (same, one_spec(tree, left0, at0, names, txt, words, l, a, Quick.one(names, Some{txt}), {==}, got))
+
+# a word's characters, and what follows them, as the reader reads them: its value
+def word_read(+tree: Held.Tree, +top: Read.Top, +more: List<&2, Parse.Frame>, +o: U32, +r: List<&2, U32>,
+  wordy: W.Wordy(o <> r), +val: V.Json, said: {Read.word(Utf8.text(o <> r)) == Some{val} : Maybe<&2, V.Json>},
+  +l: Nat, +a: U32, stops: W.Stops(R.view(tree, l, a)))
+  -> {R.over(Read.idle(top, more), List.append(&2, U32, o <> r, R.view(tree, l, a)))
+    == R.over(Read.put(val, top, more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
+  +after = R.view(tree, l, a)
+  +buf = {Octets.onto(Utf8.text(o <> r), []) : List<&2, Char>}
+  +spelt = {%Equal.sym(String, Lex.text(buf), Utf8.text(o <> r), T.said_alone(Utf8.text(o <> r))) :
+      {Read.word(_) == Some{val} : Maybe<&2, V.Json>}
+    said : {Read.word(Lex.text(buf)) == Some{val} : Maybe<&2, V.Json>}}
+  Equal.trans(Maybe<&2, V.Json>, R.over(Read.idle(top, more), List.append(&2, U32, o <> r, after)),
+    R.over(Read.Read{Lex.Word{}, buf, top, more}, after), R.over(Read.put(val, top, more), after),
+    W.word_open(o, r, wordy, after, top, more),
+    W.word_end(buf, val, spelt, after, stops, top, more))
+
+# --- numbers ---
+
+# the blanks before a value, and then what is read from where they end
+def past_blanks(+tree: Held.Tree, +top: Read.Top, +more: List<&2, Parse.Frame>, +left0: Nat, +at0: U32, +l: Nat,
+  +a: U32, -words: Array<U32>, +octet: U32, -after: Maybe<&2, V.Json>,
+  blanked: R.Blanked(tree, left0, at0, top, more, Walk.Seen{words, l, a, octet}),
+  here: {R.over(Read.idle(top, more), R.view(tree, l, a)) == after : Maybe<&2, V.Json>})
+  -> {R.over(Read.idle(top, more), R.view(tree, left0, at0)) == after : Maybe<&2, V.Json>}:
+  (_, p) = blanked
+  (_, onward) = p
+  Equal.trans(Maybe<&2, V.Json>, R.over(Read.idle(top, more), R.view(tree, left0, at0)),
+    R.over(Read.idle(top, more), R.view(tree, l, a)), after, onward, here)
+
+# a number's characters, read where they stand
+def number_read(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +o: U32, +r: List<&2, U32>,
+  +l1: Nat, +a1: U32, +l: Nat, +a: U32,
+  split: {R.view(tree, l1, a1) == List.append(&2, U32, o <> r, R.view(tree, l, a)) : List<&2, U32>},
+  wordy: W.Wordy(o <> r), +ok: {V.num.ok(Utf8.text(o <> r)) == True{} : Bool},
+  stops: W.Stops(R.view(tree, l, a)))
+  -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, l1, a1))
+    == R.over(Read.put(V.JNum{Utf8.text(o <> r)}, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
+  %Equal.sym(List<&2, U32>, R.view(tree, l1, a1), List.append(&2, U32, o <> r, R.view(tree, l, a)), split) :
+    {R.over(Read.idle(F.top.of(pl), more), _)
+      == R.over(Read.put(V.JNum{Utf8.text(o <> r)}, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}
+  word_read(tree, F.top.of(pl), more, o, r, wordy, V.JNum{Utf8.text(o <> r)}, number_word(Utf8.text(o <> r), ok),
+    l, a, stops)
+
+# what a number's octets say, where they are a number's
+def num_claim(+shape: S.Shape, +tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, -words1: Array<U32>,
+  +octet: U32, leaf: String -> Maybe<&2, S.Of(shape)>,
+  reads: @+txt: String -> @+v: S.Of(shape) -> @e: {leaf(txt) == Some{v} : Maybe<&2, S.Of(shape)>}
+    -> Sh.Reads(shape, V.JNum{txt}, v),
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame>
+    -> R.Blanked(tree, left0, at0, top, more, Walk.Seen{words1, l1, a1, octet}),
+  out: Walk.Out<S.Of(shape)>, got: Nums.Numbered(S.Of(shape), tree, l1, a1, leaf, out))
+  -> Done(S.Of(shape), tree, out, v => l => a =>
+    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, shape, left0, at0, v, l, a)):
+  match out:
+    case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
+      (same, _) = got
+      (same, Unit{})
+    case Walk.Out{Walk.Cur{words, +l, +a}, Some{+v}}:
+      (same, worded) = got
+      (+o, p1) = worded
+      (+r, p2) = p1
+      (split, p3) = p2
+      (wordy, p4) = p3
+      (+ok, said) = p4
+      (same, pl => more => (V.JNum{Utf8.text(o <> r)}, (reads(Utf8.text(o <> r), v, said), (Unit{},
+        stops => past_blanks(tree, F.top.of(pl), more, left0, at0, l1, a1, words1, octet,
+          R.over(Read.put(V.JNum{Utf8.text(o <> r)}, F.top.of(pl), more), R.view(tree, l, a)),
+          blanked(F.top.of(pl), more),
+          number_read(tree, pl, more, o, r, l1, a1, l, a, split, wordy, ok, stops))))))
+
+# a whole number, from the octet after the blanks
+def whole_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, +low: U32, +high: Maybe<&2, U32>, seen: Walk.Seen,
+  first: R.Blanked(tree, left0, at0, Read.Start{}, [], seen),
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, seen))
+  -> Done(U32, tree, Walk.whole(low, high, Walk.digits(seen)), v => l => a =>
+    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Whole{low, high}, left0, at0, v, l, a)):
+  match seen:
+    case Walk.Seen{words, +l1, +a1, +octet}:
+      (same, p) = first
+      (here, _) = p
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        Done(U32, tree, Walk.whole(low, high, Walk.digits(Walk.Seen{_, l1, a1, octet})), v => l => a =>
+          @+pl: F.Place -> @+more: List<&2, Parse.Frame> ->
+            ValSpec(tree, pl, more, S.Whole{low, high}, left0, at0, v, l, a))
+      %Equal.sym(U32, octet, R.seen.at(tree, l1, a1), here) :
+        Done(U32, tree, Walk.whole(low, high, Walk.digits(Walk.Seen{Held.held(tree), l1, a1, _})), v => l => a =>
+          @+pl: F.Place -> @+more: List<&2, Parse.Frame> ->
+            ValSpec(tree, pl, more, S.Whole{low, high}, left0, at0, v, l, a))
+      num_claim(S.Whole{low, high}, tree, left0, at0, l1, a1, words, octet, txt => Quick.whole(low, high, Some{txt}),
+        txt => v => e => Sh.reads_whole(low, high, txt, v, e), blanked,
+        Walk.whole(low, high, Walk.digits(Walk.Seen{Held.held(tree), l1, a1, R.seen.at(tree, l1, a1)})),
+        Nums.whole(low, high, tree, l1, a1))
+
+# a signed number
+def signed_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, +low: Maybe<&2, N.Int>, +high: Maybe<&2, N.Int>,
+  seen: Walk.Seen, first: R.Blanked(tree, left0, at0, Read.Start{}, [], seen),
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, seen))
+  -> Done(N.Int, tree, Walk.signed(low, high, seen), v => l => a =>
+    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Signed{low, high}, left0, at0, v, l, a)):
+  match seen:
+    case Walk.Seen{words, +l1, +a1, +octet}:
+      (same, p) = first
+      (here, _) = p
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        Done(N.Int, tree, Walk.signed(low, high, Walk.Seen{_, l1, a1, octet}), v => l => a =>
+          @+pl: F.Place -> @+more: List<&2, Parse.Frame> ->
+            ValSpec(tree, pl, more, S.Signed{low, high}, left0, at0, v, l, a))
+      %Equal.sym(U32, octet, R.seen.at(tree, l1, a1), here) :
+        Done(N.Int, tree, Walk.signed(low, high, Walk.Seen{Held.held(tree), l1, a1, _}), v => l => a =>
+          @+pl: F.Place -> @+more: List<&2, Parse.Frame> ->
+            ValSpec(tree, pl, more, S.Signed{low, high}, left0, at0, v, l, a))
+      num_claim(S.Signed{low, high}, tree, left0, at0, l1, a1, words, octet,
+        txt => Quick.signed(low, high, Some{txt}), txt => v => e => Sh.reads_signed(low, high, txt, v, e), blanked,
+        Walk.signed(low, high, Walk.Seen{Held.held(tree), l1, a1, R.seen.at(tree, l1, a1)}),
+        Nums.signed(low, high, tree, l1, a1))
+
+# a decimal
+def decimal_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, seen: Walk.Seen,
+  first: R.Blanked(tree, left0, at0, Read.Start{}, [], seen),
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, seen))
+  -> Done(S.Decimal, tree, Walk.decimal(seen), v => l => a =>
+    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Dec{}, left0, at0, v, l, a)):
+  match seen:
+    case Walk.Seen{words, +l1, +a1, +octet}:
+      (same, p) = first
+      (here, _) = p
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        Done(S.Decimal, tree, Walk.decimal(Walk.Seen{_, l1, a1, octet}), v => l => a =>
+          @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Dec{}, left0, at0, v, l, a))
+      %Equal.sym(U32, octet, R.seen.at(tree, l1, a1), here) :
+        Done(S.Decimal, tree, Walk.decimal(Walk.Seen{Held.held(tree), l1, a1, _}), v => l => a =>
+          @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Dec{}, left0, at0, v, l, a))
+      num_claim(S.Dec{}, tree, left0, at0, l1, a1, words, octet, txt => Quick.decimal(Some{txt}),
+        txt => v => e => Sh.reads_dec(txt, v, e), blanked,
+        Walk.decimal(Walk.Seen{Held.held(tree), l1, a1, R.seen.at(tree, l1, a1)}),
+        Nums.decimal(tree, l1, a1))
