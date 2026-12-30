@@ -46,7 +46,8 @@ So is a route whose path and inputs don't agree, one at `/openapi.json`, where
 the document is, one with a brace that is not around a whole `{name}` or with an
 empty name, a path input with a `?`, `#`, `:`, `!` or `[` in its name, which the
 document can't have, a shape named `ValidationError` or `HTTPValidationError`,
-which the document's own shapes of a 422 are called, and a handler of other types than its route's:
+which the document's own shapes of a 422 are called, a shape whose name is empty or has more than letters, digits,
+`.`, `-` and `_`, and a handler of other types than its route's:
 
 ```
 T.get("/echo/{words}", "echo", "", [T.path(T.field("text", T.text()))], echoed(), echo)

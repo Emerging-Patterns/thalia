@@ -80,6 +80,17 @@ def Laws.shape_names_free(path, inputs, answer, sound):
 def Laws.free_names(_name, _more):
   {==}
 
+def Laws.shape_names_writable(path, inputs, answer, sound):
+  %titles_put_in(inputs) : {Declared.writable(List.append(&2, String,
+    Schemas.names_in(answer), _)) == True{} : Bool}
+  Sound.all_hold(Declared.checks(path, inputs, answer), 18n, sound)
+
+def Laws.writable_names(_name, _more):
+  {==}
+
+def Laws.lettered_chars(_char, _more):
+  {==}
+
 def Laws.inputs_readable(path, inputs, answer, sound):
   (Sound.all_hold(Declared.checks(path, inputs, answer), 10n, sound),
     (Sound.all_hold(Declared.checks(path, inputs, answer), 11n, sound),

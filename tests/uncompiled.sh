@@ -97,6 +97,16 @@ says "are the document's own shapes" <<'EOF'
 def one() -> T.Route():
   T.get("/", "echo", "", [T.query(T.field("t", T.named("ValidationError", T.text())))], T.text(), back)
 EOF
+for name in '' 'My Item' 'a/b' 'é'; do
+  says "a shape's name is empty or has more than" <<EOF
+def one() -> T.Route():
+  T.get("/", "echo", "", [], T.named("$name", T.text()), back("ran"))
+EOF
+done
+says 'ALL PROOFS CHECK' <<'EOF'
+def one() -> T.Route():
+  T.get("/", "echo", "", [], T.named("Az09._-", T.text()), back("ran"))
+EOF
 says 'a path input is optional or has a default' <<'EOF'
 def two(+given: Maybe<&2, String>) -> IO(T.Reply<String>):
   back("ran")

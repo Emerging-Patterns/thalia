@@ -9,7 +9,8 @@
 # `#`, `:`, `!` or `[` in its name: tools that read OpenAPI refuse a document
 # with such a one in a path. No shape in an input or in the answer, however deep,
 # is named ValidationError or HTTPValidationError: the document has its own
-# shapes of a 422 under those names. Each path input has to be
+# shapes of a 422 under those names. Each such name is made of letters, digits,
+# `.`, `-` and `_`, and is not empty: OpenAPI takes no other. Each path input has to be
 # there, without a default, and is of a shape one text can be read as; a query
 # or header input is of such a shape, or a list of one. No text is read as any
 # other shape, so such an input could never be given. For any other route a
@@ -166,6 +167,35 @@ law free_names:
       String.eq(name, "ValidationError"),
       String.eq(name, "HTTPValidationError"))),
     Declared.free(more)) : Bool}
+
+# LAW: each name of a shape in the answer or in an input is one OpenAPI takes
+law shape_names_writable:
+  for +path: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for +sound: {Declared.trouble(path, inputs, answer) == None{}
+    : Maybe<&2, String>}
+  {Declared.writable(List.append(&2, String, Schemas.names_in(answer),
+    Documents.names_put_in(inputs))) == True{} : Bool}
+
+# LAW: which is one that is not empty
+law writable_names:
+  for +name: String
+  for +more: List<&2, String>
+  {Declared.writable(name <> more) == Bool.and(Bool.and(
+      Bool.not(String.is_empty(name)),
+      Declared.lettered(String.to_list(name))),
+    Declared.writable(more)) : Bool}
+
+# LAW: and has only letters, digits, `.`, `-` and `_`
+law lettered_chars:
+  for +char: Char
+  for +more: List<&2, Char>
+  {Declared.lettered(char <> more) == Bool.and(Bool.or(
+      Bool.or(Char.is_alpha(char), Char.is_digit(char)),
+      Bool.or(Char.is_eq(char, '.'),
+        Bool.or(Char.is_eq(char, '-'), Char.is_eq(char, '_')))),
+    Declared.lettered(more)) : Bool}
 
 # LAW: each path input has to be there, and each input outside the body is of a
 # shape that can be read where it is

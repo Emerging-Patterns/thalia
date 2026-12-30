@@ -42,6 +42,27 @@ def free(names: List<&2, String>) -> Bool:
       Bool.and(Bool.not(Bool.or(String.eq(name, "ValidationError"),
         String.eq(name, "HTTPValidationError"))), free(more))
 
+# whether these are all letters, digits, `.`, `-` or `_`
+def lettered(chars: List<&2, Char>) -> Bool:
+  match chars:
+    case Nil{}:
+      True{}
+    case Con{+char, more}:
+      Bool.and(Bool.or(Bool.or(Char.is_alpha(char), Char.is_digit(char)),
+        Bool.or(Char.is_eq(char, '.'),
+          Bool.or(Char.is_eq(char, '-'), Char.is_eq(char, '_')))),
+        lettered(more))
+
+# whether each of these can be the name of a shape in a document: OpenAPI takes
+# no other names there, and none that is empty
+def writable(names: List<&2, String>) -> Bool:
+  match names:
+    case Nil{}:
+      True{}
+    case Con{+name, more}:
+      Bool.and(Bool.and(Bool.not(String.is_empty(name)),
+        lettered(String.to_list(name))), writable(more))
+
 # --- what can be read ---
 
 # whether a part of a path is always there for an input like this one: none
@@ -232,7 +253,9 @@ def checks(
     (askable.all(named),
       "a path input has a ?, #, :, ! or [ in its name, which the document can't have"),
     (free(List.append(&2, String, Names.names_in(answer), titles(inputs))),
-      "ValidationError and HTTPValidationError are the document's own shapes, of a 422")]
+      "ValidationError and HTTPValidationError are the document's own shapes, of a 422"),
+    (writable(List.append(&2, String, Names.names_in(answer), titles(inputs))),
+      "a shape's name is empty or has more than letters, digits, ., - and _")]
 
 # what is wrong with such a route
 def trouble(
