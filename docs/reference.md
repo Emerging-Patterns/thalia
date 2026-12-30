@@ -22,7 +22,7 @@ Errors have the form pydantic's have: under `detail` a list, each with its `type
 
 ## Statuses
 
-The status of a `route` is 200 to 599. A handler refuses with `T.No{status, why}`; one outside that range is sent as 500, since a client would not take it for the answer. A 204, a 205 and a 304 have no body in HTTP: they are sent with none and no `content-type`, whatever the handler answers, and the document gives a route of one no content.
+The status of a `route` is 200 to 599. A handler refuses with `T.No{status, why}`; one outside that range is sent as 500, since a client would not take it for the answer. A 204, a 205 and a 304 have no body in HTTP: they are sent with none and no `content-type`, whatever the handler answers, and the document gives a route of one no content. A route with inputs whose own status is 422 has one answer under 422 in the document, `anyOf` its own and the errors'.
 
 ## Inputs
 

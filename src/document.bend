@@ -101,6 +101,28 @@ def succeeded(
     case False{}:
       answered(status, "Successful Response", answer)
 
+# the answer of a route whose own status is that of a refused request: one of
+# the two, its own first
+def either(+status: String, answer: S.Shape) -> Object.Member():
+  (status, Object.object([
+    ("description", Json.str("Successful Response or Validation Error")),
+    content(Json.obj([("anyOf", Json.arr([J.json_schema(shapes(), answer),
+      J.json_schema(shapes(), refusal())]))]))]))
+
+# what a route with inputs may answer: its own answer and, its request refused,
+# a 422. One status is told of once
+def refusable(
+  own: Bool,
+  +status: U32,
+  answer: S.Shape
+) -> List<&2, Object.Member()>:
+  match own:
+    case True{}:
+      [either(N.digits(status), answer)]
+    case False{}:
+      [succeeded(Declared.bodiless(status), N.digits(status), answer),
+        answered("422", "Validation Error", refusal())]
+
 # what a route may answer: a request without inputs is never refused
 def answers(
   +status: U32,
@@ -111,8 +133,7 @@ def answers(
     case Nil{}:
       [succeeded(Declared.bodiless(status), N.digits(status), answer)]
     case _:
-      [succeeded(Declared.bodiless(status), N.digits(status), answer),
-        answered("422", "Validation Error", refusal())]
+      refusable(U32.is_eq(status, 422), status, answer)
 
 # the name of a route for programs, unless it has none
 def identified(+id: String) -> List<&2, Object.Member()>:

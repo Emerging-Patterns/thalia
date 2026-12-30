@@ -15,3 +15,10 @@ python3 -I tests/document.py "$dir/demo.json" "$dir/rich.json" "$dir/auth.json"
 jq -e '.paths | has("/divide")' "$dir/demo.json" > "$dir/found"
 jq -e '.paths | has("/search/{id}")' "$dir/rich.json" > "$dir/found"
 jq -e '.components.securitySchemes.HTTPBearer' "$dir/auth.json" > "$dir/found"
+# a route's own 422 or 401 is told of once: with the errors', and as its own
+jq -e '.paths["/taken/{id}"].get.responses | keys == ["422"]
+  and (.["422"].content["application/json"].schema.anyOf | length) == 2' \
+  "$dir/rich.json" > "$dir/found"
+jq -e '.paths["/denied"].get | has("security") and (.responses | keys == ["401"])
+  and .responses["401"].description == "Successful Response"' \
+  "$dir/auth.json" > "$dir/found"
