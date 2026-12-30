@@ -1,0 +1,496 @@
+# JSON read as a declared value, or everything that is wrong with it.
+#
+# What is wrong is told as pydantic tells it ({type, loc, msg, input, ctx}),
+# which people and models know from FastAPI. As there, a text that holds a
+# number or a flag is taken for one: a query has nothing but texts.
+import Base
+import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.8.0.0/src/value.bend as Value
+import ./shape.bend as S
+import ./number.bend as N
+
+type Read<-A: Data> is Data:
+  Good{value: A}
+  Wrong{errors: List<&2, Value.Json>}
+
+# a value and the way to it, the last step first
+type At is Data:
+  At{way: List<&2, Value.Json>, value: Value.Json}
+
+# --- reading two things ---
+
+def then(-A: Data, -B: Data, got: Read<A>, go: A -> Read<B>) -> Read<B>:
+  match got:
+    case Wrong{errors}:
+      Wrong{errors}
+    case Good{value}:
+      go(value)
+
+# two values, or what is wrong with either
+def both(-A: Data, -B: Data, one: Read<A>, two: Read<B>)
+  -> Read<Sigma<&2, &2, A, _ => B>>:
+  match one two:
+    case Good{x} Good{y}:
+      Good{(x, y)}
+    case Wrong{xs} Good{_}:
+      Wrong{xs}
+    case Good{_} Wrong{ys}:
+      Wrong{ys}
+    case Wrong{xs} Wrong{ys}:
+      Wrong{List.append(&2, Value.Json, xs, ys)}
+
+def cons.on(-A: Data, pair: Sigma<&2, &2, A, _ => List<&2, A>>)
+  -> Read<List<&2, A>>:
+  (x, xs) = pair
+  Good{x <> xs}
+
+def cons(-A: Data, one: Read<A>, more: Read<List<&2, A>>) -> Read<List<&2, A>>:
+  then(Sigma<&2, &2, A, _ => List<&2, A>>, List<&2, A>,
+    both(A, List<&2, A>, one, more), pair => cons.on(A, pair))
+
+# what was read, with the errors found on the way to it
+def after(-A: Data, errors: List<&2, Value.Json>, got: Read<A>) -> Read<A>:
+  match errors got:
+    case Nil{} got:
+      got
+    case errors Good{_}:
+      Wrong{errors}
+    case errors Wrong{more}:
+      Wrong{List.append(&2, Value.Json, errors, more)}
+
+# what was read, with the errors found after it
+def before(-A: Data, got: Read<A>, errors: List<&2, Value.Json>) -> Read<A>:
+  match got errors:
+    case got Nil{}:
+      got
+    case Good{_} errors:
+      Wrong{errors}
+    case Wrong{more} errors:
+      Wrong{List.append(&2, Value.Json, more, errors)}
+
+# what was read, unless it is wrong
+def unless(-A: Data, wrong: Bool, why: Unit -> Read<A>, got: Read<A>)
+  -> Read<A>:
+  match wrong:
+    case True{}:
+      why(Unit{})
+    case False{}:
+      got
+
+# --- what is wrong ---
+
+def wrong(kind: String, way: List<&2, Value.Json>, says: String,
+  input: Value.Json, more: List<&1, String & Value.Json>) -> Value.Json:
+  Json.obj(List.append(&1, String & Value.Json,
+    [("type", Json.str(kind)),
+      ("loc", Json.arr(List.reverse(&2, Value.Json, way))),
+      ("msg", Json.str(says)), ("input", input)], more))
+
+def refuse(-A: Data, kind: String, says: String, at: At) -> Read<A>:
+  At{way, value} = at
+  Wrong{[wrong(kind, way, "Input should be " ++ says, value, Nil{})]}
+
+def missing(way: List<&2, Value.Json>, input: Value.Json) -> Value.Json:
+  wrong("missing", way, "Field required", input, Nil{})
+
+# a number on the wrong side of a bound
+def bounded(-A: Data, kind: String, says: String, key: String, +bound: String,
+  at: At) -> Read<A>:
+  At{way, value} = at
+  Wrong{[wrong(kind, way, "Input should be " ++ says ++ " than or equal to "
+    ++ bound, value, [("ctx", Json.obj([(key, Json.num(bound))]))])]}
+
+# a number below what it may be
+def low(-A: Data, bound: String, at: At) -> Read<A>:
+  bounded(A, "greater_than_equal", "greater", "ge", bound, at)
+
+# a number above what it may be
+def high(-A: Data, bound: String, at: At) -> Read<A>:
+  bounded(A, "less_than_equal", "less", "le", bound, at)
+
+# --- single values ---
+
+def value.of(at: At) -> Value.Json:
+  At{_way, value} = at
+  value
+
+def is_null(value: Value.Json) -> Bool:
+  match value:
+    case Value.JNull{}:
+      True{}
+    case _:
+      False{}
+
+def text.of(txt: Maybe<&2, String>, at: At) -> Read<String>:
+  match txt:
+    case Some{txt}:
+      Good{txt}
+    case None{}:
+      refuse(String, "string_type", "a valid string", at)
+
+def text(+at: At) -> Read<String>:
+  text.of(Json.as_str(value.of(at)), at)
+
+def listed(names: List<&2, String>) -> String:
+  match names:
+    case Nil{}:
+      ""
+    case Con{name, Nil{}}:
+      "'" ++ name ++ "'"
+    case Con{name, Con{last, Nil{}}}:
+      "'" ++ name ++ "' or '" ++ last ++ "'"
+    case Con{name, more}:
+      "'" ++ name ++ "', " ++ listed(more)
+
+def none.of(+names: String, at: At) -> Read<String>:
+  At{way, value} = at
+  Wrong{[wrong("enum", way, "Input should be " ++ names, value,
+    [("ctx", Json.obj([("expected", Json.str(names))]))])]}
+
+def one.on(+names: List<&2, String>, txt: Maybe<&2, String>, at: At)
+  -> Read<String>:
+  match txt:
+    case None{}:
+      none.of(listed(names), at)
+    case Some{+txt}:
+      unless(String, Bool.not(List.contains(~String, ~String.eq, names, txt)),
+        _u => none.of(listed(names), at), Good{txt})
+
+def one(names: List<&2, String>, +at: At) -> Read<String>:
+  one.on(names, Json.as_str(value.of(at)), at)
+
+# --- whole numbers ---
+
+# a text that is no whole number is told of; any other count is taken
+def count.told(count: N.Count, odd: Unit -> Read<N.Count>) -> Read<N.Count>:
+  match count odd:
+    case N.Odd{} odd:
+      odd(Unit{})
+    case count _:
+      Good{count}
+
+# a number's text, or how JavaScript writes the number: 5.0 is whole too
+def count.num(count: N.Count, raw: String) -> N.Count:
+  match count raw:
+    case N.Odd{} raw:
+      N.count(Maybe.default(&2, String, Json.num.js(raw), ""))
+    case count _:
+      count
+
+def count.on(num: Maybe<&2, String>, txt: Maybe<&2, String>, at: At)
+  -> Read<N.Count>:
+  match num txt:
+    case Some{+raw} _:
+      count.told(count.num(N.count(raw), raw), _u => refuse(N.Count,
+        "int_from_float",
+        "a valid integer, got a number with a fractional part", at))
+    case None{} Some{txt}:
+      count.told(N.count(String.trim(txt)), _u => refuse(N.Count, "int_parsing",
+        "a valid integer, unable to parse string as an integer", at))
+    case None{} None{}:
+      refuse(N.Count, "int_type", "a valid integer", at)
+
+# what a value is as a whole number
+def count(+at: At) -> Read<N.Count>:
+  +value = value.of(at)
+  count.on(Json.as_num(value), Json.as_str(value), at)
+
+# a number that is not above what it may be
+def under(most: Maybe<&2, U32>, +value: U32, at: At) -> Read<U32>:
+  match most:
+    case None{}:
+      Good{value}
+    case Some{+most}:
+      unless(U32, U32.is_gt(value, most), _u => high(U32, N.digits(most), at),
+        Good{value})
+
+# a number that is within its bounds
+def within(+least: U32, most: Maybe<&2, U32>, +value: U32, +at: At)
+  -> Read<U32>:
+  unless(U32, U32.is_lt(value, least), _u => low(U32, N.digits(least), at),
+    under(most, value, at))
+
+def whole.of(+least: U32, most: Maybe<&2, U32>, count: N.Count, +at: At)
+  -> Read<U32>:
+  match count:
+    case N.Is{N.Plus{value}}:
+      within(least, most, value, at)
+    case N.Is{N.Minus{_}}:
+      low(U32, N.digits(least), at)
+    case N.Far{True{}}:
+      low(U32, N.digits(least), at)
+    case N.Far{False{}}:
+      high(U32, N.digits(Maybe.default(&2, U32, most, 4294967295)), at)
+    case N.Odd{}:
+      Wrong{Nil{}}
+
+# a whole number from 0 up
+def whole(+least: U32, +most: Maybe<&2, U32>, +at: At) -> Read<U32>:
+  then(N.Count, U32, count(at), count => whole.of(least, most, count, at))
+
+# a whole number that is not above what it may be
+def under.int(most: Maybe<&2, N.Int>, +value: N.Int, at: At) -> Read<N.Int>:
+  match most:
+    case None{}:
+      Good{value}
+    case Some{+most}:
+      unless(N.Int, N.less(most, value), _u => high(N.Int, N.show(most), at),
+        Good{value})
+
+# a whole number that is within its bounds
+def within.int(least: Maybe<&2, N.Int>, most: Maybe<&2, N.Int>, +value: N.Int,
+  +at: At) -> Read<N.Int>:
+  match least:
+    case None{}:
+      under.int(most, value, at)
+    case Some{+least}:
+      unless(N.Int, N.less(value, least), _u => low(N.Int, N.show(least), at),
+        under.int(most, value, at))
+
+def signed.of(least: Maybe<&2, N.Int>, most: Maybe<&2, N.Int>, count: N.Count,
+  +at: At) -> Read<N.Int>:
+  match count:
+    case N.Is{value}:
+      within.int(least, most, value, at)
+    case N.Far{True{}}:
+      low(N.Int, N.show(Maybe.default(&2, N.Int, least, N.Minus{4294967295})),
+        at)
+    case N.Far{False{}}:
+      high(N.Int, N.show(Maybe.default(&2, N.Int, most, N.Plus{4294967295})),
+        at)
+    case N.Odd{}:
+      Wrong{Nil{}}
+
+# a whole number, below 0 too
+def signed(+least: Maybe<&2, N.Int>, +most: Maybe<&2, N.Int>, +at: At)
+  -> Read<N.Int>:
+  then(N.Count, N.Int, count(at), count => signed.of(least, most, count, at))
+
+# --- other single values ---
+
+def decimal.on(num: Maybe<&2, String>, txt: Maybe<&2, String>, at: At)
+  -> Read<S.Decimal>:
+  match num txt:
+    case Some{digits} _:
+      Good{S.Decimal{digits}}
+    case None{} Some{_}:
+      refuse(S.Decimal, "float_parsing",
+        "a valid number, unable to parse string as a number", at)
+    case None{} None{}:
+      refuse(S.Decimal, "float_type", "a valid number", at)
+
+def number.in(txt: Maybe<&2, String>) -> Maybe<&2, String>:
+  match txt:
+    case None{}:
+      None{}
+    case Some{txt}:
+      Json.as_num(Json.num(String.trim(txt)))
+
+# a number's own text, or one in a text
+def number.at(num: Maybe<&2, String>, txt: Maybe<&2, String>)
+  -> Maybe<&2, String>:
+  match num:
+    case Some{raw}:
+      Json.as_num(Json.num(raw))
+    case None{}:
+      number.in(txt)
+
+def decimal(+at: At) -> Read<S.Decimal>:
+  +value = value.of(at)
+  +txt = Json.as_str(value)
+  decimal.on(number.at(Json.as_num(value), txt), txt, at)
+
+def flag.text(txt: String, at: At) -> Read<Bool>:
+  match txt:
+    case "true":
+      Good{True{}}
+    case "1":
+      Good{True{}}
+    case "false":
+      Good{False{}}
+    case "0":
+      Good{False{}}
+    case _:
+      refuse(Bool, "bool_parsing",
+        "a valid boolean, unable to interpret input", at)
+
+def flag.on(given: Maybe<&2, Bool>, txt: Maybe<&2, String>, at: At)
+  -> Read<Bool>:
+  match given txt:
+    case Some{given} _:
+      Good{given}
+    case None{} Some{txt}:
+      flag.text(String.to_lower(txt), at)
+    case None{} None{}:
+      refuse(Bool, "bool_type", "a valid boolean", at)
+
+def flag(+at: At) -> Read<Bool>:
+  +value = value.of(at)
+  flag.on(Json.as_bool(value), Json.as_str(value), at)
+
+def object(+at: At) -> Read<Value.Json>:
+  +value = value.of(at)
+  unless(Value.Json, Bool.not(Json.is_obj(value)),
+    _u => refuse(Value.Json, "dict_type", "a valid dictionary", at),
+    Good{value})
+
+# --- lists and records ---
+
+def errors.of(-A: Data, got: Read<A>) -> List<&2, Value.Json>:
+  match got:
+    case Good{_}:
+      Nil{}
+    case Wrong{errors}:
+      errors
+
+def not.list(+at: At) -> List<&2, Value.Json>:
+  Bool.pick(List<&2, Value.Json>, Json.is_arr(value.of(at)), Nil{},
+    errors.of(Unit, refuse(Unit, "list_type", "a valid list", at)))
+
+def not.record(+at: At) -> List<&2, Value.Json>:
+  Bool.pick(List<&2, Value.Json>, Json.is_obj(value.of(at)), Nil{},
+    errors.of(Unit, refuse(Unit, "model_attributes_type",
+      "a valid dictionary or object to extract fields from", at)))
+
+def numbered(values: List<&2, Value.Json>, +way: List<&2, Value.Json>, +n: U32)
+  -> List<&2, At>:
+  match values:
+    case Nil{}:
+      Nil{}
+    case Con{value, more}:
+      At{Json.num(N.digits(n)) <> way, value}
+        <> numbered(more, way, U32.add(n, 1))
+
+def items(at: At) -> List<&2, At>:
+  At{way, value} = at
+  numbered(Json.items(value), way, 0)
+
+# a value there is one of
+def first(-A: Data, got: Read<List<&2, A>>) -> Read<A>:
+  match got:
+    case Wrong{errors}:
+      Wrong{errors}
+    case Good{Con{value, _}}:
+      Good{value}
+    case Good{Nil{}}:
+      Wrong{Nil{}}
+
+# a value there may be one of
+def perhaps(-A: Data, got: Read<List<&2, A>>) -> Read<Maybe<&2, A>>:
+  match got:
+    case Wrong{errors}:
+      Wrong{errors}
+    case Good{Con{value, _}}:
+      Good{Some{value}}
+    case Good{Nil{}}:
+      Good{None{}}
+
+def unless.null(+at: At) -> List<&2, At>:
+  Bool.pick(List<&2, At>, is_null(value.of(at)), Nil{}, [at])
+
+# what of a field there is to read: what was given, or what stands in for it
+def given(presence: S.Presence, +way: List<&2, Value.Json>,
+  got: Maybe<&2, Value.Json>) -> List<&2, At>:
+  match presence got:
+    case S.Optional{} Some{value}:
+      unless.null(At{way, value})
+    case S.Needed{} Some{value}:
+      [At{way, value}]
+    case S.Or{_} Some{value}:
+      [At{way, value}]
+    case S.Or{value} None{}:
+      [At{way, value}]
+    case S.Optional{} None{}:
+      Nil{}
+    case S.Needed{} None{}:
+      Nil{}
+
+# the field that has to be there and isn't
+def lacking(presence: S.Presence, way: List<&2, Value.Json>,
+  got: Maybe<&2, Value.Json>, input: Value.Json) -> List<&2, Value.Json>:
+  match presence got:
+    case S.Needed{} None{}:
+      [missing(way, input)]
+    case _ _:
+      Nil{}
+
+def held(presence: S.Presence, -A: Data, got: Read<List<&2, A>>)
+  -> Read<S.Held(presence, A)>:
+  match presence:
+    case S.Optional{}:
+      perhaps(A, got)
+    case S.Needed{}:
+      first(A, got)
+    case S.Or{_}:
+      first(A, got)
+
+def member(+value: Value.Json, +name: String) -> Maybe<&2, Value.Json>:
+  Bool.pick(Maybe<&2, Value.Json>, Json.has(value, name),
+    Some{Json.get(value, name)}, None{})
+
+def way.of(at: At) -> List<&2, Value.Json>:
+  At{way, _value} = at
+  way
+
+# the errors a record's own field has; one that is no record has none of its
+# own, its end says so
+def lacking.in(+presence: S.Presence, +name: String, +at: At)
+  -> List<&2, Value.Json>:
+  +value = value.of(at)
+  Bool.pick(List<&2, Value.Json>, Json.is_obj(value),
+    lacking(presence, Json.str(name) <> way.of(at), member(value, name), value),
+    Nil{})
+
+def given.in(+presence: S.Presence, +name: String, +at: At) -> List<&2, At>:
+  given(presence, Json.str(name) <> way.of(at), member(value.of(at), name))
+
+# --- a value ---
+
+# every value of a list, all of one shape (why a list: shape.bend, `write`)
+def read(+shape: S.Shape, ats: List<&2, At>) -> Read<List<&2, S.Of(shape)>>:
+  match shape ats:
+    case _ Nil{}:
+      Good{Nil{}}
+    case S.Str{} Con{at, more}:
+      cons(String, text(at), read(S.Str{}, more))
+    case S.One{+names} Con{at, more}:
+      cons(String, one(names, at), read(S.One{names}, more))
+    case S.Whole{+least, +most} Con{at, more}:
+      cons(U32, whole(least, most, at), read(S.Whole{least, most}, more))
+    case S.Signed{+least, +most} Con{at, more}:
+      cons(N.Int, signed(least, most, at), read(S.Signed{least, most}, more))
+    case S.Dec{} Con{at, more}:
+      cons(S.Decimal, decimal(at), read(S.Dec{}, more))
+    case S.Flag{} Con{at, more}:
+      cons(Bool, flag(at), read(S.Flag{}, more))
+    case S.Obj{} Con{at, more}:
+      cons(Value.Json, object(at), read(S.Obj{}, more))
+    case S.Any{} Con{at, more}:
+      cons(Value.Json, Good{value.of(at)}, read(S.Any{}, more))
+    case S.Many{+of} Con{+at, more}:
+      cons(List<&2, S.Of(of)>,
+        after(List<&2, S.Of(of)>, not.list(at), read(of, items(at))),
+        read(S.Many{of}, more))
+    case S.Opt{+of} Con{at, more}:
+      cons(Maybe<&2, S.Of(of)>,
+        perhaps(S.Of(of), read(of, unless.null(at))), read(S.Opt{of}, more))
+    case S.Named{+name, +of} Con{at, more}:
+      cons(S.Of(of), first(S.Of(of), read(of, [at])),
+        read(S.Named{name, of}, more))
+    case S.End{} Con{at, more}:
+      cons(Unit, after(Unit, not.record(at), Good{Unit{}}), read(S.End{}, more))
+    case S.Row{+name, +says, +presence, +of, +rest} Con{+at, more}:
+      cons(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+        both(S.Held(presence, S.Of(of)), S.Of(rest),
+          after(S.Held(presence, S.Of(of)), lacking.in(presence, name, at),
+            held(presence, S.Of(of), read(of, given.in(presence, name, at)))),
+          first(S.Of(rest), read(rest, [at]))),
+        read(S.Row{name, says, presence, of, rest}, more))
+
+# a field: what was given for it, or what is wrong with that. `input` is what
+# it was looked for in
+def field(+presence: S.Presence, +shape: S.Shape, +way: List<&2, Value.Json>,
+  +got: Maybe<&2, Value.Json>, input: Value.Json)
+  -> Read<S.Held(presence, S.Of(shape))>:
+  after(S.Held(presence, S.Of(shape)), lacking(presence, way, got, input),
+    held(presence, S.Of(shape), read(shape, given(presence, way, got))))

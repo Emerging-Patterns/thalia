@@ -1,0 +1,73 @@
+{
+  "nodes": {
+    "bend": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796920048,
+        "narHash": "sha256-rXhYcC/gfr+7mgLUMpFldNh4w+6thZLWcMqgOXex4bs=",
+        "owner": "bendlang",
+        "repo": "bend",
+        "rev": "24cb8940881f80e3123d868f57f18c60592c7a8b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bendlang",
+        "repo": "bend",
+        "rev": "24cb8940881f80e3123d868f57f18c60592c7a8b",
+        "type": "github"
+      }
+    },
+    "ez": {
+      "inputs": {
+        "bend": [
+          "bend"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798486768,
+        "narHash": "sha256-rPGSgeTyeHzuZTXfhgvj8B2zxDBSXANCFw8y0by3iuI=",
+        "owner": "Emerging-Patterns",
+        "repo": "ez",
+        "rev": "2b121fb9ef05306122f7ab44c0c4fa5cfb6e88c6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Emerging-Patterns",
+        "repo": "ez",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1789546076,
+        "narHash": "sha256-zVxLZiSnmaaPLwnhj7pwmqe3axBg/C6nG5JZsJMh2g4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "b1b875982b17dabde9b4a37f3e229e74913e6db3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "bend": "bend",
+        "ez": "ez",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

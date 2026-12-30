@@ -1,0 +1,252 @@
+# What a route is given: its declared inputs, wherever in the request they come
+# from, read and handed to its handler one after the other.
+import Base
+import ezhttp@0.36.0.0/src/qs.bend as Qs
+import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.8.0.0/src/value.bend as Value
+import ./shape.bend as S
+import ./check.bend as Check
+
+# where in a request an input is
+type Place is Data:
+  Path{}
+  Query{}
+  Body{}
+
+# an input of a route
+type Input is Data:
+  Input{place: Place, field: S.Field}
+
+# a request, as far as inputs are read from it. The body is None when it is no
+# JSON object
+type Asked is Data:
+  Asked{path: List<&2, Qs.Kv()>, query: List<&2, Qs.Kv()>,
+    body: Maybe<&2, Value.Json>}
+
+# --- the type of a handler ---
+
+# a function of the inputs, in the order they are declared. They are data, so
+# it may use each as often as it likes: `def show(+id: U32) -> ...`
+def Takes(inputs: List<&2, Input>, R: Type) -> Type:
+  match inputs:
+    case Nil{}:
+      R
+    case Con{Input{_, S.Field{_, _, presence, shape}}, more}:
+      @+value: S.Held(presence, S.Of(shape)) -> Takes(more, R)
+
+# the values of the inputs together
+def Given(inputs: List<&2, Input>) -> Data:
+  match inputs:
+    case Nil{}:
+      Unit
+    case Con{Input{_, S.Field{_, _, presence, shape}}, more}:
+      Sigma<&2, &2, S.Held(presence, S.Of(shape)), _ => Given(more)>
+
+# a handler run on these values
+def run(inputs: List<&2, Input>, -R: Type, handler: Takes(inputs, R),
+  given: Given(inputs)) -> R:
+  match inputs given:
+    case Nil{} _:
+      handler
+    case Con{Input{_, S.Field{_, _, presence, shape}}, more} Tuple{+value, others}:
+      run(more, R, handler(value), others)
+
+# --- where inputs are ---
+
+# how a document, and what tells of an error, call a place
+def place.name(place: Place) -> String:
+  match place:
+    case Path{}:
+      "path"
+    case Query{}:
+      "query"
+    case Body{}:
+      "body"
+
+# whether two places are the same
+def same(one: Place, two: Place) -> Bool:
+  match one two:
+    case Path{} Path{}:
+      True{}
+    case Query{} Query{}:
+      True{}
+    case Body{} Body{}:
+      True{}
+    case _ _:
+      False{}
+
+# a list with one more at its start, or not
+def with(-A: Data, cond: Bool, item: A, more: List<&2, A>) -> List<&2, A>:
+  match cond:
+    case True{}:
+      item <> more
+    case False{}:
+      more
+
+# the names of the inputs from there
+def names(+from: Place, inputs: List<&2, Input>) -> List<&2, String>:
+  match inputs:
+    case Nil{}:
+      Nil{}
+    case Con{Input{place, S.Field{name, _, _, _}}, more}:
+      with(String, same(place, from), name, names(from, more))
+
+# --- looking up ---
+
+# a text as JSON
+def text(given: Maybe<&2, String>) -> Maybe<&2, Value.Json>:
+  match given:
+    case None{}:
+      None{}
+    case Some{txt}:
+      Some{Json.str(txt)}
+
+# all the values a query has for a name
+def every(pairs: List<&2, Qs.Kv()>, +name: String) -> List<&2, Value.Json>:
+  match pairs:
+    case Nil{}:
+      Nil{}
+    case Con{(key, value), more}:
+      with(Value.Json, String.eq(key, name), Json.str(value), every(more, name))
+
+# those values as a list, when there are any
+def some.list(found: List<&2, Value.Json>) -> Maybe<&2, Value.Json>:
+  match found:
+    case Nil{}:
+      None{}
+    case found:
+      Some{Json.arr(found)}
+
+# what a query gives for a name: its last value, or for a list all of them
+def in.query(shape: S.Shape, +pairs: List<&2, Qs.Kv()>, +name: String)
+  -> Maybe<&2, Value.Json>:
+  match shape:
+    case S.Many{_}:
+      some.list(every(pairs, name))
+    case S.Named{_, of}:
+      in.query(of, pairs, name)
+    case S.Opt{of}:
+      in.query(of, pairs, name)
+    case _:
+      text(Qs.get(pairs, name))
+
+# what a body gives for a name
+def in.body(body: Maybe<&2, Value.Json>, +name: String)
+  -> Maybe<&2, Value.Json>:
+  match body:
+    case None{}:
+      None{}
+    case Some{value}:
+      Check.member(value, name)
+
+# what a request gives for an input
+def look(place: Place, asked: Asked, shape: S.Shape, name: String)
+  -> Maybe<&2, Value.Json>:
+  match place asked:
+    case Path{} Asked{path, _, _}:
+      text(Qs.get(path, name))
+    case Query{} Asked{_, query, _}:
+      in.query(shape, query, name)
+    case Body{} Asked{_, _, body}:
+      in.body(body, name)
+
+# what an input was looked for in, as pydantic tells it: the body, and nothing
+# for a query
+def source(place: Place, asked: Asked) -> Value.Json:
+  match place asked:
+    case Body{} Asked{_, _, Some{body}}:
+      body
+    case _ _:
+      Json.null()
+
+# --- the body ---
+
+def body.at(way: List<&2, Value.Json>, txt: String,
+  got: Maybe<&2, Value.Json>) -> Check.Read<Value.Json>:
+  match txt got:
+    case SNil{} _:
+      Check.Wrong{[Check.missing(way, Json.null())]}
+    case _ None{}:
+      Check.Wrong{[Check.wrong("json_invalid", way, "JSON decode error",
+        Json.obj(Nil{}), Nil{})]}
+    case _ Some{+value}:
+      Check.after(Value.Json, Check.not.record(Check.At{way, value}),
+        Check.Good{value})
+
+# a body as an object, or what is wrong with it
+def body.read(+txt: String) -> Check.Read<Value.Json>:
+  body.at([Json.str("body")], txt, Json.parse(txt))
+
+# a body that inputs with these names are in; one that none is in isn't looked at
+def body.for(names: List<&2, String>, txt: String) -> Check.Read<Value.Json>:
+  match names:
+    case Nil{}:
+      Check.Good{Json.null()}
+    case _:
+      body.read(txt)
+
+# what a member of a body that no input is for is told of with
+def stray(+key: String, value: Value.Json) -> Value.Json:
+  Check.wrong("extra_forbidden", [Json.str(key), Json.str("body")],
+    "Extra inputs are not permitted", value, Nil{})
+
+# the members of a body that no input is for: a name typed wrong is told, not
+# left out
+def strays(body: Value.Json, +known: List<&2, String>) -> List<&2, Value.Json>:
+  match body:
+    case Value.JObj{members}:
+      strays(members, known)
+    case Value.JPair{+key, value, more}:
+      with(Value.Json,
+        Bool.not(List.contains(~String, ~String.eq, known, key)),
+        stray(key, value), strays(more, known))
+    case Value.JBind{src, n, value, more}:
+      +key = Value.span.text(src, n)
+      with(Value.Json,
+        Bool.not(List.contains(~String, ~String.eq, known, key)),
+        stray(key, value), strays(more, known))
+    case _:
+      Nil{}
+
+# --- reading them ---
+
+# an input's value. In a body that is no object it isn't looked for: that has
+# been told of
+def one(place: Place, +presence: S.Presence, +shape: S.Shape, +name: String,
+  +asked: Asked) -> Check.Read<S.Held(presence, S.Of(shape))>:
+  match place asked:
+    case Body{} Asked{_, _, None{}}:
+      Check.Wrong{Nil{}}
+    case +place +asked:
+      Check.field(presence, shape,
+        [Json.str(name), Json.str(place.name(place))],
+        look(place, asked, shape, name), source(place, asked))
+
+# the values of the inputs, or all that is wrong with them
+def gather(inputs: List<&2, Input>, +asked: Asked)
+  -> Check.Read<Given(inputs)>:
+  match inputs:
+    case Nil{}:
+      Check.Good{Unit{}}
+    case Con{Input{place, S.Field{+name, _, +presence, +shape}}, +more}:
+      Check.both(S.Held(presence, S.Of(shape)), Given(more),
+        one(place, presence, shape, name, asked), gather(more, asked))
+
+# the values of the inputs with the body that was read, or all that is wrong
+# with either: what is too much comes last
+def take(+inputs: List<&2, Input>, path: List<&2, Qs.Kv()>,
+  query: List<&2, Qs.Kv()>, body: Check.Read<Value.Json>,
+  known: List<&2, String>) -> Check.Read<Given(inputs)>:
+  match body:
+    case Check.Wrong{errors}:
+      Check.after(Given(inputs), errors,
+        gather(inputs, Asked{path, query, None{}}))
+    case Check.Good{+body}:
+      Check.before(Given(inputs),
+        gather(inputs, Asked{path, query, Some{body}}), strays(body, known))
+
+# the values of a route's inputs from the parts of a path, a query and a body
+def given(+inputs: List<&2, Input>, path: List<&2, Qs.Kv()>,
+  query: List<&2, Qs.Kv()>, txt: String) -> Check.Read<Given(inputs)>:
+  +known = names(Body{}, inputs)
+  take(inputs, path, query, body.for(known, txt), known)
