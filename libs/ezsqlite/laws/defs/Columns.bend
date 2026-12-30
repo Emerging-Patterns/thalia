@@ -80,6 +80,25 @@ def json(
 ) -> Value.Json:
   S.head(S.write(of, S.held(presence, S.Of(of), value)))
 
+# whether a column can hold what is written of a field's value: nothing written
+# is no value of an optional field that may be null
+def full(nullable: Bool, presence: S.Presence, values: List<&2, Value.Json>) -> Bool:
+  match nullable presence values:
+    case True{} S.Optional{} Nil{}:
+      False{}
+    case _ _ _:
+      True{}
+
+# whether a column can hold a field's value. NULL in the column of a field that
+# is optional and nullable is that null, so such a field of a row is never
+# missing: there is no column for None
+def stored(
+  +presence: S.Presence,
+  +of: S.Shape,
+  value: S.Held(presence, S.Of(of))
+) -> Bool:
+  full(S.nullable(of), presence, S.write(of, S.held(presence, S.Of(of), value)))
+
 # when a row's columns hold a record: each says its field's value in JSON
 def Hold(gives: S.Shape, row: S.Of(gives), cells: List<&2, Rows.Cell>) -> Type:
   match gives row cells:
@@ -87,7 +106,8 @@ def Hold(gives: S.Shape, row: S.Of(gives), cells: List<&2, Rows.Cell>) -> Type:
       Hold(of, row, cells)
     case S.Row{_, _, +presence, +of, rest} Tuple{value, others} Con{cell, more}:
       {Rows.said(Q.kept(of), cell) == Some{json(presence, of, value)}
-        : Maybe<&2, Value.Json>} & Hold(rest, others, more)
+        : Maybe<&2, Value.Json>}
+        & {stored(presence, of, value) == True{} : Bool} & Hold(rest, others, more)
     case S.End{} _ Nil{}:
       Unit
     case _ _ _:
