@@ -93,6 +93,41 @@ law post_told:
   {T.post(path, id, says, inputs, answer, handler)
     == T.route("POST", path, id, says, inputs, 200, answer, handler) : R.Route}
 
+# LAW: `put` one of PUT
+law put_told:
+  for +path: String
+  for id: String
+  for says: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  {T.put(path, id, says, inputs, answer, handler)
+    == T.route("PUT", path, id, says, inputs, 200, answer, handler) : R.Route}
+
+# LAW: `patch` one of PATCH
+law patch_told:
+  for +path: String
+  for id: String
+  for says: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  {T.patch(path, id, says, inputs, answer, handler)
+    == T.route("PATCH", path, id, says, inputs, 200, answer, handler) : R.Route}
+
+# LAW: and `delete` one of DELETE that answers 204, with a record of no fields
+# for the answer, which a 204 doesn't send
+law delete_told:
+  for +path: String
+  for id: String
+  for says: String
+  for +inputs: List<&2, I.Input>
+  for handler: T.Handler(Declared.trouble(path, inputs, T.record([])), inputs,
+    T.record([]))
+  {T.delete(path, id, says, inputs, handler)
+    == T.route("DELETE", path, id, says, inputs, 204, T.record([]), handler)
+    : R.Route}
+
 # LAW: the routes that are told of are those that have a place, in their order
 law listed_exactly:
   for +docs: List<&2, D.Doc>

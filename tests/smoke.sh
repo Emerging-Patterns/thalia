@@ -27,11 +27,18 @@ asked '{"times":3,"rest":1} 200' -d '{"a":7,"b":2}' $at/divide
 asked '{"detail":"b is 0"} 400' -d '{"a":7,"b":0}' $at/divide
 asked '{"detail":[{"type":"extra_forbidden","loc":["body","c"],"msg":"Extra inputs are not permitted","input":1}]} 422' \
   -d '{"a":7,"b":2,"c":1}' $at/divide
+asked '"hi bend" 200' -X PUT -d '{"word":"hi"}' $at/greeting/bend
+asked '"hello bend" 200' -X PATCH -d '{}' $at/greeting/bend
+asked '"yo bend" 200' -X PATCH -d '{"word":"yo"}' $at/greeting/bend
+asked ' 204' -X DELETE $at/greeting/bend
 asked '{"detail":"Method Not Allowed"} 405' -X DELETE $at/echo/hi
 # into a file: `grep -q` would leave the pipe while curl still writes to it
 curl -s -m 5 -D "$dir/head" -o "$dir/body" -X DELETE $at/echo/hi
 grep -qix $'allow: HEAD, GET\r' "$dir/head"
 asked '{"detail":"Not Found"} 404' $at/nothing
 curl -s -m 5 $at/openapi.json | jq -e '
-  (.paths | keys) == ["/count", "/divide", "/echo/{text}", "/language", "/less"]
+  (.paths | keys) == ["/count", "/divide", "/echo/{text}", "/greeting/{name}",
+    "/language", "/less"]
+  and (.paths["/greeting/{name}"] | keys) == ["delete", "patch", "put"]
+  and (.paths["/greeting/{name}"].delete.responses["204"] | has("content") | not)
   and (.components.schemas.Echo.required == ["text", "length"])'

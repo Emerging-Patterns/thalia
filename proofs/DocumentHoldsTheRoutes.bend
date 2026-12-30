@@ -49,6 +49,15 @@ def Laws.get_told(_path, _id, _says, _inputs, _answer, _handler):
 def Laws.post_told(_path, _id, _says, _inputs, _answer, _handler):
   {==}
 
+def Laws.put_told(_path, _id, _says, _inputs, _answer, _handler):
+  {==}
+
+def Laws.patch_told(_path, _id, _says, _inputs, _answer, _handler):
+  {==}
+
+def Laws.delete_told(_path, _id, _says, _inputs, _handler):
+  {==}
+
 # a route before others that are the same, told of or not
 law listed_one:
   for +cond: Bool

@@ -20,6 +20,46 @@ the document, `optional(name, says, shape)`, a `Maybe`, or
 
 Errors have the form pydantic's have: under `detail` a list, each with its `type`, `loc`, `msg` and `input`.
 
+## Routes
+
+`T.serve` and `T.serve_with` take a list of routes. Each is declared by one call:
+
+| Call | Method | Status of an answer |
+| :-- | :-- | :-- |
+| `T.get(path, id, says, inputs, answer, handler)` | GET | 200 |
+| `T.post(path, id, says, inputs, answer, handler)` | POST | 200 |
+| `T.put(path, id, says, inputs, answer, handler)` | PUT | 200 |
+| `T.patch(path, id, says, inputs, answer, handler)` | PATCH | 200 |
+| `T.delete(path, id, says, inputs, handler)` | DELETE | 204 |
+| `T.route(method, path, id, says, inputs, status, answer, handler)` | the one given | the one given |
+
+| Argument | |
+| :-- | :-- |
+| `method` | the method, in capitals |
+| `path` | starts with `/`; `{name}` is the path input `name` |
+| `id` | the route's name for programs: its `operationId` in the document |
+| `says` | the route's `description` in the document |
+| `inputs` | [what it takes](#inputs), in the handler's order |
+| `status` | the status of an answer, such as 201 |
+| `answer` | the [shape](#shapes-and-fields) of an answer |
+| `handler` | a function of the inputs that gives `IO(T.Reply<T.Of(answer)>)` |
+
+The handler takes one argument for each input, of the input's type, and each is
+written with a `+`, such as `+name: String`. Without it the route doesn't
+compile. A route with no inputs takes the answer itself, such as `health()`.
+It answers `T.Ok{value}`, or refuses with `T.No{status, why}`.
+
+`T.delete` takes no shape, as a 204 has no body: its handler gives
+`IO(T.Reply<Unit>)` and answers `T.Ok{Unit{}}`. For a DELETE that answers
+something, use `T.route`:
+
+```
+T.route("POST", "/notes", "add", "A new note.", [T.body(T.field("text", T.text()))],
+  201, note(), add)
+T.delete("/notes/{id}", "drop", "Takes a note away.",
+  [T.path(T.field("id", T.whole()))], drop)
+```
+
 ## Statuses
 
 The status of a `route` is 200 to 599. A handler refuses with `T.No{status, why}`; one outside that range is sent as 500, since a client would not take it for the answer. A 204, a 205 and a 304 have no body in HTTP: they are sent with none and no `content-type`, whatever the handler answers, and the document gives a route of one no content. A route with inputs whose own status is 422 has one answer under 422 in the document, `anyOf` its own and the errors'.
