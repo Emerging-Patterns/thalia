@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.3.0...thalia-docs-v0.4.0) (2026-12-30)
+
+
+### Performance Improvements
+
+* on ezhttp 0.50, a reply's head is written with less copying ([#72](https://github.com/Emerging-Patterns/thalia/issues/72)) ([31f15b7](https://github.com/Emerging-Patterns/thalia/commit/31f15b781599559daacf68085b298ea5db0488bd))
+
 ## [0.3.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.2.0...thalia-docs-v0.3.0) (2026-12-30)
 
 
