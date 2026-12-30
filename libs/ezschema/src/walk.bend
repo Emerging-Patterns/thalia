@@ -6,11 +6,11 @@
 # It tells characters apart as ezjson's reader does (`Read.kind`, and inside a
 # text `Octets.run.str`), so a proof follows the reader step for step.
 import Base
-import ezjson@1.13.0.0/src/lex.bend as Lex
-import ezjson@1.13.0.0/src/read.bend as Read
-import ezjson@1.13.0.0/src/octets.bend as Octets
-import ezjson@1.13.0.0/src/utf8.bend as Utf8
-import ezjson@1.13.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/src/lex.bend as Lex
+import ezjson@1.14.0.0/src/read.bend as Read
+import ezjson@1.14.0.0/src/octets.bend as Octets
+import ezjson@1.14.0.0/src/utf8.bend as Utf8
+import ezjson@1.14.0.0/src/value.bend as Value
 import ./number.bend as N
 import ./shape.bend as S
 import ./declared.bend as Declared

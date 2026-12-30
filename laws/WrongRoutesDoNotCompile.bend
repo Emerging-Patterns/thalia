@@ -22,12 +22,12 @@
 # So is a handler that takes other values than the route's inputs, or answers
 # another, no function of the type it should have.
 import Base
-import ezjson@1.13.0.0/main.bend as Json
-import ezjson@1.13.0.0/src/value.bend as Value
-import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/shape.bend as S
-import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/declared.bend as Shapes
-import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/check.bend as Check
-import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/defs/schemas.bend as Schemas
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
+import 0xb06a19d9062fe92fc63425765ec216e8/src/shape.bend as S
+import 0xb06a19d9062fe92fc63425765ec216e8/src/declared.bend as Shapes
+import 0xb06a19d9062fe92fc63425765ec216e8/src/check.bend as Check
+import 0xb06a19d9062fe92fc63425765ec216e8/src/facts/defs/schemas.bend as Schemas
 import ./defs/Documents.bend as Documents
 import ./defs/Refused.bend as Defs
 import ../main.bend as T

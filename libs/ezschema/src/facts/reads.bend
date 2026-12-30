@@ -1,6 +1,6 @@
 # JSON that says these values, step by step as it is read.
 import Base
-import ezjson@1.13.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/src/value.bend as Value
 import ../number.bend as N
 import ../shape.bend as S
 import ../check.bend as Check

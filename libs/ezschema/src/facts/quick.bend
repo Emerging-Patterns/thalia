@@ -1,7 +1,7 @@
 # What is read quickly is what is read.
 import Base
-import ezjson@1.13.0.0/main.bend as Json
-import ezjson@1.13.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
 import ./defs/values.bend as Values
 import ../check.bend as Check
 import ../number.bend as N

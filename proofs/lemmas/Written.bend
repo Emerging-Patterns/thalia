@@ -1,10 +1,10 @@
 # What ezschema writes of a shape without `any()` and `object()` is a JSON value.
 import Base
-import ezjson@1.13.0.0/main.bend as Json
-import ezjson@1.13.0.0/src/value.bend as Value
-import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/number.bend as N
-import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/shape.bend as S
-import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/bools.bend as Bools
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
+import 0xb06a19d9062fe92fc63425765ec216e8/src/number.bend as N
+import 0xb06a19d9062fe92fc63425765ec216e8/src/shape.bend as S
+import 0xb06a19d9062fe92fc63425765ec216e8/src/facts/bools.bend as Bools
 import ../../laws/OnlyJsonIsSent.bend as Laws
 import ../../main.bend as T
 import ../../src/route.bend as R
