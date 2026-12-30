@@ -17,6 +17,40 @@ def allow(origins: List<&2, String>) -> Rules.Cfg:  # noqa: L001 the Rules.Cfg c
   Rules.Cfg{origins, ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
     ["content-type", "authorization"], False{}, "600", []}
 
+# `Vary: Origin` on a reply that the rules gave no origin: `none`. Where they
+# give one that isn't `*`, they say it themselves
+def varied.on(none: Bool, reply: Http.Reply) -> Http.Reply:
+  match none reply:
+    case False{} reply:
+      reply
+    case True{} Http.Torn{why}:
+      Http.Torn{why}
+    case True{} Http.Reply{status, headers, body}:
+      Http.Reply{status, Http.H{"Vary", "Origin"} <> headers, body}
+
+# whether the rules give a request with these headers no origin
+def unnamed(cfg: Rules.Cfg, headers: List<&2, Http.Header>) -> Bool:
+  match cfg:
+    case Rules.Cfg{origins, _, _, credentials, _, _}:
+      String.is_empty(Rules.cors.acao(origins, credentials,
+        Http.headers.find(headers, "origin")))
+
+# a reply that a cache must not give to another origin's request says so
+def varied(cfg: Rules.Cfg, asked: Http.Request, reply: Http.Reply) -> Http.Reply:
+  match asked:
+    case Http.Bad{_}:
+      reply
+    case Http.Request{_, _, headers, _}:
+      varied.on(unnamed(cfg, headers), reply)
+
+# what a request that is no preflight gets for the reply to it
+def replied(
+  +cfg: Rules.Cfg,
+  +asked: Http.Request,
+  reply: Http.Reply
+) -> Http.Reply:
+  varied(cfg, asked, Rules.cors.simple_req(cfg, asked, reply))
+
 # a preflight is answered here, any other request by what answers it
 def answered(
   preflight: Bool,
@@ -29,7 +63,7 @@ def answered(
       IO.pure(Http.Reply, Rules.cors.preflight_req(cfg, asked))
     case False{}:
       IO.bind(Http.Reply, Http.Reply, answer(Unit{}),
-        reply => IO.pure(Http.Reply, Rules.cors.simple_req(cfg, asked, reply)))
+        reply => IO.pure(Http.Reply, replied(cfg, asked, reply)))
 
 # the plugin
 def plugin(

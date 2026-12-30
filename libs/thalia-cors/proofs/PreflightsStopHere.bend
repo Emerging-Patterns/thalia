@@ -16,6 +16,6 @@ def Laws.others_go_on(cfg, asked, answer, other):
   %Equal.sym(Bool, Rules.cors.is_preflight(asked), False{}, other) :
     {Cors.answered(_, cfg, asked, answer)
       == IO.bind(Http.Reply, Http.Reply, answer(Unit{}), reply =>
-        IO.pure(Http.Reply, Rules.cors.simple_req(cfg, asked, reply)))
+        IO.pure(Http.Reply, Cors.replied(cfg, asked, reply)))
       : IO(Http.Reply)}
   {==}

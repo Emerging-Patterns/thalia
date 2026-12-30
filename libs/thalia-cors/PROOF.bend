@@ -3,3 +3,4 @@
 import Base
 import ./LAWS.bend as Laws
 import ./proofs/PreflightsStopHere.bend as PPreflightsStopHere
+import ./proofs/RepliesVaryByOrigin.bend as PRepliesVaryByOrigin
