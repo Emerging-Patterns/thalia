@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/Emerging-Patterns/thalia/compare/v0.15.0...v0.16.0) (2026-12-30)
+
+
+### Performance Improvements
+
+* a right route's declaration is checked without making the list ([#61](https://github.com/Emerging-Patterns/thalia/issues/61)) ([a345fd3](https://github.com/Emerging-Patterns/thalia/commit/a345fd3a16e02d7261208c0005af1cee047e0ae0))
+
 ## [0.15.0](https://github.com/Emerging-Patterns/thalia/compare/v0.14.0...v0.15.0) (2026-12-30)
 
 
