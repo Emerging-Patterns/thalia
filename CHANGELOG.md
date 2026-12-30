@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.0](https://github.com/Emerging-Patterns/thalia/compare/v0.3.0...v0.4.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* `T.serve` takes the request's headers, before its body. Without them a header that a route needs would always be missing.
+
+### Features
+
+* an input can be a header ([#18](https://github.com/Emerging-Patterns/thalia/issues/18)) ([e57cd47](https://github.com/Emerging-Patterns/thalia/commit/e57cd47e6497b70b51d8797f12c6caca742867a7))
+* thalia-auth, a plugin that asks for a bearer token ([#20](https://github.com/Emerging-Patterns/thalia/issues/20)) ([133aed0](https://github.com/Emerging-Patterns/thalia/commit/133aed0cea8a33a5b9d61ad2cad3bdf064983b54))
+
+
+### Bug Fixes
+
+* on ezhttp 0.43, a blank line before a request is passed over ([#23](https://github.com/Emerging-Patterns/thalia/issues/23)) ([504aa9d](https://github.com/Emerging-Patterns/thalia/commit/504aa9df97e8db7f290f695209ecbba8df0ce573))
+
 ## [0.3.0](https://github.com/Emerging-Patterns/thalia/compare/v0.2.0...v0.3.0) (2026-12-30)
 
 
