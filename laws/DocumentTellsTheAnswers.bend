@@ -1,0 +1,67 @@
+# What the document says of a route's answers is what it answers: its own status
+# with its answer's schema, and, when it has inputs, 422 with the errors'. Every
+# shape by name that a route has, in an input or an answer, however deep, is
+# under `components`, so that no `$ref` leads nowhere.
+#
+# Two different shapes of one name are not told apart: the document has the
+# first. A refusal of a handler's own, such as its 404, is not in the document.
+import Base
+import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.8.0.0/src/value.bend as Value
+import ./defs/Documents.bend as Defs
+import ../src/number.bend as N
+import ../src/shape.bend as S
+import ../src/check.bend as Check
+import ../src/input.bend as I
+import ../src/document.bend as D
+import ../src/declared.bend as Declared
+
+# LAW: a route has its answers
+law responses_told:
+  for +verb: String
+  for +path: String
+  for +id: String
+  for +says: String
+  for +inputs: List<&2, I.Input>
+  for +status: U32
+  for +answer: S.Shape
+  {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
+    answer}), "responses") == Some{D.object(D.answers(status, answer, inputs))}
+    : Maybe<&2, Value.Json>}
+
+# LAW: without inputs that is the one of its status
+law status_told:
+  for +status: U32
+  for +answer: S.Shape
+  {D.answers(status, answer, Nil{}) == [(N.digits(status),
+    Defs.answer_of("Successful Response", D.schema(answer)))]
+    : List<&2, D.Member()>}
+
+# LAW: with inputs, 422 too
+law refusal_told:
+  for +status: U32
+  for +answer: S.Shape
+  for +input: I.Input
+  for +more: List<&2, I.Input>
+  {D.answers(status, answer, input <> more) == [(N.digits(status),
+      Defs.answer_of("Successful Response", D.schema(answer))),
+    ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
+      Json.str("#/components/schemas/HTTPValidationError"))])))]
+    : List<&2, D.Member()>}
+
+# LAW: the document's components are the shapes by name
+law components_there:
+  for title: String
+  for version: String
+  for +docs: List<&2, D.Doc>
+  {Check.member(D.document(title, version, docs), "components")
+    == Some{Json.obj([("schemas", D.object(D.components(docs)))])}
+    : Maybe<&2, Value.Json>}
+
+# LAW: each that a route has is there
+law names_there:
+  for +docs: List<&2, D.Doc>
+  for +name: String
+  for +has: {Declared.has(name, Defs.names_of(docs)) == True{} : Bool}
+  {Maybe.is_some(&2, Value.Json,
+    Check.member(D.object(D.components(docs)), name)) == True{} : Bool}

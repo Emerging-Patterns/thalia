@@ -128,3 +128,42 @@ def body_of(fields: List<&2, S.Field>) -> Maybe<&2, Value.Json>:
         D.content(record_of(field <> more,
           Value.JPair{"additionalProperties", Json.bool(False{}),
             Value.JNil{}}))])}
+
+# --- answers ---
+
+# an answer in JSON of this schema
+def answer_of(says: String, schema: Value.Json) -> Value.Json:
+  Json.obj([("description", Json.str(says)),
+    ("content", Json.obj([("application/json",
+      Json.obj([("schema", schema)]))]))])
+
+# the names of the shapes in a shape
+def names_in(shape: S.Shape) -> List<&2, String>:
+  match shape:
+    case S.Many{of}:
+      names_in(of)
+    case S.Opt{of}:
+      names_in(of)
+    case S.Named{name, of}:
+      name <> names_in(of)
+    case S.Row{_, _, _, of, rest}:
+      List.append(&2, String, names_in(of), names_in(rest))
+    case _:
+      Nil{}
+
+# those of the shapes of some inputs
+def names_put_in(inputs: List<&2, I.Input>) -> List<&2, String>:
+  match inputs:
+    case Nil{}:
+      Nil{}
+    case Con{I.Input{_, S.Field{_, _, _, shape}}, more}:
+      List.append(&2, String, names_in(shape), names_put_in(more))
+
+# those of the shapes of some routes, and of what is wrong with a request
+def names_of(docs: List<&2, D.Doc>) -> List<&2, String>:
+  match docs:
+    case Nil{}:
+      ["HTTPValidationError", "ValidationError"]
+    case Con{D.Doc{_, _, _, _, inputs, _, answer}, more}:
+      List.append(&2, String, names_in(answer),
+        List.append(&2, String, names_put_in(inputs), names_of(more)))

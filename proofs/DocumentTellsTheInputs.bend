@@ -10,6 +10,7 @@ import ../src/input.bend as I
 import ../src/document.bend as D
 import ./lemmas/Cells.bend as Cells
 import ./lemmas/Objects.bend as Objects
+import ./lemmas/Operations.bend as Operations
 
 # --- which inputs ---
 
@@ -111,19 +112,6 @@ def body_same(fields):
           == Defs.body_of(field <> more) : Maybe<&2, Value.Json>}
       {==}
 
-# the members of an operation, for texts and lists that are there or not
-def members(
-  id: String,
-  has: Bool,
-  says: String,
-  params: List<&2, Value.Json>,
-  fields: List<&2, S.Field>,
-  responses: Value.Json
-) -> List<&2, D.Member()>:
-  ("operationId", Json.str(id)) <> List.concat(&2, D.Member(),
-    [D.when(has, [("description", Json.str(says))]), D.given(params),
-      D.body(fields), [("responses", responses)]])
-
 # its parameters
 law first_parameters:
   for +id: String
@@ -132,7 +120,7 @@ law first_parameters:
   for +params: List<&2, Value.Json>
   for +fields: List<&2, S.Field>
   for +responses: Value.Json
-  {Defs.first_of(members(id, has, says, params, fields, responses),
+  {Defs.first_of(Operations.members(id, has, says, params, fields, responses),
     "parameters") == Defs.unless_empty(params) : Maybe<&2, Value.Json>}
 
 def first_parameters(id, has, says, params, fields, responses):
@@ -158,7 +146,7 @@ law first_body:
   for +params: List<&2, Value.Json>
   for +fields: List<&2, S.Field>
   for +responses: Value.Json
-  {Defs.first_of(members(id, has, says, params, fields, responses),
+  {Defs.first_of(Operations.members(id, has, says, params, fields, responses),
     "requestBody") == said_body(D.body(fields)) : Maybe<&2, Value.Json>}
 
 def first_body(id, has, says, params, fields, responses):
@@ -183,7 +171,7 @@ def first_body(id, has, says, params, fields, responses):
 def Laws.parameters_told(verb, path, id, says, inputs, status, answer):
   +has = Bool.not(String.is_empty(says))
   +responses = D.object(D.answers(status, answer, inputs))
-  +all = members(id, has, says, D.parameters(inputs), D.bodies(inputs),
+  +all = Operations.members(id, has, says, D.parameters(inputs), D.bodies(inputs),
     responses)
   Equal.trans(Maybe<&2, Value.Json>,
     Cells.lookup(D.cells(all, Nil{}), "parameters"),
@@ -201,7 +189,7 @@ def Laws.parameters_told(verb, path, id, says, inputs, status, answer):
 def Laws.body_told(verb, path, id, says, inputs, status, answer):
   +has = Bool.not(String.is_empty(says))
   +responses = D.object(D.answers(status, answer, inputs))
-  +all = members(id, has, says, D.parameters(inputs), D.bodies(inputs),
+  +all = Operations.members(id, has, says, D.parameters(inputs), D.bodies(inputs),
     responses)
   Equal.trans(Maybe<&2, Value.Json>,
     Cells.lookup(D.cells(all, Nil{}), "requestBody"),
