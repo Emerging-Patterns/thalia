@@ -1,8 +1,8 @@
 # proofs of laws/QueryAndHeadersAreNotWritten.bend
 import Base
-import ezhttp@0.47.0.0/src/http.bend as Http
+import ezhttp@0.48.0.0/src/http.bend as Http
 import ../laws/QueryAndHeadersAreNotWritten.bend as Laws
-import ezhttp@0.47.0.0/src/qs.bend as Qs
+import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ../src/line.bend as Line
 
 # the path of a target ends before a `?`, whatever follows

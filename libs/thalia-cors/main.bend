@@ -3,8 +3,8 @@
 #
 #   T.serve_with([Cors.plugin(Cors.allow(["https://app.example"]))], ...)
 import Base
-import ezhttp@0.47.0.0/src/cors.bend as Rules
-import ezhttp@0.47.0.0/src/http.bend as Http
+import ezhttp@0.48.0.0/src/cors.bend as Rules
+import ezhttp@0.48.0.0/src/http.bend as Http
 
 # who may ask, with what, and what they may read
 def Cfg() -> Data:  # noqa: L001 re-export of the type Rules.Cfg

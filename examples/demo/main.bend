@@ -9,9 +9,9 @@
 #   GET  /language      the language that the client asks for
 #   POST /divide        one whole number by another, 400 when that is 0
 import Base
-import ezhttp@0.47.0.0/main.bend as Http
-import ezhttp@0.47.0.0/src/http.bend as Msg
-import ezhttp@0.47.0.0/src/server.bend as Server
+import ezhttp@0.48.0.0/main.bend as Http
+import ezhttp@0.48.0.0/src/http.bend as Msg
+import ezhttp@0.48.0.0/src/server.bend as Server
 import ../../main.bend as T
 
 # --- echo ---
