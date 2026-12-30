@@ -5,7 +5,9 @@
 # and an `object()` that is none. Such an answer isn't sent: the client gets 500
 # and what is wrong with it. A status without a body has nothing sent
 # (RepliesFitTheirStatus), but its answer is held against its shape all the
-# same.
+# same. An answer in which an `any()` or an `object()` holds what is no JSON
+# value isn't sent either, and the laws below are of the others
+# (laws/OnlyJsonIsSent.bend).
 import Base
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
@@ -15,6 +17,7 @@ import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/check.bend as Check
 import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
 import ../main.bend as T
 import ../src/route.bend as R
+import ../src/value.bend as V
 
 # LAW: a value that fits is sent, with the status of the route
 law fitting_sent:
@@ -24,6 +27,7 @@ law fitting_sent:
   for +proper: {Shapes.proper(answer) == True{} : Bool}
   for +fit: {Values.fit(answer, [value]) == True{} : Bool}
   for +plain: {Values.plain(answer, [value]) == True{} : Bool}
+  for +json: {V.fit(V.loose(answer), S.json(answer, value)) == True{} : Bool}
   {T.said(status, answer, T.Ok{value}) == R.Said{status, S.json(answer, value)}
     : R.Said}
 
@@ -36,6 +40,7 @@ law unfit_refused:
   for +wrong: {Check.read(answer,
     [Check.At{[Json.str("response")], S.json(answer, value)}])
     == Check.Wrong{errors} : Check.Read<List<&2, S.Of(answer)>>}
+  for +json: {V.fit(V.loose(answer), S.json(answer, value)) == True{} : Bool}
   {T.said(status, answer, T.Ok{value})
     == R.Said{500, R.detail(Json.arr(errors))} : R.Said}
 
@@ -49,6 +54,7 @@ law sent_fits:
   for +good: {Check.read(answer,
     [Check.At{[Json.str("response")], S.json(answer, value)}])
     == Check.Good{values} : Check.Read<List<&2, S.Of(answer)>>}
+  for +json: {V.fit(V.loose(answer), S.json(answer, value)) == True{} : Bool}
   ({T.said(status, answer, T.Ok{value})
       == R.Said{status, S.json(answer, value)} : R.Said}
     & {Values.fit(answer, values) == True{} : Bool})

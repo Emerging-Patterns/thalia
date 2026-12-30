@@ -5,6 +5,7 @@ import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/shape.bend as S
 import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
 import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/defs/schemas.bend as Names
 import ./input.bend as I
+import ./value.bend as V
 
 # whether every text of one list is in the other
 def within(some: List<&2, String>, +all: List<&2, String>) -> Bool:
@@ -62,6 +63,41 @@ def writable(names: List<&2, String>) -> Bool:
     case Con{+name, more}:
       Bool.and(Bool.and(Bool.not(String.is_empty(name)),
         lettered(String.to_list(name))), writable(more))
+
+# --- defaults ---
+
+# whether a field's default, if it has one, is a JSON value where its shape may
+# hold one that isn't. The default of any other shape isn't looked at, so it may
+# be one the compiler can't see
+def valued(presence: S.Presence, shape: S.Shape) -> Bool:
+  match presence:
+    case S.Or{value}:
+      V.fit(V.loose(shape), value)
+    case _:
+      True{}
+
+# whether that is so of every default in a shape
+def written(shape: S.Shape) -> Bool:
+  match shape:
+    case S.Many{of}:
+      written(of)
+    case S.Opt{of}:
+      written(of)
+    case S.Named{_, of}:
+      written(of)
+    case S.Row{_, _, presence, +of, rest}:
+      Bool.and(Bool.and(valued(presence, of), written(of)), written(rest))
+    case _:
+      True{}
+
+# whether it is so of every default of these inputs
+def written.all(inputs: List<&2, I.Input>) -> Bool:
+  match inputs:
+    case Nil{}:
+      True{}
+    case Con{I.Input{_, S.Field{_, _, presence, +shape}}, more}:
+      Bool.and(Bool.and(valued(presence, shape), written(shape)),
+        written.all(more))
 
 # --- what can be read ---
 
@@ -255,7 +291,9 @@ def checks(
     (free(List.append(&2, String, Names.names_in(answer), titles(inputs))),
       "ValidationError and HTTPValidationError are the document's own shapes, of a 422"),
     (writable(List.append(&2, String, Names.names_in(answer), titles(inputs))),
-      "a shape's name is empty or has more than letters, digits, ., - and _")]
+      "a shape's name is empty or has more than letters, digits, ., - and _"),
+    (written.all(inputs), "a default of an input is no JSON value"),
+    (written(answer), "a default in the answer is no JSON value")]
 
 # what is wrong with such a route
 def trouble(

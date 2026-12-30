@@ -20,6 +20,7 @@ import ./laws/HandlersGetOnlyWhatFits.bend as HandlersGetOnlyWhatFits
 import ./laws/HeadIsAnsweredAsGet.bend as HeadIsAnsweredAsGet
 import ./laws/InputsComeFromTheirPlace.bend as InputsComeFromTheirPlace
 import ./laws/MissingInputs.bend as MissingInputs
+import ./laws/OnlyJsonIsSent.bend as OnlyJsonIsSent
 import ./laws/PathInputsAreGiven.bend as PathInputsAreGiven
 import ./laws/PathsMatchPartByPart.bend as PathsMatchPartByPart
 import ./laws/PluginsGoAround.bend as PluginsGoAround
