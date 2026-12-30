@@ -13,6 +13,7 @@ import ../laws/defs/Refused.bend as Defs
 import ../src/declared.bend as Declared
 import ../src/input.bend as I
 import ./lemmas/Declared.bend as Sound
+import ./lemmas/Fine.bend as Fine
 
 # once it is known whether the status is one
 law status_sound:
@@ -48,34 +49,47 @@ def Laws.nothing_is_wrong(_why, none):
   match none:
 
 def Laws.path_right(path, inputs, answer, sound):
-  (Sound.all_hold(Declared.checks(path, inputs, answer), 0n, sound),
-    Sound.all_hold(Declared.checks(path, inputs, answer), 1n, sound))
+  (Sound.all_hold(Declared.checks(path, inputs, answer), 0n,
+    Fine.listed(path, inputs, answer, sound)),
+    Sound.all_hold(Declared.checks(path, inputs, answer), 1n,
+    Fine.listed(path, inputs, answer, sound)))
 
 def Laws.names_right(path, inputs, answer, sound):
-  (Sound.all_hold(Declared.checks(path, inputs, answer), 2n, sound),
-    (Sound.all_hold(Declared.checks(path, inputs, answer), 3n, sound),
-      (Sound.all_hold(Declared.checks(path, inputs, answer), 4n, sound),
-        (Sound.all_hold(Declared.checks(path, inputs, answer), 5n, sound),
-          Sound.all_hold(Declared.checks(path, inputs, answer), 6n, sound)))))
+  (Sound.all_hold(Declared.checks(path, inputs, answer), 2n,
+    Fine.listed(path, inputs, answer, sound)),
+    (Sound.all_hold(Declared.checks(path, inputs, answer), 3n,
+    Fine.listed(path, inputs, answer, sound)),
+      (Sound.all_hold(Declared.checks(path, inputs, answer), 4n,
+    Fine.listed(path, inputs, answer, sound)),
+        (Sound.all_hold(Declared.checks(path, inputs, answer), 5n,
+    Fine.listed(path, inputs, answer, sound)),
+          Sound.all_hold(Declared.checks(path, inputs, answer), 6n,
+    Fine.listed(path, inputs, answer, sound))))))
 
 def Laws.records_right(path, inputs, answer, sound):
-  (Sound.all_hold(Declared.checks(path, inputs, answer), 7n, sound),
-    Sound.all_hold(Declared.checks(path, inputs, answer), 8n, sound))
+  (Sound.all_hold(Declared.checks(path, inputs, answer), 7n,
+    Fine.listed(path, inputs, answer, sound)),
+    Sound.all_hold(Declared.checks(path, inputs, answer), 8n,
+    Fine.listed(path, inputs, answer, sound)))
 
 def Laws.path_rooted(path, inputs, answer, sound):
-  Sound.all_hold(Declared.checks(path, inputs, answer), 9n, sound)
+  Sound.all_hold(Declared.checks(path, inputs, answer), 9n,
+    Fine.listed(path, inputs, answer, sound))
 
 def Laws.path_not_document(path, inputs, answer, sound):
-  Sound.all_hold(Declared.checks(path, inputs, answer), 14n, sound)
+  Sound.all_hold(Declared.checks(path, inputs, answer), 14n,
+    Fine.listed(path, inputs, answer, sound))
 
 def Laws.path_braced(path, inputs, answer, sound):
-  Sound.all_hold(Declared.checks(path, inputs, answer), 15n, sound)
+  Sound.all_hold(Declared.checks(path, inputs, answer), 15n,
+    Fine.listed(path, inputs, answer, sound))
 
 def Laws.braced_parts(_part, _more):
   {==}
 
 def Laws.path_names_askable(path, inputs, answer, sound):
-  Sound.all_hold(Declared.checks(path, inputs, answer), 16n, sound)
+  Sound.all_hold(Declared.checks(path, inputs, answer), 16n,
+    Fine.listed(path, inputs, answer, sound))
 
 def Laws.askable_names(_name, _more):
   {==}
@@ -99,7 +113,8 @@ def titles_put_in(inputs):
 def Laws.shape_names_free(path, inputs, answer, sound):
   %titles_put_in(inputs) : {Declared.free(List.append(&2, String,
     Schemas.names_in(answer), _)) == True{} : Bool}
-  Sound.all_hold(Declared.checks(path, inputs, answer), 17n, sound)
+  Sound.all_hold(Declared.checks(path, inputs, answer), 17n,
+    Fine.listed(path, inputs, answer, sound))
 
 def Laws.free_names(_name, _more):
   {==}
@@ -107,7 +122,8 @@ def Laws.free_names(_name, _more):
 def Laws.shape_names_writable(path, inputs, answer, sound):
   %titles_put_in(inputs) : {Declared.writable(List.append(&2, String,
     Schemas.names_in(answer), _)) == True{} : Bool}
-  Sound.all_hold(Declared.checks(path, inputs, answer), 18n, sound)
+  Sound.all_hold(Declared.checks(path, inputs, answer), 18n,
+    Fine.listed(path, inputs, answer, sound))
 
 def Laws.writable_names(_name, _more):
   {==}
@@ -116,10 +132,14 @@ def Laws.lettered_chars(_char, _more):
   {==}
 
 def Laws.inputs_readable(path, inputs, answer, sound):
-  (Sound.all_hold(Declared.checks(path, inputs, answer), 10n, sound),
-    (Sound.all_hold(Declared.checks(path, inputs, answer), 11n, sound),
-      (Sound.all_hold(Declared.checks(path, inputs, answer), 12n, sound),
-        Sound.all_hold(Declared.checks(path, inputs, answer), 13n, sound))))
+  (Sound.all_hold(Declared.checks(path, inputs, answer), 10n,
+    Fine.listed(path, inputs, answer, sound)),
+    (Sound.all_hold(Declared.checks(path, inputs, answer), 11n,
+    Fine.listed(path, inputs, answer, sound)),
+      (Sound.all_hold(Declared.checks(path, inputs, answer), 12n,
+    Fine.listed(path, inputs, answer, sound)),
+        Sound.all_hold(Declared.checks(path, inputs, answer), 13n,
+    Fine.listed(path, inputs, answer, sound)))))
 
 # a wrong value before others makes all of them wrong
 law cons_wrong:
