@@ -16,5 +16,6 @@ import ./proofs/SureShapesReadBack.bend as PSureShapesReadBack
 import ./proofs/TextsAreParsed.bend as PTextsAreParsed
 import ./proofs/TextsAreReadAsNumbers.bend as PTextsAreReadAsNumbers
 import ./proofs/ValuesAreWrittenAsJson.bend as PValuesAreWrittenAsJson
+import ./proofs/WalkedIsReading.bend as PWalkedIsReading
 import ./proofs/WrittenValuesReadBack.bend as PWrittenValuesReadBack
 import ./proofs/WrongValuesAreTold.bend as PWrongValuesAreTold
