@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.10.0](https://github.com/Emerging-Patterns/thalia/compare/v0.9.0...v0.10.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* a status that no reply ends with is refused, and 204, 205, 304 are bare ([#46](https://github.com/Emerging-Patterns/thalia/issues/46))
+
+### Bug Fixes
+
+* a status that no reply ends with is refused, and 204, 205, 304 are bare ([#46](https://github.com/Emerging-Patterns/thalia/issues/46)) ([15cc711](https://github.com/Emerging-Patterns/thalia/commit/15cc7114021f084cc8393f12b5f65a81a46de845))
+
 ## [0.9.0](https://github.com/Emerging-Patterns/thalia/compare/v0.8.0...v0.9.0) (2026-12-30)
 
 
