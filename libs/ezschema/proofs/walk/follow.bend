@@ -2092,7 +2092,7 @@ def skipped_at(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool
 
 # fields after a member that was, or wasn't, skipped are fields from before it
 def skipped_fields(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat,
-  +at: U32, +value: S.Of(shape), +l: Nat, +a: U32, skipped: Walk.Skipped,
+  +at: U32, skipped: Walk.Skipped,
   nil: Skip(tree, record, first, left, at, [], V.JNil{}, skipped),
   took: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json -> Skip(tree, record, first, left, at, more, pairs, skipped),
   stops: {M.went(skipped) == True{} : Bool} -> {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
