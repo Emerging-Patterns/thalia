@@ -6,9 +6,12 @@ import 0x9000fd9d37549081c57d5c41e5f2a061/src/shape.bend as S
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/check.bend as Check
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/declared.bend as Shapes
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/bools.bend as Bools
+import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/defs/schemas.bend as Schemas
 import ../laws/WrongRoutesDoNotCompile.bend as Laws
+import ../laws/defs/Documents.bend as Documents
 import ../laws/defs/Refused.bend as Defs
 import ../src/declared.bend as Declared
+import ../src/input.bend as I
 import ./lemmas/Declared.bend as Sound
 
 def Laws.right_handler(_inputs, _answer):
@@ -45,6 +48,47 @@ def Laws.path_braced(path, inputs, answer, sound):
   Sound.all_hold(Declared.checks(path, inputs, answer), 15n, sound)
 
 def Laws.braced_parts(_part, _more):
+  {==}
+
+def Laws.path_names_askable(path, inputs, answer, sound):
+  Sound.all_hold(Declared.checks(path, inputs, answer), 16n, sound)
+
+def Laws.askable_names(_name, _more):
+  {==}
+
+# the names that are looked at are those of the shapes in the inputs
+law titles_put_in:
+  for +inputs: List<&2, I.Input>
+  {Declared.titles(inputs) == Documents.names_put_in(inputs)
+    : List<&2, String>}
+
+def titles_put_in(inputs):
+  match inputs:
+    case Nil{}:
+      {==}
+    case Con{I.Input{_, S.Field{_, _, _, +shape}}, +more}:
+      Equal.cong(List<&2, String>, List<&2, String>,
+        others => List.append(&2, String, Schemas.names_in(shape), others),
+        Declared.titles(more), Documents.names_put_in(more),
+        titles_put_in(more))
+
+def Laws.shape_names_free(path, inputs, answer, sound):
+  %titles_put_in(inputs) : {Declared.free(List.append(&2, String,
+    Schemas.names_in(answer), _)) == True{} : Bool}
+  Sound.all_hold(Declared.checks(path, inputs, answer), 17n, sound)
+
+def Laws.free_names(_name, _more):
+  {==}
+
+def Laws.shape_names_writable(path, inputs, answer, sound):
+  %titles_put_in(inputs) : {Declared.writable(List.append(&2, String,
+    Schemas.names_in(answer), _)) == True{} : Bool}
+  Sound.all_hold(Declared.checks(path, inputs, answer), 18n, sound)
+
+def Laws.writable_names(_name, _more):
+  {==}
+
+def Laws.lettered_chars(_char, _more):
   {==}
 
 def Laws.inputs_readable(path, inputs, answer, sound):

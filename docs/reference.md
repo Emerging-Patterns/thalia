@@ -42,9 +42,15 @@ T.make(echoed())("length", 2, "text", "hi")
 - observed : TheNextFieldIs<"text", "length">
 ```
 
-So is a route whose path and inputs don't agree, one at `/openapi.json`, where
-the document is, one with a brace that is not around a whole `{name}` or with an
-empty name, and a handler of other types than its route's:
+So is a route:
+
+- whose path and inputs don't agree
+- at `/openapi.json`, where the document is
+- with a brace that is not around a whole `{name}`, or with an empty name
+- with a path input that has a `?`, `#`, `:`, `!` or `[` in its name, which the document can't have
+- with a shape named `ValidationError` or `HTTPValidationError`, as the document's own shapes of a 422 are
+- with a shape whose name is empty or has more than letters, digits, `.`, `-` and `_`
+- whose handler is of other types than its own:
 
 ```
 T.get("/echo/{words}", "echo", "", [T.path(T.field("text", T.text()))], echoed(), echo)
@@ -157,6 +163,9 @@ Limits:
   `OPTIONS *`, a method that is not GET, PUT, POST, DELETE, OPTIONS, PATCH or
   TRACE in capitals. It is answered all the same, except HEAD, which is asked as
   GET.
+- So a route of the method `HEAD` is never asked: a HEAD gets what the path's
+  GET route answers, with or without one. On a path with no GET route it makes
+  405s whose `allow` names HEAD, a method that is refused too.
 - When two routes have one name for programs, the document gives it to the
   first and leaves `operationId` off the others.
 - Paths that differ only in the names of their inputs, such as `/users/{id}`
