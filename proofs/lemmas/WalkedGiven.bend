@@ -11,16 +11,16 @@ import ezjson@1.14.0.0/src/utf8.bend as Utf8
 import ezjson@1.14.0.0/src/value.bend as Value
 import ezjson@1.14.0.0/src/facts/octets.bend as JsonFacts
 import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
-import 0x543a8e04acb15acf46b0628ce1e80576/src/shape.bend as S
-import 0x543a8e04acb15acf46b0628ce1e80576/src/check.bend as Check
-import 0x543a8e04acb15acf46b0628ce1e80576/src/quick.bend as Quick
-import 0x543a8e04acb15acf46b0628ce1e80576/src/walk.bend as Walk
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts.bend as Facts
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/bools.bend as Bools
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/text.bend as Text
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/walk.bend as Walks
-import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/defs/walked.bend as Walked
-import 0x543a8e04acb15acf46b0628ce1e80576/src/declared.bend as Shapes
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/shape.bend as S
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/check.bend as Check
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/quick.bend as Quick
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/walk.bend as Walk
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts.bend as Facts
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/bools.bend as Bools
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/text.bend as Text
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/walk.bend as Walks
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/defs/walked.bend as Walked
+import 0xf2249e85429247ed5ea66270cb7c6b66/src/declared.bend as Shapes
 import ../../src/input.bend as I
 import ../../src/unicode.bend as U
 import ./Parsed.bend as Parsed
@@ -795,7 +795,8 @@ def gathered(
           : Check.Read<S.Held(presence, S.Of(of))>}}
       +fielded = {%object : {Check.after(S.Held(presence, S.Of(of)),
             Bool.pick(List<&2, Value.Json>, _, Check.lacking(presence, named, got, json), []),
-            Check.held(presence, S.Of(of), Check.read(of, Check.given(S.sent(presence, of), named, got)))) == Check.Good{one}
+            Check.held(presence, S.Of(of), Check.read(of, Check.given(S.sent(presence, of), named, got))))
+              == Check.Good{one}
           : Check.Read<S.Held(presence, S.Of(of))>}
         owned : {Check.field(presence, of, named, got, json) == Check.Good{one}
           : Check.Read<S.Held(presence, S.Of(of))>}}
