@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.2.0...ezschema-v0.3.0) (2026-12-30)
+
+
+### Features
+
+* a body that fits is read without what an error is told with ([#17](https://github.com/Emerging-Patterns/thalia/issues/17)) ([3de4976](https://github.com/Emerging-Patterns/thalia/commit/3de4976951adbd1517ff55aeed7aa36924c5d4cb))
+* an answer that any value of its shape fits isn't read again ([#13](https://github.com/Emerging-Patterns/thalia/issues/13)) ([1e60f19](https://github.com/Emerging-Patterns/thalia/commit/1e60f1903c9e1c6554c28392fdc44fd56eea61cd))
+
 ## [0.2.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.1.0...ezschema-v0.2.0) (2026-12-30)
 
 

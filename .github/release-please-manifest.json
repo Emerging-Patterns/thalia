@@ -1,5 +1,6 @@
 {
-  ".": "0.2.0",
-  "libs/ezschema": "0.2.0",
-  "libs/ezsqlite": "0.2.0"
+  ".": "0.3.0",
+  "libs/ezschema": "0.3.0",
+  "libs/ezsqlite": "0.3.0",
+  "libs/thalia-cors": "0.1.0"
 }

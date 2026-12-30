@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/Emerging-Patterns/thalia/compare/v0.2.0...v0.3.0) (2026-12-30)
+
+
+### Features
+
+* a body that fits is read without what an error is told with ([#17](https://github.com/Emerging-Patterns/thalia/issues/17)) ([3de4976](https://github.com/Emerging-Patterns/thalia/commit/3de4976951adbd1517ff55aeed7aa36924c5d4cb))
+* an answer that any value of its shape fits isn't read again ([#13](https://github.com/Emerging-Patterns/thalia/issues/13)) ([1e60f19](https://github.com/Emerging-Patterns/thalia/commit/1e60f1903c9e1c6554c28392fdc44fd56eea61cd))
+* plugins go around the routes, and thalia-cors is the first ([#16](https://github.com/Emerging-Patterns/thalia/issues/16)) ([037451f](https://github.com/Emerging-Patterns/thalia/commit/037451fc6d42e5f58a212c55c7fe2787ecf0c47f))
+
+
+### Bug Fixes
+
+* a 405 names the methods there are in allow ([#14](https://github.com/Emerging-Patterns/thalia/issues/14)) ([d9fc7d6](https://github.com/Emerging-Patterns/thalia/commit/d9fc7d66236de5cbe2332dc46642064a24419ade))
+
 ## [0.2.0](https://github.com/Emerging-Patterns/thalia/compare/v0.1.0...v0.2.0) (2026-12-30)
 
 
