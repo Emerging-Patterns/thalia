@@ -42,8 +42,8 @@ T.make(echoed())("length", 2, "text", "hi")
 - observed : TheNextFieldIs<"text", "length">
 ```
 
-So is a route whose path and inputs don't agree, and a handler of other types
-than its route's:
+So is a route whose path and inputs don't agree, one at `/openapi.json`, where
+the document is, and a handler of other types than its route's:
 
 ```
 T.get("/echo/{words}", "echo", "", [T.path(T.field("text", T.text()))], echoed(), echo)

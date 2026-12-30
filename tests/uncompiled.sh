@@ -65,6 +65,10 @@ says 'the path does not start with a /' <<'EOF'
 def one() -> T.Route():
   T.get("echo", "echo", "", [], T.text(), back("ran"))
 EOF
+says '/openapi.json is where the document is' <<'EOF'
+def one() -> T.Route():
+  T.get("/openapi.json", "echo", "", [], T.text(), back("ran"))
+EOF
 says 'a path input is optional or has a default' <<'EOF'
 def two(+given: Maybe<&2, String>) -> IO(T.Reply<String>):
   back("ran")

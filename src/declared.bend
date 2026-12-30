@@ -173,7 +173,9 @@ def checks(
     (reads.all(I.Query{}, inputs),
       "a query input is a record or a list of lists or records, but a query is texts"),
     (reads.all(I.Header{}, inputs),
-      "a header input is a record or a list of lists or records, but headers are texts")]
+      "a header input is a record or a list of lists or records, but headers are texts"),
+    (Bool.not(String.eq(path, "/openapi.json")),
+      "/openapi.json is where the document is, so a route there is not asked")]
 
 # what is wrong with such a route
 def trouble(

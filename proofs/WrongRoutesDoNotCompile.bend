@@ -38,6 +38,9 @@ def Laws.records_right(path, inputs, answer, sound):
 def Laws.path_rooted(path, inputs, answer, sound):
   Sound.all_hold(Declared.checks(path, inputs, answer), 9n, sound)
 
+def Laws.path_not_document(path, inputs, answer, sound):
+  Sound.all_hold(Declared.checks(path, inputs, answer), 14n, sound)
+
 def Laws.inputs_readable(path, inputs, answer, sound):
   (Sound.all_hold(Declared.checks(path, inputs, answer), 10n, sound),
     (Sound.all_hold(Declared.checks(path, inputs, answer), 11n, sound),
