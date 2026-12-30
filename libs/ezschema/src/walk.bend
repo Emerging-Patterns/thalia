@@ -189,7 +189,7 @@ def going(utf: Utf8.Utf, mode: Lex.Mode) -> Bool:
 # what an octet left
 def turn(here: Octets.Here) -> Turn:
   match here:
-    case Octets.Here{words, _, at, utf, Read.Read{+mode, buf, top, more}}:
+    case Octets.Here{words, _, at, +utf, Read.Read{+mode, buf, top, more}}:
       Turn{words, at, utf, Read.Read{mode, buf, top, more}, going(utf, mode)}
 
 # the text the reader finished with, when it did
@@ -553,7 +553,7 @@ type Skip is Type:
 # what an octet left
 def skip.turn(here: Octets.Here) -> Skip:
   match here:
-    case Octets.Here{words, _, at, utf, Read.Read{+mode, +buf, +top, +more}}:
+    case Octets.Here{words, _, at, +utf, Read.Read{+mode, +buf, +top, +more}}:
       Skip{words, at, utf, Read.Read{mode, buf, top, more}, stand(utf, Read.Read{mode, buf, top, more})}
 
 # whether an octet ends a word: the decoder between characters, and the octet
