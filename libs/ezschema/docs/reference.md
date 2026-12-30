@@ -76,6 +76,7 @@ Each line is a file under [laws/](../laws/), said for every shape and every valu
 | A missing optional is `None`, a missing default the default | [MissingFields](../laws/MissingFields.bend) |
 | A text is read as the number it says | [TextsAreReadAsNumbers](../laws/TextsAreReadAsNumbers.bend) |
 | Whole numbers go below 0 and never run over | [NumbersBelowZero](../laws/NumbersBelowZero.bend) |
+| A number has a fraction only when it has one, however large its exponent | [LongNumbersAreWhole](../laws/LongNumbersAreWhole.bend) |
 | **What is told** | |
 | Everything that is wrong, and nothing when all fits | [WrongValuesAreTold](../laws/WrongValuesAreTold.bend) |
 | In pydantic's words | [ErrorsSayWhatIsWrong](../laws/ErrorsSayWhatIsWrong.bend) |

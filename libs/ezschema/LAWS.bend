@@ -9,6 +9,7 @@
 # own laws say.
 import Base
 import ./laws/ErrorsSayWhatIsWrong.bend as ErrorsSayWhatIsWrong
+import ./laws/LongNumbersAreWhole.bend as LongNumbersAreWhole
 import ./laws/MissingFields.bend as MissingFields
 import ./laws/NamesComeOnce.bend as NamesComeOnce
 import ./laws/NumbersBelowZero.bend as NumbersBelowZero
