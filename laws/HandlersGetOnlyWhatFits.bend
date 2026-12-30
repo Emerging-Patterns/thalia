@@ -3,12 +3,13 @@
 # doesn't fit it doesn't run, and the answer is 422 with all that is wrong. So
 # a handler may take its inputs as they are: bounds, names and numbers hold.
 import Base
-import ezhttp@0.36.0.0/src/qs.bend as Qs
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
-import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
-import 0xec459f228e20818849802d79858226b3/src/check.bend as Check
-import 0xec459f228e20818849802d79858226b3/src/facts/defs/reads.bend as Reads
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/qs.bend as Qs
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
+import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
+import 0x01090d774cdee8cae5967ca60c24784b/src/check.bend as Check
+import 0x01090d774cdee8cae5967ca60c24784b/src/facts/defs/reads.bend as Reads
 import ./defs/Fits.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I
@@ -33,7 +34,7 @@ law on_read:
   for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   for path: List<&2, Qs.Kv()>
   for query: List<&2, Qs.Kv()>
-  for body: String
+  for body: Bytes.Bytes
   {T.on(inputs, status, answer, handler, R.Asked{path, query, body})
     == T.run(inputs, status, answer, handler,
       I.given(inputs, path, query, body)) : IO(R.Said)}
@@ -45,7 +46,7 @@ law given_fits:
   for +answer: S.Shape
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
-  for +body: String
+  for body: Bytes.Bytes
   for +values: I.Given(inputs)
   for +sound: {Declared.trouble(route, inputs, answer) == None{}
     : Maybe<&2, String>}
@@ -60,7 +61,7 @@ law given_told:
   for +answer: S.Shape
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
-  for +body: String
+  for body: Bytes.Bytes
   for +errors: List<&2, Value.Json>
   for +sound: {Declared.trouble(route, inputs, answer) == None{}
     : Maybe<&2, String>}

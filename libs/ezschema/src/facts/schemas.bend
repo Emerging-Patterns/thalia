@@ -1,6 +1,6 @@
 # What the schemas of records and of the shapes in a shape say.
 import Base
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/src/value.bend as Value
 import ../shape.bend as S
 import ../object.bend as Object
 import ../json_schema.bend as J

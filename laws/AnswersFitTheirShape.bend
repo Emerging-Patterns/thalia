@@ -5,12 +5,12 @@
 # and an `object()` that is none. Such an answer isn't sent: the client gets 500
 # and what is wrong with it.
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
-import 0xec459f228e20818849802d79858226b3/src/facts/defs/values.bend as Values
-import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
-import 0xec459f228e20818849802d79858226b3/src/check.bend as Check
-import 0xec459f228e20818849802d79858226b3/src/declared.bend as Shapes
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
+import 0x01090d774cdee8cae5967ca60c24784b/src/facts/defs/values.bend as Values
+import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
+import 0x01090d774cdee8cae5967ca60c24784b/src/check.bend as Check
+import 0x01090d774cdee8cae5967ca60c24784b/src/declared.bend as Shapes
 import ../main.bend as T
 import ../src/route.bend as R
 

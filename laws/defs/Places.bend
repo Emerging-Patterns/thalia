@@ -1,9 +1,9 @@
 # What a request has for an input.
 import Base
-import ezhttp@0.36.0.0/src/qs.bend as Qs
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
-import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
+import ezhttp@0.39.0.0/src/qs.bend as Qs
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
+import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
 import ../../src/input.bend as I
 
 # what a place is called

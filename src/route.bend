@@ -1,16 +1,17 @@
 # Which route a request is for, and what is answered.
 import Base
-import ezhttp@0.36.0.0/src/http.bend as Http
-import ezhttp@0.36.0.0/src/qs.bend as Qs
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/http.bend as Http
+import ezhttp@0.39.0.0/src/qs.bend as Qs
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ./declared.bend as Declared
 import ./document.bend as D
 
 # what a route is asked: the parts of the path that are inputs, the query and
-# the body
-type Asked is Data:
-  Asked{path: List<&2, Qs.Kv()>, query: List<&2, Qs.Kv()>, body: String}
+# the body's octets
+type Asked is Type:
+  Asked{path: List<&2, Qs.Kv()>, query: List<&2, Qs.Kv()>, body: Bytes.Bytes}
 
 # an answer before it is written
 type Said is Data:
@@ -139,7 +140,7 @@ def refuse(status: U32, why: String) -> IO(Http.Reply):
 def answer(
   found: Found,
   query: List<&2, Qs.Kv()>,
-  body: String
+  body: Bytes.Bytes
 ) -> IO(Http.Reply):
   match found:
     case Here{run, path}:
@@ -162,7 +163,7 @@ def serve.on(
   routes: List<&1, Route>,
   verb: String,
   +target: String,
-  body: String
+  body: Bytes.Bytes
 ) -> IO(Http.Reply):
   match is_document is_get:
     case True{} True{}:
@@ -183,7 +184,7 @@ def serve(
   routes: List<&1, Route>,
   method: String,
   +target: String,
-  body: String
+  body: Bytes.Bytes
 ) -> IO(Http.Reply):
   +verb = verb(method)
   serve.on(String.eq(Qs.target.path(target), "/openapi.json"),

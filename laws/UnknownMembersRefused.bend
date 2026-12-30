@@ -2,10 +2,11 @@
 # name typed wrong never passes as one that was left out. A route that has no
 # input in its body doesn't look at it.
 import Base
-import ezhttp@0.36.0.0/src/qs.bend as Qs
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
-import 0xec459f228e20818849802d79858226b3/src/check.bend as Check
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/qs.bend as Qs
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
+import 0x01090d774cdee8cae5967ca60c24784b/src/check.bend as Check
 import ./defs/Bodies.bend as Defs
 import ../src/input.bend as I
 
@@ -24,13 +25,14 @@ law none_unknown:
   for +inputs: List<&2, I.Input>
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
-  for +txt: String
+  for +len: U32
+  for words: Array<U32>
   for +body: Value.Json
   for +values: I.Given(inputs)
   for +name: String
   for +names: List<&2, String>
   for +some: {I.names(I.Body{}, inputs) == name <> names : List<&2, String>}
-  for +parsed: {Json.parse(txt) == Some{body} : Maybe<&2, Value.Json>}
-  for +good: {I.given(inputs, path, query, txt) == Check.Good{values}
-    : Check.Read<I.Given(inputs)>}
+  for +parsed: {Json.parse_octets(len, words) == Some{body} : Maybe<&2, Value.Json>}
+  for +good: {I.given(inputs, path, query, Bytes.Bytes{len, words})
+    == Check.Good{values} : Check.Read<I.Given(inputs)>}
   {Defs.all_known(body, I.names(I.Body{}, inputs)) == True{} : Bool}

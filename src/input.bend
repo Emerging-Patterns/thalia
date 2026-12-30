@@ -1,11 +1,12 @@
 # What a route is given: its declared inputs, wherever in the request they come
 # from, read and handed to its handler one after the other.
 import Base
-import ezhttp@0.36.0.0/src/qs.bend as Qs
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
-import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
-import 0xec459f228e20818849802d79858226b3/src/check.bend as Check
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/qs.bend as Qs
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
+import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
+import 0x01090d774cdee8cae5967ca60c24784b/src/check.bend as Check
 
 # where in a request an input is
 type Place is Data:
@@ -176,11 +177,11 @@ def source(place: Place, asked: Asked) -> Value.Json:
 
 def body.at(
   way: List<&2, Value.Json>,
-  txt: String,
+  is_empty: Bool,
   got: Maybe<&2, Value.Json>
 ) -> Check.Read<Value.Json>:
-  match txt got:
-    case SNil{} _:
+  match is_empty got:
+    case True{} _:
       Check.Wrong{[Check.missing(way, Json.null())]}
     case _ None{}:
       Check.Wrong{[Check.no_json(way)]}
@@ -189,16 +190,20 @@ def body.at(
         Check.Good{value})
 
 # a body as an object, or what is wrong with it
-def body.read(+txt: String) -> Check.Read<Value.Json>:
-  body.at([Json.str("body")], txt, Json.parse(txt))
+def body.read(octets: Bytes.Bytes) -> Check.Read<Value.Json>:
+  Bytes.Bytes{+len, words} = octets
+  body.at([Json.str("body")], U32.is_zero(len), Json.parse_octets(len, words))
 
 # a body that inputs with these names are in; one that none is in isn't looked at
-def body.for(names: List<&2, String>, txt: String) -> Check.Read<Value.Json>:
+def body.for(
+  names: List<&2, String>,
+  octets: Bytes.Bytes
+) -> Check.Read<Value.Json>:
   match names:
     case Nil{}:
       Check.Good{Json.null()}
     case _:
-      body.read(txt)
+      body.read(octets)
 
 # what a member of a body that no input is for is told of with
 def stray(+key: String, value: Value.Json) -> Value.Json:
@@ -285,12 +290,13 @@ def take(
       before(Given(inputs),
         gather(inputs, Asked{path, query, Some{body}}), strays(body, known))
 
-# the values of a route's inputs from the parts of a path, a query and a body
+# the values of a route's inputs from the parts of a path, a query and a
+# body's octets
 def given(
   +inputs: List<&2, Input>,
   path: List<&2, Qs.Kv()>,
   query: List<&2, Qs.Kv()>,
-  txt: String
+  octets: Bytes.Bytes
 ) -> Check.Read<Given(inputs)>:
   +known = names(Body{}, inputs)
-  take(inputs, path, query, body.for(known, txt), known)
+  take(inputs, path, query, body.for(known, octets), known)

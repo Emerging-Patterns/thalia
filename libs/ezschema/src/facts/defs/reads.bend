@@ -1,7 +1,7 @@
 # What is asked of a value that was read, and of what is told when none was.
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ../../shape.bend as S
 import ../../check.bend as Check
 import ./values.bend as Values

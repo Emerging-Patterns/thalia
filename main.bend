@@ -20,13 +20,14 @@
 # doesn't fit its route doesn't compile. This file is the whole public
 # interface; everything under src/ is internal.
 import Base
-import ezhttp@0.36.0.0/src/http.bend as Http
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
-import 0xec459f228e20818849802d79858226b3/main.bend as E
-import 0xec459f228e20818849802d79858226b3/src/number.bend as N
-import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
-import 0xec459f228e20818849802d79858226b3/src/check.bend as Check
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/http.bend as Http
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
+import 0x01090d774cdee8cae5967ca60c24784b/main.bend as E
+import 0x01090d774cdee8cae5967ca60c24784b/src/number.bend as N
+import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
+import 0x01090d774cdee8cae5967ca60c24784b/src/check.bend as Check
 import ./src/input.bend as I
 import ./src/declared.bend as Declared
 import ./src/document.bend as D
@@ -359,13 +360,13 @@ def post(
   route("POST", path, id, says, inputs, 200, answer, handler)
 
 # what these routes, and the document of them at /openapi.json, answer to a
-# request
+# request, whose body is the octets that arrived
 def serve(  # noqa: L001 re-export of R.serve
   title: String,
   version: String,
   routes: List<&1, R.Route>,
   method: String,
   target: String,
-  body: String
+  body: Bytes.Bytes
 ) -> IO(Http.Reply):
   R.serve(title, version, routes, method, target, body)

@@ -15,8 +15,8 @@
 # told all that is wrong with it. This file is the whole public interface;
 # everything under src/ is internal, but for the laws in src/facts.bend.
 import Base
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import ./src/number.bend as N
 import ./src/shape.bend as S
 import ./src/check.bend as Check

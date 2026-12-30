@@ -1,17 +1,18 @@
 # What is read of a request for a route's inputs fits all of them, or it is
 # told what is wrong.
 import Base
-import ezhttp@0.36.0.0/src/qs.bend as Qs
-import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
-import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
-import 0xec459f228e20818849802d79858226b3/src/check.bend as Check
-import 0xec459f228e20818849802d79858226b3/src/facts/bools.bend as Bools
-import 0xec459f228e20818849802d79858226b3/src/facts/sound.bend as Sound
-import 0xec459f228e20818849802d79858226b3/src/facts/sound_leaves.bend as Leaves
-import 0xec459f228e20818849802d79858226b3/src/facts/sound_values.bend as Values
-import 0xec459f228e20818849802d79858226b3/src/declared.bend as Shapes
-import 0xec459f228e20818849802d79858226b3/src/facts/defs/reads.bend as Reads
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/qs.bend as Qs
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
+import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
+import 0x01090d774cdee8cae5967ca60c24784b/src/check.bend as Check
+import 0x01090d774cdee8cae5967ca60c24784b/src/facts/bools.bend as Bools
+import 0x01090d774cdee8cae5967ca60c24784b/src/facts/sound.bend as Sound
+import 0x01090d774cdee8cae5967ca60c24784b/src/facts/sound_leaves.bend as Leaves
+import 0x01090d774cdee8cae5967ca60c24784b/src/facts/sound_values.bend as Values
+import 0x01090d774cdee8cae5967ca60c24784b/src/declared.bend as Shapes
+import 0x01090d774cdee8cae5967ca60c24784b/src/facts/defs/reads.bend as Reads
 import ../../laws/defs/Fits.bend as Defs
 import ../../src/input.bend as I
 import ../../src/declared.bend as Declared
@@ -101,36 +102,22 @@ def gather_sound(inputs, path, query, body, proper):
 # a body is an object, or it is told that it isn't
 law body_at_sound:
   for +way: List<&2, Value.Json>
-  for +txt: String
+  for +is_empty: Bool
   for +got: Maybe<&2, Value.Json>
   {Reads.sound(Value.Json, xx => Leaves.any(Value.Json, xx),
-    I.body.at(way, txt, got)) == True{} : Bool}
+    I.body.at(way, is_empty, got)) == True{} : Bool}
 
-def body_at_sound(way, txt, got):
-  match txt got:
-    case SNil{} None{}:
+def body_at_sound(way, is_empty, got):
+  match is_empty got:
+    case True{} None{}:
       {==}
-    case SNil{} Some{_}:
+    case True{} Some{_}:
       {==}
-    case SCon{_, _} None{}:
+    case False{} None{}:
       {==}
-    case SCon{_, _} Some{+value}:
+    case False{} Some{+value}:
       Sound.after_sound(Value.Json, xx => Leaves.any(Value.Json, xx),
         Check.not.record(Check.At{way, value}), Check.Good{value}, {==})
-
-# one that no input is in isn't looked at
-law body_sound:
-  for +names: List<&2, String>
-  for +txt: String
-  {Reads.sound(Value.Json, xx => Leaves.any(Value.Json, xx),
-    I.body.for(names, txt)) == True{} : Bool}
-
-def body_sound(names, txt):
-  match names:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      body_at_sound([Json.str("body")], txt, Json.parse(txt))
 
 # a value with something wrong after it, or not
 law before_sound:
@@ -175,17 +162,56 @@ def take_sound(inputs, path, query, body, known, proper, hh):
         I.gather(inputs, I.Asked{path, query, Some{body}}),
         I.strays(body, known), gather_sound(inputs, path, query, body, proper))
 
+# whatever a body's octets are parsed as
+law at_sound:
+  for +inputs: List<&2, I.Input>
+  for +path: List<&2, Qs.Kv()>
+  for +query: List<&2, Qs.Kv()>
+  for +is_empty: Bool
+  for +got: Maybe<&2, Value.Json>
+  for +known: List<&2, String>
+  for +proper: {Declared.proper.all(inputs) == True{} : Bool}
+  {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
+    I.take(inputs, path, query, I.body.at([Json.str("body")], is_empty, got),
+      known)) == True{} : Bool}
+
+def at_sound(inputs, path, query, is_empty, got, known, proper):
+  take_sound(inputs, path, query,
+    I.body.at([Json.str("body")], is_empty, got), known, proper,
+    body_at_sound([Json.str("body")], is_empty, got))
+
+# a body that no input is in isn't looked at
+law for_sound:
+  for +inputs: List<&2, I.Input>
+  for +path: List<&2, Qs.Kv()>
+  for +query: List<&2, Qs.Kv()>
+  for +names: List<&2, String>
+  for octets: Bytes.Bytes
+  for +known: List<&2, String>
+  for +proper: {Declared.proper.all(inputs) == True{} : Bool}
+  {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
+    I.take(inputs, path, query, I.body.for(names, octets), known))
+    == True{} : Bool}
+
+def for_sound(inputs, path, query, names, octets, known, proper):
+  match names octets:
+    case Nil{} _:
+      take_sound(inputs, path, query, Check.Good{Json.null()}, known, proper,
+        {==})
+    case Con{_, _} Bytes.Bytes{+len, words}:
+      at_sound(inputs, path, query, U32.is_zero(len),
+        Json.parse_octets(len, words), known, proper)
+
 # the values of all inputs of a request
 law given_sound:
   for +inputs: List<&2, I.Input>
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
-  for +txt: String
+  for octets: Bytes.Bytes
   for +proper: {Declared.proper.all(inputs) == True{} : Bool}
   {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
-    I.given(inputs, path, query, txt)) == True{} : Bool}
+    I.given(inputs, path, query, octets)) == True{} : Bool}
 
-def given_sound(inputs, path, query, txt, proper):
+def given_sound(inputs, path, query, octets, proper):
   +known = I.names(I.Body{}, inputs)
-  take_sound(inputs, path, query, I.body.for(known, txt), known, proper,
-    body_sound(known, txt))
+  for_sound(inputs, path, query, known, octets, known, proper)

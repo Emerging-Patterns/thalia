@@ -3,9 +3,9 @@
 # input is for) is refused before they are asked.
 import Base
 import bend-kit-time@0.6.2.0/time.bend as Time
-import ezhttp@0.36.0.0/main.bend as Http
-import ezhttp@0.36.0.0/src/http.bend as Msg
-import ezhttp@0.36.0.0/src/server.bend as Server
+import ezhttp@0.39.0.0/main.bend as Http
+import ezhttp@0.39.0.0/src/http.bend as Msg
+import ezhttp@0.39.0.0/src/server.bend as Server
 import ../main.bend as T
 
 # --- the handlers ---
@@ -165,8 +165,8 @@ def web.sent(now: Time.Instant, reply: Msg.Reply) -> Server.Answer:
       Http.text_reply(500, [], "")
 
 # one request
-def web.handle(_state: Unit, req: Server.Req) -> IO(Server.Answer):
-  Server.Req{+method, +target, headers, body, _bytes} = req
+def web.handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
+  Server.Raw{+method, +target, headers, body} = req
   do IO<Server.Answer>:
     reply : Msg.Reply <- web.route(
       method <> String.split(Http.target_path(target), '/'),
@@ -177,4 +177,5 @@ def web.handle(_state: Unit, req: Server.Req) -> IO(Server.Answer):
 
 # serve on port 3000 until stopped
 @unsafe def main() -> IO(Unit):
-  Http.http.serve_forever_with(~Unit, ~web.handle, Unit{}, "0.0.0.0", 3000, 0)
+  Http.http.serve_forever_octets(~Unit, ~web.handle, Unit{}, "0.0.0.0", 3000, 0,
+    60000)
