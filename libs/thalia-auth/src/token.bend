@@ -36,11 +36,32 @@ def whole(+txt: String) -> Maybe<&2, String>:
   Bool.pick(Maybe<&2, String>, Bool.or(String.is_empty(txt), blank(txt)),
     None{}, Some{txt})
 
-# what is after the scheme and the one blank after it
+# what is after a space, or the text from a character that is none
+def unspaced.at(
+  space: Bool,
+  ch: Char,
+  more: String,
+  after: Unit -> String
+) -> String:
+  match space:
+    case True{}:
+      after(Unit{})
+    case False{}:
+      SCon{ch, more}
+
+# a text without the spaces at its start: spaces only, a tab stays
+def unspaced(txt: String) -> String:
+  match txt:
+    case SNil{}:
+      SNil{}
+    case SCon{+ch, +more}:
+      unspaced.at(Char.is_eq(ch, ' '), ch, more, _u => unspaced(more))
+
+# what is after the scheme and the spaces after it
 def after(is_bearer: Bool, value: String) -> Maybe<&2, String>:
   match is_bearer:
     case True{}:
-      whole(String.drop(value, 7n))
+      whole(unspaced(String.drop(value, 7n)))
     case False{}:
       None{}
 

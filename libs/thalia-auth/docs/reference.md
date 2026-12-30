@@ -22,7 +22,7 @@ A handler that has to know who asks takes the header as an input, `T.header(T.fi
 | | Law |
 | :-- | :-- |
 | Only a request with a good token gets to the routes, or one for an open path | [OnlyGoodTokensGoOn](../laws/OnlyGoodTokensGoOn.bend) |
-| The token is that of the one `Authorization: Bearer` header there is | [TokenIsTheOneShown](../laws/TokenIsTheOneShown.bend) |
+| The token is that of the one `Authorization: Bearer` header there is, after one or more spaces | [TokenIsTheOneShown](../laws/TokenIsTheOneShown.bend) |
 
 - A path is open when the request has it letter for letter as it is listed, up to the `?`. There are no patterns: `/files/{name}` can't be opened.
 - `/openapi.json` needs a token too, unless it is listed.

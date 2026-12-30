@@ -1,8 +1,9 @@
-# The token a request shows is the text after `Bearer ` in its header
-# `Authorization` (RFC 6750 §2.1), the names of both in any letters. A request
-# that has no such header, has two, or has one of another scheme shows none, so
-# it can't be that the plugin reads one of two and a program behind it the
-# other. Nor is a token empty, or two words.
+# The token a request shows is the text after `Bearer` and the spaces after it,
+# one or more (RFC 6750 §2.1, RFC 9110 §11.4), in its header `Authorization`,
+# the names of both in any letters. A tab is no space there. A request that has
+# no such header, has two, or has one of another scheme shows none, so it can't
+# be that the plugin reads one of two and a program behind it the other. Nor is
+# a token empty, or two words.
 #
 # also rests on: ezhttp's laws/BearerIsAuthorization.bend (what its clients send)
 import Base
@@ -17,6 +18,18 @@ law sent_shown:
   for +clear: {Token.blank(SCon{ch, more}) == False{} : Bool}
   {Token.shown([Client.auth.bearer(SCon{ch, more})]) == Some{SCon{ch, more}}
     : Maybe<&2, String>}
+
+# LAW: a space more after the scheme changes nothing, so any number of them do
+law space_passed:
+  for +rest: String
+  {Token.only(["Bearer " ++ SCon{' ', rest}]) == Token.only(["Bearer " ++ rest])
+    : Maybe<&2, String>}
+
+# LAW: and what is after them is the token, unless it is empty or has a blank
+law after_spaces:
+  for +rest: String
+  for +first: {String.starts_with(rest, " ") == False{} : Bool}
+  {Token.only(["Bearer " ++ rest]) == Token.whole(rest) : Maybe<&2, String>}
 
 # LAW: headers of other names are passed over
 law others_passed:
