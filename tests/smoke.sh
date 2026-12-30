@@ -26,7 +26,9 @@ asked '{"detail":"b is 0"} 400' -d '{"a":7,"b":0}' $at/divide
 asked '{"detail":[{"type":"extra_forbidden","loc":["body","c"],"msg":"Extra inputs are not permitted","input":1}]} 422' \
   -d '{"a":7,"b":2,"c":1}' $at/divide
 asked '{"detail":"Method Not Allowed"} 405' -X DELETE $at/echo/hi
-curl -s -m 5 -D - -o "$dir/body" -X DELETE $at/echo/hi | grep -qix $'allow: HEAD, GET\r'
+# into a file: `grep -q` would leave the pipe while curl still writes to it
+curl -s -m 5 -D "$dir/head" -o "$dir/body" -X DELETE $at/echo/hi
+grep -qix $'allow: HEAD, GET\r' "$dir/head"
 asked '{"detail":"Not Found"} 404' $at/nothing
 curl -s -m 5 $at/openapi.json | jq -e '
   (.paths | keys) == ["/count", "/divide", "/echo/{text}", "/less"]
