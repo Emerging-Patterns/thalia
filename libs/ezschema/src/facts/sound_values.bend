@@ -269,9 +269,11 @@ def no_record(shape, at, record, proper, hh):
             Check.Good{Unit{}})), Json.is_obj(value), False{}, hh))
     case S.Row{+name, +says, +presence, +of, +rest} +at:
       +one = {Check.after(S.Held(presence, S.Of(of)),
-        Defs.lacking.in(presence, name, at),
-        Check.held(presence, S.Of(of),
-          Check.read(of, Defs.given.in(presence, name, at))))
+        Defs.repeated.in(name, at),
+        Check.after(S.Held(presence, S.Of(of)),
+          Defs.lacking.in(presence, name, at),
+          Check.held(presence, S.Of(of),
+            Check.read(of, Defs.given.in(presence, name, at)))))
         : Check.Read<S.Held(presence, S.Of(of))>}
       +two = {Check.first(S.Of(rest), Check.read(rest, [at]))
         : Check.Read<S.Of(rest)>}
@@ -358,6 +360,27 @@ def only_fit(shape, ats, got, hh):
     case Check.Wrong{_}:
       hh
 
+# more told beside what is sound leaves it so
+law after_sound:
+  for -A: Data
+  for ok: A -> Bool
+  for +errors: List<&2, Value.Json>
+  for +got: Check.Read<A>
+  for +hh: {Defs.sound(A, ok, got) == True{} : Bool}
+  {Defs.sound(A, ok, Check.after(A, errors, got)) == True{} : Bool}
+
+# by the cases of errors and got
+def after_sound(A, ok, errors, got, hh):
+  match errors got:
+    case Nil{} Check.Good{_}:
+      hh
+    case Nil{} Check.Wrong{_}:
+      hh
+    case Con{_, _} Check.Good{_}:
+      {==}
+    case Con{_, _} Check.Wrong{_}:
+      {==}
+
 # a record's first field and the others
 law row_sound:
   for +name: String
@@ -368,6 +391,7 @@ law row_sound:
   for +record: {Declared.is_record(rest) == True{} : Bool}
   for +proper: {Declared.proper(rest) == True{} : Bool}
   for +isobj: Bool
+  for +twice: List<&2, Value.Json>
   for +ee: {Json.is_obj(Check.value.of(at)) == isobj : Bool}
   for +h1: {Defs.sound(List<&2, S.Of(of)>,
     xx => all_fit(Defs.given.in(presence, name, at), of, xx),
@@ -377,34 +401,54 @@ law row_sound:
   {Defs.sound(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
     xx => pair_fits(presence, of, rest, xx),
     Check.both(S.Held(presence, S.Of(of)), S.Of(rest),
-      Check.after(S.Held(presence, S.Of(of)),
-        Bool.pick(List<&2, Value.Json>, isobj, Check.lacking(presence,
-          Json.str(name) <> Check.way.of(at),
-          Check.member(Check.value.of(at), name), Check.value.of(at)), Nil{}),
-        Check.held(presence, S.Of(of),
-          Check.read(of, Defs.given.in(presence, name, at)))),
+      Check.after(S.Held(presence, S.Of(of)), twice,
+        Check.after(S.Held(presence, S.Of(of)),
+          Bool.pick(List<&2, Value.Json>, isobj, Check.lacking(presence,
+            Json.str(name) <> Check.way.of(at),
+            Check.member(Check.value.of(at), name), Check.value.of(at)), Nil{}),
+          Check.held(presence, S.Of(of),
+            Check.read(of, Defs.given.in(presence, name, at))))),
       Check.first(S.Of(rest), Check.read(rest, [at])))) == True{} : Bool}
 
 # by the cases of isobj
-def row_sound(name, presence, of, rest, at, record, proper, isobj, ee, h1, h2):
+def row_sound(
+  name,
+  presence,
+  of,
+  rest,
+  at,
+  record,
+  proper,
+  isobj,
+  twice,
+  ee,
+  h1,
+  h2
+):
   match isobj:
     case False{}:
       refused_both(S.Held(presence, S.Of(of)), S.Of(rest),
         xx => pair_fits(presence, of, rest, xx),
-        Check.after(S.Held(presence, S.Of(of)), Nil{},
-          Check.held(presence, S.Of(of),
-            Check.read(of, Defs.given.in(presence, name, at)))),
+        Check.after(S.Held(presence, S.Of(of)), twice,
+          Check.after(S.Held(presence, S.Of(of)), Nil{},
+            Check.held(presence, S.Of(of),
+              Check.read(of, Defs.given.in(presence, name, at))))),
         Check.first(S.Of(rest), Check.read(rest, [at])),
         no_record(rest, at, record, proper, ee))
     case True{}:
       Sound.both_sound(S.Held(presence, S.Of(of)), S.Of(rest),
         xx => Defs.fit.held(presence, of, xx), xx => Values.fit(rest, [xx]),
         xx => pair_fits(presence, of, rest, xx),
-        Check.field(presence, of, Json.str(name) <> Check.way.of(at),
-          Check.member(Check.value.of(at), name), Check.value.of(at)),
+        Check.after(S.Held(presence, S.Of(of)), twice,
+          Check.field(presence, of, Json.str(name) <> Check.way.of(at),
+            Check.member(Check.value.of(at), name), Check.value.of(at))),
         Check.first(S.Of(rest), Check.read(rest, [at])),
-        field_sound(presence, of, Json.str(name) <> Check.way.of(at),
-          Check.member(Check.value.of(at), name), Check.value.of(at), h1),
+        after_sound(S.Held(presence, S.Of(of)),
+          xx => Defs.fit.held(presence, of, xx), twice,
+          Check.field(presence, of, Json.str(name) <> Check.way.of(at),
+            Check.member(Check.value.of(at), name), Check.value.of(at)),
+          field_sound(presence, of, Json.str(name) <> Check.way.of(at),
+            Check.member(Check.value.of(at), name), Check.value.of(at), h1)),
         Sound.first_sound(S.Of(rest), xx => Values.fit(rest, [xx]),
           xx => Values.fit(rest, xx), at, Check.read(rest, [at]), h2,
           _xx => ee => ee),
@@ -558,16 +602,17 @@ def read_sound(shape, ats, proper):
         xs => all_fit(ats, S.Row{name, says, presence, of, rest}, xs),
         xs => all_fit(at <> ats, S.Row{name, says, presence, of, rest}, xs),
           Check.both(S.Held(presence, S.Of(of)), S.Of(rest),
-          Check.after(S.Held(presence, S.Of(of)),
-            Defs.lacking.in(presence, name, at),
-            Check.held(presence, S.Of(of),
-              Check.read(of, Defs.given.in(presence, name, at)))),
+          Check.after(S.Held(presence, S.Of(of)), Defs.repeated.in(name, at),
+            Check.after(S.Held(presence, S.Of(of)),
+              Defs.lacking.in(presence, name, at),
+              Check.held(presence, S.Of(of),
+                Check.read(of, Defs.given.in(presence, name, at))))),
           Check.first(S.Of(rest), Check.read(rest, [at]))),
         Check.read(S.Row{name, says, presence, of, rest}, ats),
         row_sound(name, presence, of, rest, at,
           Rows.record(name, of, rest, proper),
           Rows.proper(name, of, rest, proper),
-          Json.is_obj(Check.value.of(at)), {==},
+          Json.is_obj(Check.value.of(at)), Defs.repeated.in(name, at), {==},
           read_sound(of, Defs.given.in(presence, name, at),
             Rows.inside(name, of, rest, proper)),
           read_sound(rest, [at], Rows.proper(name, of, rest, proper))),

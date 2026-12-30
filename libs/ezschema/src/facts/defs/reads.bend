@@ -41,6 +41,10 @@ def fit.held(
 ) -> Bool:
   Values.fit(shape, S.held(presence, S.Of(shape), value))
 
+# what is told of a field whose name is there twice
+def repeated.in(+name: String, +at: Check.At) -> List<&2, Value.Json>:
+  Check.repeated(Json.str(name) <> Check.way.of(at), Check.value.of(at), name)
+
 # the errors a record's own field has; one that is no record has none of its
 # own, its end says so
 def lacking.in(

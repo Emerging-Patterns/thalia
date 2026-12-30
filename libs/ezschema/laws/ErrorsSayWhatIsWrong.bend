@@ -64,3 +64,10 @@ law names_said:
       "Input should be " ++ Check.listed(names), Json.str(txt),
       Json.obj([("expected", Json.str(Check.listed(names)))]))]}
     : Check.Read<String>}
+
+# LAW: a name that is there twice is told of with its second value
+law twice_said:
+  for +way: List<&2, Value.Json>
+  for +value: Value.Json
+  {Check.twice(way, Some{value}) == [Defs.error("duplicate_forbidden", way,
+    "Duplicate inputs are not permitted", value)] : List<&2, Value.Json>}

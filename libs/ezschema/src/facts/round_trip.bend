@@ -13,6 +13,8 @@ import ./cells.bend as Cells
 import ./leaves.bend as Leaves
 import ./reads.bend as Reads
 import ./rows.bend as Rows
+import ./text.bend as Text
+import ./turns.bend as Turns
 import ./writes.bend as Writes
 
 # the values that are read, without the way to them
@@ -328,6 +330,83 @@ def record_same(isobj, one, two, hh):
         Bools.impossible(Equal.cong(List<&2, Value.Json>, Bool, xx => none(xx),
           Check.no.record(one), Nil{}, hh)))
 
+# --- no name twice in what is written ---
+
+# a member of another name in front leaves what is told of this one
+law put_repeated:
+  for +way: List<&2, Value.Json>
+  for +name: String
+  for +values: List<&2, Value.Json>
+  for +obj: Value.Json
+  for +label: String
+  for +differ: {String.eq(name, label) == False{} : Bool}
+  {Check.repeated(way, S.put(name, values, obj), label)
+    == Check.repeated(way, obj, label) : List<&2, Value.Json>}
+
+# by the cases of values and obj
+def put_repeated(way, name, values, obj, label, differ):
+  match values obj:
+    case Con{+value, _} Value.JObj{+members}:
+      +miss = {Equal.trans(Bool, Value.find.eq(name, label),
+        String.eq(name, label), False{}, Text.find_as_text(name, label), differ)
+        : {Value.find.eq(name, label) == False{} : Bool}}
+      %Equal.sym(Bool, Value.find.eq(name, label), False{}, miss) :
+        {Check.twice(way, Check.second.on(_, members, label,
+            _u => Check.second(members, label)))
+          == Check.twice(way, Check.second(members, label))
+          : List<&2, Value.Json>}
+      {==}
+    case Con{_, _} Value.JNull{}:
+      {==}
+    case Con{_, _} Value.JBool{_}:
+      {==}
+    case Con{_, _} Value.JNum{_}:
+      {==}
+    case Con{_, _} Value.JStr{_}:
+      {==}
+    case Con{_, _} Value.JArr{_}:
+      {==}
+    case Con{_, _} Value.JNil{}:
+      {==}
+    case Con{_, _} Value.JCons{_, _}:
+      {==}
+    case Con{_, _} Value.JPair{_, _, _}:
+      {==}
+    case Con{_, _} Value.JSpan{_, _}:
+      {==}
+    case Con{_, _} Value.JBind{_, _, _, _}:
+      {==}
+    case Nil{} _:
+      {==}
+
+# a member put before members that have none of its name is there once
+law put_once:
+  for +way: List<&2, Value.Json>
+  for +name: String
+  for +values: List<&2, Value.Json>
+  for +members: Value.Json
+  for +past: {Cells.lookup(members, name) == None{} : Maybe<&2, Value.Json>}
+  {Check.repeated(way, S.put(name, values, Value.JObj{members}), name) == Nil{}
+    : List<&2, Value.Json>}
+
+# past the member put, or with none put, by Turns.silent_second
+def put_once(way, name, values, members, past):
+  match values:
+    case Nil{}:
+      Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
+        x => Check.twice(way, x), Check.second(members, name), None{},
+        Turns.silent_second(members, name, past))
+    case Con{+value, _}:
+      +same = {Equal.trans(Bool, Value.find.eq(name, name),
+        String.eq(name, name), True{}, Text.find_as_text(name, name),
+        Text.text_same(name)) : {Value.find.eq(name, name) == True{} : Bool}}
+      %Equal.sym(Bool, Value.find.eq(name, name), True{}, same) :
+        {Check.twice(way, Check.second.on(_, members, name,
+            _u => Check.second(members, name))) == Nil{}
+          : List<&2, Value.Json>}
+      Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
+        x => Check.twice(way, x), Check.member.in(members, name), None{}, past)
+
 # the record that the other fields are has its own when there is one more
 law aside:
   for +shape: S.Shape
@@ -394,13 +473,20 @@ def aside(shape, value, way, name, values, obj, record, proper, alone, hold):
           Check.At{way, S.put(name, values, obj)}, one)), Unit{})
     case S.Row{+label, +says, +presence, +of, +rest} Tuple{+value, +others}:
       (none, two) = hold
+      (clean, bare) = none
       (one, three) = two
       (left, _none) = three
       +new = {S.put(name, values, obj) : Value.Json}
       +same = Writes.put_past(name, values, obj, label,
         Bools.neither_left(String.eq(name, label),
           Declared.has(name, Declared.names(rest)), alone))
-      (Equal.trans(List<&2, Value.Json>,
+      ((Equal.trans(List<&2, Value.Json>,
+        Defs.repeated.in(label, Check.At{way, new}),
+        Defs.repeated.in(label, Check.At{way, obj}), Nil{},
+        put_repeated(Json.str(label) <> way, name, values, obj, label,
+          Bools.neither_left(String.eq(name, label),
+            Declared.has(name, Declared.names(rest)), alone)), clean),
+      Equal.trans(List<&2, Value.Json>,
         Defs.lacking.in(presence, label, Check.At{way, new}),
         Bool.pick(List<&2, Value.Json>, Json.is_obj(obj),
           Check.lacking(presence, Json.str(label) <> way,
@@ -409,7 +495,7 @@ def aside(shape, value, way, name, values, obj, record, proper, alone, hold):
           Json.is_obj(obj), Check.member(new, label), Check.member(obj, label),
           new, Writes.put_obj(name, values, obj), same),
         lacking_same(presence, Json.str(label) <> way, Json.is_obj(obj),
-          Check.member(obj, label), obj, new, none)),
+          Check.member(obj, label), obj, new, bare))),
         reads_at(of, S.held(presence, S.Of(of), value),
           Check.given(presence, Json.str(label) <> way,
             Check.member(obj, label)),
@@ -783,13 +869,16 @@ def written(shape, values, ats, proper, fit, plain, same):
         Writes.record_past(rest, others, name, record, sound,
           Rows.alone(name, of, rest, proper)))
       %Equal.sym(Value.Json, json, S.put(name, js, Value.JObj{members}), this) :
-        {Defs.lacking.in(presence, name, Check.At{way, _}) == Nil{}
+        ({Defs.repeated.in(name, Check.At{way, _}) == Nil{}
           : List<&2, Value.Json>}
+          & {Defs.lacking.in(presence, name, Check.At{way, _}) == Nil{}
+            : List<&2, Value.Json>})
           & Reads.Reads(of, held,
             Defs.given.in(presence, name, Check.At{way, _}))
           & Reads.Reads(rest, [others], [Check.At{way, _}])
           & Reads.Reads(row, more, ats)
-      (not_lacking(presence, way, name, js, members, there),
+      ((put_once(Json.str(name) <> way, name, js, members, past),
+        not_lacking(presence, way, name, js, members, there)),
         written(of, held,
           Defs.given.in(presence, name,
             Check.At{way, S.put(name, js, Value.JObj{members})}),

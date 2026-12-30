@@ -179,6 +179,18 @@ def given(
     case S.Needed{} None{}:
       Nil{}
 
+# what was read, unless there is something to tell
+def clean(
+  -A: Data,
+  errors: List<&2, Value.Json>,
+  got: Maybe<&2, A>
+) -> Maybe<&2, A>:
+  match errors:
+    case Nil{}:
+      got
+    case _:
+      None{}
+
 # every value of a list, all of one shape, when each fits as it is (why a list:
 # shape.bend, `write`)
 def read(
@@ -221,10 +233,12 @@ def read(
         read(S.End{}, more))
     case S.Row{+name, +says, +presence, +of, +rest} Con{+value, more}:
       cons(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
-        both(S.Held(presence, S.Of(of)), S.Of(rest),
-          held(presence, S.Of(of),
-            read(of, given(presence, Check.member(value, name)))),
-          first(S.Of(rest), read(rest, [value]))),
+        clean(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+          Check.repeated(Nil{}, value, name),
+          both(S.Held(presence, S.Of(of)), S.Of(rest),
+            held(presence, S.Of(of),
+              read(of, given(presence, Check.member(value, name)))),
+            first(S.Of(rest), read(rest, [value])))),
         read(S.Row{name, says, presence, of, rest}, more))
 
 # --- a record's members in turn ---
@@ -233,7 +247,40 @@ def read(
 def Found() -> Data:
   Sigma<&2, &2, Maybe<&2, Value.Json>, _ => Value.Json>
 
-# `turn`, by whether the first member has the name
+# a member before those left of the others
+def keep(key: String, val: Value.Json, found: Found()) -> Found():
+  match found:
+    case Tuple{got, Value.JObj{others}}:
+      (got, Value.JObj{Value.JPair{key, val, others}})
+    case found:
+      found
+
+# a member's value and the others when it has the name looked for, else what
+# the others give
+def taken.on(
+  same: Bool,
+  val: Value.Json,
+  others: Value.Json,
+  other: Unit -> Found()
+) -> Found():
+  match same:
+    case True{}:
+      (Some{val}, Value.JObj{others})
+    case False{}:
+      other(Unit{})
+
+# the first member of a name, and the members without it. Both parsers make
+# pairs: a member of another kind, and those after it, are looked in and left
+def taken(members: Value.Json, +name: String) -> Found():
+  match members:
+    case Value.JPair{+key, +val, +others}:
+      taken.on(Value.find.eq(key, name), val, others,
+        _u => keep(key, val, taken(others, name)))
+    case +other:
+      (Check.member.in(other, name), Value.JObj{other})
+
+# `turn`, by whether the first member has the name: when it has, nothing is made
+# but what is found
 def turn.on(
   same: Bool,
   key: String,
@@ -245,18 +292,39 @@ def turn.on(
     case True{}:
       (Some{val}, Value.JObj{others})
     case False{}:
-      +all = {Value.JObj{Value.JPair{key, val, others}} : Value.Json}
-      (Check.member(all, name), all)
+      keep(key, val, taken(others, name))
 
-# the field of a name in a value. An object mostly has its members in the order
-# of the fields, so when the first one is it, the fields after it are read from
-# the others, and the object isn't kept for them
+# the field of a name in a value, and the value without it. An object mostly has
+# its members in the order of the fields, so it is mostly the first one
 def turn(value: Value.Json, +name: String) -> Found():
   match value:
     case Value.JObj{Value.JPair{+key, val, others}}:
       turn.on(Value.find.eq(key, name), key, val, others, name)
+    case Value.JObj{members}:
+      taken(members, name)
     case +other:
-      (Check.member(other, name), other)
+      (None{}, other)
+
+# whether none of these members has one of these names
+def untouched(members: Value.Json, +names: List<&2, String>) -> Bool:
+  match members:
+    case Value.JPair{key, _, more}:
+      Bool.and(Bool.not(Declared.has(key, names)), untouched(more, names))
+    case Value.JNil{}:
+      True{}
+    case _:
+      False{}
+
+# whether what is left of an object, after the fields of a record were taken out
+# of it, shows that none of them was in it twice
+def spent(value: Value.Json, record: S.Shape) -> Bool:
+  match value:
+    case Value.JObj{Value.JNil{}}:
+      True{}
+    case Value.JObj{members}:
+      untouched(members, Declared.names(record))
+    case _:
+      False{}
 
 # what is made of what was found
 def apart(
@@ -268,35 +336,41 @@ def apart(
     case Tuple{got, rest}:
       go(got)(rest)
 
-# as `read`, of a shape that is declared right: records are read member by
-# member, and an array's values without keeping the array
+# as `read`, of a shape that is declared right: each field of a record is taken
+# out of its object, and an array's values are read without keeping the array.
+# `record` is the shape of the record that is being read: what is left of the
+# object at its end is judged by the record's names (`spent`)
 def read.turns(
   +shape: S.Shape,
-  values: List<&2, Value.Json>
+  values: List<&2, Value.Json>,
+  +record: S.Shape
 ) -> Maybe<&2, List<&2, S.Of(shape)>>:
   match shape values:
     case _ Nil{}:
       Some{Nil{}}
     case S.Many{+of} Con{Value.JArr{cells}, more}:
-      cons(List<&2, S.Of(of)>, read.turns(of, Json.items(Value.JArr{cells})),
-        read.turns(S.Many{of}, more))
+      cons(List<&2, S.Of(of)>, read.turns(of, Json.items(Value.JArr{cells}), of),
+        read.turns(S.Many{of}, more, record))
     case S.Many{_} Con{_, _}:
       None{}
     case S.Opt{+of} Con{value, more}:
       cons(Maybe<&2, S.Of(of)>,
-        perhaps(S.Of(of), read.turns(of, unless.null(value))),
-        read.turns(S.Opt{of}, more))
+        perhaps(S.Of(of), read.turns(of, unless.null(value), of)),
+        read.turns(S.Opt{of}, more, record))
     case S.Named{+name, +of} Con{value, more}:
-      cons(S.Of(of), first(S.Of(of), read.turns(of, [value])),
-        read.turns(S.Named{name, of}, more))
+      cons(S.Of(of), first(S.Of(of), read.turns(of, [value], of)),
+        read.turns(S.Named{name, of}, more, record))
     case S.Row{+name, +says, +presence, +of, +rest} Con{value, more}:
       cons(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
         apart(Maybe<&2, Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>>,
           turn(value, name),
           got => left => both(S.Held(presence, S.Of(of)), S.Of(rest),
-            held(presence, S.Of(of), read.turns(of, given(presence, got))),
-            first(S.Of(rest), read.turns(rest, [left])))),
-        read.turns(S.Row{name, says, presence, of, rest}, more))
+            held(presence, S.Of(of), read.turns(of, given(presence, got), of)),
+            first(S.Of(rest), read.turns(rest, [left], record)))),
+        read.turns(S.Row{name, says, presence, of, rest}, more, record))
+    case S.End{} Con{value, more}:
+      cons(Unit, when(Unit, spent(value, record), Some{Unit{}}),
+        read.turns(S.End{}, more, record))
     case shape values:
       read(shape, values)
 
@@ -308,7 +382,7 @@ def read.by(
 ) -> Maybe<&2, List<&2, S.Of(shape)>>:
   match proper:
     case True{}:
-      read.turns(shape, values)
+      read.turns(shape, values, shape)
     case False{}:
       read(shape, values)
 

@@ -39,6 +39,8 @@ An `E.Int()` is `plus(size)` or `minus(size)`; `size`, `is_below` and `is_less` 
 
 A text that holds a number or a flag is taken for one: `"2"` for a whole number is 2.
 
+An object that a record is read from may not have the name of a field twice, at any depth: the second is an error of type `duplicate_forbidden`, with the way to the name and its value. Names are compared as they are read, so `"a"` and `"\u0061"` are one. A name that no field has may come as often as it likes. What is read as `object()` or `any()` is handed on as it came, repeats and all.
+
 ## Schemas
 
 `json_schema(refs, shape)` is the JSON schema of a shape (2020-12). A shape by name in it is a `$ref` of `refs` and the name, and `named_schemas(refs, shape)` has each of those with its name:
@@ -74,6 +76,7 @@ Each line is a file under [laws/](../laws/), said for every shape and every valu
 | JSON that fits as it is takes a quicker way that reads the same | [QuickReadingIsReading](../laws/QuickReadingIsReading.bend) |
 | A text is read as the JSON in it | [TextsAreParsed](../laws/TextsAreParsed.bend) |
 | A missing optional is `None`, a missing default the default | [MissingFields](../laws/MissingFields.bend) |
+| A record with a field's name twice is refused | [RepeatedNamesAreRefused](../laws/RepeatedNamesAreRefused.bend) |
 | A text is read as the number it says | [TextsAreReadAsNumbers](../laws/TextsAreReadAsNumbers.bend) |
 | Whole numbers go below 0 and never run over | [NumbersBelowZero](../laws/NumbersBelowZero.bend) |
 | A number has a fraction only when it has one, however large its exponent | [LongNumbersAreWhole](../laws/LongNumbersAreWhole.bend) |
