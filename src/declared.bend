@@ -117,6 +117,25 @@ def slots(parts: List<&2, String>) -> List<&2, String>:
     case Con{+part, more}:
       I.with(String, is_slot(part), slot(part), slots(more))
 
+# whether a text has no brace in it
+def plain(+text: String) -> Bool:
+  Bool.not(Bool.or(String.contains(text, "{"), String.contains(text, "}")))
+
+# whether a part of a path has no brace but those around the name of an input,
+# which is not empty
+def braced(+part: String) -> Bool:
+  Bool.pick(Bool, is_slot(part),
+    Bool.and(Bool.not(String.is_empty(slot(part))), plain(slot(part))),
+    plain(part))
+
+# whether each part of a path is like that
+def braced.all(parts: List<&2, String>) -> Bool:
+  match parts:
+    case Nil{}:
+      True{}
+    case Con{part, more}:
+      Bool.and(braced(part), braced.all(more))
+
 # whether a path can be asked: it starts at the root, or is the `*` of
 # `OPTIONS *`
 def rooted(+path: String) -> Bool:
@@ -175,7 +194,9 @@ def checks(
     (reads.all(I.Header{}, inputs),
       "a header input is a record or a list of lists or records, but headers are texts"),
     (Bool.not(String.eq(path, "/openapi.json")),
-      "/openapi.json is where the document is, so a route there is not asked")]
+      "/openapi.json is where the document is, so a route there is not asked"),
+    (braced.all(String.split(path, '/')),
+      "a brace in the path is not around the whole name of an input")]
 
 # what is wrong with such a route
 def trouble(

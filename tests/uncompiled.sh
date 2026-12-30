@@ -69,6 +69,18 @@ says '/openapi.json is where the document is' <<'EOF'
 def one() -> T.Route():
   T.get("/openapi.json", "echo", "", [], T.text(), back("ran"))
 EOF
+for path in '/a{b' '/{a}.json'; do
+  says 'a brace in the path is not around the whole name' <<EOF
+def one() -> T.Route():
+  T.get("$path", "echo", "", [], T.text(), back("ran"))
+EOF
+done
+for name in '' 'a}{b'; do
+  says 'a brace in the path is not around the whole name' <<EOF
+def one() -> T.Route():
+  T.get("/{$name}", "echo", "", [T.path(T.field("$name", T.text()))], T.text(), back)
+EOF
+done
 says 'a path input is optional or has a default' <<'EOF'
 def two(+given: Maybe<&2, String>) -> IO(T.Reply<String>):
   back("ran")
