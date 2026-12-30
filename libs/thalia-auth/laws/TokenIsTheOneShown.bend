@@ -7,8 +7,8 @@
 #
 # also rests on: ezhttp's laws/BearerIsAuthorization.bend (what its clients send)
 import Base
-import ezhttp@0.43.0.0/src/auth.bend as Client
-import ezhttp@0.43.0.0/src/http.bend as Http
+import ezhttp@0.45.0.0/src/auth.bend as Client
+import ezhttp@0.45.0.0/src/http.bend as Http
 import ../src/token.bend as Token
 
 # LAW (RFC 6750 §2.1): what a client of ezhttp's sends is read back

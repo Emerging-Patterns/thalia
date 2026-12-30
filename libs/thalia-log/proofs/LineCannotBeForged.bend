@@ -1,6 +1,6 @@
 # proofs of laws/LineCannotBeForged.bend
 import Base
-import ezhttp@0.43.0.0/src/http.bend as Http
+import ezhttp@0.45.0.0/src/http.bend as Http
 import ../laws/LineCannotBeForged.bend as Laws
 import ../laws/defs/Text.bend as Text
 import ../src/line.bend as Line
