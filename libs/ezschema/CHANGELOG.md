@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.3.0...ezschema-v0.4.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* a number too large to write out is not told as a fraction ([#25](https://github.com/Emerging-Patterns/thalia/issues/25)) ([269a756](https://github.com/Emerging-Patterns/thalia/commit/269a75636fbd09be769ae8eb6a0f7460cc2123f7))
+
 ## [0.3.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.2.0...ezschema-v0.3.0) (2026-12-30)
 
 
