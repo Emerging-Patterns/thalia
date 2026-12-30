@@ -5,17 +5,45 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0xb47e1897812b9b77e9549ab9c7276b88/src/shape.bend as S
-import 0xb47e1897812b9b77e9549ab9c7276b88/src/check.bend as Check
-import 0xb47e1897812b9b77e9549ab9c7276b88/src/facts/bools.bend as Bools
-import 0xb47e1897812b9b77e9549ab9c7276b88/src/facts/sound.bend as Sound
-import 0xb47e1897812b9b77e9549ab9c7276b88/src/facts/sound_leaves.bend as Leaves
-import 0xb47e1897812b9b77e9549ab9c7276b88/src/facts/sound_values.bend as Values
-import 0xb47e1897812b9b77e9549ab9c7276b88/src/declared.bend as Shapes
-import 0xb47e1897812b9b77e9549ab9c7276b88/src/facts/defs/reads.bend as Reads
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/shape.bend as S
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/check.bend as Check
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/quick.bend as Quick
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/facts.bend as Facts
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/facts/bools.bend as Bools
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/facts/sound.bend as Sound
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/facts/sound_leaves.bend as Leaves
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/facts/sound_values.bend as Values
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/declared.bend as Shapes
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/facts/defs/reads.bend as Reads
 import ../../laws/defs/Fits.bend as Defs
 import ../../src/input.bend as I
 import ../../src/declared.bend as Declared
+
+# a field that is read quickly is the one that is read
+law quick_back:
+  for +place: I.Place
+  for +presence: S.Presence
+  for +shape: S.Shape
+  for +name: String
+  for +asked: I.Asked
+  {Check.field(presence, shape,
+      [Json.str(name), Json.str(I.place.name(place))],
+      I.look(place, asked, shape, name), I.source(place, asked))
+    == Quick.field(presence, shape,
+      [Json.str(name), Json.str(I.place.name(place))],
+      I.look(place, asked, shape, name), I.source(place, asked))
+    : Check.Read<S.Held(presence, S.Of(shape))>}
+
+# from ezschema's quick_field
+def quick_back(place, presence, shape, name, asked):
+  +way = {[Json.str(name), Json.str(I.place.name(place))]
+    : List<&2, Value.Json>}
+  +got = {I.look(place, asked, shape, name) : Maybe<&2, Value.Json>}
+  +input = {I.source(place, asked) : Value.Json}
+  Equal.sym(Check.Read<S.Held(presence, S.Of(shape))>,
+    Quick.field(presence, shape, way, got, input),
+    Check.field(presence, shape, way, got, input),
+    Facts.quick_field(presence, shape, way, got, input))
 
 # an input is a field, wherever it is, when the body is an object
 law one_field:
@@ -33,14 +61,16 @@ law one_field:
     == I.one(place, presence, shape, name, I.Asked{path, query, Some{body}})
     : Check.Read<S.Held(presence, S.Of(shape))>}
 
-def one_field(place, _presence, _shape, _name, _path, _query, _body):
+# from ezschema's quick_field
+def one_field(place, presence, shape, name, path, query, body):
   match place:
     case I.Path{}:
       {==}
     case I.Query{}:
       {==}
     case I.Body{}:
-      {==}
+      quick_back(I.Body{}, presence, shape, name,
+        I.Asked{path, query, Some{body}})
 
 # an input's value, when the body is an object
 law one_sound:

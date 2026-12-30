@@ -8,6 +8,7 @@ import ../src/check.bend as Check
 import ../src/facts.bend as Facts
 import ../src/facts/defs/reads.bend as Reads
 import ../src/facts/defs/values.bend as Values
+import ../src/quick.bend as Quick
 import ../src/facts/sound.bend as Sound
 import ../src/facts/sound_values.bend as SoundValues
 
@@ -34,6 +35,10 @@ def done_sound(shape, got, hh):
 
 def Laws.read_sound(shape, value, proper):
   +at = {Check.At{Nil{}, value} : Check.At}
+  %Equal.sym(Check.Read<S.Of(shape)>, Quick.value(shape, Nil{}, value),
+    Check.first(S.Of(shape), Check.read(shape, [at])),
+    Facts.quick_value(shape, Nil{}, value)) :
+    {Results.fits_or_told(shape, E.read.done(S.Of(shape), _)) == True{} : Bool}
   done_sound(shape, Check.first(S.Of(shape), Check.read(shape, [at])),
     Sound.first_sound(S.Of(shape), xx => Values.fit(shape, [xx]),
       xs => Values.fit(shape, xs), at, Check.read(shape, [at]),

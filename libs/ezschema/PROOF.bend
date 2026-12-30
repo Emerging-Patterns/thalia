@@ -6,6 +6,7 @@ import ./proofs/ErrorsSayWhatIsWrong.bend as PErrorsSayWhatIsWrong
 import ./proofs/MissingFields.bend as PMissingFields
 import ./proofs/NamesComeOnce.bend as PNamesComeOnce
 import ./proofs/NumbersBelowZero.bend as PNumbersBelowZero
+import ./proofs/QuickReadingIsReading.bend as PQuickReadingIsReading
 import ./proofs/ReadValuesFit.bend as PReadValuesFit
 import ./proofs/RecordsFilledByName.bend as PRecordsFilledByName
 import ./proofs/SchemasSayTheShapes.bend as PSchemasSayTheShapes

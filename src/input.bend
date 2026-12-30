@@ -5,8 +5,9 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0xb47e1897812b9b77e9549ab9c7276b88/src/shape.bend as S
-import 0xb47e1897812b9b77e9549ab9c7276b88/src/check.bend as Check
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/shape.bend as S
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/check.bend as Check
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/quick.bend as Quick
 
 # where in a request an input is
 type Place is Data:
@@ -231,7 +232,8 @@ def strays(body: Value.Json, +known: List<&2, String>) -> List<&2, Value.Json>:
 # --- reading them ---
 
 # an input's value. In a body that is no object it isn't looked for: that has
-# been told of
+# been told of. A body's JSON mostly fits as it is, so it is read quickly; what
+# is in a path or a query is a text
 def one(
   place: Place,
   +presence: S.Presence,
@@ -242,6 +244,10 @@ def one(
   match place asked:
     case Body{} Asked{_, _, None{}}:
       Check.Wrong{Nil{}}
+    case Body{} +asked:
+      Quick.field(presence, shape,
+        [Json.str(name), Json.str(place.name(Body{}))],
+        look(Body{}, asked, shape, name), source(Body{}, asked))
     case +place +asked:
       Check.field(presence, shape,
         [Json.str(name), Json.str(place.name(place))],

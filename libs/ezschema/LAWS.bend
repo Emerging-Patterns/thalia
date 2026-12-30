@@ -12,6 +12,7 @@ import ./laws/ErrorsSayWhatIsWrong.bend as ErrorsSayWhatIsWrong
 import ./laws/MissingFields.bend as MissingFields
 import ./laws/NamesComeOnce.bend as NamesComeOnce
 import ./laws/NumbersBelowZero.bend as NumbersBelowZero
+import ./laws/QuickReadingIsReading.bend as QuickReadingIsReading
 import ./laws/ReadValuesFit.bend as ReadValuesFit
 import ./laws/RecordsFilledByName.bend as RecordsFilledByName
 import ./laws/SchemasSayTheShapes.bend as SchemasSayTheShapes
