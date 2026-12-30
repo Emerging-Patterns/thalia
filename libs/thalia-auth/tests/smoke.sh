@@ -22,6 +22,9 @@ good='Authorization: Bearer open-sesame'
 none='{"detail":"Not authenticated"} 401 Bearer'
 asked '"hello bend" 200 ' -H "$good" $at/greet/bend
 asked '"hello bend" 200 ' -H 'authorization: bearer open-sesame' $at/greet/bend
+asked '"hello bend" 200 ' -H 'Authorization:   Bearer   open-sesame  ' $at/greet/bend
+asked "$none" -H $'Authorization: Bearer\topen-sesame' $at/greet/bend
+asked "$none" -H $'Authorization: Bearer \topen-sesame' $at/greet/bend
 asked "$none" $at/greet/bend
 asked "$none" -H 'Authorization: Basic open-sesame' $at/greet/bend
 asked "$none" -H "$good" -H "$good" $at/greet/bend
