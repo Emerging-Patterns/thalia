@@ -15,6 +15,7 @@ import ./laws/NumbersBelowZero.bend as NumbersBelowZero
 import ./laws/ReadValuesFit.bend as ReadValuesFit
 import ./laws/RecordsFilledByName.bend as RecordsFilledByName
 import ./laws/SchemasSayTheShapes.bend as SchemasSayTheShapes
+import ./laws/SureShapesReadBack.bend as SureShapesReadBack
 import ./laws/TextsAreParsed.bend as TextsAreParsed
 import ./laws/TextsAreReadAsNumbers.bend as TextsAreReadAsNumbers
 import ./laws/ValuesAreWrittenAsJson.bend as ValuesAreWrittenAsJson

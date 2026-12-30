@@ -6,12 +6,14 @@ import ezjson@1.10.0.0/src/value.bend as Value
 import ./shape.bend as S
 import ./check.bend as Check
 import ./declared.bend as Declared
+import ./sure.bend as Sure
 import ./facts/defs/reads.bend as Reads
 import ./facts/defs/values.bend as Values
 import ./facts/bools.bend as Bools
 import ./facts/reads.bend as Reading
 import ./facts/round_trip.bend as RoundTrip
 import ./facts/sound_values.bend as Sound
+import ./facts/sure.bend as SureFacts
 import ./facts/writes.bend as Writes
 import ./facts/objects.bend as _Objects
 import ./facts/schemas.bend as _Schemas
@@ -36,6 +38,23 @@ def value_back(shape, value, way, proper, fit, plain):
     proper, fit, plain, Equal.sym(List<&2, Value.Json>,
       S.write(shape, [value]), [S.json(shape, value)],
       Writes.write_one(shape, value))))
+
+# LAW: any value of a sure shape is, whatever it is
+law sure_back:
+  for +shape: S.Shape
+  for +value: S.Of(shape)
+  for +way: List<&2, Value.Json>
+  for +sure: {Sure.sure(shape) == True{} : Bool}
+  {Check.read(shape, [Check.At{way, S.json(shape, value)}])
+    == Check.Good{[value]} : Check.Read<List<&2, S.Of(shape)>>}
+
+# by value_back, as every value of it fits
+def sure_back(shape, value, way, sure):
+  +free = Bools.right(Declared.proper(shape), Sure.free(shape), sure)
+  value_back(shape, value, way,
+    Bools.left(Declared.proper(shape), Sure.free(shape), sure),
+    SureFacts.free_fits(shape, [value], free),
+    SureFacts.free_plain(shape, [value], free))
 
 # --- what is read ---
 
