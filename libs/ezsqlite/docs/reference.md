@@ -61,6 +61,8 @@ A step must not start another one on the same database: it would wait for itself
 
 `open(path, patience, upgrades, queries)` makes the file when there is none, runs the upgrades it hasn't had, and has SQLite look at the queries, so that a column the tables lack is told at once. A step waits up to `patience` milliseconds for another program's write.
 
+One `open` takes about 240 queries: past that the build fails with `an arity over 247`, which is Bend's limit on what a function has at hand.
+
 An upgrade is a list of statements. The list only grows: a file remembers in `user_version` how many it had. One that had more than the program knows is refused.
 
 `close(db)` waits for the running step.

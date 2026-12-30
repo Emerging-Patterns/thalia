@@ -14,19 +14,31 @@ type Does is Data:  # noqa: L001 its constructors only name things
   Reads{}
   Changes{}
 
-# `asks` is a record of its parameters, `gives` one of a row's columns
+# `asks` is a record of its parameters, `gives` one of a row's columns.
+#
+# `Never` is of nothing, as nothing is Empty. It is there for the compiler: a
+# type that holds itself is kept behind one word, another has each of its parts
+# kept apart, and a function, a list of queries too, can't be built with more
+# than 247 words at hand. Without it `open` took no more than 41 queries
 type Query is Data:  # noqa: L001 its constructors only name things
   Query{does: Does, asks: S.Shape, gives: S.Shape, txt: Text.Cut}
+  Never{gone: Empty, of: Query}
 
 # what a query asks for
 def asks(query: Query) -> S.Shape:  # noqa: L001 a field of Query
-  Query{_, asks, _, _} = query
-  asks
+  match query:
+    case Query{_, asks, _, _}:
+      asks
+    case Never{gone, _}:
+      match gone:
 
 # what each of its rows has
 def gives(query: Query) -> S.Shape:  # noqa: L001 a field of Query
-  Query{_, _, gives, _} = query
-  gives
+  match query:
+    case Query{_, _, gives, _}:
+      gives
+    case Never{gone, _}:
+      match gone:
 
 # a shape without the name that it may have
 def bare(shape: S.Shape) -> S.Shape:
@@ -159,6 +171,8 @@ def sql(query: Query) -> String:  # noqa: L001 SQL: tested (tests/values.bend)
         ++ body(txt, asks) ++ ")"
     case Query{Changes{}, asks, gives, txt}:
       body(txt, asks) ++ answers(" RETURNING ", columns(bare(gives)), "")
+    case Never{gone, _}:
+      match gone:
 
 # --- inserts ---
 
