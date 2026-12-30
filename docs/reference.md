@@ -77,6 +77,7 @@ It answers in place of the routes, or asks for their reply, once, and hands it o
 
 | | |
 | :-- | :-- |
+| [thalia-auth](../libs/thalia-auth/) | asks for a bearer token before any route answers |
 | [thalia-cors](../libs/thalia-cors/) | lets pages of other origins ask the API |
 
 ## Example

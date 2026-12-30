@@ -1,0 +1,76 @@
+# thalia-auth: a plugin of thalia's that asks for a bearer token (RFC 6750)
+# before any route does. The program says which tokens are good; every path but
+# the ones that it opens needs one.
+#
+#   T.serve_with([Auth.bearer(["/health"], token => is_good(token))], ...)
+import Base
+import ezhttp@0.39.0.0/src/http.bend as Http
+import ezhttp@0.39.0.0/src/qs.bend as Qs
+import ./src/token.bend as Token
+
+# --- what is refused ---
+
+# the answer without a token that is good: 401, and `how` one is to be shown
+# (RFC 6750 §3)
+def refused(how: String) -> Http.Reply:
+  Http.Reply{401, [Http.H{"www-authenticate", how},
+    Http.H{"content-type", "application/json"}],
+    "{\"detail\":\"Not authenticated\"}"}
+
+# --- what goes on ---
+
+# the token of a request, None unless it shows exactly one
+def token(asked: Http.Request) -> Maybe<&2, String>:
+  match asked:
+    case Http.Bad{_}:
+      None{}
+    case Http.Request{_, _, headers, _}:
+      Token.shown(headers)
+
+# whether a text is one of these
+def among(+txt: String, texts: List<&2, String>) -> Bool:
+  match texts:
+    case Nil{}:
+      False{}
+    case Con{one, more}:
+      Bool.or(String.eq(txt, one), among(txt, more))
+
+# whether a request is for one of these paths, letter for letter as it was sent
+def opened(open: List<&2, String>, asked: Http.Request) -> Bool:
+  match asked:
+    case Http.Bad{_}:
+      False{}
+    case Http.Request{_, target, _, _}:
+      among(Qs.target.path(target), open)
+
+# what answers, when the token is good
+def judged(good: Bool, answer: Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  match good:
+    case True{}:
+      answer(Unit{})
+    case False{}:
+      IO.pure(Http.Reply, refused("Bearer error=\"invalid_token\""))
+
+# what answers, for a path that is open or a token that is good
+def answered(
+  open: Bool,
+  shown: Maybe<&2, String>,
+  is_good: String -> IO(Bool),
+  answer: Unit -> IO(Http.Reply)
+) -> IO(Http.Reply):
+  match open shown:
+    case True{} _:
+      answer(Unit{})
+    case False{} None{}:
+      IO.pure(Http.Reply, refused("Bearer"))
+    case False{} Some{token}:
+      IO.bind(Bool, Http.Reply, is_good(token), good => judged(good, answer))
+
+# the plugin: only a request with a token that `is_good` gets to the routes, or
+# one for a path in `open`
+def bearer(
+  open: List<&2, String>,
+  is_good: String -> IO(Bool)
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  +asked => answer =>
+    answered(opened(open, asked), token(asked), is_good, answer)
