@@ -1,14 +1,22 @@
 # A route that compiles is declared right: each `{name}` in its path is a path
 # input and each path input is in the path, no two of its path, query or body
 # inputs have the same name, nor two of its header inputs, whatever letters it
-# is in, nor have two fields of a record in an input or in the answer. For any
-# other route a handler would have to be of a type that nothing is of,
-# RouteDeclaredWrong, and the compiler shows it with the reason.
+# is in, nor have two fields of a record in an input or in the answer. Its path
+# starts with "/", or is the "*" of `OPTIONS *`. Each path input has to be
+# there, without a default, and is of a shape one text can be read as; a query
+# or header input is of such a shape, or a list of one. No text is read as any
+# other shape, so such an input could never be given. For any other route a
+# handler would have to be of a type that nothing is of, RouteDeclaredWrong,
+# and the compiler shows it with the reason.
 # So is a handler that takes other values than the route's inputs, or answers
 # another, no function of the type it should have.
 import Base
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/shape.bend as S
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/declared.bend as Shapes
+import 0xa3bd90e7b67e3adaedd3d8710b548541/src/check.bend as Check
+import ./defs/Refused.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I
 import ../src/declared.bend as Declared
@@ -69,3 +77,38 @@ law records_right:
     : Maybe<&2, String>}
   ({Declared.proper.all(inputs) == True{} : Bool}
     & {Shapes.proper(answer) == True{} : Bool})
+
+# LAW: the path starts with "/", or is "*"
+law path_rooted:
+  for +path: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for +sound: {Declared.trouble(path, inputs, answer) == None{}
+    : Maybe<&2, String>}
+  {Bool.or(String.starts_with(path, "/"), String.eq(path, "*")) == True{}
+    : Bool}
+
+# LAW: each path input has to be there, and each input outside the body is of a
+# shape that can be read where it is
+law inputs_readable:
+  for +path: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for +sound: {Declared.trouble(path, inputs, answer) == None{}
+    : Maybe<&2, String>}
+  ({Declared.needed.all(inputs) == True{} : Bool}
+    & ({Declared.reads.all(I.Path{}, inputs) == True{} : Bool}
+      & ({Declared.reads.all(I.Query{}, inputs) == True{} : Bool}
+        & {Declared.reads.all(I.Header{}, inputs) == True{} : Bool})))
+
+# LAW: a text is refused for every shape that one text can't be read as
+law text_refused:
+  for +shape: S.Shape
+  for +txt: String
+  for +way: List<&2, Value.Json>
+  for +input: Value.Json
+  for +proper: {Shapes.proper(shape) == True{} : Bool}
+  for +other: {Declared.textual(shape) == False{} : Bool}
+  {Defs.is_wrong(S.Of(shape),
+    Check.field(S.Needed{}, shape, way, Some{Json.str(txt)}, input))
+    == True{} : Bool}

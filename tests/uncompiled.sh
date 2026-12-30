@@ -24,6 +24,20 @@ def one() -> T.Of(pair()):
 def two() -> T.Route():
   T.get("/echo/{text}", "echo", "", [T.path(T.field("text", T.text()))], T.text(), back)
 EOF
+says 'ALL PROOFS CHECK' <<'EOF'
+def any(+verb: String) -> T.Route():
+  T.route(verb, "/any", "any", "", [], 200, T.text(), back("ran"))
+def star() -> T.Route():
+  T.route("OPTIONS", "*", "star", "", [], 200, T.text(), back("ran"))
+def listed(+texts: List<&2, String>) -> IO(T.Reply<String>):
+  back("ran")
+def heard(+texts: Maybe<&2, List<&2, U32>>) -> IO(T.Reply<String>):
+  back("ran")
+def one() -> T.Route():
+  T.get("/", "listed", "", [T.query(T.field("q", T.list(T.text())))], T.text(), listed)
+def two() -> T.Route():
+  T.get("/", "heard", "", [T.header(T.field("h", T.nullable(T.list(T.whole()))))], T.text(), heard)
+EOF
 says 'TheNextFieldIs<"a", "b">' <<'EOF'
 def one() -> T.Of(pair()):
   T.make(pair())("b", "2", "a", "1")
@@ -46,4 +60,38 @@ def two(+one: String, +other: String) -> IO(T.Reply<String>):
 def one() -> T.Route():
   T.get("/", "echo", "", [T.header(T.field("X-Key", T.text())),
     T.header(T.field("x-key", T.text()))], T.text(), two)
+EOF
+says 'the path does not start with a /' <<'EOF'
+def one() -> T.Route():
+  T.get("echo", "echo", "", [], T.text(), back("ran"))
+EOF
+says 'a path input is optional or has a default' <<'EOF'
+def two(+given: Maybe<&2, String>) -> IO(T.Reply<String>):
+  back("ran")
+def one() -> T.Route():
+  T.get("/{t}", "echo", "", [T.path(T.optional("t", "", T.text()))], T.text(), two)
+EOF
+says 'a path input is optional or has a default' <<'EOF'
+def two(+given: String) -> IO(T.Reply<String>):
+  back("ran")
+def one() -> T.Route():
+  T.get("/{t}", "echo", "", [T.path(T.or("t", "", T.text(), "d"))], T.text(), two)
+EOF
+says 'a path input is a list or a record' <<'EOF'
+def two(+given: List<&2, String>) -> IO(T.Reply<String>):
+  back("ran")
+def one() -> T.Route():
+  T.get("/{t}", "echo", "", [T.path(T.field("t", T.list(T.text())))], T.text(), two)
+EOF
+says 'a query input is a record or a list of lists or records' <<'EOF'
+def two(+given: T.Of(pair())) -> IO(T.Reply<String>):
+  back("ran")
+def one() -> T.Route():
+  T.get("/", "echo", "", [T.query(T.field("t", pair()))], T.text(), two)
+EOF
+says 'a header input is a record or a list of lists or records' <<'EOF'
+def two(+given: List<&2, List<&2, String>>) -> IO(T.Reply<String>):
+  back("ran")
+def one() -> T.Route():
+  T.get("/", "echo", "", [T.header(T.field("t", T.list(T.list(T.text()))))], T.text(), two)
 EOF
