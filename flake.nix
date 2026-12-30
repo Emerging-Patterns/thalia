@@ -13,6 +13,13 @@
     inputs.nixpkgs.follows = "nixpkgs";
     inputs.bend.follows = "bend";
   };
+  # its bench/web: the web-frameworks benchmark, for a program and known servers
+  inputs.ezhttp = {
+    url = "github:Emerging-Patterns/ezhttp";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.bend.follows = "bend";
+    inputs.ez.follows = "ez";
+  };
 
   outputs = { self, nixpkgs, ... }@inputs:
     let
@@ -31,9 +38,22 @@
           inherit (pkgs.llvmPackages_19) clang;
           # each package and its folder; the root is one too
           folders = { thalia = "."; } // lib.mapAttrs (name: _: "libs/${name}") (builtins.readDir ./libs);
-          # what each of them says of itself in its dev.nix
-          dev = lib.mapAttrs (name: folder: import (./. + "/${folder}/dev.nix") {
+          # what each of them says of itself in its dev.nix, given what it asks for
+          asked = file: args: let its = import file; in its (builtins.intersectAttrs (builtins.functionArgs its) args);
+          dev = lib.mapAttrs (name: folder: asked (./. + "/${folder}/dev.nix") {
             inherit pkgs;
+            inherit (inputs.ezhttp.lib.${system}) web;
+            # a program of the package
+            built = file: pkgs.runCommand "${name}-${lib.removeSuffix ".bend" (baseNameOf file)}" {
+              nativeBuildInputs = [ bend clang ];
+              src = lib.fileset.toSource { root = ./.; fileset = lib.fileset.fileFilter (it: it.hasExt "bend") ./.; };
+              BEND_LIB = ez.bendLib ./ez.lock.toml;
+              BEND_NO_TELEMETRY = "1";
+            } ''
+              export HOME=$TMPDIR CC=${clang}/bin/clang
+              cp -r $src src && chmod -R u+w src
+              bend src/${folder}/${file} -o $out
+            '';
             # a check: one of the package's test scripts, on a copy of the tree
             tested = script: { tools ? [ ], env ? { } }: pkgs.runCommand "${name}-${baseNameOf script}" (env // {
               nativeBuildInputs = [ bend clang ] ++ tools;
@@ -61,6 +81,10 @@
           } // lib.concatMapAttrs (name: its:
             lib.mapAttrs' (check: lib.nameValuePair "${name}-${check}") its.checks) dev;
 
+          # what each has to run, by its name there
+          apps = lib.concatMapAttrs (_: its: lib.mapAttrs
+            (_: command: { type = "app"; program = lib.getExe command; }) (its.apps or { })) dev;
+
           devShells.default = (ez.mkShell {
             src = self;
             packages = [ bend bend-cc ezBin ] ++ lib.concatMap (its: its.tools or [ ]) every;
@@ -71,6 +95,7 @@
     in {
       packages = each "packages";
       checks = each "checks";
+      apps = each "apps";
       devShells = each "devShells";
     };
 }

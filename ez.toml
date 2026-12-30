@@ -4,6 +4,8 @@ entry = "main.bend"
 [workspace]
 members = ["libs/*"]
 [deps]
+[deps.bend-kit-time]
+hub = "bend-kit-time@0.6.2.0"
 [deps.ezhttp]
 hub = "ezhttp@0.36.0.0"
 [deps.ezjson]
