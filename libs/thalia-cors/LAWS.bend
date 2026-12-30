@@ -4,3 +4,4 @@
 # `bend PROOF.bend` prints is exactly `ALL PROOFS CHECK`.
 import Base
 import ./laws/PreflightsStopHere.bend as PreflightsStopHere
+import ./laws/RepliesVaryByOrigin.bend as RepliesVaryByOrigin

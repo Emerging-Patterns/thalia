@@ -27,5 +27,5 @@ law others_go_on:
   for +other: {Rules.cors.is_preflight(asked) == False{} : Bool}
   {Cors.plugin(cfg)(asked)(answer)
     == IO.bind(Http.Reply, Http.Reply, answer(Unit{}), reply =>
-      IO.pure(Http.Reply, Rules.cors.simple_req(cfg, asked, reply)))
+      IO.pure(Http.Reply, Cors.replied(cfg, asked, reply)))
     : IO(Http.Reply)}
