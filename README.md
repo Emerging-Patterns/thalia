@@ -2,7 +2,7 @@
 
 # thalia
 
-Typed JSON APIs over HTTP for [Bend 2](https://github.com/bendlang/bend). Declare a route once: thalia checks each request against it, calls your handler with typed values, and describes the route in an OpenAPI document at `/openapi.json`. It runs on [ezhttp](https://github.com/Emerging-Patterns/ezhttp).
+A web framework for JSON APIs in [Bend 2](https://github.com/bendlang/bend), in the style of [FastAPI](https://fastapi.tiangolo.com/). Write an endpoint as a typed function: thalia parses and validates its inputs, sends what it returns as JSON, and generates the OpenAPI document. It runs on [ezhttp](https://github.com/Emerging-Patterns/ezhttp).
 
 See [docs/reference.md](docs/reference.md) for the full API.
 
