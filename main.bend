@@ -24,11 +24,11 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.50.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xf2249e85429247ed5ea66270cb7c6b66/main.bend as E
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/number.bend as N
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/shape.bend as S
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/check.bend as Check
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/sure.bend as Sure
+import 0x722da0b4f85a11a943a2858c26a6fa93/main.bend as E
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/number.bend as N
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/shape.bend as S
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/check.bend as Check
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/sure.bend as Sure
 import ./src/input.bend as I
 import ./src/declared.bend as Declared
 import ./src/document.bend as D
@@ -55,7 +55,7 @@ def one_of(names: List<&2, String>) -> S.Shape:  # noqa: L001 ezschema's
   E.one_of(names)
 
 # a text of `low` to `high` characters: `T.text.between(1, 200)`
-def text.between(low: U32, high: U32) -> S.Shape:  # noqa: L001 ezschema's
+def text.between(low: U32, high: U32) -> S.Shape:
   E.text.between(low, high)
 
 # a text that is an RFC 3339 date-time

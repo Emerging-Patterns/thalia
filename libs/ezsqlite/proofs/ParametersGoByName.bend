@@ -1,14 +1,14 @@
 # proofs of laws/ParametersGoByName.bend
 import Base
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/shape.bend as S
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/check.bend as Check
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/declared.bend as Declared
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/bools.bend as Bools
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/cells.bend as Cells
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/rows.bend as Rows
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/text.bend as Text
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/writes.bend as Writes
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/shape.bend as S
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/check.bend as Check
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/declared.bend as Declared
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/bools.bend as Bools
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/cells.bend as Cells
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/rows.bend as Rows
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/text.bend as Text
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/writes.bend as Writes
 import ../laws/defs/Given.bend as Given
 import ../laws/ParametersGoByName.bend as Laws
 
@@ -130,6 +130,8 @@ def record_open(shape, value, record, proper):
       no_record(S.Str{}, value, record)
     case S.One{+x} value:
       no_record(S.One{x}, value, record)
+    case S.Formed{+form} value:
+      no_record(S.Formed{form}, value, record)
     case S.Whole{+x, +y} value:
       no_record(S.Whole{x, y}, value, record)
     case S.Signed{+x, +y} value:
@@ -237,6 +239,8 @@ def Laws.member_is_given(asks, values, name, record, proper):
       not_record(S.Str{}, value, name, record)
     case S.One{+x} +value:
       not_record(S.One{x}, value, name, record)
+    case S.Formed{+form} +value:
+      not_record(S.Formed{form}, value, name, record)
     case S.Whole{+x, +y} +value:
       not_record(S.Whole{x, y}, value, name, record)
     case S.Signed{+x, +y} +value:

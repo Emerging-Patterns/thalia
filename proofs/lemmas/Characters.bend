@@ -1,6 +1,6 @@
 # that the octets `Unicode.holds` takes are exactly what some good pieces say
 import Base
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/bools.bend as Bools
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/bools.bend as Bools
 import ../../laws/defs/Characters.bend as C
 import ../../src/unicode.bend as U
 import ./Words.bend as Words

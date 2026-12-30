@@ -25,6 +25,8 @@ def item() -> T.Shape():
     T.needed("kind", "one of two", T.one_of(["a", "b"])),
     T.field("whole", T.whole()),
     T.field("between", T.between(1, 10)),
+    T.field("title", T.text.between(1, 200)),
+    T.field("when", T.nullable(T.date_time())),
     T.field("integer", T.integer()),
     T.field("signed", T.integer.between(T.minus(10), T.plus(10))),
     T.field("decimal", T.decimal()),
@@ -55,6 +57,16 @@ def lost() -> IO(T.Reply<Value.Json>):
 # of a text in the path
 def one(+_id: String) -> IO(T.Reply<T.Of(item())>):
   none(T.Of(item()))
+
+# of a text of a length and a date-time in each place
+def worded(
+  +_id: String,
+  +_short: Maybe<&2, String>,
+  +_since: Maybe<&2, String>,
+  +_title: String,
+  +_when: String
+) -> IO(T.Reply<String>):
+  none(String)
 
 # of a number in the path
 def numbered(+_id: U32) -> IO(T.Reply<String>):
@@ -145,7 +157,14 @@ def beside() -> List<&1, T.Route()>:
 # own statuses that are also what refuses a request: thalia's 422, and the 401
 # of thalia-auth
 def refusing() -> List<&1, T.Route()>:
-  [T.route("GET", "/taken/{id}", "taken", "",
+  [T.post("/worded/{id}", "worded", "",
+      [T.path(T.field("id", T.text.between(3, 8))),
+        T.query(T.optional("short", "", T.text.between(0, 5))),
+        T.query(T.optional("since", "", T.date_time())),
+        T.body(T.field("title", T.text.between(1, 200))),
+        T.body(T.or("when", "", T.date_time(), "2026-12-30T18:00:00Z"))],
+      T.text(), worded),
+    T.route("GET", "/taken/{id}", "taken", "",
       [T.path(T.field("id", T.text()))], 422, item(), one),
     T.route("GET", "/denied", "denied", "", [], 401, T.text(), bare),
     T.refuses([(404, "No such item."), (409, "The name is taken.")],

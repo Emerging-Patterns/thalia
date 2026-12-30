@@ -2,16 +2,16 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/defs/values.bend as Values
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/defs/values.bend as Values
 import ../src/reply.bend as R
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/shape.bend as S
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/check.bend as Check
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/declared.bend as Declared
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/bools.bend as Bools
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/reads.bend as Reads
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/round_trip.bend as RoundTrip
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/rows.bend as Fields
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/writes.bend as Writes
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/shape.bend as S
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/check.bend as Check
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/declared.bend as Declared
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/bools.bend as Bools
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/reads.bend as Reads
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/round_trip.bend as RoundTrip
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/rows.bend as Fields
+import 0x722da0b4f85a11a943a2858c26a6fa93/src/facts/writes.bend as Writes
 import ../src/query.bend as Q
 import ../src/rows.bend as Rows
 import ../laws/RowsReadBack.bend as Laws
@@ -206,6 +206,9 @@ def record_back(gives, row, cells, proper, fit, plain, hold):
     case S.One{+names} +row +cells:
       Empty.absurd({Rows.record(S.One{names}, cells) == Check.Good{row}
         : Check.Read<S.Of(S.One{names})>}, hold)
+    case S.Formed{+form} +row +cells:
+      Empty.absurd({Rows.record(S.Formed{form}, cells) == Check.Good{row}
+        : Check.Read<S.Of(S.Formed{form})>}, hold)
     case S.Whole{+low, +high} +row +cells:
       Empty.absurd({Rows.record(S.Whole{low, high}, cells) == Check.Good{row}
         : Check.Read<S.Of(S.Whole{low, high})>}, hold)
