@@ -19,10 +19,10 @@ import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezjson@1.13.0.0/src/value.bend as Value
-import 0x2f0d9fb12e5b8a016c645f51d5348a62/src/shape.bend as S
-import 0x2f0d9fb12e5b8a016c645f51d5348a62/src/check.bend as Check
-import 0x2f0d9fb12e5b8a016c645f51d5348a62/src/object.bend as Object
-import 0x2f0d9fb12e5b8a016c645f51d5348a62/src/declared.bend as Shapes
+import 0x84a347f33b0252d59c1241bc8bb63664/src/shape.bend as S
+import 0x84a347f33b0252d59c1241bc8bb63664/src/check.bend as Check
+import 0x84a347f33b0252d59c1241bc8bb63664/src/object.bend as Object
+import 0x84a347f33b0252d59c1241bc8bb63664/src/declared.bend as Shapes
 import ezjson@1.13.0.0/main.bend as Json
 import ./defs/Documents.bend as Defs
 import ../main.bend as T
