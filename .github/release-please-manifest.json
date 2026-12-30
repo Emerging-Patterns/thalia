@@ -1,5 +1,5 @@
 {
-  ".": "0.15.0",
+  ".": "0.16.0",
   "libs/ezschema": "0.9.0",
   "libs/ezsqlite": "0.10.0",
   "libs/thalia-cors": "0.7.0",
