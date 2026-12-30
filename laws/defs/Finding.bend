@@ -22,6 +22,8 @@ def known_as(
     case Con{R.Route{D.Doc{of, path, _, _, _, _, _}, _}, more}:
       known_as(more, parts,
         Bool.pick(List<&2, String>, known(path, parts), of <> seen, seen))
+    case Con{R.Never{gone, _}, _}:
+      match gone:
 
 # whether a path and method are some route's
 def any_answers(
@@ -35,3 +37,5 @@ def any_answers(
     case Con{R.Route{D.Doc{of, path, _, _, _, _, _}, _}, more}:
       Bool.or(Bool.and(known(path, parts), String.eq(of, verb)),
         any_answers(more, verb, parts))
+    case Con{R.Never{gone, _}, _}:
+      match gone:

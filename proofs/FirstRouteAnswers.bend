@@ -82,6 +82,8 @@ def Laws.none_found(routes, verb, parts, seen, none):
         Bools.neither_left(this, Defs.any_answers(more, verb, parts), none),
         saw => Laws.none_found(more, verb, parts, saw,
           Bools.neither_right(this, Defs.any_answers(more, verb, parts), none)))
+    case Con{R.Never{gone, _}, _}:
+      match gone:
 
 def Laws.first_found(
   before,
@@ -135,6 +137,8 @@ def Laws.first_found(
           answer, run, after, parts, pairs, saw,
           Bools.neither_right(this, Defs.any_answers(more, verb, parts), none),
           has))
+    case Con{R.Never{gone, _}, _}:
+      match gone:
 
 def Laws.found_answers(
   title,
