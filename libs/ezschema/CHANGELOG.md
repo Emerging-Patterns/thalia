@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.10.0...ezschema-v0.11.0) (2026-12-30)
+
+
+### Performance Improvements
+
+* a JSON body's members are read in any order ([#65](https://github.com/Emerging-Patterns/thalia/issues/65)) ([a4bbe97](https://github.com/Emerging-Patterns/thalia/commit/a4bbe978c1eb2eb83806ff717d8f58abc67a80aa))
+
 ## [0.10.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.9.0...ezschema-v0.10.0) (2026-12-30)
 
 
