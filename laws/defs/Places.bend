@@ -4,7 +4,7 @@ import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0x9d15f772359c4652b91b37697341b27f/src/shape.bend as S
+import 0x276b74d347d4e60f7ff43bd063cd8cf0/src/shape.bend as S
 import ../../src/input.bend as I
 
 # what a place is called

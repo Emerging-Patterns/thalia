@@ -8,7 +8,7 @@ import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0x9d15f772359c4652b91b37697341b27f/src/check.bend as Check
+import 0x276b74d347d4e60f7ff43bd063cd8cf0/src/check.bend as Check
 import ./defs/Errors.bend as Defs
 import ../src/input.bend as I
 
