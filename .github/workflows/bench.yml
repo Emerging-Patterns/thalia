@@ -1,0 +1,19 @@
+name: bench
+
+# Measures the benchmark once a day and keeps its table on the branch
+# `benchmark`, by ezhttp's workflow. A release takes it from there into its
+# README (release-please.yml, `nix run .#bench-latest`).
+
+on:
+  schedule:
+    - cron: "53 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    permissions:
+      contents: write
+    uses: Emerging-Patterns/ezhttp/.github/workflows/bench.yml@a52f6c737dca2883ba710bdefeeb40c9008dcaa4
