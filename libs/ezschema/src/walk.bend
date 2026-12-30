@@ -178,11 +178,19 @@ def inside(mode: Lex.Mode) -> Bool:
 type Turn is Type:
   Turn{words: Array<U32>, at: U32, utf: Utf8.Utf, rd: Read.Read, on: Bool}
 
+# in the middle of a character the text goes on
+def going(utf: Utf8.Utf, mode: Lex.Mode) -> Bool:
+  match utf:
+    case Utf8.Whole{}:
+      inside(mode)
+    case _:
+      True{}
+
 # what an octet left
 def turn(here: Octets.Here) -> Turn:
   match here:
     case Octets.Here{words, _, at, utf, Read.Read{+mode, buf, top, more}}:
-      Turn{words, at, utf, Read.Read{mode, buf, top, more}, inside(mode)}
+      Turn{words, at, utf, Read.Read{mode, buf, top, more}, going(utf, mode)}
 
 # the text the reader finished with, when it did
 def slow.said(value: Maybe<&2, Value.Json>, words: Array<U32>, left: Nat, at: U32) -> Out<String>:
@@ -517,15 +525,24 @@ type Stand is Data:
   SWord{}
   SMore{}
 
-# where a reader that was given one value stands
-def stand(rd: Read.Read) -> Stand:
+# where a reader that was given one value stands. A word ends by itself only
+# outside every bracket: inside one, the octet that ends it is the reader's
+def stand.of(rd: Read.Read) -> Stand:
   match rd:
     case Read.Read{Lex.Idle{}, _, Read.Root{_}, _}:
       SFull{}
     case Read.Read{Lex.Bad{}, _, _, _}:
       SDead{}
-    case Read.Read{Lex.Word{}, _, _, _}:
+    case Read.Read{Lex.Word{}, _, Read.Start{}, _}:
       SWord{}
+    case _:
+      SMore{}
+
+# the same, between characters only: in the middle of one there is more to come
+def stand(utf: Utf8.Utf, rd: Read.Read) -> Stand:
+  match utf:
+    case Utf8.Whole{}:
+      stand.of(rd)
     case _:
       SMore{}
 
@@ -537,7 +554,7 @@ type Skip is Type:
 def skip.turn(here: Octets.Here) -> Skip:
   match here:
     case Octets.Here{words, _, at, utf, Read.Read{+mode, +buf, +top, +more}}:
-      Skip{words, at, utf, Read.Read{mode, buf, top, more}, stand(Read.Read{mode, buf, top, more})}
+      Skip{words, at, utf, Read.Read{mode, buf, top, more}, stand(utf, Read.Read{mode, buf, top, more})}
 
 # whether an octet ends a word: the decoder between characters, and the octet
 # no character of a word
@@ -589,8 +606,10 @@ def skip.go(left: Nat, ended: Ended) -> Past:
       Past{Cur{words, left, at}, True{}}
     case left Going{Skip{words, at, _, _, SDead{}}}:
       Past{Cur{words, left, at}, False{}}
-    case 0n Going{Skip{words, at, _, rd, _}}:
+    case 0n Going{Skip{words, at, Utf8.Whole{}, rd, _}}:
       Past{Cur{words, 0n, at}, finishes(Read.finish.word(rd))}
+    case 0n Going{Skip{words, at, _, _, _}}:
+      Past{Cur{words, 0n, at}, False{}}
     case 1n+(+left) Going{Skip{words, +at, +utf, rd, SWord{}}}:
       skip.go(left, skip.ending(ending(Octets.peek(words, at), utf), left, at, utf, rd))
     case 1n+(+left) Going{Skip{words, +at, utf, rd, SMore{}}}:
