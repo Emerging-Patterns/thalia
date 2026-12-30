@@ -16,10 +16,13 @@ in {
     # bench/main.bend, asked what the web-frameworks benchmark specifies.
     web = web.check { inherit program without; };
   };
-  # The table in README.md.
-  apps.bench = web.bench {
-    label = "thalia (Bend)";
-    inherit program without;
-    beside = [ "axum" "gin" "express" "fastapi" ];
+  # The table in README.md: measured, or as it was measured last.
+  apps = {
+    bench = web.bench {
+      label = "thalia (Bend)";
+      inherit program without;
+      beside = [ "axum" "gin" "express" "fastapi" ];
+    };
+    bench-latest = web.latest "Emerging-Patterns/thalia";
   };
 }

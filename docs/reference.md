@@ -93,7 +93,7 @@ A program that names ezhttp or ezjson too takes the versions in [ez.toml](../ez.
 
 ## Benchmark
 
-`nix run .#bench` measures thalia, behind ezhttp's server, beside other frameworks and writes the table in the README. It is [ezhttp's benchmark](https://github.com/Emerging-Patterns/ezhttp/blob/main/docs/reference.md#benchmark), with [bench/main.bend](../bench/main.bend) for thalia. thalia meets the specifications but for two payloads, by its [laws](#guarantees-and-limits): a member of the body that no input is for is refused, and `"2"` is taken for the whole number it says.
+`nix run .#bench` measures thalia, behind ezhttp's server, beside other frameworks and writes the table in the README. GitHub [runs it once a day](../.github/workflows/bench.yml), and a release takes the latest table. It is [ezhttp's benchmark](https://github.com/Emerging-Patterns/ezhttp/blob/main/docs/reference.md#benchmark), with [bench/main.bend](../bench/main.bend) for thalia. thalia meets the specifications but for two payloads, by its [laws](#guarantees-and-limits): a member of the body that no input is for is refused, and `"2"` is taken for the whole number it says.
 
 ## Guarantees and limits
 

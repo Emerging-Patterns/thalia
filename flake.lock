@@ -57,11 +57,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798609826,
-        "narHash": "sha256-ccnmCe1izEMIq0H1raQkfXiRQj9NTmjG74Ga3S33nd0=",
+        "lastModified": 1798644743,
+        "narHash": "sha256-+Sma8ESkZJG9RN0zYVW0tG+epscbOyorpcBRN6p+NPU=",
         "owner": "Emerging-Patterns",
         "repo": "ezhttp",
-        "rev": "c5e93498685df0f2b83c7aad092505fd898916f5",
+        "rev": "a52f6c737dca2883ba710bdefeeb40c9008dcaa4",
         "type": "github"
       },
       "original": {
