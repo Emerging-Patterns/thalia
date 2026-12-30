@@ -2,7 +2,7 @@
 
 # thalia
 
-A web framework for JSON APIs in [Bend 2](https://github.com/bendlang/bend), in the style of [FastAPI](https://fastapi.tiangolo.com/). Write an endpoint as a typed function: thalia parses and validates its inputs, sends what it returns as JSON, and generates the OpenAPI document. It runs on [ezhttp](https://github.com/Emerging-Patterns/ezhttp).
+A web framework for JSON APIs in [Bend 2](https://github.com/bendlang/bend). Write an endpoint as a typed function: thalia parses and validates its inputs, sends what it returns as JSON, and generates the OpenAPI document. It runs on [ezhttp](https://github.com/Emerging-Patterns/ezhttp).
 
 See [docs/reference.md](docs/reference.md) for the full API.
 
