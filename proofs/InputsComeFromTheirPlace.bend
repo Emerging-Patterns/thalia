@@ -1,0 +1,143 @@
+# proofs of laws/InputsComeFromTheirPlace.bend
+import Base
+import ezhttp@0.36.0.0/src/qs.bend as Qs
+import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.8.0.0/src/value.bend as Value
+import ../laws/InputsComeFromTheirPlace.bend as Laws
+import ../laws/defs/Places.bend as Defs
+import ../src/check.bend as Check
+import ../src/input.bend as I
+import ../src/shape.bend as S
+import ./lemmas/SoundInputs.bend as SoundInputs
+
+# a text there may be is the same JSON
+law text_as:
+  for got: Maybe<&2, String>
+  {I.text(got) == Defs.as_text(got) : Maybe<&2, Value.Json>}
+
+def text_as(got):
+  match got:
+    case None{}:
+      {==}
+    case Some{_}:
+      {==}
+
+# so are some values
+law list_as:
+  for values: List<&2, Value.Json>
+  {I.some.list(values) == Defs.as_list(values) : Maybe<&2, Value.Json>}
+
+def list_as(values):
+  match values:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
+# one more value, or not
+law with_as:
+  for cond: Bool
+  for +value: Value.Json
+  for +more: List<&2, Value.Json>
+  for +rest: List<&2, Value.Json>
+  for +same: {more == rest : List<&2, Value.Json>}
+  {I.with(Value.Json, cond, value, more)
+    == Bool.pick(List<&2, Value.Json>, cond, value <> rest, rest)
+    : List<&2, Value.Json>}
+
+def with_as(cond, value, more, rest, same):
+  match cond:
+    case True{}:
+      Equal.cong(List<&2, Value.Json>, List<&2, Value.Json>, xx => value <> xx,
+        more, rest, same)
+    case False{}:
+      same
+
+# every value of a name is found
+law every_as:
+  for +pairs: List<&2, Qs.Kv()>
+  for +name: String
+  {I.every(pairs, name) == Defs.all_named(pairs, name) : List<&2, Value.Json>}
+
+def every_as(pairs, name):
+  match pairs:
+    case Nil{}:
+      {==}
+    case Con{Tuple{+key, +value}, +more}:
+      with_as(String.eq(key, name), Json.str(value), I.every(more, name),
+        Defs.all_named(more, name), every_as(more, name))
+
+# what a query gives
+law query_as:
+  for +shape: S.Shape
+  for +pairs: List<&2, Qs.Kv()>
+  for +name: String
+  {I.in.query(shape, pairs, name)
+    == Bool.pick(Maybe<&2, Value.Json>, Defs.is_list(shape),
+      Defs.as_list(Defs.all_named(pairs, name)),
+      Defs.as_text(Qs.get(pairs, name))) : Maybe<&2, Value.Json>}
+
+def query_as(shape, pairs, name):
+  match shape:
+    case S.Many{_}:
+      Equal.trans(Maybe<&2, Value.Json>, I.some.list(I.every(pairs, name)),
+        Defs.as_list(I.every(pairs, name)),
+        Defs.as_list(Defs.all_named(pairs, name)),
+        list_as(I.every(pairs, name)),
+        Equal.cong(List<&2, Value.Json>, Maybe<&2, Value.Json>,
+          xx => Defs.as_list(xx), I.every(pairs, name),
+          Defs.all_named(pairs, name), every_as(pairs, name)))
+    case S.Named{_, +of}:
+      query_as(of, pairs, name)
+    case S.Opt{+of}:
+      query_as(of, pairs, name)
+    case S.Str{}:
+      text_as(Qs.get(pairs, name))
+    case S.One{_}:
+      text_as(Qs.get(pairs, name))
+    case S.Whole{_, _}:
+      text_as(Qs.get(pairs, name))
+    case S.Signed{_, _}:
+      text_as(Qs.get(pairs, name))
+    case S.Dec{}:
+      text_as(Qs.get(pairs, name))
+    case S.Flag{}:
+      text_as(Qs.get(pairs, name))
+    case S.Obj{}:
+      text_as(Qs.get(pairs, name))
+    case S.Any{}:
+      text_as(Qs.get(pairs, name))
+    case S.End{}:
+      text_as(Qs.get(pairs, name))
+    case S.Row{_, _, _, _, _}:
+      text_as(Qs.get(pairs, name))
+
+def Laws.from_path(_shape, name, path, _query, _body):
+  text_as(Qs.get(path, name))
+
+def Laws.from_query(shape, name, _path, query, _body):
+  query_as(shape, query, name)
+
+def Laws.from_body(_shape, _name, _path, _query, _body):
+  {==}
+
+def Laws.each_read(_place, _name, _says, _presence, _shape, _more, _asked):
+  {==}
+
+def Laws.found_read(place, presence, shape, name, path, query, body):
+  Equal.sym(Check.Read<S.Held(presence, S.Of(shape))>,
+    Check.field(presence, shape,
+      [Json.str(name), Json.str(I.place.name(place))],
+      I.look(place, I.Asked{path, query, Some{body}}, shape, name),
+      I.source(place, I.Asked{path, query, Some{body}})),
+    I.one(place, presence, shape, name, I.Asked{path, query, Some{body}}),
+    SoundInputs.one_field(place, presence, shape, name, path, query, body))
+
+def Laws.place_names(place):
+  match place:
+    case I.Path{}:
+      {==}
+    case I.Query{}:
+      {==}
+    case I.Body{}:
+      {==}

@@ -82,6 +82,33 @@ def under_good(high, value, at, hh):
           Check.Good{value}) == Check.Good{value} : Check.Read<U32>}
       {==}
 
+# a number within its bounds, however it was written
+law whole_counted:
+  for +low: U32
+  for +high: Maybe<&2, U32>
+  for +value: U32
+  for +at: Check.At
+  for +counted: {Check.count(at) == Check.Good{N.Is{N.Plus{value}}}
+    : Check.Read<N.Count>}
+  for +hh: {Bool.and(Bool.not(U32.is_lt(value, low)), Values.under(value, high))
+    == True{} : Bool}
+  {Check.whole(low, high, at) == Check.Good{value} : Check.Read<U32>}
+
+def whole_counted(low, high, value, at, counted, hh):
+  %Equal.sym(Check.Read<N.Count>, Check.count(at),
+    Check.Good{N.Is{N.Plus{value}}}, counted) :
+    {Check.then(N.Count, U32, _, count => Check.whole.of(low, high, count, at))
+      == Check.Good{value} : Check.Read<U32>}
+  %Equal.sym(Bool, U32.is_lt(value, low), False{},
+    Bools.not_true(U32.is_lt(value, low),
+      Bools.left(Bool.not(U32.is_lt(value, low)), Values.under(value, high),
+        hh))) :
+    {Check.unless(U32, _, _u => Check.low(U32, N.digits(low), at),
+      Check.under(high, value, at)) == Check.Good{value} : Check.Read<U32>}
+  under_good(high, value, at,
+    Bools.right(Bool.not(U32.is_lt(value, low)), Values.under(value, high),
+      hh))
+
 # a number within its bounds
 law whole_good:
   for +low: U32
@@ -94,20 +121,8 @@ law whole_good:
     == Check.Good{value} : Check.Read<U32>}
 
 def whole_good(low, high, value, way, hh):
-  +at = {Check.At{way, Json.num(N.digits(value))} : Check.At}
-  %Equal.sym(Check.Read<N.Count>, Check.count(at),
-    Check.Good{N.Is{N.Plus{value}}}, count_good(N.Plus{value}, way, {==})) :
-    {Check.then(N.Count, U32, _, count => Check.whole.of(low, high, count, at))
-      == Check.Good{value} : Check.Read<U32>}
-  %Equal.sym(Bool, U32.is_lt(value, low), False{},
-    Bools.not_true(U32.is_lt(value, low),
-      Bools.left(Bool.not(U32.is_lt(value, low)), Values.under(value, high),
-        hh))) :
-    {Check.unless(U32, _, _u => Check.low(U32, N.digits(low), at),
-      Check.under(high, value, at)) == Check.Good{value} : Check.Read<U32>}
-  under_good(high, value, at,
-    Bools.right(Bool.not(U32.is_lt(value, low)), Values.under(value, high),
-      hh))
+  whole_counted(low, high, value, Check.At{way, Json.num(N.digits(value))},
+    count_good(N.Plus{value}, way, {==}), hh)
 
 # a whole number that is not above what it may be
 law under_int_good:
@@ -156,6 +171,26 @@ def within_int_good(low, high, value, at, hh):
         Bools.right(Bool.not(N.less(value, least)),
           Values.int.under(value, high), hh))
 
+# a whole number within its bounds, however it was written
+law signed_counted:
+  for +low: Maybe<&2, N.Int>
+  for +high: Maybe<&2, N.Int>
+  for +value: N.Int
+  for +at: Check.At
+  for +counted: {Check.count(at) == Check.Good{N.Is{value}}
+    : Check.Read<N.Count>}
+  for +hh: {Bool.and(Values.int.over(value, low), Values.int.under(value, high))
+    == True{} : Bool}
+  {Check.signed(low, high, at) == Check.Good{value} : Check.Read<N.Int>}
+
+def signed_counted(low, high, value, at, counted, hh):
+  %Equal.sym(Check.Read<N.Count>, Check.count(at), Check.Good{N.Is{value}},
+    counted) :
+    {Check.then(N.Count, N.Int, _,
+      count => Check.signed.of(low, high, count, at)) == Check.Good{value}
+      : Check.Read<N.Int>}
+  within_int_good(low, high, value, at, hh)
+
 # a whole number within its bounds
 law signed_good:
   for +low: Maybe<&2, N.Int>
@@ -169,13 +204,8 @@ law signed_good:
     == Check.Good{value} : Check.Read<N.Int>}
 
 def signed_good(low, high, value, way, hh, zero):
-  +at = {Check.At{way, Json.num(N.show(value))} : Check.At}
-  %Equal.sym(Check.Read<N.Count>, Check.count(at), Check.Good{N.Is{value}},
-    count_good(value, way, zero)) :
-    {Check.then(N.Count, N.Int, _,
-      count => Check.signed.of(low, high, count, at)) == Check.Good{value}
-      : Check.Read<N.Int>}
-  within_int_good(low, high, value, at, hh)
+  signed_counted(low, high, value, Check.At{way, Json.num(N.show(value))},
+    count_good(value, way, zero), hh)
 
 # a number by its digits
 law decimal_good:

@@ -19,6 +19,21 @@ def impossible(hh):
   %hh : Bool.pick(Type, _, Empty, Unit)
   Unit{}
 
+# two that hold both do
+law both:
+  for aa: Bool
+  for -bb: Bool
+  for h1: {aa == True{} : Bool}
+  for h2: {bb == True{} : Bool}
+  {Bool.and(aa, bb) == True{} : Bool}
+
+def both(aa, bb, h1, h2):
+  match aa:
+    case True{}:
+      h2
+    case False{}:
+      h1
+
 # the first of two that both hold
 law left:
   for aa: Bool
