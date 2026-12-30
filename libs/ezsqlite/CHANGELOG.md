@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.6.0...ezsqlite-v0.7.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* /openapi.json says how far a whole number goes ([#41](https://github.com/Emerging-Patterns/thalia/issues/41)) ([341a9f8](https://github.com/Emerging-Patterns/thalia/commit/341a9f8511f3687d7a4e59c063a6747ef81ebddc))
+
 ## [0.6.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.5.0...ezsqlite-v0.6.0) (2026-12-30)
 
 
