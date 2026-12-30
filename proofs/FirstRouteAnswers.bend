@@ -2,8 +2,8 @@
 import Base
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
-import 0xef223930550869011c2beec7301a3081/src/facts/bools.bend as Bools
-import 0xef223930550869011c2beec7301a3081/src/facts/text.bend as Text
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/bools.bend as Bools
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/text.bend as Text
 import ../laws/FirstRouteAnswers.bend as Laws
 import ../laws/defs/Finding.bend as Defs
 import ../src/document.bend as D

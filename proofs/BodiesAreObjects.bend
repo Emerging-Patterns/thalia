@@ -3,7 +3,7 @@ import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0xef223930550869011c2beec7301a3081/src/check.bend as Check
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/check.bend as Check
 import ../laws/BodiesAreObjects.bend as Laws
 import ../src/input.bend as I
 

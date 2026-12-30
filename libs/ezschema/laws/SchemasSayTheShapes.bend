@@ -1,5 +1,7 @@
 # The JSON schema of each shape, word for word (JSON Schema 2020-12): the names
-# of an `enum`, the bounds of a number, what is in a list, `anyOf` null for what
+# of an `enum`, the bounds of a whole number (both, always: one that has none of
+# its own has how far a number goes, 4294967295, so a schema promises no more
+# than is read), what is in a list, `anyOf` null for what
 # may be null, a record's fields with those that have to be there as `required`,
 # and a `$ref` for a shape by name, which is described once, wherever `refs`
 # says.
@@ -32,7 +34,7 @@ law whole_said:
   ({J.json_schema(refs, S.Whole{low, Some{high}})
       == Defs.whole(Some{N.digits(low)}, Some{N.digits(high)}) : Value.Json}
     & {J.json_schema(refs, S.Whole{low, None{}})
-      == Defs.whole(Some{N.digits(low)}, None{}) : Value.Json})
+      == Defs.whole(Some{N.digits(low)}, Some{"4294967295"}) : Value.Json})
 
 # LAW: so has one that may be below 0
 law signed_said:
@@ -40,7 +42,8 @@ law signed_said:
   for +low: Maybe<&2, N.Int>
   for +high: Maybe<&2, N.Int>
   {J.json_schema(refs, S.Signed{low, high})
-    == Defs.whole(Defs.digits_of(low), Defs.digits_of(high)) : Value.Json}
+    == Defs.whole(Some{Defs.digits_or(low, "-4294967295")},
+      Some{Defs.digits_or(high, "4294967295")}) : Value.Json}
 
 # LAW: a list says what is in it
 law list_said:
