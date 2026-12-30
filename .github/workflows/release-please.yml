@@ -1,11 +1,14 @@
 name: release-please
 
-# release-please opens the release PR from conventional commits; merging it
-# tags vX.Y.Z and creates the GitHub release. The publish job then sends that
-# tag to the Bend hub as thalia@X.Y.Z.0: the shared publish workflow runs the
-# proof gate and refuses a package with no LICENSE beside its entry before it
-# uploads, since an upload is public and permanent. BEND_HUB_KEY is the Bender
-# login of the account that owns the hub name.
+# Each package has releases of its own: thalia (the root) as vX.Y.Z, ezschema as
+# ezschema-vX.Y.Z and ezsqlite as ezsqlite-vX.Y.Z. release-please opens one
+# release pull request from the conventional commits, for the packages whose
+# files changed; merging it tags them all at that commit and creates their
+# GitHub releases. The root's files are all but .github/ and the packages'
+# folders, so ez.lock.toml is one of them: a change to ezsqlite that moves it
+# releases thalia too.
+# A change to ezschema's code is always a `fix:` or a `feat:`: it gives ezschema
+# another hash, which the other two import, so all three are released with it.
 
 on:
   push:
@@ -29,15 +32,3 @@ jobs:
       ci-workflow: ci.yml
       config-file: .github/release-please-config.json
       manifest-file: .github/release-please-manifest.json
-
-  publish:
-    needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
-    permissions:
-      contents: read
-    uses: Emerging-Patterns/actions/.github/workflows/publish.yml@73b2fbc64cefd6e22bd786437adb5f35190ee837
-    with:
-      tag: ${{ needs.release-please.outputs.tag_name }}
-      hub-name: thalia
-    secrets:
-      bend-key: ${{ secrets.BEND_HUB_KEY }}
