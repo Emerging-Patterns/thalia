@@ -225,6 +225,71 @@ def paths(docs: List<&2, Doc>, +all: List<&2, Doc>) -> List<&2, Object.Member()>
       +key = told_as(all, path)
       (key, Object.object(in.path(all, key))) <> paths(more, all)
 
+# --- the same, without reading every path for every other ---
+
+# a route and its path without the names of its inputs, which is worked out
+# once
+def Keyed() -> Data:
+  Sigma<&2, &2, String, _ => Doc>
+
+# each route with it
+def keyed(docs: List<&2, Doc>) -> List<&2, Keyed()>:
+  match docs:
+    case Nil{}:
+      Nil{}
+    case Con{Doc{verb, +path, id, says, inputs, status, answer}, more}:
+      (unnamed(path), Doc{verb, path, id, says, inputs, status, answer})
+        <> keyed(more)
+
+# `first_alike`, of the path that is this one without names
+def keyed.first(routes: List<&2, Keyed()>, +bare: String) -> Maybe<&2, String>:
+  match routes:
+    case Nil{}:
+      None{}
+    case Con{(was, Doc{_, at, _, _, _, _, _}), more}:
+      or_else(Maybe<&2, String>, String.eq(was, bare), Some{at},
+        _u => keyed.first(more, bare))
+
+# a route's operation before others, when it is told of under this path. It is
+# made only then
+def keyed.one(
+  hit: Bool,
+  path: String,
+  doc: Doc,
+  rest: List<&2, Object.Member()>
+) -> List<&2, Object.Member()>:
+  match hit doc:
+    case True{} Doc{+verb, at, id, says, inputs, status, answer}:
+      (String.to_lower(verb), operation(under(path,
+        Doc{verb, at, id, says, inputs, status, answer}))) <> rest
+    case False{} _:
+      rest
+
+# `in.path`, of the path that is this one without names
+def keyed.in(
+  routes: List<&2, Keyed()>,
+  +bare: String,
+  +path: String
+) -> List<&2, Object.Member()>:
+  match routes:
+    case Nil{}:
+      Nil{}
+    case Con{(was, doc), more}:
+      keyed.one(String.eq(was, bare), path, doc, keyed.in(more, bare, path))
+
+# `paths`, of these routes among all of them
+def keyed.paths(
+  routes: List<&2, Keyed()>,
+  +all: List<&2, Keyed()>
+) -> List<&2, Object.Member()>:
+  match routes:
+    case Nil{}:
+      Nil{}
+    case Con{(was, Doc{_, path, _, _, _, _, _}), more}:
+      +key = Maybe.default(&2, String, keyed.first(all, was), path)
+      (key, Object.object(keyed.in(all, unnamed(key), key)))
+        <> keyed.paths(more, all)
+
 # the named shapes in the inputs
 def inputs.named(inputs: List<&2, I.Input>) -> List<&2, Object.Member()>:
   match inputs:
@@ -271,9 +336,9 @@ def document(
   version: String,
   +docs: List<&2, Doc>
 ) -> Value.Json:
-  +told = listed(docs)
+  +told = keyed(listed(docs))
   Json.obj([("openapi", Json.str("3.1.0")),
     ("info", Json.obj([("title", Json.str(title)),
       ("version", Json.str(version))])),
-    ("paths", Object.object(paths(told, told))),
+    ("paths", Object.object(keyed.paths(told, told))),
     ("components", Json.obj([("schemas", Object.object(components(docs)))]))])

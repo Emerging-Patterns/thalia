@@ -73,7 +73,10 @@ def Laws.listed_exactly(docs):
         D.Doc{verb, path, id, says, inputs, status, answer}, D.listed(more),
         Defs.placed(more), Laws.listed_exactly(more))
 
-def Laws.paths_there(_title, _version, _docs):
+def Laws.paths_there(title, version, docs):
+  %Paths.keyed_paths(D.listed(docs), D.listed(docs)) :
+    {Check.member(D.document(title, version, docs), "paths")
+      == Some{Object.object(_)} : Maybe<&2, Value.Json>}
   {==}
 
 # a member that is there or not, before others

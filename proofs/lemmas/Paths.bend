@@ -5,6 +5,7 @@ import 0xa3bd90e7b67e3adaedd3d8710b548541/src/facts/text.bend as Text
 import ../../laws/defs/Documents.bend as Defs
 import ../../src/input.bend as I
 import ../../src/document.bend as D
+import 0xa3bd90e7b67e3adaedd3d8710b548541/src/object.bend as Object
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/shape.bend as S
 
 # the code's parts without names are the laws'
@@ -591,3 +592,134 @@ def renaming_own(names, inputs):
       Equal.cong(List<&2, I.Input>, List<&2, I.Input>,
         xx => I.Input{place, S.Field{name, says, presence, shape}} <> xx,
         D.renaming(names, names, more), more, renaming_own(names, more))
+
+# --- the paths as they are made, each path read once ---
+
+# the first that is alike is found by the path without names
+law keyed_first:
+  for +docs: List<&2, D.Doc>
+  for +path: String
+  {D.keyed.first(D.keyed(docs), D.unnamed(path)) == D.first_alike(docs, path)
+    : Maybe<&2, String>}
+
+def keyed_first(docs, path):
+  match docs:
+    case Nil{}:
+      {==}
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+      Equal.cong(Maybe<&2, String>, Maybe<&2, String>,
+        xx => D.or_else(Maybe<&2, String>, D.alike(at, path), Some{at},
+          _u => xx),
+        D.keyed.first(D.keyed(more), D.unnamed(path)),
+        D.first_alike(more, path), keyed_first(more, path))
+
+# one operation more, when it is so
+law keyed_one_more:
+  for +hit: Bool
+  for +path: String
+  for +verb: String
+  for +at: String
+  for +id: String
+  for +says: String
+  for +inputs: List<&2, I.Input>
+  for +status: U32
+  for +answer: S.Shape
+  for +rest: List<&2, Object.Member()>
+  for +other: List<&2, Object.Member()>
+  for +same: {rest == other : List<&2, Object.Member()>}
+  {D.keyed.one(hit, path, D.Doc{verb, at, id, says, inputs, status, answer},
+      rest)
+    == I.with(Object.Member(), hit, (String.to_lower(verb),
+      D.operation(D.under(path,
+        D.Doc{verb, at, id, says, inputs, status, answer}))), other)
+    : List<&2, Object.Member()>}
+
+def keyed_one_more(
+  hit,
+  path,
+  verb,
+  at,
+  id,
+  says,
+  inputs,
+  status,
+  answer,
+  rest,
+  other,
+  same
+):
+  match hit:
+    case True{}:
+      Equal.cong(List<&2, Object.Member()>, List<&2, Object.Member()>,
+        xx => (String.to_lower(verb), D.operation(D.under(path,
+          D.Doc{verb, at, id, says, inputs, status, answer}))) <> xx,
+        rest, other, same)
+    case False{}:
+      same
+
+# the operations of a path
+law keyed_in:
+  for +docs: List<&2, D.Doc>
+  for +path: String
+  {D.keyed.in(D.keyed(docs), D.unnamed(path), path) == D.in.path(docs, path)
+    : List<&2, Object.Member()>}
+
+def keyed_in(docs, path):
+  match docs:
+    case Nil{}:
+      {==}
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+      keyed_one_more(D.alike(at, path), path, of, at, id, says, inputs, status,
+        answer, D.keyed.in(D.keyed(more), D.unnamed(path), path),
+        D.in.path(more, path), keyed_in(more, path))
+
+# a path with its operations, as it is written
+def entry(all: List<&2, D.Doc>, +key: String) -> Object.Member():
+  (key, Object.object(D.in.path(all, key)))
+
+# the same, read once
+def entry.keyed(all: List<&2, D.Doc>, +key: String) -> Object.Member():
+  (key, Object.object(D.keyed.in(D.keyed(all), D.unnamed(key), key)))
+
+# which are one
+law entry_same:
+  for +all: List<&2, D.Doc>
+  for +key: String
+  {entry.keyed(all, key) == entry(all, key) : Object.Member()}
+
+def entry_same(all, key):
+  Equal.cong(List<&2, Object.Member()>, Object.Member(),
+    xx => (key, Object.object(xx)),
+    D.keyed.in(D.keyed(all), D.unnamed(key), key), D.in.path(all, key),
+    keyed_in(all, key))
+
+# and every path with them
+law keyed_paths:
+  for +docs: List<&2, D.Doc>
+  for +all: List<&2, D.Doc>
+  {D.keyed.paths(D.keyed(docs), D.keyed(all)) == D.paths(docs, all)
+    : List<&2, Object.Member()>}
+
+def keyed_paths(docs, all):
+  match docs:
+    case Nil{}:
+      {==}
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+      %keyed_first(all, at) :
+        {D.keyed.paths(D.keyed(D.Doc{of, at, id, says, inputs, status, answer}
+            <> more), D.keyed(all))
+          == entry(all, Maybe.default(&2, String, _, at))
+            <> D.paths(more, all)
+          : List<&2, Object.Member()>}
+      %entry_same(all, Maybe.default(&2, String,
+          D.keyed.first(D.keyed(all), D.unnamed(at)), at)) :
+        {D.keyed.paths(D.keyed(D.Doc{of, at, id, says, inputs, status, answer}
+            <> more), D.keyed(all))
+          == _ <> D.paths(more, all) : List<&2, Object.Member()>}
+      %keyed_paths(more, all) :
+        {D.keyed.paths(D.keyed(D.Doc{of, at, id, says, inputs, status, answer}
+            <> more), D.keyed(all))
+          == entry.keyed(all, Maybe.default(&2, String,
+              D.keyed.first(D.keyed(all), D.unnamed(at)), at)) <> _
+          : List<&2, Object.Member()>}
+      {==}
