@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/Emerging-Patterns/thalia/compare/v0.14.0...v0.15.0) (2026-12-30)
+
+
+### Performance Improvements
+
+* split a route's path only when it may be the one asked for ([#59](https://github.com/Emerging-Patterns/thalia/issues/59)) ([d67c282](https://github.com/Emerging-Patterns/thalia/commit/d67c282f623cfad7c7eb7feeea7ed0cd9a0da0d8))
+
 ## [0.14.0](https://github.com/Emerging-Patterns/thalia/compare/v0.13.0...v0.14.0) (2026-12-30)
 
 
