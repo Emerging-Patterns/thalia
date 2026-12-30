@@ -20,22 +20,10 @@
       ]
     },
     "libs/ezschema": {
-      "component": "ezschema",
-      "extra-files": [
-        {
-          "type": "generic",
-          "path": "README.markdown"
-        }
-      ]
+      "component": "ezschema"
     },
     "libs/ezsqlite": {
-      "component": "ezsqlite",
-      "extra-files": [
-        {
-          "type": "generic",
-          "path": "README.md"
-        }
-      ]
+      "component": "ezsqlite"
     }
   }
 }

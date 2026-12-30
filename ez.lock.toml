@@ -251,39 +251,14 @@ LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
 "effs/wire.c" = "4ca6114318e3333d136d4722cee47f1b9c6cc39a0654281c792bd2ffcabbe60c"
 "effs/wire.js" = "c77bf2842ee0c9d53fdda01c959e86b6a0ad150b5b5b2dd5395f747a0f375567"
 "wire.bend" = "1aabbbd3a742020e04b291c973df230f1fdf463f080d92042a8a86864ff3fe67"
-[packages.0xd8f70327683b21776ccf8aa205a4e092]
-[packages.0xd8f70327683b21776ccf8aa205a4e092.source]
-kind = "hub"
-[packages.0xd8f70327683b21776ccf8aa205a4e092.files]
-LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
-"lemmas.bend" = "fc848fece6ee661ae4954231dc0c9e70eee88d60195478344b67e3a6ea79fd23"
-[packages.0xe3cc6010236fe2d0aabf60228a1714fb]
-[packages.0xe3cc6010236fe2d0aabf60228a1714fb.source]
-kind = "hub"
-[packages.0xe3cc6010236fe2d0aabf60228a1714fb.files]
-LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
-"README.md" = "7bb130a132b38e14853d67846be82b7d486592e82d27e310dd018eb9c1a7ea35"
-"effs/sqlite.c" = "ee4be58ed37ab3e46afa74721769a02d89d9a4a4b7655d73b2b53858af83eff8"
-"effs/sqlite.js" = "e1bcfc6c2037856573fcb7b4374297a1d6496d01facedb9d8d6ca5a12720cc2a"
-"sqlite.bend" = "5219db84dd9bc47d6291ed064e6e1884c7829b46f1cd8035eb24e9af6642c3a2"
-[packages.0xea2956cd4e05ac318643319cb7fb3c29]
-[packages.0xea2956cd4e05ac318643319cb7fb3c29.source]
-kind = "hub"
-[packages.0xea2956cd4e05ac318643319cb7fb3c29.files]
-"fmt.bend" = "d2a6c9a2817568855e9d4784299f730495731434a52e1e5037b05bf9ce21f8df"
-[packages.0xeca1c3537b42876d472ee1c355185815]
-[packages.0xeca1c3537b42876d472ee1c355185815.source]
-kind = "hub"
-[packages.0xeca1c3537b42876d472ee1c355185815.files]
-LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
-"README.md" = "2736ffbcd238fd12a899516cb47bb54e026249623ae4c40de69698852ccb1917"
-"int.bend" = "ffd0a660adc20cef59058500e6a42075ad134ad2a1eb5a92dea83209c3970e9d"
-[packages.0xedda8ad76d1b79eddcccc14afc591055]
-[packages.0xedda8ad76d1b79eddcccc14afc591055.source]
+[packages.0xc259229dd9d8f2f10981fa3924ee5729]
+[packages.0xc259229dd9d8f2f10981fa3924ee5729.source]
 kind = "member"
 path = "libs/ezschema"
 entry = "libs/ezschema/main.bend"
-[packages.0xedda8ad76d1b79eddcccc14afc591055.files]
+[packages.0xc259229dd9d8f2f10981fa3924ee5729.files]
+LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
+"README.md" = "f18d7ec044034ad150599823261fab33e73e8a8bfbb452c11e64f7572d98b9bc"
 "main.bend" = "b0de157f3adda2ef7cf4d5d20ebc6659092cbdbece30e4fe1eb0604d3f657133"
 "src/check.bend" = "52a302aee4ec8ab0b49b780b0b5e9aba926428aeeb944510437468877f945cea"
 "src/declared.bend" = "a74aee88bd543a5e4501c89365973e7f19d29887432fe7e02fcd79b7e89bf553"
@@ -313,6 +288,33 @@ entry = "libs/ezschema/main.bend"
 "src/number.bend" = "b9c6c2ea7d5bde274cc3c296aaa8a6f980a41f95608c8d5d9e674a512fc8f24a"
 "src/object.bend" = "c9d69c586c518ac40069ba9455421665ae7b8e8a1634e8ac13ba1ef1924fe33e"
 "src/shape.bend" = "ca2d7e6dca7d274e48911f34fbbd2a22578a59a0116b0dee9167461b02b38e01"
+[packages.0xd8f70327683b21776ccf8aa205a4e092]
+[packages.0xd8f70327683b21776ccf8aa205a4e092.source]
+kind = "hub"
+[packages.0xd8f70327683b21776ccf8aa205a4e092.files]
+LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
+"lemmas.bend" = "fc848fece6ee661ae4954231dc0c9e70eee88d60195478344b67e3a6ea79fd23"
+[packages.0xe3cc6010236fe2d0aabf60228a1714fb]
+[packages.0xe3cc6010236fe2d0aabf60228a1714fb.source]
+kind = "hub"
+[packages.0xe3cc6010236fe2d0aabf60228a1714fb.files]
+LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
+"README.md" = "7bb130a132b38e14853d67846be82b7d486592e82d27e310dd018eb9c1a7ea35"
+"effs/sqlite.c" = "ee4be58ed37ab3e46afa74721769a02d89d9a4a4b7655d73b2b53858af83eff8"
+"effs/sqlite.js" = "e1bcfc6c2037856573fcb7b4374297a1d6496d01facedb9d8d6ca5a12720cc2a"
+"sqlite.bend" = "5219db84dd9bc47d6291ed064e6e1884c7829b46f1cd8035eb24e9af6642c3a2"
+[packages.0xea2956cd4e05ac318643319cb7fb3c29]
+[packages.0xea2956cd4e05ac318643319cb7fb3c29.source]
+kind = "hub"
+[packages.0xea2956cd4e05ac318643319cb7fb3c29.files]
+"fmt.bend" = "d2a6c9a2817568855e9d4784299f730495731434a52e1e5037b05bf9ce21f8df"
+[packages.0xeca1c3537b42876d472ee1c355185815]
+[packages.0xeca1c3537b42876d472ee1c355185815.source]
+kind = "hub"
+[packages.0xeca1c3537b42876d472ee1c355185815.files]
+LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
+"README.md" = "2736ffbcd238fd12a899516cb47bb54e026249623ae4c40de69698852ccb1917"
+"int.bend" = "ffd0a660adc20cef59058500e6a42075ad134ad2a1eb5a92dea83209c3970e9d"
 [packages.0xf7ff1ef69fa8d5ee834cd39e8a465ea4]
 [packages.0xf7ff1ef69fa8d5ee834cd39e8a465ea4.source]
 kind = "hub"

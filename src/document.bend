@@ -2,10 +2,10 @@
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import 0xedda8ad76d1b79eddcccc14afc591055/src/number.bend as N
-import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
-import 0xedda8ad76d1b79eddcccc14afc591055/src/object.bend as Object
-import 0xedda8ad76d1b79eddcccc14afc591055/src/json_schema.bend as J
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/number.bend as N
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/shape.bend as S
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/object.bend as Object
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/json_schema.bend as J
 import ./input.bend as I
 
 # a route as it is told of
