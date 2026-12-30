@@ -590,7 +590,7 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
     case 1n+f Field{S.Optional{}, +of, +rest, first, Try{st, False{}}}:
       walk(f, Then{S.Optional{}, of, rest, first, Out{st, Some{None{}}}})
     case 1n+f Field{S.Or{+value}, +of, +rest, first, Try{st, False{}}}:
-      walk(f, Then{S.Or{value}, of, rest, first, Out{st, Quick.first(S.Of(of), Quick.read(of, [value]))}})
+      walk(f, Then{S.Or{value}, of, rest, first, Out{st, Quick.first(S.Of(of), Quick.read.turns(of, [value], of))}})
     case 1n+f Then{+presence, +of, +rest, first, Out{st, Some{value}}}:
       pair(S.Held(presence, S.Of(of)), S.Of(rest), value, walk(f, Fields{rest, first, st}))
     case _ m:
