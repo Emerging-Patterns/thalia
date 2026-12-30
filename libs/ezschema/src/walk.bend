@@ -261,11 +261,18 @@ type Digs is Type:
 type Digit is Type:
   Digit{words: Array<U32>, value: U32, on: Bool}
 
-# whether the octet at a place is a digit
+# whether the octet at a place is a digit, as number.bend asks it and as
+# ezjson's check of a number's text does
 def mark.digit(got: Array<U32> & U32) -> Digit:
-  (words, octet) = got
+  (words, +octet) = got
   +value = U32.sub(octet, 48)
-  Digit{words, value, U32.is_lt(value, 10)}
+  Digit{words, value, Bool.and(U32.is_lt(value, 10), Value.num.ok.digit(octet))}
+
+# whether the octet at a place starts a number that isn't 0
+def mark.lead(got: Array<U32> & U32) -> Digit:
+  (words, +octet) = got
+  +value = U32.sub(octet, 48)
+  Digit{words, value, Bool.and(U32.is_lt(value, 10), Value.num.ok.lead(octet))}
 
 # the digits from a place, after those read so far
 def digits.go(left: Nat, mark: Digit, +at: U32, some: Bool, acc: N.Size) -> Digs:
@@ -284,7 +291,7 @@ def digits.on(zero: Bool, seen: Seen) -> Digs:
     case True{} Seen{words, left, at, _}:
       Digs{step(left, words, at), True{}, N.Size{0}}
     case False{} Seen{words, left, +at, _}:
-      digits.go(left, mark.digit(Octets.peek(words, at)), at, False{}, N.Size{0})
+      digits.go(left, mark.lead(Octets.peek(words, at)), at, False{}, N.Size{0})
 
 # the digits that stand here
 def digits(seen: Seen) -> Digs:
