@@ -1,9 +1,9 @@
 # proofs of laws/QueriesNameWhatTheyAsk.bend
 import Base
-import 0x01090d774cdee8cae5967ca60c24784b/src/facts/bools.bend as Bools
-import 0x01090d774cdee8cae5967ca60c24784b/src/facts/text.bend as Text
-import 0x01090d774cdee8cae5967ca60c24784b/src/declared.bend as Declared
-import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/facts/bools.bend as Bools
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/facts/text.bend as Text
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/declared.bend as Declared
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/shape.bend as S
 import ../src/query.bend as Q
 import ../laws/QueriesNameWhatTheyAsk.bend as Laws
 

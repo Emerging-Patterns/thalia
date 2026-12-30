@@ -2,11 +2,11 @@
 import Base
 import ezhttp@0.39.0.0/src/http.bend as Http
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0x01090d774cdee8cae5967ca60c24784b/src/check.bend as Check
-import 0x01090d774cdee8cae5967ca60c24784b/src/facts/objects.bend as Objects
-import 0x01090d774cdee8cae5967ca60c24784b/src/facts/text.bend as Text
-import 0x01090d774cdee8cae5967ca60c24784b/src/object.bend as Object
-import 0x01090d774cdee8cae5967ca60c24784b/src/facts/defs/objects.bend as Members
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/check.bend as Check
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/facts/objects.bend as Objects
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/facts/text.bend as Text
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/object.bend as Object
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/facts/defs/objects.bend as Members
 import ../laws/DocumentHoldsTheRoutes.bend as Laws
 import ../laws/defs/Documents.bend as Defs
 import ../src/input.bend as I

@@ -80,6 +80,7 @@ Each line is a file under [laws/](../laws/), said for every shape and every valu
 | In pydantic's words | [ErrorsSayWhatIsWrong](../laws/ErrorsSayWhatIsWrong.bend) |
 | **What is written** | |
 | What is written and read again is the same value | [WrittenValuesReadBack](../laws/WrittenValuesReadBack.bend) |
+| So is any value at all of a shape without bounds | [SureShapesReadBack](../laws/SureShapesReadBack.bend) |
 | The JSON of each shape, word for word | [ValuesAreWrittenAsJson](../laws/ValuesAreWrittenAsJson.bend) |
 | The schema of each shape, word for word | [SchemasSayTheShapes](../laws/SchemasSayTheShapes.bend) |
 | No name is in an object twice | [NamesComeOnce](../laws/NamesComeOnce.bend) |

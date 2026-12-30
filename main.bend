@@ -24,10 +24,11 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.39.0.0/src/http.bend as Http
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0x01090d774cdee8cae5967ca60c24784b/main.bend as E
-import 0x01090d774cdee8cae5967ca60c24784b/src/number.bend as N
-import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
-import 0x01090d774cdee8cae5967ca60c24784b/src/check.bend as Check
+import 0xb47e1897812b9b77e9549ab9c7276b88/main.bend as E
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/number.bend as N
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/shape.bend as S
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/check.bend as Check
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/sure.bend as Sure
 import ./src/input.bend as I
 import ./src/declared.bend as Declared
 import ./src/document.bend as D
@@ -244,13 +245,25 @@ def sent(
     case Check.Wrong{errors}:
       R.Said{500, R.detail(Json.arr(errors))}
 
-# a handler's answer in JSON, held against its shape
+# an answer in JSON, held against its shape unless every value there is fits it
+def held(
+  sure: Bool,
+  +status: U32,
+  +answer: S.Shape,
+  +sends: Value.Json
+) -> R.Said:
+  match sure:
+    case True{}:
+      R.Said{status, sends}
+    case False{}:
+      sent(List<&2, S.Of(answer)>, status, sends,
+        Check.read(answer, [Check.At{[Json.str("response")], sends}]))
+
+# a handler's answer in JSON, when it fits its shape
 def said(+status: U32, +answer: S.Shape, reply: Reply<S.Of(answer)>) -> R.Said:
   match reply:
     case Ok{value}:
-      +sends = S.json(answer, value)
-      sent(List<&2, S.Of(answer)>, status, sends,
-        Check.read(answer, [Check.At{[Json.str("response")], sends}]))
+      held(Sure.sure(answer), status, answer, S.json(answer, value))
     case No{status, why}:
       R.Said{status, R.detail(Json.str(why))}
 
@@ -322,7 +335,9 @@ def does(
       never(R.Asked -> IO(R.Said), why, handler)
 
 # a route. `id` is its name for programs, `says` is its summary for people and
-# `status` is that of an answer
+# `status` is that of an answer. The compiler has seen that it is declared
+# right, so that is only gone through again for the route that is asked: a
+# server makes all its routes for every request
 def route(
   verb: String,
   +path: String,
@@ -334,8 +349,8 @@ def route(
   handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
 ) -> R.Route:
   R.Route{D.Doc{verb, path, id, says, inputs, status, answer},
-    does(Declared.trouble(path, inputs, answer), inputs, status, answer,
-      handler)}
+    asked => does(Declared.trouble(path, inputs, answer), inputs, status,
+      answer, handler)(asked)}
 
 # a GET that answers 200
 def get(

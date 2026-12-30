@@ -2,9 +2,9 @@
 # from instead of SQLite.
 import Base
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0x01090d774cdee8cae5967ca60c24784b/src/facts/defs/values.bend as Values
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/facts/defs/values.bend as Values
 import ../../src/reply.bend as R
-import 0x01090d774cdee8cae5967ca60c24784b/src/shape.bend as S
+import 0xb47e1897812b9b77e9549ab9c7276b88/src/shape.bend as S
 import ../../src/query.bend as Q
 import ../../src/rows.bend as Rows
 
