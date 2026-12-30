@@ -700,7 +700,7 @@ def read_object(
       +way = {[Json.str("body")] : List<&2, Value.Json>}
       +named = {Json.str(name) <> way : List<&2, Value.Json>}
       +head = {Check.own.once(S.Of(of), presence, named, name, Check.member(json, name), Check.At{way, json},
-          Check.read(of, Check.given(presence, named, Check.member(json, name))))
+          Check.read(of, Check.given(S.sent(presence, of), named, Check.member(json, name))))
         : Check.Read<S.Held(presence, S.Of(of))>}
       +tail = {record(more, json) : Check.Read<S.Of(I.body.shape(more))>}
       +both = {Check.both(S.Held(presence, S.Of(of)), S.Of(I.body.shape(more)), head, tail)
@@ -749,7 +749,7 @@ def gathered(
       +named = {Json.str(name) <> way : List<&2, Value.Json>}
       +got = {Check.member(json, name) : Maybe<&2, Value.Json>}
       +head = {Check.own.once(S.Of(of), presence, named, name, got, Check.At{way, json},
-          Check.read(of, Check.given(presence, named, got)))
+          Check.read(of, Check.given(S.sent(presence, of), named, got)))
         : Check.Read<S.Held(presence, S.Of(of))>}
       +tail = {record(more, json) : Check.Read<S.Of(I.body.shape(more))>}
       +both = {Check.both(S.Held(presence, S.Of(of)), S.Of(I.body.shape(more)), head, tail)
@@ -786,13 +786,13 @@ def gathered(
         : {tail == Check.Good{others} : Check.Read<S.Of(I.body.shape(more))>}}
       +owned = {after_good(S.Held(presence, S.Of(of)), Check.repeated(named, json, name),
           Check.own(S.Of(of), presence, named, got, Check.At{way, json},
-            Check.read(of, Check.given(presence, named, got))), one, first)
+            Check.read(of, Check.given(S.sent(presence, of), named, got))), one, first)
         : {Check.own(S.Of(of), presence, named, got, Check.At{way, json},
-            Check.read(of, Check.given(presence, named, got))) == Check.Good{one}
+            Check.read(of, Check.given(S.sent(presence, of), named, got))) == Check.Good{one}
           : Check.Read<S.Held(presence, S.Of(of))>}}
       +fielded = {%object : {Check.after(S.Held(presence, S.Of(of)),
             Bool.pick(List<&2, Value.Json>, _, Check.lacking(presence, named, got, json), []),
-            Check.held(presence, S.Of(of), Check.read(of, Check.given(presence, named, got)))) == Check.Good{one}
+            Check.held(presence, S.Of(of), Check.read(of, Check.given(S.sent(presence, of), named, got)))) == Check.Good{one}
           : Check.Read<S.Held(presence, S.Of(of))>}
         owned : {Check.field(presence, of, named, got, json) == Check.Good{one}
           : Check.Read<S.Held(presence, S.Of(of))>}}

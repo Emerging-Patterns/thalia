@@ -103,7 +103,7 @@ def one_sound(place, presence, shape, name, path, query, headers, body, proper):
     {Reads.sound(S.Held(presence, S.Of(shape)),
       xx => Reads.fit.held(presence, shape, xx), _) == True{} : Bool}
   Values.field_sound(presence, shape, way, got, I.source(place, asked),
-    Values.read_sound(shape, Check.given(presence, way, got), proper))
+    Values.read_sound(shape, Check.given(S.sent(presence, shape), way, got), proper))
 
 # the values of all inputs, when the body is an object
 law gather_sound:

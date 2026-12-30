@@ -368,7 +368,7 @@ def read_refused(shape, txt, way, proper, other):
         Check.repeated(Json.str(name) <> way, Json.str(txt), name),
         Check.own(S.Of(of), presence, way,
           Check.member(Json.str(txt), name), Check.At{way, Json.str(txt)},
-          Check.read(of, Check.given(presence, Json.str(name) <> way,
+          Check.read(of, Check.given(S.sent(presence, of), Json.str(name) <> way,
             Check.member(Json.str(txt), name)))))
         : Check.Read<S.Held(presence, S.Of(of))>}
       +others = {Check.first(S.Of(rest),
