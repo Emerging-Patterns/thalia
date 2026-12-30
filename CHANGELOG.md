@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.20.0](https://github.com/Emerging-Patterns/thalia/compare/v0.19.0...v0.20.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* a list of more than 30 routes builds ([#69](https://github.com/Emerging-Patterns/thalia/issues/69)) ([104eb81](https://github.com/Emerging-Patterns/thalia/commit/104eb81885bb894acc501f9b369976e85a57eb4c))
+
+
+### Performance Improvements
+
+* on ezhttp 0.50, a reply's head is written with less copying ([#72](https://github.com/Emerging-Patterns/thalia/issues/72)) ([31f15b7](https://github.com/Emerging-Patterns/thalia/commit/31f15b781599559daacf68085b298ea5db0488bd))
+
 ## [0.19.0](https://github.com/Emerging-Patterns/thalia/compare/v0.18.0...v0.19.0) (2026-12-30)
 
 
