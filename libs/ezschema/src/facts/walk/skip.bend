@@ -9,8 +9,8 @@ import ezjson@1.13.0.0/src/utf8.bend as Utf8
 import ezjson@1.13.0.0/src/value.bend as V
 import ezjson@1.13.0.0/src/facts/octets.bend as Facts
 import ezjson@1.13.0.0/src/facts/octets/held.bend as Held
-import ../../src/walk.bend as Walk
-import ../../src/facts/bools.bend as Bools
+import ../../walk.bend as Walk
+import ../../facts/bools.bend as Bools
 import ./reader.bend as R
 import ./strings.bend as Str
 import ./frame.bend as F

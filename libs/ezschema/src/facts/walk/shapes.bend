@@ -3,15 +3,15 @@
 import Base
 import ezjson@1.13.0.0/main.bend as Json
 import ezjson@1.13.0.0/src/value.bend as Value
-import ../../src/check.bend as Check
-import ../../src/declared.bend as Declared
-import ../../src/number.bend as N
-import ../../src/quick.bend as Quick
-import ../../src/shape.bend as S
-import ../../src/facts/bools.bend as Bools
-import ../../src/facts/text.bend as Text
-import ../../src/facts/turns.bend as Turns
-import ../../laws/defs/Walked.bend as Walked
+import ../../check.bend as Check
+import ../../declared.bend as Declared
+import ../../number.bend as N
+import ../../quick.bend as Quick
+import ../../shape.bend as S
+import ../../facts/bools.bend as Bools
+import ../../facts/text.bend as Text
+import ../../facts/turns.bend as Turns
+import ../defs/walked.bend as Walked
 
 # --- an object's members, as a list ---
 

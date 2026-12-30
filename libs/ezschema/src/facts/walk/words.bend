@@ -8,8 +8,8 @@ import ezjson@1.13.0.0/src/read.bend as Read
 import ezjson@1.13.0.0/src/utf8.bend as Utf8
 import ezjson@1.13.0.0/src/value.bend as V
 import ezjson@1.13.0.0/src/facts/octets.bend as Facts
-import ../../src/facts/bools.bend as Bools
-import ../../src/facts/text.bend as Text
+import ../../facts/bools.bend as Bools
+import ../../facts/text.bend as Text
 import ./reader.bend as R
 import ./texts.bend as T
 import ./strings.bend as Str

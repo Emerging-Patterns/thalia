@@ -1,12 +1,12 @@
-# What laws/WalkedIsReading.bend compares a walk with: the value that the
+# What facts/walk.bend compares a walk with: the value that the
 # reading of the parsed text gives, when it gives one and the text's object has
 # no members but the record's.
 import Base
 import ezjson@1.13.0.0/src/value.bend as Value
-import ../../src/check.bend as Check
-import ../../src/declared.bend as Declared
-import ../../src/quick.bend as Quick
-import ../../src/shape.bend as S
+import ../../check.bend as Check
+import ../../declared.bend as Declared
+import ../../quick.bend as Quick
+import ../../shape.bend as S
 
 # the names left when one of them is taken
 def without(+name: String, +names: List<&2, String>) -> List<&2, String>:

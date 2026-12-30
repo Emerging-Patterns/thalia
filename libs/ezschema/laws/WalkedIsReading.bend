@@ -12,7 +12,7 @@ import ezjson@1.13.0.0/main.bend as Ezjson
 import ezjson@1.13.0.0/src/value.bend as Value
 import ../src/shape.bend as S
 import ../src/walk.bend as Walk
-import ./defs/Walked.bend as Walked
+import ../src/facts/defs/walked.bend as Walked
 
 # LAW: what the walk takes is what the reading of the parsed text gives
 law walked_is_reading:

@@ -5,11 +5,11 @@ import ezjson@1.13.0.0/src/parse.bend as Parse
 import ezjson@1.13.0.0/src/read.bend as Read
 import ezjson@1.13.0.0/src/value.bend as V
 import ezjson@1.13.0.0/src/facts/octets/held.bend as Held
-import ../../src/declared.bend as Declared
-import ../../src/quick.bend as Quick
-import ../../src/shape.bend as S
-import ../../src/walk.bend as Walk
-import ../../src/facts/bools.bend as Bools
+import ../../declared.bend as Declared
+import ../../quick.bend as Quick
+import ../../shape.bend as S
+import ../../walk.bend as Walk
+import ../../facts/bools.bend as Bools
 import ./reader.bend as R
 import ./frame.bend as F
 import ./shapes.bend as Sh

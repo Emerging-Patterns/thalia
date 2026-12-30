@@ -7,7 +7,7 @@ import ezjson@1.13.0.0/src/octets.bend as Octets
 import ezjson@1.13.0.0/src/read.bend as Read
 import ezjson@1.13.0.0/src/utf8.bend as Utf8
 import ezjson@1.13.0.0/src/value.bend as V
-import ../../src/facts/bools.bend as Bools
+import ../../facts/bools.bend as Bools
 import ./strings.bend as Str
 
 # --- where the value stands, and where the reader is in it ---

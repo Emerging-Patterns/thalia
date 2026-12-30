@@ -7,8 +7,8 @@ import ezjson@1.13.0.0/src/parse.bend as Parse
 import ezjson@1.13.0.0/src/read.bend as Read
 import ezjson@1.13.0.0/src/utf8.bend as Utf8
 import ezjson@1.13.0.0/src/value.bend as V
-import ../../src/walk.bend as Walk
-import ../../src/facts/bools.bend as Bools
+import ../../walk.bend as Walk
+import ../../facts/bools.bend as Bools
 import ezjson@1.13.0.0/src/facts/octets.bend as Facts
 import ezjson@1.13.0.0/src/facts/octets/held.bend as Held
 import ./reader.bend as R

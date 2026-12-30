@@ -10,12 +10,12 @@ import ezjson@1.13.0.0/src/value.bend as V
 import ezjson@1.13.0.0/src/facts/octets.bend as Facts
 import ezjson@1.13.0.0/src/facts/octets/held.bend as Held
 import ezjson@1.13.0.0/src/facts/octets/plain.bend as Run
-import ../../src/walk.bend as Walk
-import ../../src/number.bend as N
-import ../../src/quick.bend as Quick
-import ../../src/shape.bend as S
-import ../../src/facts/bools.bend as Bools
-import ../../src/facts/text.bend as Text
+import ../../walk.bend as Walk
+import ../../number.bend as N
+import ../../quick.bend as Quick
+import ../../shape.bend as S
+import ../../facts/bools.bend as Bools
+import ../../facts/text.bend as Text
 import ./reader.bend as R
 import ./words.bend as W
 

@@ -9,11 +9,11 @@ import ezjson@1.13.0.0/src/utf8.bend as Utf8
 import ezjson@1.13.0.0/src/value.bend as V
 import ezjson@1.13.0.0/src/facts/octets.bend as Facts
 import ezjson@1.13.0.0/src/facts/octets/held.bend as Held
-import ../../src/walk.bend as Walk
-import ../../src/declared.bend as Declared
-import ../../src/shape.bend as S
-import ../../src/facts/bools.bend as Bools
-import ../../src/facts/text.bend as Text
+import ../../walk.bend as Walk
+import ../../declared.bend as Declared
+import ../../shape.bend as S
+import ../../facts/bools.bend as Bools
+import ../../facts/text.bend as Text
 import ./reader.bend as R
 import ./frame.bend as F
 import ./words.bend as W
