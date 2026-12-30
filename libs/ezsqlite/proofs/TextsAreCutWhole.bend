@@ -1,7 +1,7 @@
 # proofs of laws/TextsAreCutWhole.bend
 import Base
-import 0xe9c43d0e3d9fd16ce096f237615f4605/src/facts/bools.bend as Bools
-import 0xe9c43d0e3d9fd16ce096f237615f4605/src/facts/text.bend as Lemmas
+import 0xa5eaec504cd447176f851ca0655556f6/src/facts/bools.bend as Bools
+import 0xa5eaec504cd447176f851ca0655556f6/src/facts/text.bend as Lemmas
 import ../src/text.bend as Text
 import ../laws/defs/Texts.bend as Texts
 import ../laws/TextsAreCutWhole.bend as Laws

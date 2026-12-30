@@ -24,11 +24,11 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0xe9c43d0e3d9fd16ce096f237615f4605/main.bend as E
-import 0xe9c43d0e3d9fd16ce096f237615f4605/src/number.bend as N
-import 0xe9c43d0e3d9fd16ce096f237615f4605/src/shape.bend as S
-import 0xe9c43d0e3d9fd16ce096f237615f4605/src/check.bend as Check
-import 0xe9c43d0e3d9fd16ce096f237615f4605/src/sure.bend as Sure
+import 0xa5eaec504cd447176f851ca0655556f6/main.bend as E
+import 0xa5eaec504cd447176f851ca0655556f6/src/number.bend as N
+import 0xa5eaec504cd447176f851ca0655556f6/src/shape.bend as S
+import 0xa5eaec504cd447176f851ca0655556f6/src/check.bend as Check
+import 0xa5eaec504cd447176f851ca0655556f6/src/sure.bend as Sure
 import ./src/input.bend as I
 import ./src/declared.bend as Declared
 import ./src/document.bend as D

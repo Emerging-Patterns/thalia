@@ -14,8 +14,8 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0xe9c43d0e3d9fd16ce096f237615f4605/src/check.bend as Check
-import 0xe9c43d0e3d9fd16ce096f237615f4605/src/declared.bend as Declared
+import 0xa5eaec504cd447176f851ca0655556f6/src/check.bend as Check
+import 0xa5eaec504cd447176f851ca0655556f6/src/declared.bend as Declared
 import ../src/input.bend as I
 
 # LAW: what is wrong with a body ends with the names it has twice
