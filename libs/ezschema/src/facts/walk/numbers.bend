@@ -108,8 +108,11 @@ def Digged(
         {ok == filled(some, ds) : Bool})
 
 # once one digit is read, one was
-def filled_more(+ok: Bool, ds: List<&2, U32>, e: {ok == filled(True{}, ds) : Bool})
-  -> {ok == True{} : Bool}:
+def filled_more(
+  +ok: Bool,
+  ds: List<&2, U32>,
+  e: {ok == filled(True{}, ds) : Bool}
+) -> {ok == True{} : Bool}:
   match ds:
     case Nil{}:
       e
@@ -125,8 +128,7 @@ def digits.more(
   +acc: N.Size,
   e: {digit_on(Held.octet(tree, at)) == True{} : Bool},
   out: Walk.Digs,
-  rest: Digged(tree, left, U32.add(at, 1), True{},
-    N.more(acc, U32.to_nat(U32.sub(Held.octet(tree, at), 48))), out)
+  rest: Digged(tree, left, U32.add(at, 1), True{}, N.more(acc, U32.to_nat(U32.sub(Held.octet(tree, at), 48))), out)
 ) -> Digged(tree, 1n+left, at, some, acc, out):
   match out:
     case Walk.Digs{Walk.Cur{words, +l, +a}, ok, +size}:
@@ -189,8 +191,10 @@ def lead_ten(+o: U32, e: {lead_on(o) == True{} : Bool}) -> {U32.is_lt(U32.sub(o,
     Bools.right(U32.is_lt(o, 128), Bool.and(U32.is_lt(U32.sub(o, 48), 10), V.num.ok.lead(o)), e))
 
 # a digit is a character of a word
-def digit_kind(+o: U32, e: {U32.is_lt(U32.sub(o, 48), 10) == True{} : Bool})
-  -> {Read.kind(o) == Lex.COther{} : Lex.Class}:
+def digit_kind(
+  +o: U32,
+  e: {U32.is_lt(U32.sub(o, 48), 10) == True{} : Bool}
+) -> {Read.kind(o) == Lex.COther{} : Lex.Class}:
   W.wordy(o, c => U32.is_lt(U32.sub(c, 48), 10), e, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==},
     {==}, {==})
 
@@ -204,8 +208,11 @@ def digits_wordy(ds: List<&2, U32>, digits: Digits(ds)) -> W.Wordy(ds):
       (digit_ascii(o, d), (digit_kind(o, digit_ten(o, d)), digits_wordy(rest, more)))
 
 # the text of digits says their number
-def digits_say(ds: List<&2, U32>, digits: Digits(ds), +size: N.Size)
-  -> {N.number(Utf8.text(ds), size) == sizes(ds, size) : N.Size}:
+def digits_say(
+  ds: List<&2, U32>,
+  digits: Digits(ds),
+  +size: N.Size
+) -> {N.number(Utf8.text(ds), size) == sizes(ds, size) : N.Size}:
   match ds:
     case Nil{}:
       {==}
@@ -220,8 +227,10 @@ def digits_say(ds: List<&2, U32>, digits: Digits(ds), +size: N.Size)
       digits_say(rest, more, N.more(size, U32.to_nat(U32.sub(o, 48))))
 
 # digits after a digit keep the text a JSON number
-def digits_ok(ds: List<&2, U32>, digits: Digits(ds))
-  -> {V.num.ok.go(Utf8.text(ds), V.NDig{}) == True{} : Bool}:
+def digits_ok(
+  ds: List<&2, U32>,
+  digits: Digits(ds)
+) -> {V.num.ok.go(Utf8.text(ds), V.NDig{}) == True{} : Bool}:
   match ds:
     case Nil{}:
       {==}
@@ -303,8 +312,7 @@ def first_said(
   +e: {lead_on(Held.octet(tree, at)) == True{} : Bool},
   zero: {U32.is_eq(Held.octet(tree, at), 48) == False{} : Bool},
   split: {R.view(tree, left, U32.add(at, 1)) == List.append(&2, U32, ds, R.view(tree, l, a)) : List<&2, U32>}
-) -> Said(tree, 1n+left, at, l, a, sizes(ds, N.more(N.Size{0}, U32.to_nat(U32.sub(Held.octet(tree, at), 48)))),
-  True{}):
+) -> Said(tree, 1n+left, at, l, a, sizes(ds, N.more(N.Size{0}, U32.to_nat(U32.sub(Held.octet(tree, at), 48)))), True{}):
   +o = Held.octet(tree, at)
   +ten = lead_ten(o, e)
   +ascii = {Bools.left(U32.is_lt(o, 128), Bool.and(U32.is_lt(U32.sub(o, 48), 10), V.num.ok.lead(o)), e)
@@ -350,8 +358,7 @@ def digits.first(
   +e: {lead_on(Held.octet(tree, at)) == True{} : Bool},
   zero: {U32.is_eq(Held.octet(tree, at), 48) == False{} : Bool},
   out: Walk.Digs,
-  rest: Digged(tree, left, U32.add(at, 1), True{},
-    N.more(N.Size{0}, U32.to_nat(U32.sub(Held.octet(tree, at), 48))), out)
+  rest: Digged(tree, left, U32.add(at, 1), True{}, N.more(N.Size{0}, U32.to_nat(U32.sub(Held.octet(tree, at), 48))), out)
 ) -> Digested(tree, 1n+left, at, out):
   match out:
     case Walk.Digs{Walk.Cur{words, +l, +a}, ok, +size}:
@@ -398,8 +405,7 @@ def digits.zero(
   left: Nat,
   +at: U32,
   zero: {U32.is_eq(R.seen.at(tree, left, at), 48) == True{} : Bool}
-) -> Digested(tree, left, at, Walk.digits.on(True{}, Walk.Seen{Held.held(tree), left, at,
-  R.seen.at(tree, left, at)})):
+) -> Digested(tree, left, at, Walk.digits.on(True{}, Walk.Seen{Held.held(tree), left, at, R.seen.at(tree, left, at)})):
   match left:
     case 0n:
       Empty.absurd(Digested(tree, 0n, at, Walk.digits.on(True{}, Walk.Seen{Held.held(tree), 0n, at, 0})),
@@ -446,8 +452,11 @@ def digits_read(
 # --- whole numbers ---
 
 # digits that make a size that was read count as that number
-def count_known(+txt: String, size: N.Size, known: Known(size))
-  -> {N.count.on(size, txt) == N.count.of(size, False{}) : N.Count}:
+def count_known(
+  +txt: String,
+  size: N.Size,
+  known: Known(size)
+) -> {N.count.on(size, txt) == N.count.of(size, False{}) : N.Count}:
   match size:
     case N.Unread{}:
       Empty.absurd({N.count.on(N.Unread{}, txt) == N.count.of(N.Unread{}, False{}) : N.Count}, known)
@@ -457,8 +466,12 @@ def count_known(+txt: String, size: N.Size, known: Known(size))
       {==}
 
 # a text whose number was read, and isn't signed, counts as that number
-def count_plain(+txt: String, +size: N.Size, said: {N.number(txt, N.Unread{}) == size : N.Size},
-  known: Known(size)) -> {N.count(txt) == N.count.of(size, False{}) : N.Count}:
+def count_plain(
+  +txt: String,
+  +size: N.Size,
+  said: {N.number(txt, N.Unread{}) == size : N.Size},
+  known: Known(size)
+) -> {N.count(txt) == N.count.of(size, False{}) : N.Count}:
   %Equal.sym(N.Size, N.number(txt, N.Unread{}), size, said) :
     {N.count.on(_, txt) == N.count.of(size, False{}) : N.Count}
   count_known(txt, size, known)
@@ -515,8 +528,13 @@ def whole.done(
           N.count.of(size, False{}), count_plain(Utf8.text(o <> r), size, said, known))))
 
 # the digits of a whole number, wherever they stand
-def whole(+low: U32, +high: Maybe<&2, U32>, +tree: Held.Tree, +left: Nat, +at: U32)
-  -> Numbered(U32, tree, left, at, txt => Quick.whole(low, high, Some{txt}),
+def whole(
+  +low: U32,
+  +high: Maybe<&2, U32>,
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32
+) -> Numbered(U32, tree, left, at, txt => Quick.whole(low, high, Some{txt}),
     Walk.whole(low, high, Walk.digits(Walk.Seen{Held.held(tree), left, at, R.seen.at(tree, left, at)}))):
   whole.done(low, high, tree, left, at,
     Walk.digits(Walk.Seen{Held.held(tree), left, at, R.seen.at(tree, left, at)}),
@@ -554,8 +572,11 @@ def signed.plain(
           N.count.of(size, False{}), count_plain(Utf8.text(o <> r), size, said, known))))
 
 # a minus and digits count as that number below 0
-def count_minus(+txt: String, +size: N.Size, said: {N.number(txt, N.Unread{}) == size : N.Size})
-  -> {N.count(SCon{Chr{45}, txt}) == N.count.of(size, True{}) : N.Count}:
+def count_minus(
+  +txt: String,
+  +size: N.Size,
+  said: {N.number(txt, N.Unread{}) == size : N.Size}
+) -> {N.count(SCon{Chr{45}, txt}) == N.count.of(size, True{}) : N.Count}:
   %said : {N.count(SCon{Chr{45}, txt}) == N.count.of(_, True{}) : N.Count}
   {==}
 
@@ -605,8 +626,11 @@ def signed.minus(
           count_minus(Utf8.text(digits), size, said))))
 
 # the octet looked at is the one at the place
-def looked(+tree: Held.Tree, left: Nat, +at: U32)
-  -> {Walk.look.in(left, Held.held(tree), at) == Walk.Seen{Held.held(tree), left, at, R.seen.at(tree, left, at)}
+def looked(
+  +tree: Held.Tree,
+  left: Nat,
+  +at: U32
+) -> {Walk.look.in(left, Held.held(tree), at) == Walk.Seen{Held.held(tree), left, at, R.seen.at(tree, left, at)}
     : Walk.Seen}:
   match left:
     case 0n:
@@ -650,8 +674,13 @@ def signed.at(
         Equal.sym(U32, o, 45, Text.number_equal(o, 45, e)))
 
 # a signed number that stands at a place
-def signed(+low: Maybe<&2, N.Int>, +high: Maybe<&2, N.Int>, +tree: Held.Tree, +left: Nat, +at: U32)
-  -> Numbered(N.Int, tree, left, at, txt => Quick.signed(low, high, Some{txt}),
+def signed(
+  +low: Maybe<&2, N.Int>,
+  +high: Maybe<&2, N.Int>,
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32
+) -> Numbered(N.Int, tree, left, at, txt => Quick.signed(low, high, Some{txt}),
     Walk.signed(low, high, Walk.Seen{Held.held(tree), left, at, R.seen.at(tree, left, at)})):
   signed.at(low, high, tree, left, at, U32.is_eq(R.seen.at(tree, left, at), 45), {==})
 
@@ -672,8 +701,12 @@ def Ran(+tree: Held.Tree, +left: Nat, +at: U32, +count: Nat, -out: Walk.Out<S.De
     W.Wordy(ds)
 
 # the run ends here
-def ran.here(+tree: Held.Tree, +left: Nat, +at: U32, +count: Nat)
-  -> Ran(tree, left, at, count, Walk.decimal.text(Octets.copy(count, Held.held(tree), at), left, at)):
+def ran.here(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +count: Nat
+) -> Ran(tree, left, at, count, Walk.decimal.text(Octets.copy(count, Held.held(tree), at), left, at)):
   (Nil{}, (0n, (left, (
     %Equal.sym(Nat, Nat.add(count, 0n), count, Run.add_none(count)) :
       {Walk.decimal.text(Octets.copy(count, Held.held(tree), at), left, at) ==
@@ -723,8 +756,7 @@ def decimal.loop(
   +count: Nat,
   on: Bool,
   e: {num_on(Held.octet(tree, at)) == on : Bool}
-) -> Ran(tree, left, at, count,
-  Walk.decimal.go(left, Walk.Mark{Held.held(tree), Held.octet(tree, at), on}, at, count)):
+) -> Ran(tree, left, at, count, Walk.decimal.go(left, Walk.Mark{Held.held(tree), Held.octet(tree, at), on}, at, count)):
   match left on:
     case 0n _:
       ran.here(tree, 0n, at, count)
@@ -790,8 +822,11 @@ def decimal.read(
   ({==}, decimal.got(tree, left, at, l, end, ds, split, wordy, V.num.ok(Utf8.text(ds)), {==}))
 
 # a decimal that stands at a place
-def decimal(+tree: Held.Tree, +left: Nat, +at: U32)
-  -> Numbered(S.Decimal, tree, left, at, txt => Quick.decimal(Some{txt}),
+def decimal(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32
+) -> Numbered(S.Decimal, tree, left, at, txt => Quick.decimal(Some{txt}),
     Walk.decimal(Walk.Seen{Held.held(tree), left, at, R.seen.at(tree, left, at)})):
   %Held.peek_same(tree, at) :
     Numbered(S.Decimal, tree, left, at, txt => Quick.decimal(Some{txt}),

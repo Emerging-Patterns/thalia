@@ -149,8 +149,7 @@ def fed(
   step: Utf8.Step,
   e: {Utf8.step(utf, Held.octet(tree, at)) == step : Utf8.Step},
   stepped: Str.Stepped(top, more, s, step),
-  ih: @t: Str.St -> @u: Utf8.Utf -> @between: Str.Between(Str.done(t), u) ->
-    Loop(tree, top, more, left, U32.add(at, 1), u, t)
+  ih: @t: Str.St -> @u: Utf8.Utf -> @between: Str.Between(Str.done(t), u) -> Loop(tree, top, more, left, U32.add(at, 1), u, t)
 ) -> Texted(tree, top, more, overu(Str.real(top, more, s), utf, R.view(tree, 1n+left, at)),
   Walk.slow.go(left, Walk.turn(Octets.one.fed(step, Held.held(tree), left, U32.add(at, 1), Str.fresh(s))))):
   match step:
@@ -188,8 +187,11 @@ def fed(
         same, ih(t, next, between))
 
 # a loop that stops does so between characters and out of the text
-def halted(utf: Utf8.Utf, +m: Lex.Mode, e: {False{} == Walk.going(utf, m) : Bool})
-  -> {utf == Utf8.Whole{} : Utf8.Utf} & {Walk.inside(m) == False{} : Bool}:
+def halted(
+  utf: Utf8.Utf,
+  +m: Lex.Mode,
+  e: {False{} == Walk.going(utf, m) : Bool}
+) -> {utf == Utf8.Whole{} : Utf8.Utf} & {Walk.inside(m) == False{} : Bool}:
   match utf:
     case Utf8.Whole{}:
       ({==}, Equal.sym(Bool, False{}, Walk.inside(m), e))
@@ -198,8 +200,12 @@ def halted(utf: Utf8.Utf, +m: Lex.Mode, e: {False{} == Walk.going(utf, m) : Bool
         Bools.impossible(e))
 
 # a loop that goes on has a text that isn't over
-def unsaid(s: Str.St, +utf: Utf8.Utf, between: Str.Between(Str.done(s), utf),
-  e: {True{} == Walk.going(utf, mode(Str.fresh(s))) : Bool}) -> {Str.done(s) == False{} : Bool}:
+def unsaid(
+  s: Str.St,
+  +utf: Utf8.Utf,
+  between: Str.Between(Str.done(s), utf),
+  e: {True{} == Walk.going(utf, mode(Str.fresh(s))) : Bool}
+) -> {Str.done(s) == False{} : Bool}:
   match s:
     case Str.In{_, _}:
       {==}
@@ -259,8 +265,11 @@ def loop(
 # --- the plain run ---
 
 # characters put on a buffer come off it as they were
-def said_back(txt: String, +buf: List<&2, Char>, +out: String)
-  -> {Lex.text.go(Octets.onto(txt, buf), out) == Lex.text.go(buf, String.append(txt, out)) : String}:
+def said_back(
+  txt: String,
+  +buf: List<&2, Char>,
+  +out: String
+) -> {Lex.text.go(Octets.onto(txt, buf), out) == Lex.text.go(buf, String.append(txt, out)) : String}:
   match txt:
     case SNil{}:
       {==}
@@ -417,11 +426,9 @@ def stopped_at(
   +l: Nat,
   +stop: U32,
   +there: U32,
-  split: {R.view(tree, left, at) == List.append(&2, U32, R.view(tree, count, at), R.view(tree, 1n+l, stop))
-    : List<&2, U32>},
+  split: {R.view(tree, left, at) == List.append(&2, U32, R.view(tree, count, at), R.view(tree, 1n+l, stop)) : List<&2, U32>},
   plain: Facts.Plain(R.view(tree, count, at)),
-  copied: {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree), Utf8.text(R.view(tree, count, at)))
-    : Array<U32> & String},
+  copied: {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree), Utf8.text(R.view(tree, count, at))) : Array<U32> & String},
   here: {there == Held.octet(tree, stop) : U32}
 ) -> Texted(tree, top, more, R.over(opened(top, more), R.view(tree, left, at)),
   Walk.text.at(U32.is_eq(there, 34), count, Held.held(tree), l, stop)):
@@ -436,18 +443,25 @@ def stopped_at(
     {==}, copied)
 
 # the octets as ezjson's facts give them are the ones the lemmas read
-def same_view(+tree: Held.Tree, +count: Nat, +at: U32)
-  -> {Octets.octets.go(count, Octets.peek(Held.held(tree), at), at) == R.view(tree, count, at) : List<&2, U32>}:
+def same_view(
+  +tree: Held.Tree,
+  +count: Nat,
+  +at: U32
+) -> {Octets.octets.go(count, Octets.peek(Held.held(tree), at), at) == R.view(tree, count, at) : List<&2, U32>}:
   %Held.peek_same(tree, at) : {Octets.octets.go(count, _, at) == R.view(tree, count, at) : List<&2, U32>}
   Equal.sym(List<&2, U32>, R.view(tree, count, at),
     Octets.octets.go(count, (Held.held(tree), Held.octet(tree, at)), at), Held.octets_same.go(tree, count, at))
 
 # the run's split, in the lemmas' octets
-def split_view(+tree: Held.Tree, +left: Nat, +at: U32, +count: Nat, +rest: Nat, +stop: U32,
-  split: {Octets.octets.go(left, Octets.peek(Held.held(tree), at), at) ==
-    List.append(&2, U32, Octets.octets.go(count, Octets.peek(Held.held(tree), at), at),
-      Octets.octets.go(rest, Octets.peek(Held.held(tree), stop), stop)) : List<&2, U32>})
-  -> {R.view(tree, left, at) == List.append(&2, U32, R.view(tree, count, at), R.view(tree, rest, stop))
+def split_view(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +count: Nat,
+  +rest: Nat,
+  +stop: U32,
+  split: {Octets.octets.go(left, Octets.peek(Held.held(tree), at), at) == List.append(&2, U32, Octets.octets.go(count, Octets.peek(Held.held(tree), at), at), Octets.octets.go(rest, Octets.peek(Held.held(tree), stop), stop)) : List<&2, U32>}
+) -> {R.view(tree, left, at) == List.append(&2, U32, R.view(tree, count, at), R.view(tree, rest, stop))
     : List<&2, U32>}:
   %same_view(tree, left, at) : {_ == List.append(&2, U32, R.view(tree, count, at), R.view(tree, rest, stop))
     : List<&2, U32>}
@@ -458,11 +472,13 @@ def split_view(+tree: Held.Tree, +left: Nat, +at: U32, +count: Nat, +rest: Nat, 
   split
 
 # the run's copy, in the lemmas' octets
-def copied_view(+tree: Held.Tree, +count: Nat, +at: U32, +stop: U32,
-  copied: {Octets.copy(count, Held.held(tree), stop) ==
-    (Held.held(tree), Utf8.text(Octets.octets.go(count, Octets.peek(Held.held(tree), at), at)))
-    : Array<U32> & String})
-  -> {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree), Utf8.text(R.view(tree, count, at)))
+def copied_view(
+  +tree: Held.Tree,
+  +count: Nat,
+  +at: U32,
+  +stop: U32,
+  copied: {Octets.copy(count, Held.held(tree), stop) ==(Held.held(tree), Utf8.text(Octets.octets.go(count, Octets.peek(Held.held(tree), at), at))) : Array<U32> & String}
+) -> {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree), Utf8.text(R.view(tree, count, at)))
     : Array<U32> & String}:
   %same_view(tree, count, at) : {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree), Utf8.text(_))
     : Array<U32> & String}
@@ -479,11 +495,9 @@ def ran_rest(
   +count: Nat,
   +stop: U32,
   +there: U32,
-  split: {R.view(tree, left, at) == List.append(&2, U32, R.view(tree, count, at), R.view(tree, rest, stop))
-    : List<&2, U32>},
+  split: {R.view(tree, left, at) == List.append(&2, U32, R.view(tree, count, at), R.view(tree, rest, stop)) : List<&2, U32>},
   plain: Facts.Plain(R.view(tree, count, at)),
-  copied: {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree), Utf8.text(R.view(tree, count, at)))
-    : Array<U32> & String},
+  copied: {Octets.copy(count, Held.held(tree), stop) == (Held.held(tree), Utf8.text(R.view(tree, count, at))) : Array<U32> & String},
   stops: Facts.Stop(rest, Held.held(tree), stop, there)
 ) -> Texted(tree, top, more, R.over(opened(top, more), R.view(tree, left, at)),
   Walk.text.ran(Octets.Ran{Held.held(tree), rest, stop, count, there})):
@@ -520,15 +534,25 @@ def passed_run(
         stops)
 
 # the text that starts here, after its quote
-def text_of(+tree: Held.Tree, +left: Nat, +at: U32, +top: Read.Top, +more: List<&2, Parse.Frame>)
-  -> Texted(tree, top, more, R.over(opened(top, more), R.view(tree, left, at)),
+def text_of(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>
+) -> Texted(tree, top, more, R.over(opened(top, more), R.view(tree, left, at)),
     Walk.text.of(Walk.Cur{Held.held(tree), left, at})):
   passed_run(tree, top, more, left, at,
     Octets.run.str(left, Octets.mark.str(Octets.peek(Held.held(tree), at)), at, 0n),
     Facts.run_plain(left, Held.held(tree), at))
 
 # the text after a quote that was looked for
-def text_open(+tree: Held.Tree, +left: Nat, +at: U32, +top: Read.Top, +more: List<&2, Parse.Frame>,
+def text_open(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
   +opens: {R.passed(7, top, more) == opened(top, more) : Read.Read},
   past: Walk.Past,
   tokened: R.Tokened(tree, left, at, top, more, 7, past)
@@ -551,7 +575,12 @@ def text_open(+tree: Held.Tree, +left: Nat, +at: U32, +top: Read.Top, +more: Lis
       (same, Unit{})
 
 # a text that stands here, where a quote opens one
-def text(+tree: Held.Tree, +left: Nat, +at: U32, +top: Read.Top, +more: List<&2, Parse.Frame>,
+def text(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
   +opens: {R.passed(7, top, more) == opened(top, more) : Read.Read}
 ) -> Texted(tree, top, more, R.over(Read.idle(top, more), R.view(tree, left, at)),
   Walk.text(Walk.Cur{Held.held(tree), left, at})):

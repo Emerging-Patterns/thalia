@@ -102,8 +102,34 @@ law kind_low.on:
   {U32.is_lt(o, 128) == True{} : Bool}
 
 # by the first that holds
-def kind_low.on(o, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10,
-  e11, e12, hh):
+def kind_low.on(
+  o,
+  b1,
+  b2,
+  b3,
+  b4,
+  b5,
+  b6,
+  b7,
+  b8,
+  b9,
+  b10,
+  b11,
+  b12,
+  e1,
+  e2,
+  e3,
+  e4,
+  e5,
+  e6,
+  e7,
+  e8,
+  e9,
+  e10,
+  e11,
+  e12,
+  hh
+):
   match b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12:
     case True{} _ _ _ _ _ _ _ _ _ _ _:
       eq_low(o, 91, e1, {==})

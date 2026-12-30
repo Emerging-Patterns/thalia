@@ -43,15 +43,21 @@ def Says(+tree: Held.Tree, +shape: S.Shape, +len: U32, took: Walk.Took<S.Of(shap
       {words == Held.held(tree) : Array<U32>} & Stands(tree, shape, len, got)
 
 # after the value: nothing but blanks, or the text was not all of it
-def ended_says(+tree: Held.Tree, +shape: S.Shape, +len: U32, +l: Nat, +a: U32, +value: S.Of(shape),
-  +json: Value.Json, reads: Sh.Reads(shape, json, value), closed: {Walked.closed(shape, json) == True{} : Bool},
-  chain: @stops: W.Stops(R.view(tree, l, a)) ->
-    {R.over(Read.idle(Read.Start{}, []), R.view(tree, U32.to_nat(len), 0))
-      == R.over(Read.put(json, Read.Start{}, []), R.view(tree, l, a)) : Maybe<&2, Value.Json>},
+def ended_says(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +len: U32,
+  +l: Nat,
+  +a: U32,
+  +value: S.Of(shape),
+  +json: Value.Json,
+  reads: Sh.Reads(shape, json, value),
+  closed: {Walked.closed(shape, json) == True{} : Bool},
+  chain: @stops: W.Stops(R.view(tree, l, a)) ->{R.over(Read.idle(Read.Start{}, []), R.view(tree, U32.to_nat(len), 0)) == R.over(Read.put(json, Read.Start{}, []), R.view(tree, l, a)) : Maybe<&2, Value.Json>},
   seen: Walk.Seen,
   blanked: R.Blanked(tree, l, a, Read.Root{json}, [], seen),
-  stops: Mem.Ends(tree, seen) -> W.Stops(R.view(tree, l, a)))
-  -> Says(tree, shape, len, Walk.done.at(S.Of(shape), seen, value)):
+  stops: Mem.Ends(tree, seen) -> W.Stops(R.view(tree, l, a))
+) -> Says(tree, shape, len, Walk.done.at(S.Of(shape), seen, value)):
   match seen:
     case Walk.Seen{words, 0n, +at, octet}:
       (same, p) = blanked
@@ -65,9 +71,13 @@ def ended_says(+tree: Held.Tree, +shape: S.Shape, +len: U32, +l: Nat, +a: U32, +
       (same, _) = blanked
       (same, Unit{})
 
-def done_says(+tree: Held.Tree, +shape: S.Shape, +len: U32, out: Walk.Out<S.Of(shape)>,
-  done: M.Done(S.Of(shape), tree, out, v => l => a => M.TopSpec(tree, shape, U32.to_nat(len), 0, v, l, a)))
-  -> Says(tree, shape, len, Walk.done(S.Of(shape), out)):
+def done_says(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +len: U32,
+  out: Walk.Out<S.Of(shape)>,
+  done: M.Done(S.Of(shape), tree, out, v => l => a => M.TopSpec(tree, shape, U32.to_nat(len), 0, v, l, a))
+) -> Says(tree, shape, len, Walk.done(S.Of(shape), out)):
   match out:
     case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
       (same, _) = done
@@ -83,8 +93,12 @@ def done_says(+tree: Held.Tree, +shape: S.Shape, +len: U32, out: Walk.Out<S.Of(s
         Walk.next(Walk.Cur{Held.held(tree), l, a}), R.next_blanked(tree, l, a, Read.Root{json}, []),
         ends => Mem.stops_back(tree, l, a, ends))
 
-def says(+tree: Held.Tree, +shape: S.Shape, +len: U32, proper: {Declared.proper(shape) == True{} : Bool})
-  -> Says(tree, shape, len, Walk.read.on(True{}, shape, len, Held.held(tree))):
+def says(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +len: U32,
+  proper: {Declared.proper(shape) == True{} : Bool}
+) -> Says(tree, shape, len, Walk.read.on(True{}, shape, len, Held.held(tree))):
   done_says(tree, shape, len,
     Walk.walk(Nat.add(64n, U32.to_nat(len)), Walk.Top{shape, Walk.Cur{Held.held(tree), U32.to_nat(len), 0}}),
     I.follows(Nat.add(64n, U32.to_nat(len)), Walk.Top{shape, Walk.Cur{Held.held(tree), U32.to_nat(len), 0}}, tree,
@@ -106,15 +120,27 @@ def took(-A: Data, read: Walk.Took<A>) -> Bool:
     case Walk.Took{_, None{}}:
       False{}
 
-def said_words(+tree: Held.Tree, +shape: S.Shape, +len: U32, -left: Array<U32>, got: Maybe<&2, S.Of(shape)>,
-  said: Says(tree, shape, len, Walk.Took{left, got})) -> {left == Held.held(tree) : Array<U32>}:
+def said_words(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +len: U32,
+  -left: Array<U32>,
+  got: Maybe<&2, S.Of(shape)>,
+  said: Says(tree, shape, len, Walk.Took{left, got})
+) -> {left == Held.held(tree) : Array<U32>}:
   (same, _) = said
   same
 
-def left_at(proper: Bool, +shape: S.Shape, +e: {Declared.proper(shape) == proper : Bool}, +tree: Held.Tree,
-  +len: U32, -left: Array<U32>, got: Maybe<&2, S.Of(shape)>,
-  walked: {Walk.read.on(proper, shape, len, Held.held(tree)) == Walk.Took{left, got} : Walk.Took<S.Of(shape)>})
-  -> {left == Held.held(tree) : Array<U32>}:
+def left_at(
+  proper: Bool,
+  +shape: S.Shape,
+  +e: {Declared.proper(shape) == proper : Bool},
+  +tree: Held.Tree,
+  +len: U32,
+  -left: Array<U32>,
+  got: Maybe<&2, S.Of(shape)>,
+  walked: {Walk.read.on(proper, shape, len, Held.held(tree)) == Walk.Took{left, got} : Walk.Took<S.Of(shape)>}
+) -> {left == Held.held(tree) : Array<U32>}:
   match proper:
     case True{}:
       said_words(tree, shape, len, left, got,
@@ -125,20 +151,31 @@ def left_at(proper: Bool, +shape: S.Shape, +e: {Declared.proper(shape) == proper
         Walk.Took{Held.held(tree), None{}},
         Equal.sym(Walk.Took<S.Of(shape)>, Walk.Took{Held.held(tree), None{}}, Walk.Took{left, got}, walked))
 
-def leaves_of(+tree: Held.Tree, +shape: S.Shape, +len: U32, -words: Array<U32>, -left: Array<U32>,
-  got: Maybe<&2, S.Of(shape)>, +same: {Held.held(tree) == words : Array<U32>},
-  walked: {Walk.read(shape, len, words) == Walk.Took{left, got} : Walk.Took<S.Of(shape)>})
-  -> {left == words : Array<U32>}:
+def leaves_of(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +len: U32,
+  -words: Array<U32>,
+  -left: Array<U32>,
+  got: Maybe<&2, S.Of(shape)>,
+  +same: {Held.held(tree) == words : Array<U32>},
+  walked: {Walk.read(shape, len, words) == Walk.Took{left, got} : Walk.Took<S.Of(shape)>}
+) -> {left == words : Array<U32>}:
   %same : {left == _ : Array<U32>}
   left_at(Declared.proper(shape), shape, {==}, tree, len, left, got,
     %Equal.sym(Array<U32>, Held.held(tree), words, same) :
       {Walk.read.on(Declared.proper(shape), shape, len, _) == Walk.Took{left, got} : Walk.Took<S.Of(shape)>}
     walked)
 
-def walk_leaves_words.held(+shape: S.Shape, +len: U32, -words: Array<U32>, -left: Array<U32>,
-  got: Maybe<&2, S.Of(shape)>, held: Held.Held(words),
-  walked: {Walk.read(shape, len, words) == Walk.Took{left, got} : Walk.Took<S.Of(shape)>})
-  -> {left == words : Array<U32>}:
+def walk_leaves_words.held(
+  +shape: S.Shape,
+  +len: U32,
+  -words: Array<U32>,
+  -left: Array<U32>,
+  got: Maybe<&2, S.Of(shape)>,
+  held: Held.Held(words),
+  walked: {Walk.read(shape, len, words) == Walk.Took{left, got} : Walk.Took<S.Of(shape)>}
+) -> {left == words : Array<U32>}:
   (tree, same) = held
   leaves_of(tree, shape, len, words, left, got, same, walked)
 
@@ -157,10 +194,12 @@ def walk_leaves_words(shape, len, words, left, got, walked):
   walk_leaves_words.held(shape, len, words, left, got, Held.is_held(words), walked)
 
 # the text parses to the value that stands for what was taken
-def parsed(+tree: Held.Tree, +len: U32, +json: Value.Json,
-  run: {R.over(Read.idle(Read.Start{}, []), R.view(tree, U32.to_nat(len), 0)) == Some{json}
-    : Maybe<&2, Value.Json>})
-  -> {Ezjson.parse_octets(len, Held.held(tree)) == Some{json} : Maybe<&2, Value.Json>}:
+def parsed(
+  +tree: Held.Tree,
+  +len: U32,
+  +json: Value.Json,
+  run: {R.over(Read.idle(Read.Start{}, []), R.view(tree, U32.to_nat(len), 0)) == Some{json} : Maybe<&2, Value.Json>}
+) -> {Ezjson.parse_octets(len, Held.held(tree)) == Some{json} : Maybe<&2, Value.Json>}:
   +octets = {R.view(tree, U32.to_nat(len), 0) : List<&2, U32>}
   Equal.trans(Maybe<&2, Value.Json>, Ezjson.parse_octets(len, Held.held(tree)),
     Ezjson.parse(Utf8.text(Octets.octets(len, Held.held(tree)))), Some{json},
@@ -170,10 +209,15 @@ def parsed(+tree: Held.Tree, +len: U32, +json: Value.Json,
       Read.run(Utf8.text(octets), Read.idle(Read.Start{}, [])), Some{json}, Facts.parse_runs(Utf8.text(octets)), run))
 
 # and the reading of that value is what the walk took
-def read_back(+shape: S.Shape, +way: List<&2, Value.Json>, +json: Value.Json, +value: S.Of(shape),
-  proper: {Declared.proper(shape) == True{} : Bool}, reads: Sh.Reads(shape, json, value),
-  closed: {Walked.closed(shape, json) == True{} : Bool})
-  -> {Walked.reading(shape, way, Some{json}) == Some{value} : Maybe<&2, S.Of(shape)>}:
+def read_back(
+  +shape: S.Shape,
+  +way: List<&2, Value.Json>,
+  +json: Value.Json,
+  +value: S.Of(shape),
+  proper: {Declared.proper(shape) == True{} : Bool},
+  reads: Sh.Reads(shape, json, value),
+  closed: {Walked.closed(shape, json) == True{} : Bool}
+) -> {Walked.reading(shape, way, Some{json}) == Some{value} : Maybe<&2, S.Of(shape)>}:
   %Equal.sym(Bool, Walked.closed(shape, json), True{}, closed) :
     {Walked.of(_, shape, way, json) == Some{value} : Maybe<&2, S.Of(shape)>}
   %Equal.sym(Bool, Declared.proper(shape), True{}, proper) :
@@ -188,11 +232,16 @@ def read_back(+shape: S.Shape, +way: List<&2, Value.Json>, +json: Value.Json, +v
       : Maybe<&2, S.Of(shape)>}
   {==}
 
-def said_reading(+tree: Held.Tree, +shape: S.Shape, +len: U32, +way: List<&2, Value.Json>, -left: Array<U32>,
-  +value: S.Of(shape), proper: {Declared.proper(shape) == True{} : Bool},
-  said: Says(tree, shape, len, Walk.Took{left, Some{value}}))
-  -> {Walked.reading(shape, way, Ezjson.parse_octets(len, Held.held(tree))) == Some{value}
-    : Maybe<&2, S.Of(shape)>}:
+def said_reading(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +len: U32,
+  +way: List<&2, Value.Json>,
+  -left: Array<U32>,
+  +value: S.Of(shape),
+  proper: {Declared.proper(shape) == True{} : Bool},
+  said: Says(tree, shape, len, Walk.Took{left, Some{value}})
+) -> {Walked.reading(shape, way, Ezjson.parse_octets(len, Held.held(tree))) == Some{value} : Maybe<&2, S.Of(shape)>}:
   (_, stands) = said
   (+json, p) = stands
   (reads, p2) = p
@@ -202,12 +251,17 @@ def said_reading(+tree: Held.Tree, +shape: S.Shape, +len: U32, +way: List<&2, Va
     {Walked.reading(shape, way, _) == Some{value} : Maybe<&2, S.Of(shape)>}
   read_back(shape, way, json, value, proper, reads, closed)
 
-def reading_at(proper: Bool, +shape: S.Shape, +e: {Declared.proper(shape) == proper : Bool}, +tree: Held.Tree,
-  +len: U32, +way: List<&2, Value.Json>, -left: Array<U32>, +value: S.Of(shape),
-  walked: {Walk.read.on(proper, shape, len, Held.held(tree)) == Walk.Took{left, Some{value}}
-    : Walk.Took<S.Of(shape)>})
-  -> {Walked.reading(shape, way, Ezjson.parse_octets(len, Held.held(tree))) == Some{value}
-    : Maybe<&2, S.Of(shape)>}:
+def reading_at(
+  proper: Bool,
+  +shape: S.Shape,
+  +e: {Declared.proper(shape) == proper : Bool},
+  +tree: Held.Tree,
+  +len: U32,
+  +way: List<&2, Value.Json>,
+  -left: Array<U32>,
+  +value: S.Of(shape),
+  walked: {Walk.read.on(proper, shape, len, Held.held(tree)) == Walk.Took{left, Some{value}} : Walk.Took<S.Of(shape)>}
+) -> {Walked.reading(shape, way, Ezjson.parse_octets(len, Held.held(tree))) == Some{value} : Maybe<&2, S.Of(shape)>}:
   match proper:
     case True{}:
       said_reading(tree, shape, len, way, left, value, e,
@@ -219,20 +273,33 @@ def reading_at(proper: Bool, +shape: S.Shape, +e: {Declared.proper(shape) == pro
         Equal.cong(Walk.Took<S.Of(shape)>, Bool, t => took(S.Of(shape), t), Walk.Took{Held.held(tree), None{}},
           Walk.Took{left, Some{value}}, walked)))
 
-def reading_of(+tree: Held.Tree, +shape: S.Shape, +len: U32, -words: Array<U32>, +way: List<&2, Value.Json>,
-  -left: Array<U32>, +value: S.Of(shape), +same: {Held.held(tree) == words : Array<U32>},
-  walked: {Walk.read(shape, len, words) == Walk.Took{left, Some{value}} : Walk.Took<S.Of(shape)>})
-  -> {Walked.reading(shape, way, Ezjson.parse_octets(len, words)) == Some{value} : Maybe<&2, S.Of(shape)>}:
+def reading_of(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +len: U32,
+  -words: Array<U32>,
+  +way: List<&2, Value.Json>,
+  -left: Array<U32>,
+  +value: S.Of(shape),
+  +same: {Held.held(tree) == words : Array<U32>},
+  walked: {Walk.read(shape, len, words) == Walk.Took{left, Some{value}} : Walk.Took<S.Of(shape)>}
+) -> {Walked.reading(shape, way, Ezjson.parse_octets(len, words)) == Some{value} : Maybe<&2, S.Of(shape)>}:
   %same : {Walked.reading(shape, way, Ezjson.parse_octets(len, _)) == Some{value} : Maybe<&2, S.Of(shape)>}
   reading_at(Declared.proper(shape), shape, {==}, tree, len, way, left, value,
     %Equal.sym(Array<U32>, Held.held(tree), words, same) :
       {Walk.read.on(Declared.proper(shape), shape, len, _) == Walk.Took{left, Some{value}} : Walk.Took<S.Of(shape)>}
     walked)
 
-def walked_is_reading.held(+shape: S.Shape, +len: U32, -words: Array<U32>, +way: List<&2, Value.Json>,
-  -left: Array<U32>, +value: S.Of(shape), held: Held.Held(words),
-  walked: {Walk.read(shape, len, words) == Walk.Took{left, Some{value}} : Walk.Took<S.Of(shape)>})
-  -> {Walked.reading(shape, way, Ezjson.parse_octets(len, words)) == Some{value} : Maybe<&2, S.Of(shape)>}:
+def walked_is_reading.held(
+  +shape: S.Shape,
+  +len: U32,
+  -words: Array<U32>,
+  +way: List<&2, Value.Json>,
+  -left: Array<U32>,
+  +value: S.Of(shape),
+  held: Held.Held(words),
+  walked: {Walk.read(shape, len, words) == Walk.Took{left, Some{value}} : Walk.Took<S.Of(shape)>}
+) -> {Walked.reading(shape, way, Ezjson.parse_octets(len, words)) == Some{value} : Maybe<&2, S.Of(shape)>}:
   (tree, same) = held
   reading_of(tree, shape, len, words, way, left, value, same, walked)
 

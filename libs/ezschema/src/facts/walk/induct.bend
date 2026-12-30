@@ -19,9 +19,17 @@ import ./words.bend as W
 
 # --- what the modes called need ---
 
-def record_pre(+tree: Held.Tree, +shape: S.Shape, proper: M.Proper(shape), record: M.Record(shape), +skips: Bool,
-  +left: Nat, +at: U32, past: Walk.Past, nil: R.Tokened(tree, left, at, Read.Start{}, [], 3, past))
-  -> M.Pre(tree, Walk.Record{shape, past, skips}):
+def record_pre(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  proper: M.Proper(shape),
+  record: M.Record(shape),
+  +skips: Bool,
+  +left: Nat,
+  +at: U32,
+  past: Walk.Past,
+  nil: R.Tokened(tree, left, at, Read.Start{}, [], 3, past)
+) -> M.Pre(tree, Walk.Record{shape, past, skips}):
   match past:
     case Walk.Past{Walk.Cur{words, +l, +a}, True{}}:
       (same, _) = nil
@@ -30,9 +38,16 @@ def record_pre(+tree: Held.Tree, +shape: S.Shape, proper: M.Proper(shape), recor
       (same, _) = nil
       (same, (proper, record))
 
-def comma_pre(+tree: Held.Tree, +of: S.Shape, +acc: List<&2, S.Of(of)>, proper: M.Proper(of), +left: Nat, +at: U32,
-  past: Walk.Past, nil: R.Tokened(tree, left, at, Read.Start{}, [], 6, past))
-  -> M.Pre(tree, Walk.Comma{of, past, acc}):
+def comma_pre(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +acc: List<&2, S.Of(of)>,
+  proper: M.Proper(of),
+  +left: Nat,
+  +at: U32,
+  past: Walk.Past,
+  nil: R.Tokened(tree, left, at, Read.Start{}, [], 6, past)
+) -> M.Pre(tree, Walk.Comma{of, past, acc}):
   match past:
     case Walk.Past{Walk.Cur{words, +l, +a}, True{}}:
       (same, _) = nil
@@ -41,8 +56,16 @@ def comma_pre(+tree: Held.Tree, +of: S.Shape, +acc: List<&2, S.Of(of)>, proper: 
       (same, _) = nil
       (same, proper)
 
-def shut_pre(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, past: Walk.Past,
-  nil: R.Tokened(tree, left, at, Read.Start{}, [], 4, past)) -> M.Pre(tree, Walk.Shut{record, skips, first, past}):
+def shut_pre(
+  +tree: Held.Tree,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  past: Walk.Past,
+  nil: R.Tokened(tree, left, at, Read.Start{}, [], 4, past)
+) -> M.Pre(tree, Walk.Shut{record, skips, first, past}):
   match past:
     case Walk.Past{Walk.Cur{words, +l, +a}, True{}}:
       (same, _) = nil
@@ -51,41 +74,74 @@ def shut_pre(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +le
       (same, _) = nil
       same
 
-def open_pre(+tree: Held.Tree, +of: S.Shape, proper: M.Proper(of), +left: Nat, +at: U32, arr: Walk.Arr,
-  opened: M.Opened(tree, left, at, arr)) -> M.Pre(tree, Walk.Open{of, arr}):
+def open_pre(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  proper: M.Proper(of),
+  +left: Nat,
+  +at: U32,
+  arr: Walk.Arr,
+  opened: M.Opened(tree, left, at, arr)
+) -> M.Pre(tree, Walk.Open{of, arr}):
   match arr:
     case Walk.Arr{Walk.Cur{words, +l, +a}, +open, +empty}:
       (same, _) = opened
       (same, proper)
 
-def after_pre(+tree: Held.Tree, +of: S.Shape, +acc: List<&2, S.Of(of)>, proper: M.Proper(of),
-  before: Walk.Out<S.Of(of)>, -spec: S.Of(of) -> Nat -> U32 -> Type, done: M.Done(S.Of(of), tree, before, spec))
-  -> M.Pre(tree, Walk.After{of, before, acc}):
+def after_pre(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +acc: List<&2, S.Of(of)>,
+  proper: M.Proper(of),
+  before: Walk.Out<S.Of(of)>,
+  -spec: S.Of(of) -> Nat -> U32 -> Type,
+  done: M.Done(S.Of(of), tree, before, spec)
+) -> M.Pre(tree, Walk.After{of, before, acc}):
   match before:
     case Walk.Out{Walk.Cur{words, +l, +a}, got}:
       (same, _) = done
       (same, proper)
 
-def then_pre(+tree: Held.Tree, +presence: S.Presence, +of: S.Shape, +rest: S.Shape, +record: S.Shape, +skips: Bool,
-  +first: Bool, before: Walk.Out<S.Held(presence, S.Of(of))>,
+def then_pre(
+  +tree: Held.Tree,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  before: Walk.Out<S.Held(presence, S.Of(of))>,
   -spec: S.Held(presence, S.Of(of)) -> Nat -> U32 -> Type,
-  done: M.Done(S.Held(presence, S.Of(of)), tree, before, spec), proper: M.Proper(rest), record_is: M.Record(rest),
-  within: M.Within(rest, record)) -> M.Pre(tree, Walk.Then{presence, of, rest, record, skips, first, before}):
+  done: M.Done(S.Held(presence, S.Of(of)), tree, before, spec),
+  proper: M.Proper(rest),
+  record_is: M.Record(rest),
+  within: M.Within(rest, record)
+) -> M.Pre(tree, Walk.Then{presence, of, rest, record, skips, first, before}):
   match before:
     case Walk.Out{Walk.Cur{words, +l, +a}, got}:
       (same, _) = done
       (same, (proper, (record_is, within)))
 
 # the other fields' names are among the record's too
-def within_rest(+name: String, +rest: S.Shape, +record: S.Shape,
-  within: {Sh.within(name <> Declared.names(rest), Declared.names(record)) == True{} : Bool})
-  -> M.Within(rest, record):
+def within_rest(
+  +name: String,
+  +rest: S.Shape,
+  +record: S.Shape,
+  within: {Sh.within(name <> Declared.names(rest), Declared.names(record)) == True{} : Bool}
+) -> M.Within(rest, record):
   Bools.right(Declared.has(name, Declared.names(record)),
     Sh.within(Declared.names(rest), Declared.names(record)), within)
 
-def null_pre(+tree: Held.Tree, +of: S.Shape, proper: M.Proper(of), +left: Nat, +at: U32, seen: Walk.Seen,
-  blanked: R.Blanked(tree, left, at, Read.Start{}, [], seen), rested: Mem.Rested(tree, left, at, seen))
-  -> M.Pre(tree, Walk.Null{of, Walk.perhaps(seen)}):
+def null_pre(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  proper: M.Proper(of),
+  +left: Nat,
+  +at: U32,
+  seen: Walk.Seen,
+  blanked: R.Blanked(tree, left, at, Read.Start{}, [], seen),
+  rested: Mem.Rested(tree, left, at, seen)
+) -> M.Pre(tree, Walk.Null{of, Walk.perhaps(seen)}):
   match seen:
     case Walk.Seen{words, +l, +a, +octet}:
       (same, p) = blanked
@@ -95,16 +151,21 @@ def null_pre(+tree: Held.Tree, +of: S.Shape, proper: M.Proper(of), +left: Nat, +
         %here : {U32.is_eq(_, 110) == U32.is_eq(octet, 110) : Bool}
         {==})))
 
-def opt_here(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, +l: Nat, +a: U32, -words: Array<U32>, +octet: U32,
+def opt_here(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +l: Nat,
+  +a: U32,
+  -words: Array<U32>,
+  +octet: U32,
   first: R.Blanked(tree, left, at, Read.Start{}, [], Walk.Seen{words, l, a, octet}),
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame>
-    -> R.Blanked(tree, left, at, top, more, Walk.Seen{words, l, a, octet}),
-  turned: @n: {U32.is_eq(octet, 110) == True{} : Bool} ->
-    {Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))), U32.is_eq(R.seen.at(tree, left, at), 110))
-      == True{} : Bool},
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left, at, top, more, Walk.Seen{words, l, a, octet}),
+  turned: @n: {U32.is_eq(octet, 110) == True{} : Bool} ->{Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))), U32.is_eq(R.seen.at(tree, left, at), 110)) == True{} : Bool},
   out: Walk.Out<Maybe<&2, S.Of(of)>>,
-  done: M.Claim(tree, Walk.Null{of, Walk.Perhaps{Walk.Cur{words, l, a}, U32.is_eq(octet, 110)}}, out))
-  -> M.Opted(tree, of, left, at, out):
+  done: M.Claim(tree, Walk.Null{of, Walk.Perhaps{Walk.Cur{words, l, a}, U32.is_eq(octet, 110)}}, out)
+) -> M.Opted(tree, of, left, at, out):
   (_, p) = first
   (+here, _) = p
   M.opt_done(tree, of, left, at, l, a, U32.is_eq(octet, 110), words, octet,
@@ -114,27 +175,46 @@ def opt_here(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, +l: Nat, +a: 
       n),
     blanked, out, done)
 
-def opt_seen(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, seen: Walk.Seen,
+def opt_seen(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  seen: Walk.Seen,
   first: R.Blanked(tree, left, at, Read.Start{}, [], seen),
   blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left, at, top, more, seen),
-  rested: Mem.Rested(tree, left, at, seen), out: Walk.Out<Maybe<&2, S.Of(of)>>,
-  done: M.Claim(tree, Walk.Null{of, Walk.perhaps(seen)}, out)) -> M.Opted(tree, of, left, at, out):
+  rested: Mem.Rested(tree, left, at, seen),
+  out: Walk.Out<Maybe<&2, S.Of(of)>>,
+  done: M.Claim(tree, Walk.Null{of, Walk.perhaps(seen)}, out)
+) -> M.Opted(tree, of, left, at, out):
   match seen:
     case Walk.Seen{words, +l, +a, +octet}:
       (_, turned) = rested
       opt_here(tree, of, left, at, l, a, words, octet, first, blanked, turned, out, done)
 
-def record_opened(+tree: Held.Tree, +shape: S.Shape, +skips: Bool, +left: Nat, +at: U32, out: Walk.Out<S.Of(shape)>,
-  done: M.Fielded(tree, shape, shape, skips, True{}, left, at, out))
-  -> M.Done(S.Of(shape), tree, out, v => l => a =>
+def record_opened(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +skips: Bool,
+  +left: Nat,
+  +at: U32,
+  out: Walk.Out<S.Of(shape)>,
+  done: M.Fielded(tree, shape, shape, skips, True{}, left, at, out)
+) -> M.Done(S.Of(shape), tree, out, v => l => a =>
     {True{} == True{} : Bool} & M.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a)):
   M.done_map(S.Of(shape), tree, out, v => l => a => M.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a),
     v => l => a => {True{} == True{} : Bool} & M.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a),
     v => l => a => spec => ({==}, spec), done)
 
-def shutting_yes(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +left: Nat, +at: U32, out: Walk.Out<Unit>,
-  done: M.Fielded(tree, S.End{}, record, skips, False{}, left, at, out))
-  -> M.Done(Unit, tree, out, v => l => a =>
+def shutting_yes(
+  +tree: Held.Tree,
+  +record: S.Shape,
+  +skips: Bool,
+  +left: Nat,
+  +at: U32,
+  out: Walk.Out<Unit>,
+  done: M.Fielded(tree, S.End{}, record, skips, False{}, left, at, out)
+) -> M.Done(Unit, tree, out, v => l => a =>
     {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a)):
   M.done_map(Unit, tree, out, v => l => a => M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a),
     v => l => a => {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a),
@@ -145,60 +225,124 @@ def no_record(-A: Type, no: {False{} == True{} : Bool}) -> A:
   Empty.absurd(A, Bools.impossible(no))
 
 # what the walk's try is, said as the claim on it
-def tried_claim(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +first: Bool, try: Walk.Try, out: Walk.Out<M.Pairs(presence, of, rest)>,
-  claim: M.Claim(tree, Walk.Field{name, says, presence, of, rest, record, skips, first, try}, out))
-  -> M.TryDone(tree, name, says, presence, of, rest, record, skips, first, try, out):
+def tried_claim(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  try: Walk.Try,
+  out: Walk.Out<M.Pairs(presence, of, rest)>,
+  claim: M.Claim(tree, Walk.Field{name, says, presence, of, rest, record, skips, first, try}, out)
+) -> M.TryDone(tree, name, says, presence, of, rest, record, skips, first, try, out):
   match try:
     case Walk.Try{Walk.Cur{words, +l, +a}, +hit}:
       claim
 
-def field_pre(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32,
+def field_pre(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
   proper: M.Proper(S.Row{name, says, presence, of, rest}),
-  within: M.Within(S.Row{name, says, presence, of, rest}, record), try: Walk.Try,
-  nil: M.Trying(tree, name, first, left, at, [], V.JNil{}, try))
-  -> M.Pre(tree, Walk.Field{name, says, presence, of, rest, record, skips, first, try}):
+  within: M.Within(S.Row{name, says, presence, of, rest}, record),
+  try: Walk.Try,
+  nil: M.Trying(tree, name, first, left, at, [], V.JNil{}, try)
+) -> M.Pre(tree, Walk.Field{name, says, presence, of, rest, record, skips, first, try}):
   match try:
     case Walk.Try{Walk.Cur{words, +l, +a}, +hit}:
       (same, _) = nil
       (same, (proper, within))
 
-def miss_claim(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +first: Bool, skipped: Walk.Skipped, out: Walk.Out<M.Pairs(presence, of, rest)>,
-  claim: M.Claim(tree, Walk.Miss{name, says, presence, of, rest, record, skips, first, skipped}, out))
-  -> M.SkippedDone(tree, S.Row{name, says, presence, of, rest}, record, skips, first, skipped, out):
+def miss_claim(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  skipped: Walk.Skipped,
+  out: Walk.Out<M.Pairs(presence, of, rest)>,
+  claim: M.Claim(tree, Walk.Miss{name, says, presence, of, rest, record, skips, first, skipped}, out)
+) -> M.SkippedDone(tree, S.Row{name, says, presence, of, rest}, record, skips, first, skipped, out):
   match skipped:
     case Walk.Skipped{Walk.Cur{words, +l, +a}, +ok}:
       claim
 
-def miss_pre(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32,
+def miss_pre(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
   proper: M.Proper(S.Row{name, says, presence, of, rest}),
-  within: M.Within(S.Row{name, says, presence, of, rest}, record), skipped: Walk.Skipped,
-  nil: M.Skip(tree, record, first, left, at, [], V.JNil{}, skipped))
-  -> M.Pre(tree, Walk.Miss{name, says, presence, of, rest, record, skips, first, skipped}):
+  within: M.Within(S.Row{name, says, presence, of, rest}, record),
+  skipped: Walk.Skipped,
+  nil: M.Skip(tree, record, first, left, at, [], V.JNil{}, skipped)
+) -> M.Pre(tree, Walk.Miss{name, says, presence, of, rest, record, skips, first, skipped}):
   match skipped:
     case Walk.Skipped{Walk.Cur{words, +l, +a}, +ok}:
       (same, _) = nil
       (same, (proper, within))
 
-def shut_spec(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +left: Nat, +at: U32, +value: Unit, +l: Nat, +a: U32,
-  spec: {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a))
-  -> M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a):
+def shut_spec(
+  +tree: Held.Tree,
+  +record: S.Shape,
+  +skips: Bool,
+  +left: Nat,
+  +at: U32,
+  +value: Unit,
+  +l: Nat,
+  +a: U32,
+  spec: {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a)
+) -> M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a):
   (_, fields) = spec
   fields
 
-def shut_no(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, +value: Unit,
-  +l: Nat, +a: U32,
-  spec: {False{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a))
-  -> M.FieldsSpec(tree, S.End{}, record, skips, first, left, at, value, l, a):
+def shut_no(
+  +tree: Held.Tree,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +value: Unit,
+  +l: Nat,
+  +a: U32,
+  spec: {False{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a)
+) -> M.FieldsSpec(tree, S.End{}, record, skips, first, left, at, value, l, a):
   (no, _) = spec
   Empty.absurd(M.FieldsSpec(tree, S.End{}, record, skips, first, left, at, value, l, a), Bools.impossible(no))
 
-def shut_claim(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, skipped: Walk.Skipped,
-  out: Walk.Out<Unit>, claim: M.Claim(tree, Walk.Shutting{record, skips, skipped}, out))
-  -> M.SkippedDone(tree, S.End{}, record, skips, first, skipped, out):
+def shut_claim(
+  +tree: Held.Tree,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  skipped: Walk.Skipped,
+  out: Walk.Out<Unit>,
+  claim: M.Claim(tree, Walk.Shutting{record, skips, skipped}, out)
+) -> M.SkippedDone(tree, S.End{}, record, skips, first, skipped, out):
   match skipped:
     case Walk.Skipped{Walk.Cur{words, +l, +a}, True{}}:
       M.done_map(Unit, tree, out,
@@ -211,18 +355,32 @@ def shut_claim(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, s
         v => l2 => a2 => M.FieldsSpec(tree, S.End{}, record, skips, first, l, a, v, l2, a2),
         v => l2 => a2 => spec => shut_no(tree, record, skips, first, l, a, v, l2, a2, spec), claim)
 
-def shutting_pre(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32,
-  skipped: Walk.Skipped, nil: M.Skip(tree, record, first, left, at, [], V.JNil{}, skipped))
-  -> M.Pre(tree, Walk.Shutting{record, skips, skipped}):
+def shutting_pre(
+  +tree: Held.Tree,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  skipped: Walk.Skipped,
+  nil: M.Skip(tree, record, first, left, at, [], V.JNil{}, skipped)
+) -> M.Pre(tree, Walk.Shutting{record, skips, skipped}):
   match skipped:
     case Walk.Skipped{Walk.Cur{words, +l, +a}, +ok}:
       (same, _) = nil
       same
 
 # a member skipped past the first had its comma
-def skip_stops(skips: Bool, +record: S.Shape, first: Bool, +tree: Held.Tree, +left: Nat, +at: U32,
+def skip_stops(
+  skips: Bool,
+  +record: S.Shape,
+  first: Bool,
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
   went: {Mem.went(Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})) == True{} : Bool},
-  later: {first == False{} : Bool}) -> W.Stops(R.view(tree, left, at)):
+  later: {first == False{} : Bool}
+) -> W.Stops(R.view(tree, left, at)):
   match skips first:
     case False{} _:
       Empty.absurd(W.Stops(R.view(tree, left, at)), Bools.impossible(went))

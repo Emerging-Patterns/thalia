@@ -30,8 +30,12 @@ import ./members.bend as M
 # --- lists ---
 
 # appending is one way either end first
-def assoc(-A: Data, xs: List<&2, A>, +ys: List<&2, A>, +zs: List<&2, A>)
-  -> {List.append(&2, A, List.append(&2, A, xs, ys), zs) == List.append(&2, A, xs, List.append(&2, A, ys, zs))
+def assoc(
+  -A: Data,
+  xs: List<&2, A>,
+  +ys: List<&2, A>,
+  +zs: List<&2, A>
+) -> {List.append(&2, A, List.append(&2, A, xs, ys), zs) == List.append(&2, A, xs, List.append(&2, A, ys, zs))
     : List<&2, A>}:
   match xs:
     case Nil{}:
@@ -41,8 +45,11 @@ def assoc(-A: Data, xs: List<&2, A>, +ys: List<&2, A>, +zs: List<&2, A>)
         List.append(&2, A, more, List.append(&2, A, ys, zs)), assoc(A, more, ys, zs))
 
 # turned back onto more, a list is turned back and then followed by it
-def turned_app(-A: Data, xs: List<&2, A>, +tail: List<&2, A>)
-  -> {List.reverse.go(&2, A, xs, tail) == List.append(&2, A, List.reverse.go(&2, A, xs, []), tail) : List<&2, A>}:
+def turned_app(
+  -A: Data,
+  xs: List<&2, A>,
+  +tail: List<&2, A>
+) -> {List.reverse.go(&2, A, xs, tail) == List.append(&2, A, List.reverse.go(&2, A, xs, []), tail) : List<&2, A>}:
   match xs:
     case Nil{}:
       {==}
@@ -66,8 +73,12 @@ def app_nil(-A: Data, xs: List<&2, A>) -> {List.append(&2, A, xs, []) == xs : Li
       Equal.cong(List<&2, A>, List<&2, A>, l => x <> l, List.append(&2, A, more, []), more, app_nil(A, more))
 
 # one more value read is the first of those after
-def read_one(-A: Data, +value: A, +acc: List<&2, A>, +more: List<&2, A>)
-  -> {List.append(&2, A, List.reverse(&2, A, value <> acc), more)
+def read_one(
+  -A: Data,
+  +value: A,
+  +acc: List<&2, A>,
+  +more: List<&2, A>
+) -> {List.append(&2, A, List.reverse(&2, A, value <> acc), more)
     == List.append(&2, A, List.reverse(&2, A, acc), value <> more) : List<&2, A>}:
   %Equal.sym(List<&2, A>, List.reverse.go(&2, A, acc, [value]),
       List.append(&2, A, List.reverse.go(&2, A, acc, []), [value]), turned_app(A, acc, [value])) :
@@ -77,8 +88,10 @@ def read_one(-A: Data, +value: A, +acc: List<&2, A>, +more: List<&2, A>)
 # --- the reader at a place for a value ---
 
 # a `[` there opens an array whose items come next
-def opens_arr(pl: F.Place, +more: List<&2, Parse.Frame>)
-  -> {R.passed(1, F.top.of(pl), more)
+def opens_arr(
+  pl: F.Place,
+  +more: List<&2, Parse.Frame>
+) -> {R.passed(1, F.top.of(pl), more)
     == Read.idle(Read.Open{Parse.FArr{V.JNil{}, Parse.SValue{}}}, F.under(pl, more)) : Read.Read}:
   match pl:
     case F.Rooted{}:
@@ -89,9 +102,10 @@ def opens_arr(pl: F.Place, +more: List<&2, Parse.Frame>)
       {==}
 
 # a `{` there opens an object whose first name comes next
-def opens_obj(pl: F.Place, +more: List<&2, Parse.Frame>)
-  -> {R.passed(3, F.top.of(pl), more)
-    == M.between_members(True{}, V.JNil{}, F.under(pl, more)) : Read.Read}:
+def opens_obj(
+  pl: F.Place,
+  +more: List<&2, Parse.Frame>
+) -> {R.passed(3, F.top.of(pl), more) == M.between_members(True{}, V.JNil{}, F.under(pl, more)) : Read.Read}:
   match pl:
     case F.Rooted{}:
       {==}
@@ -101,8 +115,10 @@ def opens_obj(pl: F.Place, +more: List<&2, Parse.Frame>)
       {==}
 
 # a quote there opens a text
-def opens_text(pl: F.Place, +more: List<&2, Parse.Frame>)
-  -> {R.passed(7, F.top.of(pl), more) == T.opened(F.top.of(pl), more) : Read.Read}:
+def opens_text(
+  pl: F.Place,
+  +more: List<&2, Parse.Frame>
+) -> {R.passed(7, F.top.of(pl), more) == T.opened(F.top.of(pl), more) : Read.Read}:
   match pl:
     case F.Rooted{}:
       {==}
@@ -112,8 +128,11 @@ def opens_text(pl: F.Place, +more: List<&2, Parse.Frame>)
       {==}
 
 # what closes under it is its value
-def closed_here(pl: F.Place, +val: V.Json, +more: List<&2, Parse.Frame>)
-  -> {Read.put.closed(val, F.under(pl, more)) == Read.put(val, F.top.of(pl), more) : Read.Read}:
+def closed_here(
+  pl: F.Place,
+  +val: V.Json,
+  +more: List<&2, Parse.Frame>
+) -> {Read.put.closed(val, F.under(pl, more)) == Read.put(val, F.top.of(pl), more) : Read.Read}:
   match pl:
     case F.Rooted{}:
       {==}
@@ -123,8 +142,11 @@ def closed_here(pl: F.Place, +val: V.Json, +more: List<&2, Parse.Frame>)
       {==}
 
 # a text there is its value
-def text_here(pl: F.Place, +txt: String, +more: List<&2, Parse.Frame>)
-  -> {Read.put.str(txt, F.top.of(pl), more) == Read.put(V.JStr{txt}, F.top.of(pl), more) : Read.Read}:
+def text_here(
+  pl: F.Place,
+  +txt: String,
+  +more: List<&2, Parse.Frame>
+) -> {Read.put.str(txt, F.top.of(pl), more) == Read.put(V.JStr{txt}, F.top.of(pl), more) : Read.Read}:
   match pl:
     case F.Rooted{}:
       {==}
@@ -134,8 +156,10 @@ def text_here(pl: F.Place, +txt: String, +more: List<&2, Parse.Frame>)
       {==}
 
 # a `]` after an item closes the array
-def closes_arr(before: V.Json, +more: List<&2, Parse.Frame>)
-  -> {R.passed(2, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more)
+def closes_arr(
+  before: V.Json,
+  +more: List<&2, Parse.Frame>
+) -> {R.passed(2, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more)
     == Read.put.closed(V.JArr{V.reverse(before, V.JNil{})}, more) : Read.Read}:
   match before:
     case V.JNull{}:
@@ -161,8 +185,10 @@ def closes_arr(before: V.Json, +more: List<&2, Parse.Frame>)
     case V.JBind{_, _, _, _}:
       {==}
 
-def closes_later(pairs: V.Json, +more: List<&2, Parse.Frame>)
-  -> {Read.close.obj(Read.Open{Parse.FObj{pairs, "", Parse.SComma{}}}, more)
+def closes_later(
+  pairs: V.Json,
+  +more: List<&2, Parse.Frame>
+) -> {Read.close.obj(Read.Open{Parse.FObj{pairs, "", Parse.SComma{}}}, more)
     == Read.put.closed(V.JObj{V.reverse(pairs, V.JNil{})}, more) : Read.Read}:
   match pairs:
     case V.JNull{}:
@@ -189,8 +215,11 @@ def closes_later(pairs: V.Json, +more: List<&2, Parse.Frame>)
       {==}
 
 # a `}` closes an object, after a member or before the first
-def closes_obj(first: Bool, +pairs: V.Json, +more: List<&2, Parse.Frame>)
-  -> {Read.between(R.class.of(4), Chr{0}, M.obj_top(first, pairs), more)
+def closes_obj(
+  first: Bool,
+  +pairs: V.Json,
+  +more: List<&2, Parse.Frame>
+) -> {Read.between(R.class.of(4), Chr{0}, M.obj_top(first, pairs), more)
     == Read.put.closed(V.JObj{V.reverse(M.base(first, pairs), V.JNil{})}, more) : Read.Read}:
   match first:
     case True{}:
@@ -206,17 +235,28 @@ def same_word(+txt: String, +other: String, found: {V.find.eq(txt, other) == Tru
     Equal.sym(Bool, V.find.eq(txt, other), String.eq(txt, other), Text.find_as_text(txt, other)), found))
 
 # a number is not a word that is none
-def never(+txt: String, +other: String, found: {V.find.eq(txt, other) == True{} : Bool},
-  ok: {V.num.ok(txt) == True{} : Bool}, no: {V.num.ok(other) == False{} : Bool}) -> {False{} == True{} : Bool}:
+def never(
+  +txt: String,
+  +other: String,
+  found: {V.find.eq(txt, other) == True{} : Bool},
+  ok: {V.num.ok(txt) == True{} : Bool},
+  no: {V.num.ok(other) == False{} : Bool}
+) -> {False{} == True{} : Bool}:
   Equal.trans(Bool, False{}, V.num.ok(other), True{}, Equal.sym(Bool, V.num.ok(other), False{}, no),
     %same_word(txt, other, found) : {V.num.ok(_) == True{} : Bool}
     ok)
 
 # by which of the three words it is
-def number_is(+txt: String, n: Bool, t: Bool, f: Bool, +en: {V.find.eq(txt, "null") == n : Bool},
-  +et: {V.find.eq(txt, "true") == t : Bool}, +ef: {V.find.eq(txt, "false") == f : Bool},
-  +ok: {V.num.ok(txt) == True{} : Bool})
-  -> {Read.word.at(n, t, f, V.num.ok(txt), txt) == Some{V.JNum{txt}} : Maybe<&2, V.Json>}:
+def number_is(
+  +txt: String,
+  n: Bool,
+  t: Bool,
+  f: Bool,
+  +en: {V.find.eq(txt, "null") == n : Bool},
+  +et: {V.find.eq(txt, "true") == t : Bool},
+  +ef: {V.find.eq(txt, "false") == f : Bool},
+  +ok: {V.num.ok(txt) == True{} : Bool}
+) -> {Read.word.at(n, t, f, V.num.ok(txt), txt) == Some{V.JNum{txt}} : Maybe<&2, V.Json>}:
   match n t f:
     case True{} _ _:
       Empty.absurd({Read.word.at(True{}, t, f, V.num.ok(txt), txt) == Some{V.JNum{txt}} : Maybe<&2, V.Json>},
@@ -233,8 +273,10 @@ def number_is(+txt: String, n: Bool, t: Bool, f: Bool, +en: {V.find.eq(txt, "nul
       {==}
 
 # a word that is a number says that number
-def number_word(+txt: String, ok: {V.num.ok(txt) == True{} : Bool})
-  -> {Read.word(txt) == Some{V.JNum{txt}} : Maybe<&2, V.Json>}:
+def number_word(
+  +txt: String,
+  ok: {V.num.ok(txt) == True{} : Bool}
+) -> {Read.word(txt) == Some{V.JNum{txt}} : Maybe<&2, V.Json>}:
   number_is(txt, V.find.eq(txt, "null"), V.find.eq(txt, "true"), V.find.eq(txt, "false"), {==}, {==}, {==}, ok)
 
 # --- what a mode's result says ---
@@ -250,16 +292,32 @@ def Nulls(+tree: Held.Tree, +left0: Nat, +at0: U32, json: V.Json) -> Type:
 
 # a value from the octets left to the octets at a place: a JSON value there that
 # the reading of a parsed value takes to it
-def ValSpec(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +shape: S.Shape, +left0: Nat, +at0: U32,
-  +value: S.Of(shape), +l: Nat, +a: U32) -> Type:
+def ValSpec(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +shape: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32
+) -> Type:
   &json: V.Json -> Sh.Reads(shape, json, value) & Nulls(tree, left0, at0, json) &
     (@stops: W.Stops(R.view(tree, l, a)) ->
       {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
         == R.over(Read.put(json, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>})
 
 # the whole text's value: with no member too many
-def TopSpec(+tree: Held.Tree, +shape: S.Shape, +left0: Nat, +at0: U32, +value: S.Of(shape), +l: Nat, +a: U32)
-  -> Type:
+def TopSpec(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32
+) -> Type:
   &json: V.Json -> Sh.Reads(shape, json, value) & {Walked.closed(shape, json) == True{} : Bool} &
     (@stops: W.Stops(R.view(tree, l, a)) ->
       {R.over(Read.idle(Read.Start{}, []), R.view(tree, left0, at0))
@@ -274,8 +332,18 @@ def NullSays(json: V.Json, b: Bool) -> Type:
       Unit
 
 # the same of a value that may be null, by whether `null` stood there
-def NullSpec(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +of: S.Shape, +b: Bool, +left0: Nat,
-  +at0: U32, +value: Maybe<&2, S.Of(of)>, +l: Nat, +a: U32) -> Type:
+def NullSpec(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +of: S.Shape,
+  +b: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +value: Maybe<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32
+) -> Type:
   &json: V.Json -> Sh.Reads(S.Opt{of}, json, value) & NullSays(json, b) &
     (@stops: W.Stops(R.view(tree, l, a)) ->
       {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
@@ -311,8 +379,20 @@ def got.of(-A: Data, out: Walk.Out<A>) -> Maybe<&2, A>:
       got
 
 # the members left of a record, after some pairs
-def Membered(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left0: Nat,
-  +at0: U32, +value: S.Of(shape), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>, +pairs: V.Json) -> Type:
+def Membered(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json
+) -> Type:
   &ms: List<&2, Sh.Mem> ->
     {Sh.keys(ms, Declared.names(shape), Declared.names(record), skips) == True{} : Bool} &
     (@closed: {skips == False{} : Bool} -> {Walked.only(Sh.chain(ms), Declared.names(shape)) == True{} : Bool}) &
@@ -324,23 +404,59 @@ def Membered(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, 
         R.view(tree, l, a)) : Maybe<&2, V.Json>}
 
 # a record's members from this place, to past the `}`
-def FieldsSpec(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left0: Nat,
-  +at0: U32, +value: S.Of(shape), +l: Nat, +a: U32) -> Type:
+def FieldsSpec(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32
+) -> Type:
   (@later: {first == False{} : Bool} -> W.Stops(R.view(tree, left0, at0))) &
   (@+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
     Membered(tree, shape, record, skips, first, left0, at0, value, l, a, more, pairs))
 
 # the value of a field and those after it, after a value that was read before
-def ThenSpec(+tree: Held.Tree, -A: Data, +B: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left0: Nat,
-  +at0: U32, before: Maybe<&2, A>, value: Sigma<&2, &2, A, _ => S.Of(B)>, +l: Nat, +a: U32) -> Type:
+def ThenSpec(
+  +tree: Held.Tree,
+  -A: Data,
+  +B: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left0: Nat,
+  +at0: U32,
+  before: Maybe<&2, A>,
+  value: Sigma<&2, &2, A, _ => S.Of(B)>,
+  +l: Nat,
+  +a: U32
+) -> Type:
   match value:
     case Tuple{+h, +after}:
       {before == Some{h} : Maybe<&2, A>} & FieldsSpec(tree, B, record, skips, first, left0, at0, after, l, a)
 
 # a named field from where its value has to stand, after some pairs
-def Valued(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape, +record: S.Shape,
-  +skips: Bool, +left0: Nat, +at0: U32, +h: S.Held(presence, S.Of(of)), +after: S.Of(rest), +l: Nat, +a: U32,
-  +more: List<&2, Parse.Frame>, +pairs: V.Json) -> Type:
+def Valued(
+  +tree: Held.Tree,
+  +name: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +h: S.Held(presence, S.Of(of)),
+  +after: S.Of(rest),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json
+) -> Type:
   &json: V.Json -> &ms: List<&2, Sh.Mem> ->
     {Sh.keys(ms, Declared.names(rest), Declared.names(record), skips) == True{} : Bool} &
     (@closed: {skips == False{} : Bool} -> {Walked.only(Sh.chain(ms), Declared.names(rest)) == True{} : Bool}) &
@@ -352,18 +468,43 @@ def Valued(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Shape,
         R.view(tree, l, a)) : Maybe<&2, V.Json>}
 
 # a field whose name was met: from where its value has to stand
-def MetSpec(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape, +record: S.Shape,
-  +skips: Bool, +left0: Nat, +at0: U32, value: Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
-  +l: Nat, +a: U32) -> Type:
+def MetSpec(
+  +tree: Held.Tree,
+  +name: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +left0: Nat,
+  +at0: U32,
+  value: Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+  +l: Nat,
+  +a: U32
+) -> Type:
   match value:
     case Tuple{+h, +after}:
       @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
         Valued(tree, name, presence, of, rest, record, skips, left0, at0, h, after, l, a, more, pairs)
 
 # a field, by whether its name was met
-def TriedSpec(+tree: Held.Tree, hit: Bool, +name: String, +says: String, +presence: S.Presence, +of: S.Shape,
-  +rest: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left0: Nat, +at0: U32,
-  value: Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>, +l: Nat, +a: U32) -> Type:
+def TriedSpec(
+  +tree: Held.Tree,
+  hit: Bool,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left0: Nat,
+  +at0: U32,
+  value: Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+  +l: Nat,
+  +a: U32
+) -> Type:
   match hit:
     case True{}:
       MetSpec(tree, name, presence, of, rest, record, skips, left0, at0, value, l, a)
@@ -379,8 +520,18 @@ def next_first(skipped: Bool, first: Bool) -> Bool:
       first
 
 # a record's end, by whether its `}` was passed
-def ShutSpec(+tree: Held.Tree, ok: Bool, +record: S.Shape, +skips: Bool, +first: Bool, +left0: Nat, +at0: U32,
-  +value: Unit, +l: Nat, +a: U32) -> Type:
+def ShutSpec(
+  +tree: Held.Tree,
+  ok: Bool,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +value: Unit,
+  +l: Nat,
+  +a: U32
+) -> Type:
   match ok:
     case True{}:
       {l == left0 : Nat} & {a == at0 : U32}
@@ -388,23 +539,49 @@ def ShutSpec(+tree: Held.Tree, ok: Bool, +record: S.Shape, +skips: Bool, +first:
       FieldsSpec(tree, S.End{}, record, skips, first, left0, at0, value, l, a)
 
 # the items left, after what is open: their values, and the reader over them
-def Onward(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +vs: List<&2, S.Of(of)>, +l: Nat, +a: U32,
-  +more: List<&2, Parse.Frame>, +before: V.Json, +slot: Parse.Slot) -> Type:
+def Onward(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +vs: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +before: V.Json,
+  +slot: Parse.Slot
+) -> Type:
   &js: List<&2, V.Json> -> {Quick.read.turns(of, js, of) == Some{vs} : Maybe<&2, List<&2, S.Of(of)>>} &
     {R.over(arr_at(before, slot, more), R.view(tree, left0, at0))
       == R.over(arr_done(before, js, more), R.view(tree, l, a)) : Maybe<&2, V.Json>}
 
 # the items left, the first at this place
-def ItemsSpec(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +acc: List<&2, S.Of(of)>,
-  +values: List<&2, S.Of(of)>, +l: Nat, +a: U32) -> Type:
+def ItemsSpec(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +acc: List<&2, S.Of(of)>,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32
+) -> Type:
   &vs: List<&2, S.Of(of)> ->
     {values == List.append(&2, S.Of(of), List.reverse(&2, S.Of(of), acc), vs) : List<&2, S.Of(of)>} &
     (@+more: List<&2, Parse.Frame> -> @+before: V.Json ->
       Onward(tree, of, left0, at0, vs, l, a, more, before, Parse.SValue{}))
 
 # an opened array, by whether it ended at once
-def OpenSpec(+tree: Held.Tree, empty: Bool, +of: S.Shape, +left0: Nat, +at0: U32, +values: List<&2, S.Of(of)>,
-  +l: Nat, +a: U32) -> Type:
+def OpenSpec(
+  +tree: Held.Tree,
+  empty: Bool,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32
+) -> Type:
   match empty:
     case True{}:
       {values == [] : List<&2, S.Of(of)>} & {l == left0 : Nat} & {a == at0 : U32}
@@ -412,16 +589,33 @@ def OpenSpec(+tree: Held.Tree, empty: Bool, +of: S.Shape, +left0: Nat, +at0: U32
       ItemsSpec(tree, of, left0, at0, [], values, l, a)
 
 # the items after one that ends at this place
-def AfterSpec(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +acc: List<&2, S.Of(of)>,
-  +values: List<&2, S.Of(of)>, +l: Nat, +a: U32) -> Type:
+def AfterSpec(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +acc: List<&2, S.Of(of)>,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32
+) -> Type:
   W.Stops(R.view(tree, left0, at0)) & (&vs: List<&2, S.Of(of)> ->
     {values == List.append(&2, S.Of(of), List.reverse(&2, S.Of(of), acc), vs) : List<&2, S.Of(of)>} &
     (@+more: List<&2, Parse.Frame> -> @+before: V.Json ->
       Onward(tree, of, left0, at0, vs, l, a, more, before, Parse.SComma{})))
 
 # after a comma that was, or wasn't, there
-def CommaSpec(+tree: Held.Tree, ok: Bool, +of: S.Shape, +left0: Nat, +at0: U32, +acc: List<&2, S.Of(of)>,
-  +values: List<&2, S.Of(of)>, +l: Nat, +a: U32) -> Type:
+def CommaSpec(
+  +tree: Held.Tree,
+  ok: Bool,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +acc: List<&2, S.Of(of)>,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32
+) -> Type:
   match ok:
     case True{}:
       ItemsSpec(tree, of, left0, at0, acc, values, l, a)
@@ -429,17 +623,34 @@ def CommaSpec(+tree: Held.Tree, ok: Bool, +of: S.Shape, +left0: Nat, +at0: U32, 
       AfterSpec(tree, of, left0, at0, acc, values, l, a)
 
 # after the value a walk took before
-def AfterClaim(+tree: Held.Tree, +of: S.Shape, before: Walk.Out<S.Of(of)>, +acc: List<&2, S.Of(of)>,
-  +values: List<&2, S.Of(of)>, +l: Nat, +a: U32) -> Type:
+def AfterClaim(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  before: Walk.Out<S.Of(of)>,
+  +acc: List<&2, S.Of(of)>,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32
+) -> Type:
   match before:
     case Walk.Out{Walk.Cur{_, +left, +at}, got}:
       &value: S.Of(of) -> {got == Some{value} : Maybe<&2, S.Of(of)>} &
         AfterSpec(tree, of, left, at, value <> acc, values, l, a)
 
 # after the value of a field
-def ThenClaim(+tree: Held.Tree, +presence: S.Presence, +of: S.Shape, +rest: S.Shape, +record: S.Shape,
-  +skips: Bool, +first: Bool, before: Walk.Out<S.Held(presence, S.Of(of))>,
-  value: Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>, +l: Nat, +a: U32) -> Type:
+def ThenClaim(
+  +tree: Held.Tree,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  before: Walk.Out<S.Held(presence, S.Of(of))>,
+  value: Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+  +l: Nat,
+  +a: U32
+) -> Type:
   match before:
     case Walk.Out{Walk.Cur{_, +left, +at}, got}:
       ThenSpec(tree, S.Held(presence, S.Of(of)), rest, record, skips, first, left, at, got, value, l, a)
@@ -578,11 +789,17 @@ def lost_claim(m: Walk.Mode, +tree: Held.Tree, pre: Pre(tree, m)) -> Claim(tree,
 # --- the values with no parts ---
 
 # from a text the walk read: what the reader reads over it
-def quoted_at(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +left0: Nat, +at0: U32, +txt: String,
-  +l: Nat, +a: U32,
-  eq: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
-    == R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>})
-  -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
+def quoted_at(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +left0: Nat,
+  +at0: U32,
+  +txt: String,
+  +l: Nat,
+  +a: U32,
+  eq: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)) == R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}
+) -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
     == R.over(Read.put(V.JStr{txt}, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
   Equal.trans(Maybe<&2, V.Json>, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)),
     R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)),
@@ -591,28 +808,42 @@ def quoted_at(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +lef
       Read.put.str(txt, F.top.of(pl), more), Read.put(V.JStr{txt}, F.top.of(pl), more), text_here(pl, txt, more)))
 
 # the reader over a text where a value has to stand
-def read_text(+tree: Held.Tree, +left0: Nat, +at0: U32, +pl: F.Place, +more: List<&2, Parse.Frame>)
-  -> T.Texted(tree, F.top.of(pl), more, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)),
+def read_text(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>
+) -> T.Texted(tree, F.top.of(pl), more, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)),
     Walk.text(Walk.Cur{Held.held(tree), left0, at0})):
   T.text(tree, left0, at0, F.top.of(pl), more, opens_text(pl, more))
 
 # the reader's part of what a text read says
-def text_eq(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +left0: Nat, +at0: U32, +txt: String,
-  -words: Array<U32>, +l: Nat, +a: U32,
-  got: {words == Held.held(tree) : Array<U32>} &
-    {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
-      == R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>})
-  -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
+def text_eq(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +left0: Nat,
+  +at0: U32,
+  +txt: String,
+  -words: Array<U32>,
+  +l: Nat,
+  +a: U32,
+  got: {words == Held.held(tree) : Array<U32>} &{R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)) == R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}
+) -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
     == R.over(Read.put(V.JStr{txt}, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
   (_, eq) = got
   quoted_at(tree, pl, more, left0, at0, txt, l, a, eq)
 
 # a text
-def str_claim(+tree: Held.Tree, +left0: Nat, +at0: U32, out: Walk.Out<String>,
+def str_claim(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  out: Walk.Out<String>,
   first: T.Texted(tree, Read.Start{}, [], R.over(Read.idle(Read.Start{}, []), R.view(tree, left0, at0)), out),
-  got: @+pl: F.Place -> @+more: List<&2, Parse.Frame>
-    -> T.Texted(tree, F.top.of(pl), more, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)), out))
-  -> Done(String, tree, out, v => l => a =>
+  got: @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> T.Texted(tree, F.top.of(pl), more, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)), out)
+) -> Done(String, tree, out, v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Str{}, left0, at0, v, l, a)):
   match out:
     case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
@@ -624,14 +855,19 @@ def str_claim(+tree: Held.Tree, +left0: Nat, +at0: U32, out: Walk.Out<String>,
         stops => text_eq(tree, pl, more, left0, at0, txt, words, l, a, got(pl, more))))))
 
 # what a text that is one of the names says, by which it is
-def one_spec(+tree: Held.Tree, +left0: Nat, +at0: U32, +names: List<&2, String>, +txt: String,
-  -words: Array<U32>, +l: Nat, +a: U32, one: Maybe<&2, String>,
+def one_spec(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +names: List<&2, String>,
+  +txt: String,
+  -words: Array<U32>,
+  +l: Nat,
+  +a: U32,
+  one: Maybe<&2, String>,
   +e: {Quick.one(names, Some{txt}) == one : Maybe<&2, String>},
-  got: @+pl: F.Place -> @+more: List<&2, Parse.Frame>
-    -> {words == Held.held(tree) : Array<U32>} &
-      {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
-        == R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>})
-  -> Got(String, one, l, a, v => l => a =>
+  got: @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> {words == Held.held(tree) : Array<U32>} &{R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)) == R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}
+) -> Got(String, one, l, a, v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.One{names}, left0, at0, v, l, a)):
   match one:
     case None{}:
@@ -640,11 +876,15 @@ def one_spec(+tree: Held.Tree, +left0: Nat, +at0: U32, +names: List<&2, String>,
       pl => more => (V.JStr{txt}, (Sh.reads_one(names, txt, value, e), (Unit{},
         stops => text_eq(tree, pl, more, left0, at0, txt, words, l, a, got(pl, more)))))
 
-def one_claim(+tree: Held.Tree, +left0: Nat, +at0: U32, +names: List<&2, String>, out: Walk.Out<String>,
+def one_claim(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +names: List<&2, String>,
+  out: Walk.Out<String>,
   first: T.Texted(tree, Read.Start{}, [], R.over(Read.idle(Read.Start{}, []), R.view(tree, left0, at0)), out),
-  got: @+pl: F.Place -> @+more: List<&2, Parse.Frame>
-    -> T.Texted(tree, F.top.of(pl), more, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)), out))
-  -> Done(String, tree, Walk.among(names, out), v => l => a =>
+  got: @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> T.Texted(tree, F.top.of(pl), more, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)), out)
+) -> Done(String, tree, Walk.among(names, out), v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.One{names}, left0, at0, v, l, a)):
   match out:
     case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
@@ -655,10 +895,19 @@ def one_claim(+tree: Held.Tree, +left0: Nat, +at0: U32, +names: List<&2, String>
       (same, one_spec(tree, left0, at0, names, txt, words, l, a, Quick.one(names, Some{txt}), {==}, got))
 
 # a word's characters, and what follows them, as the reader reads them: its value
-def word_read(+tree: Held.Tree, +top: Read.Top, +more: List<&2, Parse.Frame>, +o: U32, +r: List<&2, U32>,
-  wordy: W.Wordy(o <> r), +val: V.Json, said: {Read.word(Utf8.text(o <> r)) == Some{val} : Maybe<&2, V.Json>},
-  +l: Nat, +a: U32, stops: W.Stops(R.view(tree, l, a)))
-  -> {R.over(Read.idle(top, more), List.append(&2, U32, o <> r, R.view(tree, l, a)))
+def word_read(
+  +tree: Held.Tree,
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
+  +o: U32,
+  +r: List<&2, U32>,
+  wordy: W.Wordy(o <> r),
+  +val: V.Json,
+  said: {Read.word(Utf8.text(o <> r)) == Some{val} : Maybe<&2, V.Json>},
+  +l: Nat,
+  +a: U32,
+  stops: W.Stops(R.view(tree, l, a))
+) -> {R.over(Read.idle(top, more), List.append(&2, U32, o <> r, R.view(tree, l, a)))
     == R.over(Read.put(val, top, more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
   +after = R.view(tree, l, a)
   +buf = {Octets.onto(Utf8.text(o <> r), []) : List<&2, Char>}
@@ -673,23 +922,41 @@ def word_read(+tree: Held.Tree, +top: Read.Top, +more: List<&2, Parse.Frame>, +o
 # --- numbers ---
 
 # the blanks before a value, and then what is read from where they end
-def past_blanks(+tree: Held.Tree, +top: Read.Top, +more: List<&2, Parse.Frame>, +left0: Nat, +at0: U32, +l: Nat,
-  +a: U32, -words: Array<U32>, +octet: U32, -after: Maybe<&2, V.Json>,
+def past_blanks(
+  +tree: Held.Tree,
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
+  +left0: Nat,
+  +at0: U32,
+  +l: Nat,
+  +a: U32,
+  -words: Array<U32>,
+  +octet: U32,
+  -after: Maybe<&2, V.Json>,
   blanked: R.Blanked(tree, left0, at0, top, more, Walk.Seen{words, l, a, octet}),
-  here: {R.over(Read.idle(top, more), R.view(tree, l, a)) == after : Maybe<&2, V.Json>})
-  -> {R.over(Read.idle(top, more), R.view(tree, left0, at0)) == after : Maybe<&2, V.Json>}:
+  here: {R.over(Read.idle(top, more), R.view(tree, l, a)) == after : Maybe<&2, V.Json>}
+) -> {R.over(Read.idle(top, more), R.view(tree, left0, at0)) == after : Maybe<&2, V.Json>}:
   (_, p) = blanked
   (_, onward) = p
   Equal.trans(Maybe<&2, V.Json>, R.over(Read.idle(top, more), R.view(tree, left0, at0)),
     R.over(Read.idle(top, more), R.view(tree, l, a)), after, onward, here)
 
 # a number's characters, read where they stand
-def number_read(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +o: U32, +r: List<&2, U32>,
-  +l1: Nat, +a1: U32, +l: Nat, +a: U32,
+def number_read(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +o: U32,
+  +r: List<&2, U32>,
+  +l1: Nat,
+  +a1: U32,
+  +l: Nat,
+  +a: U32,
   split: {R.view(tree, l1, a1) == List.append(&2, U32, o <> r, R.view(tree, l, a)) : List<&2, U32>},
-  wordy: W.Wordy(o <> r), +ok: {V.num.ok(Utf8.text(o <> r)) == True{} : Bool},
-  stops: W.Stops(R.view(tree, l, a)))
-  -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, l1, a1))
+  wordy: W.Wordy(o <> r),
+  +ok: {V.num.ok(Utf8.text(o <> r)) == True{} : Bool},
+  stops: W.Stops(R.view(tree, l, a))
+) -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, l1, a1))
     == R.over(Read.put(V.JNum{Utf8.text(o <> r)}, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
   %Equal.sym(List<&2, U32>, R.view(tree, l1, a1), List.append(&2, U32, o <> r, R.view(tree, l, a)), split) :
     {R.over(Read.idle(F.top.of(pl), more), _)
@@ -698,14 +965,21 @@ def number_read(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +o
     l, a, stops)
 
 # what a number's octets say, where they are a number's
-def num_claim(+shape: S.Shape, +tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, -words1: Array<U32>,
-  +octet: U32, leaf: String -> Maybe<&2, S.Of(shape)>,
-  reads: @+txt: String -> @+v: S.Of(shape) -> @e: {leaf(txt) == Some{v} : Maybe<&2, S.Of(shape)>}
-    -> Sh.Reads(shape, V.JNum{txt}, v),
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame>
-    -> R.Blanked(tree, left0, at0, top, more, Walk.Seen{words1, l1, a1, octet}),
-  out: Walk.Out<S.Of(shape)>, got: Nums.Numbered(S.Of(shape), tree, l1, a1, leaf, out))
-  -> Done(S.Of(shape), tree, out, v => l => a =>
+def num_claim(
+  +shape: S.Shape,
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  -words1: Array<U32>,
+  +octet: U32,
+  leaf: String -> Maybe<&2, S.Of(shape)>,
+  reads: @+txt: String -> @+v: S.Of(shape) -> @e: {leaf(txt) == Some{v} : Maybe<&2, S.Of(shape)>} -> Sh.Reads(shape, V.JNum{txt}, v),
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, Walk.Seen{words1, l1, a1, octet}),
+  out: Walk.Out<S.Of(shape)>,
+  got: Nums.Numbered(S.Of(shape), tree, l1, a1, leaf, out)
+) -> Done(S.Of(shape), tree, out, v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, shape, left0, at0, v, l, a)):
   match out:
     case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
@@ -725,10 +999,16 @@ def num_claim(+shape: S.Shape, +tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Na
           number_read(tree, pl, more, o, r, l1, a1, l, a, split, wordy, ok, stops))))))
 
 # a whole number, from the octet after the blanks
-def whole_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, +low: U32, +high: Maybe<&2, U32>, seen: Walk.Seen,
+def whole_seen(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +low: U32,
+  +high: Maybe<&2, U32>,
+  seen: Walk.Seen,
   first: R.Blanked(tree, left0, at0, Read.Start{}, [], seen),
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, seen))
-  -> Done(U32, tree, Walk.whole(low, high, Walk.digits(seen)), v => l => a =>
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, seen)
+) -> Done(U32, tree, Walk.whole(low, high, Walk.digits(seen)), v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Whole{low, high}, left0, at0, v, l, a)):
   match seen:
     case Walk.Seen{words, +l1, +a1, +octet}:
@@ -748,10 +1028,16 @@ def whole_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, +low: U32, +high: Maybe
         Nums.whole(low, high, tree, l1, a1))
 
 # a signed number
-def signed_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, +low: Maybe<&2, N.Int>, +high: Maybe<&2, N.Int>,
-  seen: Walk.Seen, first: R.Blanked(tree, left0, at0, Read.Start{}, [], seen),
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, seen))
-  -> Done(N.Int, tree, Walk.signed(low, high, seen), v => l => a =>
+def signed_seen(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +low: Maybe<&2, N.Int>,
+  +high: Maybe<&2, N.Int>,
+  seen: Walk.Seen,
+  first: R.Blanked(tree, left0, at0, Read.Start{}, [], seen),
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, seen)
+) -> Done(N.Int, tree, Walk.signed(low, high, seen), v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Signed{low, high}, left0, at0, v, l, a)):
   match seen:
     case Walk.Seen{words, +l1, +a1, +octet}:
@@ -771,10 +1057,14 @@ def signed_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, +low: Maybe<&2, N.Int>
         Nums.signed(low, high, tree, l1, a1))
 
 # a decimal
-def decimal_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, seen: Walk.Seen,
+def decimal_seen(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  seen: Walk.Seen,
   first: R.Blanked(tree, left0, at0, Read.Start{}, [], seen),
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, seen))
-  -> Done(S.Decimal, tree, Walk.decimal(seen), v => l => a =>
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, seen)
+) -> Done(S.Decimal, tree, Walk.decimal(seen), v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Dec{}, left0, at0, v, l, a)):
   match seen:
     case Walk.Seen{words, +l1, +a1, +octet}:
@@ -794,9 +1084,15 @@ def decimal_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, seen: Walk.Seen,
 # --- carrying a result along ---
 
 # what is so of a value stays so of it
-def done_map(-A: Data, +tree: Held.Tree, out: Walk.Out<A>, -one: A -> Nat -> U32 -> Type,
-  -two: A -> Nat -> U32 -> Type, each: @+v: A -> @+l: Nat -> @+a: U32 -> one(v, l, a) -> two(v, l, a),
-  done: Done(A, tree, out, one)) -> Done(A, tree, out, two):
+def done_map(
+  -A: Data,
+  +tree: Held.Tree,
+  out: Walk.Out<A>,
+  -one: A -> Nat -> U32 -> Type,
+  -two: A -> Nat -> U32 -> Type,
+  each: @+v: A -> @+l: Nat -> @+a: U32 -> one(v, l, a) -> two(v, l, a),
+  done: Done(A, tree, out, one)
+) -> Done(A, tree, out, two):
   match out:
     case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
       done
@@ -810,8 +1106,13 @@ def out.words(-A: Data, out: Walk.Out<A>) -> Array<U32>:
       words
 
 # the words a walk's result has are the tree's
-def words_of(-A: Data, +tree: Held.Tree, out: Walk.Out<A>, -spec: A -> Nat -> U32 -> Type,
-  done: Done(A, tree, out, spec)) -> Words(tree, out.words(A, out)):
+def words_of(
+  -A: Data,
+  +tree: Held.Tree,
+  out: Walk.Out<A>,
+  -spec: A -> Nat -> U32 -> Type,
+  done: Done(A, tree, out, spec)
+) -> Words(tree, out.words(A, out)):
   match out:
     case Walk.Out{Walk.Cur{words, l, a}, got}:
       (same, _) = done
@@ -838,9 +1139,16 @@ def Back(+tree: Held.Tree, +left: Nat, +at: U32, past: Walk.Past) -> Type:
     case Walk.Past{st, ok}:
       BackAt(tree, left, at, st, ok)
 
-def back_on(same: Bool, +tree: Held.Tree, +left0: Nat, +at0: U32, +left: Nat, -words: Array<U32>, +at: U32,
-  back: W.Stops(R.view(tree, left, at)) -> W.Stops(R.view(tree, left0, at0)))
-  -> Back(tree, left0, at0, Walk.pass.on(same, left, words, at)):
+def back_on(
+  same: Bool,
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +left: Nat,
+  -words: Array<U32>,
+  +at: U32,
+  back: W.Stops(R.view(tree, left, at)) -> W.Stops(R.view(tree, left0, at0))
+) -> Back(tree, left0, at0, Walk.pass.on(same, left, words, at)):
   match same left:
     case True{} 0n:
       Unit{}
@@ -849,26 +1157,42 @@ def back_on(same: Bool, +tree: Held.Tree, +left0: Nat, +at0: U32, +left: Nat, -w
     case False{} _:
       back
 
-def back_seen(+tree: Held.Tree, +left: Nat, +at: U32, +want: U32, seen: Walk.Seen,
-  back: M.Ends(tree, seen) -> W.Stops(R.view(tree, left, at))) -> Back(tree, left, at, Walk.token.on(seen, want)):
+def back_seen(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +want: U32,
+  seen: Walk.Seen,
+  back: M.Ends(tree, seen) -> W.Stops(R.view(tree, left, at))
+) -> Back(tree, left, at, Walk.token.on(seen, want)):
   match seen:
     case Walk.Seen{words, +l, +a, +octet}:
       back_on(U32.is_eq(Walk.punct(Read.kind(octet)), want), tree, left, at, l, words, a, back)
 
-def back_token(+tree: Held.Tree, +left: Nat, +at: U32, +want: U32)
-  -> Back(tree, left, at, Walk.token(Walk.Cur{Held.held(tree), left, at}, want)):
+def back_token(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +want: U32
+) -> Back(tree, left, at, Walk.token(Walk.Cur{Held.held(tree), left, at}, want)):
   back_seen(tree, left, at, want, Walk.next(Walk.Cur{Held.held(tree), left, at}),
     ends => M.stops_back(tree, left, at, ends))
 
 # --- null and a value that may be ---
 
 # what a value says of `null`, when it says what is so of its octets
-def nulls_through(+tree: Held.Tree, +left: Nat, +at: U32, +l: Nat, +a: U32, +json: V.Json, +b: Bool,
+def nulls_through(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +l: Nat,
+  +a: U32,
+  +json: V.Json,
+  +b: Bool,
   +octet: {U32.is_eq(R.seen.at(tree, l, a), 110) == b : Bool},
-  rested: @n: {U32.is_eq(R.seen.at(tree, l, a), 110) == True{} : Bool} ->
-    {Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))), U32.is_eq(R.seen.at(tree, left, at), 110))
-      == True{} : Bool},
-  says: NullSays(json, b)) -> Nulls(tree, left, at, json):
+  rested: @n: {U32.is_eq(R.seen.at(tree, l, a), 110) == True{} : Bool} ->{Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))), U32.is_eq(R.seen.at(tree, left, at), 110)) == True{} : Bool},
+  says: NullSays(json, b)
+) -> Nulls(tree, left, at, json):
   match json:
     case V.JNull{}:
       rested(Equal.trans(Bool, U32.is_eq(R.seen.at(tree, l, a), 110), b, True{}, octet, says))
@@ -894,10 +1218,15 @@ def nulls_through(+tree: Held.Tree, +left: Nat, +at: U32, +l: Nat, +a: U32, +jso
       Unit{}
 
 # a value whose first octet is no blank and no `n` is not null
-def not_null(+tree: Held.Tree, +left: Nat, +at: U32, +json: V.Json,
+def not_null(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +json: V.Json,
   blank: {Walk.blank(Read.kind(R.seen.at(tree, left, at))) == False{} : Bool},
   other: {U32.is_eq(R.seen.at(tree, left, at), 110) == False{} : Bool},
-  nulls: Nulls(tree, left, at, json)) -> {Check.is_null(json) == False{} : Bool}:
+  nulls: Nulls(tree, left, at, json)
+) -> {Check.is_null(json) == False{} : Bool}:
   match json:
     case V.JNull{}:
       Empty.absurd({True{} == False{} : Bool}, Bools.impossible(
@@ -927,10 +1256,17 @@ def not_null(+tree: Held.Tree, +left: Nat, +at: U32, +json: V.Json,
       {==}
 
 # `null` where it stands
-def null_word(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +left: Nat, +at: U32, +l: Nat, +a: U32,
+def null_word(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +left: Nat,
+  +at: U32,
+  +l: Nat,
+  +a: U32,
   split: {R.view(tree, left, at) == List.append(&2, U32, M.codes("null"), R.view(tree, l, a)) : List<&2, U32>},
-  stops: W.Stops(R.view(tree, l, a)))
-  -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left, at))
+  stops: W.Stops(R.view(tree, l, a))
+) -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left, at))
     == R.over(Read.put(V.JNull{}, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
   %Equal.sym(List<&2, U32>, R.view(tree, left, at), List.append(&2, U32, M.codes("null"), R.view(tree, l, a)), split) :
     {R.over(Read.idle(F.top.of(pl), more), _)
@@ -939,16 +1275,27 @@ def null_word(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +lef
     l, a, stops)
 
 # the octets of a word that stands there
-def split_of(+tree: Held.Tree, +left: Nat, +at: U32, +l: Nat, +a: U32, +want: String,
-  both: {R.view(tree, left, at) == List.append(&2, U32, M.codes(want), R.view(tree, l, a)) : List<&2, U32>} &
-    Facts.Plain(M.codes(want)))
-  -> {R.view(tree, left, at) == List.append(&2, U32, M.codes(want), R.view(tree, l, a)) : List<&2, U32>}:
+def split_of(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +l: Nat,
+  +a: U32,
+  +want: String,
+  both: {R.view(tree, left, at) == List.append(&2, U32, M.codes(want), R.view(tree, l, a)) : List<&2, U32>} & Facts.Plain(M.codes(want))
+) -> {R.view(tree, left, at) == List.append(&2, U32, M.codes(want), R.view(tree, l, a)) : List<&2, U32>}:
   (split, _) = both
   split
 
-def null_done(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32,
-  +b: Bool, past: Walk.Past, word: M.Worded(tree, left, at, "null", past))
-  -> Done(Maybe<&2, S.Of(of)>, tree, Walk.null(S.Of(of), past), v => l => a =>
+def null_done(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +b: Bool,
+  past: Walk.Past,
+  word: M.Worded(tree, left, at, "null", past)
+) -> Done(Maybe<&2, S.Of(of)>, tree, Walk.null(S.Of(of), past), v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> NullSpec(tree, pl, more, of, True{}, left, at, v, l, a)):
   match past:
     case Walk.Past{Walk.Cur{words, +l, +a}, False{}}:
@@ -960,8 +1307,12 @@ def null_done(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32,
         stops => null_word(tree, pl, more, left, at, l, a, split_of(tree, left, at, l, a, "null", p({==})), stops)))))
 
 # `null` that stands here
-def null_claim(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32)
-  -> Done(Maybe<&2, S.Of(of)>, tree, Walk.null(S.Of(of), Walk.lit("null", Walk.Cur{Held.held(tree), left, at})),
+def null_claim(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32
+) -> Done(Maybe<&2, S.Of(of)>, tree, Walk.null(S.Of(of), Walk.lit("null", Walk.Cur{Held.held(tree), left, at})),
     v => l => a =>
       @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> NullSpec(tree, pl, more, of, True{}, left, at, v, l, a)):
   %Equal.sym(Walk.Seen, Walk.look.in(left, Held.held(tree), at),
@@ -999,12 +1350,20 @@ def says_false(+json: V.Json, no: {Check.is_null(json) == False{} : Bool}) -> Nu
     case V.JBind{_, _, _, _}:
       Unit{}
 
-def just_spec(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +of: S.Shape, +left: Nat, +at: U32,
-  +value: S.Of(of), +l: Nat, +a: U32,
+def just_spec(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +value: S.Of(of),
+  +l: Nat,
+  +a: U32,
   blank: {Walk.blank(Read.kind(R.seen.at(tree, left, at))) == False{} : Bool},
   other: {U32.is_eq(R.seen.at(tree, left, at), 110) == False{} : Bool},
-  spec: ValSpec(tree, pl, more, of, left, at, value, l, a))
-  -> NullSpec(tree, pl, more, of, False{}, left, at, Some{value}, l, a):
+  spec: ValSpec(tree, pl, more, of, left, at, value, l, a)
+) -> NullSpec(tree, pl, more, of, False{}, left, at, Some{value}, l, a):
   (+json, p) = spec
   (reads, p2) = p
   (nulls, chain) = p2
@@ -1012,12 +1371,16 @@ def just_spec(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +of:
   (json, (Sh.reads_some(of, json, value, no, reads), (says_false(json, no), chain)))
 
 # no `null` here: the value itself
-def just_claim(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32,
+def just_claim(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
   +blank: {Walk.blank(Read.kind(R.seen.at(tree, left, at))) == False{} : Bool},
-  +other: {U32.is_eq(R.seen.at(tree, left, at), 110) == False{} : Bool}, out: Walk.Out<S.Of(of)>,
-  done: Done(S.Of(of), tree, out, v => l => a =>
-    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left, at, v, l, a)))
-  -> Done(Maybe<&2, S.Of(of)>, tree, Walk.just(S.Of(of), out), v => l => a =>
+  +other: {U32.is_eq(R.seen.at(tree, left, at), 110) == False{} : Bool},
+  out: Walk.Out<S.Of(of)>,
+  done: Done(S.Of(of), tree, out, v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left, at, v, l, a))
+) -> Done(Maybe<&2, S.Of(of)>, tree, Walk.just(S.Of(of), out), v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> NullSpec(tree, pl, more, of, False{}, left, at, v, l, a)):
   match out:
     case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
@@ -1031,15 +1394,26 @@ def Opted(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, out: Walk.Out<Ma
   Done(Maybe<&2, S.Of(of)>, tree, out, v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Opt{of}, left, at, v, l, a))
 
-def opt_spec(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +of: S.Shape, +left: Nat, +at: U32,
-  +l1: Nat, +a1: U32, +b: Bool, +value: Maybe<&2, S.Of(of)>, +l: Nat, +a: U32, -words: Array<U32>, +octet: U32,
+def opt_spec(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  +b: Bool,
+  +value: Maybe<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  -words: Array<U32>,
+  +octet: U32,
   +b_is: {U32.is_eq(R.seen.at(tree, l1, a1), 110) == b : Bool},
-  rested: @n: {U32.is_eq(R.seen.at(tree, l1, a1), 110) == True{} : Bool} ->
-    {Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))), U32.is_eq(R.seen.at(tree, left, at), 110))
-      == True{} : Bool},
+  rested: @n: {U32.is_eq(R.seen.at(tree, l1, a1), 110) == True{} : Bool} ->{Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))), U32.is_eq(R.seen.at(tree, left, at), 110)) == True{} : Bool},
   blanked: R.Blanked(tree, left, at, F.top.of(pl), more, Walk.Seen{words, l1, a1, octet}),
-  spec: NullSpec(tree, pl, more, of, b, l1, a1, value, l, a))
-  -> ValSpec(tree, pl, more, S.Opt{of}, left, at, value, l, a):
+  spec: NullSpec(tree, pl, more, of, b, l1, a1, value, l, a)
+) -> ValSpec(tree, pl, more, S.Opt{of}, left, at, value, l, a):
   (+json, p) = spec
   (reads, p2) = p
   (says, chain) = p2
@@ -1047,18 +1421,22 @@ def opt_spec(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +of: 
     stops => past_blanks(tree, F.top.of(pl), more, left, at, l1, a1, words, octet,
       R.over(Read.put(json, F.top.of(pl), more), R.view(tree, l, a)), blanked, chain(stops)))))
 
-def opt_done(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, +l1: Nat, +a1: U32, +b: Bool,
-  -words: Array<U32>, +octet: U32,
+def opt_done(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  +b: Bool,
+  -words: Array<U32>,
+  +octet: U32,
   +b_is: {U32.is_eq(R.seen.at(tree, l1, a1), 110) == b : Bool},
-  rested: @n: {U32.is_eq(R.seen.at(tree, l1, a1), 110) == True{} : Bool} ->
-    {Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))), U32.is_eq(R.seen.at(tree, left, at), 110))
-      == True{} : Bool},
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame>
-    -> R.Blanked(tree, left, at, top, more, Walk.Seen{words, l1, a1, octet}),
+  rested: @n: {U32.is_eq(R.seen.at(tree, l1, a1), 110) == True{} : Bool} ->{Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))), U32.is_eq(R.seen.at(tree, left, at), 110)) == True{} : Bool},
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left, at, top, more, Walk.Seen{words, l1, a1, octet}),
   out: Walk.Out<Maybe<&2, S.Of(of)>>,
-  done: Done(Maybe<&2, S.Of(of)>, tree, out, v => l => a =>
-    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> NullSpec(tree, pl, more, of, b, l1, a1, v, l, a)))
-  -> Opted(tree, of, left, at, out):
+  done: Done(Maybe<&2, S.Of(of)>, tree, out, v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> NullSpec(tree, pl, more, of, b, l1, a1, v, l, a))
+) -> Opted(tree, of, left, at, out):
   done_map(Maybe<&2, S.Of(of)>, tree, out,
     v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> NullSpec(tree, pl, more, of, b, l1, a1, v, l, a),
     v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame>
@@ -1069,17 +1447,32 @@ def opt_done(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, +l1: Nat, +a1
 
 # --- a named shape ---
 
-def named_spec(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +name: String, +of: S.Shape, +left: Nat,
-  +at: U32, +value: S.Of(of), +l: Nat, +a: U32, spec: ValSpec(tree, pl, more, of, left, at, value, l, a))
-  -> ValSpec(tree, pl, more, S.Named{name, of}, left, at, value, l, a):
+def named_spec(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +name: String,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +value: S.Of(of),
+  +l: Nat,
+  +a: U32,
+  spec: ValSpec(tree, pl, more, of, left, at, value, l, a)
+) -> ValSpec(tree, pl, more, S.Named{name, of}, left, at, value, l, a):
   (+json, p) = spec
   (reads, p2) = p
   (json, (Sh.reads_named(name, of, json, value, reads), p2))
 
-def named_done(+tree: Held.Tree, +name: String, +of: S.Shape, +left: Nat, +at: U32, out: Walk.Out<S.Of(of)>,
-  done: Done(S.Of(of), tree, out, v => l => a =>
-    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left, at, v, l, a)))
-  -> Done(S.Of(of), tree, out, v => l => a =>
+def named_done(
+  +tree: Held.Tree,
+  +name: String,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  out: Walk.Out<S.Of(of)>,
+  done: Done(S.Of(of), tree, out, v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left, at, v, l, a))
+) -> Done(S.Of(of), tree, out, v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Named{name, of}, left, at, v, l, a)):
   done_map(S.Of(of), tree, out,
     v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left, at, v, l, a),
@@ -1098,12 +1491,18 @@ def flag.text(value: Bool) -> String:
 # --- flags ---
 
 # a flag's word where it stands
-def flag_word(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +value: Bool, +left: Nat, +at: U32,
-  +l: Nat, +a: U32,
-  split: {R.view(tree, left, at) == List.append(&2, U32, M.codes(flag.text(value)), R.view(tree, l, a))
-    : List<&2, U32>},
-  stops: W.Stops(R.view(tree, l, a)))
-  -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left, at))
+def flag_word(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +value: Bool,
+  +left: Nat,
+  +at: U32,
+  +l: Nat,
+  +a: U32,
+  split: {R.view(tree, left, at) == List.append(&2, U32, M.codes(flag.text(value)), R.view(tree, l, a)) : List<&2, U32>},
+  stops: W.Stops(R.view(tree, l, a))
+) -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left, at))
     == R.over(Read.put(V.JBool{value}, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
   match value:
     case True{}:
@@ -1127,12 +1526,19 @@ def Flagged(+tree: Held.Tree, +left0: Nat, +at0: U32, out: Walk.Out<Bool>) -> Ty
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Flag{}, left0, at0, v, l, a))
 
 # what the word that was looked for leaves
-def flag_done(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +value: Bool, -words: Array<U32>,
+def flag_done(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +value: Bool,
+  -words: Array<U32>,
   +octet: U32,
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame>
-    -> R.Blanked(tree, left0, at0, top, more, Walk.Seen{words, l1, a1, octet}),
-  past: Walk.Past, word: M.Worded(tree, l1, a1, flag.text(value), past))
-  -> Flagged(tree, left0, at0, Walk.flag.of(past, value)):
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, Walk.Seen{words, l1, a1, octet}),
+  past: Walk.Past,
+  word: M.Worded(tree, l1, a1, flag.text(value), past)
+) -> Flagged(tree, left0, at0, Walk.flag.of(past, value)):
   match past:
     case Walk.Past{Walk.Cur{words2, +l, +a}, False{}}:
       (same, _) = word
@@ -1145,11 +1551,17 @@ def flag_done(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +val
           flag_word(tree, pl, more, value, l1, a1, l, a,
             split_of(tree, l1, a1, l, a, flag.text(value), p({==})), stops))))))
 
-def flag_on(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +value: Bool, -words: Array<U32>,
+def flag_on(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +value: Bool,
+  -words: Array<U32>,
   +octet: U32,
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame>
-    -> R.Blanked(tree, left0, at0, top, more, Walk.Seen{words, l1, a1, octet}))
-  -> Flagged(tree, left0, at0, Walk.flag.on(value, Walk.Cur{Held.held(tree), l1, a1})):
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, Walk.Seen{words, l1, a1, octet})
+) -> Flagged(tree, left0, at0, Walk.flag.on(value, Walk.Cur{Held.held(tree), l1, a1})):
   match value:
     case True{}:
       %Equal.sym(Walk.Seen, Walk.look.in(l1, Held.held(tree), a1),
@@ -1167,10 +1579,14 @@ def flag_on(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +value
         M.lit.on("false", tree, l1, a1))
 
 # a flag, from the octet after the blanks
-def flag_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, seen: Walk.Seen,
+def flag_seen(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  seen: Walk.Seen,
   first: R.Blanked(tree, left0, at0, Read.Start{}, [], seen),
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, seen))
-  -> Flagged(tree, left0, at0, Walk.flag(seen)):
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left0, at0, top, more, seen)
+) -> Flagged(tree, left0, at0, Walk.flag(seen)):
   match seen:
     case Walk.Seen{words, +l1, +a1, +octet}:
       (same, _) = first
@@ -1181,8 +1597,11 @@ def flag_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, seen: Walk.Seen,
 # --- arrays ---
 
 # the reader in an array takes a value and waits for what follows it
-def item_taken(+json: V.Json, +before: V.Json, +more: List<&2, Parse.Frame>)
-  -> {Read.put(json, F.top.of(F.Item{before}), more) == arr_at(V.JCons{json, before}, Parse.SComma{}, more)
+def item_taken(
+  +json: V.Json,
+  +before: V.Json,
+  +more: List<&2, Parse.Frame>
+) -> {Read.put(json, F.top.of(F.Item{before}), more) == arr_at(V.JCons{json, before}, Parse.SComma{}, more)
     : Read.Read}:
   {==}
 
@@ -1206,32 +1625,46 @@ def Opened(+tree: Held.Tree, +left0: Nat, +at0: U32, arr: Walk.Arr) -> Type:
       Words(tree, words) & OpenedAt(tree, left0, at0, open, empty, l, a)
 
 # the two parts of what a token says
-def words_of_token(+tree: Held.Tree, +left0: Nat, +at0: U32, -words: Array<U32>, +l: Nat, +a: U32, -before: Read.Read,
+def words_of_token(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  -words: Array<U32>,
+  +l: Nat,
+  +a: U32,
+  -before: Read.Read,
   -after: Read.Read,
-  both: {words == Held.held(tree) : Array<U32>} &
-    {R.over(before, R.view(tree, left0, at0)) == R.over(after, R.view(tree, l, a)) : Maybe<&2, V.Json>})
-  -> Words(tree, words):
+  both: {words == Held.held(tree) : Array<U32>} &{R.over(before, R.view(tree, left0, at0)) == R.over(after, R.view(tree, l, a)) : Maybe<&2, V.Json>}
+) -> Words(tree, words):
   (same, _) = both
   same
 
-def token_eq(+tree: Held.Tree, +left0: Nat, +at0: U32, -words: Array<U32>, +l: Nat, +a: U32, -before: Read.Read,
+def token_eq(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  -words: Array<U32>,
+  +l: Nat,
+  +a: U32,
+  -before: Read.Read,
   -after: Read.Read,
-  both: {words == Held.held(tree) : Array<U32>} &
-    {R.over(before, R.view(tree, left0, at0)) == R.over(after, R.view(tree, l, a)) : Maybe<&2, V.Json>})
-  -> {R.over(before, R.view(tree, left0, at0)) == R.over(after, R.view(tree, l, a)) : Maybe<&2, V.Json>}:
+  both: {words == Held.held(tree) : Array<U32>} &{R.over(before, R.view(tree, left0, at0)) == R.over(after, R.view(tree, l, a)) : Maybe<&2, V.Json>}
+) -> {R.over(before, R.view(tree, left0, at0)) == R.over(after, R.view(tree, l, a)) : Maybe<&2, V.Json>}:
   (_, eq) = both
   eq
 
 # a `]` at once after the `[`
-def opened_empty(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
-  first: @+pl: F.Place -> @+more: List<&2, Parse.Frame> ->
-    {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
-      == R.over(arr_at(V.JNil{}, Parse.SValue{}, F.under(pl, more)), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+def opened_empty(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  first: @+pl: F.Place -> @+more: List<&2, Parse.Frame> ->{R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)) == R.over(arr_at(V.JNil{}, Parse.SValue{}, F.under(pl, more)), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
   past: Walk.Past,
   nil: R.Tokened(tree, l1, a1, Read.Open{Parse.FArr{V.JNil{}, Parse.SValue{}}}, [], 2, past),
-  tokened: @+more: List<&2, Parse.Frame>
-    -> R.Tokened(tree, l1, a1, Read.Open{Parse.FArr{V.JNil{}, Parse.SValue{}}}, more, 2, past))
-  -> Opened(tree, left0, at0, Walk.arr.empty(past)):
+  tokened: @+more: List<&2, Parse.Frame> -> R.Tokened(tree, l1, a1, Read.Open{Parse.FArr{V.JNil{}, Parse.SValue{}}}, more, 2, past)
+) -> Opened(tree, left0, at0, Walk.arr.empty(past)):
   match past:
     case Walk.Past{Walk.Cur{words, +l, +a}, True{}}:
       (words_of_token(tree, l1, a1, words, l, a, arr_at(V.JNil{}, Parse.SValue{}, []),
@@ -1251,25 +1684,33 @@ def opened_empty(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
             arr_at(V.JNil{}, Parse.SValue{}, F.under(pl, more)), tokened(F.under(pl, more)))))
 
 # from the octet after the `[` and its blanks
-def opened_seen(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
-  first: @+pl: F.Place -> @+more: List<&2, Parse.Frame> ->
-    {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
-      == R.over(arr_at(V.JNil{}, Parse.SValue{}, F.under(pl, more)), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+def opened_seen(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  first: @+pl: F.Place -> @+more: List<&2, Parse.Frame> ->{R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)) == R.over(arr_at(V.JNil{}, Parse.SValue{}, F.under(pl, more)), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
   seen: Walk.Seen,
   nil: R.Tokened(tree, l1, a1, Read.Open{Parse.FArr{V.JNil{}, Parse.SValue{}}}, [], 2, Walk.token.on(seen, 2)),
-  tokened: @+more: List<&2, Parse.Frame>
-    -> R.Tokened(tree, l1, a1, Read.Open{Parse.FArr{V.JNil{}, Parse.SValue{}}}, more, 2, Walk.token.on(seen, 2)))
-  -> Opened(tree, left0, at0, Walk.arr.first(seen)):
+  tokened: @+more: List<&2, Parse.Frame> -> R.Tokened(tree, l1, a1, Read.Open{Parse.FArr{V.JNil{}, Parse.SValue{}}}, more, 2, Walk.token.on(seen, 2))
+) -> Opened(tree, left0, at0, Walk.arr.first(seen)):
   match seen:
     case Walk.Seen{words, +l, +a, +octet}:
       opened_empty(tree, left0, at0, l1, a1, first,
         Walk.pass.on(U32.is_eq(Walk.punct(Read.kind(octet)), 2), l, words, a), nil, tokened)
 
-def open_first(+tree: Held.Tree, +left0: Nat, +at0: U32, +pl: F.Place, +more: List<&2, Parse.Frame>, +l1: Nat,
-  +a1: U32, -words: Array<U32>,
-  eq: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
-    == R.over(R.passed(1, F.top.of(pl), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
-  -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
+def open_first(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +l1: Nat,
+  +a1: U32,
+  -words: Array<U32>,
+  eq: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)) == R.over(R.passed(1, F.top.of(pl), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}
+) -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
     == R.over(arr_at(V.JNil{}, Parse.SValue{}, F.under(pl, more)), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}:
   Equal.trans(Maybe<&2, V.Json>, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)),
     R.over(R.passed(1, F.top.of(pl), more), R.view(tree, l1, a1)),
@@ -1278,11 +1719,14 @@ def open_first(+tree: Held.Tree, +left0: Nat, +at0: U32, +pl: F.Place, +more: Li
       R.passed(1, F.top.of(pl), more), arr_at(V.JNil{}, Parse.SValue{}, F.under(pl, more)), opens_arr(pl, more)))
 
 # after a `[` was looked for
-def opened_past(+tree: Held.Tree, +left0: Nat, +at0: U32, past: Walk.Past,
+def opened_past(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  past: Walk.Past,
   start: R.Tokened(tree, left0, at0, Read.Start{}, [], 1, past),
-  tokened: @+pl: F.Place -> @+more: List<&2, Parse.Frame>
-    -> R.Tokened(tree, left0, at0, F.top.of(pl), more, 1, past))
-  -> Opened(tree, left0, at0, Walk.arr(past)):
+  tokened: @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> R.Tokened(tree, left0, at0, F.top.of(pl), more, 1, past)
+) -> Opened(tree, left0, at0, Walk.arr(past)):
   match past:
     case Walk.Past{Walk.Cur{words, +l1, +a1}, False{}}:
       (words_of_token(tree, left0, at0, words, l1, a1, Read.idle(Read.Start{}, []),
@@ -1301,15 +1745,21 @@ def opened_past(+tree: Held.Tree, +left0: Nat, +at0: U32, past: Walk.Past,
         R.token_ok(tree, l1, a1, Read.Open{Parse.FArr{V.JNil{}, Parse.SValue{}}}, [], 2, {==}),
         more => R.token_ok(tree, l1, a1, Read.Open{Parse.FArr{V.JNil{}, Parse.SValue{}}}, more, 2, {==}))
 
-def opened(+tree: Held.Tree, +left0: Nat, +at0: U32)
-  -> Opened(tree, left0, at0, Walk.arr(Walk.token(Walk.Cur{Held.held(tree), left0, at0}, 1))):
+def opened(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32
+) -> Opened(tree, left0, at0, Walk.arr(Walk.token(Walk.Cur{Held.held(tree), left0, at0}, 1))):
   opened_past(tree, left0, at0, Walk.token(Walk.Cur{Held.held(tree), left0, at0}, 1),
     R.token_ok(tree, left0, at0, Read.Start{}, [], 1, {==}),
     pl => more => R.token_ok(tree, left0, at0, F.top.of(pl), more, 1, {==}))
 
 # what an array's cells are, once closed
-def closed_items(+pl: F.Place, +more: List<&2, Parse.Frame>, +js: List<&2, V.Json>)
-  -> {arr_done(V.JNil{}, js, F.under(pl, more)) == Read.put(V.JArr{Sh.cells(js)}, F.top.of(pl), more) : Read.Read}:
+def closed_items(
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +js: List<&2, V.Json>
+) -> {arr_done(V.JNil{}, js, F.under(pl, more)) == Read.put(V.JArr{Sh.cells(js)}, F.top.of(pl), more) : Read.Read}:
   %Equal.sym(V.Json, V.reverse(Sh.stack(js, V.JNil{}), V.JNil{}), Sh.cells(js), Sh.stack_cells(js)) :
     {Read.put.closed(V.JArr{_}, F.under(pl, more)) == Read.put(V.JArr{Sh.cells(js)}, F.top.of(pl), more) : Read.Read}
   closed_here(pl, V.JArr{Sh.cells(js)}, more)
@@ -1319,12 +1769,21 @@ def Many(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, out: Walk.Out<L
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Many{of}, left0, at0, v, l, a))
 
 # an array that ended at once
-def many_empty(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +pl: F.Place, +more: List<&2, Parse.Frame>,
-  +l1: Nat, +a1: U32, +values: List<&2, S.Of(of)>, +l: Nat, +a: U32,
-  first: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
-    == R.over(Read.put.closed(V.JArr{V.JNil{}}, F.under(pl, more)), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
-  spec: {values == [] : List<&2, S.Of(of)>} & {l == l1 : Nat} & {a == a1 : U32})
-  -> ValSpec(tree, pl, more, S.Many{of}, left0, at0, values, l, a):
+def many_empty(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +l1: Nat,
+  +a1: U32,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  first: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)) == R.over(Read.put.closed(V.JArr{V.JNil{}}, F.under(pl, more)), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  spec: {values == [] : List<&2, S.Of(of)>} & {l == l1 : Nat} & {a == a1 : U32}
+) -> ValSpec(tree, pl, more, S.Many{of}, left0, at0, values, l, a):
   (none, p) = spec
   (el, ea) = p
   %Equal.sym(List<&2, S.Of(of)>, values, [], none) : ValSpec(tree, pl, more, S.Many{of}, left0, at0, _, l, a)
@@ -1338,13 +1797,23 @@ def many_empty(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +pl: F.Pl
         Read.put.closed(V.JArr{V.JNil{}}, F.under(pl, more)), Read.put(V.JArr{V.JNil{}}, F.top.of(pl), more),
         closed_here(pl, V.JArr{V.JNil{}}, more))))))
 
-def many_json(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +pl: F.Place, +more: List<&2, Parse.Frame>,
-  +l1: Nat, +a1: U32, +values: List<&2, S.Of(of)>, +vs: List<&2, S.Of(of)>, +l: Nat, +a: U32,
+def many_json(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +l1: Nat,
+  +a1: U32,
+  +values: List<&2, S.Of(of)>,
+  +vs: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
   same: {values == List.append(&2, S.Of(of), [], vs) : List<&2, S.Of(of)>},
-  first: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
-    == R.over(arr_at(V.JNil{}, Parse.SValue{}, F.under(pl, more)), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
-  on: Onward(tree, of, l1, a1, vs, l, a, F.under(pl, more), V.JNil{}, Parse.SValue{}))
-  -> ValSpec(tree, pl, more, S.Many{of}, left0, at0, values, l, a):
+  first: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)) == R.over(arr_at(V.JNil{}, Parse.SValue{}, F.under(pl, more)), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  on: Onward(tree, of, l1, a1, vs, l, a, F.under(pl, more), V.JNil{}, Parse.SValue{})
+) -> ValSpec(tree, pl, more, S.Many{of}, left0, at0, values, l, a):
   (+js, p) = on
   (all, items) = p
   %Equal.sym(List<&2, S.Of(of)>, values, vs, same) : ValSpec(tree, pl, more, S.Many{of}, left0, at0, _, l, a)
@@ -1361,22 +1830,39 @@ def many_json(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +pl: F.Pla
           closed_items(pl, more, js)))))))
 
 # an array with items
-def many_items(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
-  +values: List<&2, S.Of(of)>, +l: Nat, +a: U32,
-  first: @+pl: F.Place -> @+more: List<&2, Parse.Frame> ->
-    {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
-      == R.over(arr_at(V.JNil{}, Parse.SValue{}, F.under(pl, more)), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
-  spec: ItemsSpec(tree, of, l1, a1, [], values, l, a))
-  -> @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Many{of}, left0, at0, values, l, a):
+def many_items(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  first: @+pl: F.Place -> @+more: List<&2, Parse.Frame> ->{R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)) == R.over(arr_at(V.JNil{}, Parse.SValue{}, F.under(pl, more)), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  spec: ItemsSpec(tree, of, l1, a1, [], values, l, a)
+) -> @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Many{of}, left0, at0, values, l, a):
   (+vs, p) = spec
   (same, on) = p
   pl => more => many_json(tree, of, left0, at0, pl, more, l1, a1, values, vs, l, a, same, first(pl, more),
     on(F.under(pl, more), V.JNil{}))
 
-def many_at(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, open: Bool, empty: Bool,
-  +values: List<&2, S.Of(of)>, +l: Nat, +a: U32, at: OpenedAt(tree, left0, at0, open, empty, l1, a1),
-  spec: {open == True{} : Bool} & OpenSpec(tree, empty, of, l1, a1, values, l, a))
-  -> @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Many{of}, left0, at0, values, l, a):
+def many_at(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  open: Bool,
+  empty: Bool,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  at: OpenedAt(tree, left0, at0, open, empty, l1, a1),
+  spec: {open == True{} : Bool} & OpenSpec(tree, empty, of, l1, a1, values, l, a)
+) -> @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Many{of}, left0, at0, values, l, a):
   match open empty:
     case False{} _:
       (no, _) = spec
@@ -1390,9 +1876,16 @@ def many_at(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a
       many_items(tree, of, left0, at0, l1, a1, values, l, a, at, s)
 
 # an array, from what `arr` saw
-def many_done(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, arr: Walk.Arr,
-  opened: Opened(tree, left0, at0, arr), out: Walk.Out<List<&2, S.Of(of)>>,
-  done: Claim(tree, Walk.Open{of, arr}, out)) -> Many(tree, of, left0, at0, out):
+def many_done(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  arr: Walk.Arr,
+  opened: Opened(tree, left0, at0, arr),
+  out: Walk.Out<List<&2, S.Of(of)>>,
+  done: Claim(tree, Walk.Open{of, arr}, out)
+) -> Many(tree, of, left0, at0, out):
   match arr:
     case Walk.Arr{Walk.Cur{words, +l1, +a1}, +open, +empty}:
       (_, at) = opened
@@ -1403,12 +1896,24 @@ def many_done(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, arr: Walk.
         v => l => a => spec => many_at(tree, of, left0, at0, l1, a1, open, empty, v, l, a, at, spec), done)
 
 # the items after one that was read, to the reader
-def Itemed(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +acc: List<&2, S.Of(of)>,
-  out: Walk.Out<List<&2, S.Of(of)>>) -> Type:
+def Itemed(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +acc: List<&2, S.Of(of)>,
+  out: Walk.Out<List<&2, S.Of(of)>>
+) -> Type:
   Done(List<&2, S.Of(of)>, tree, out, v => l => a => ItemsSpec(tree, of, left0, at0, acc, v, l, a))
 
-def Aftered(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +acc: List<&2, S.Of(of)>,
-  out: Walk.Out<List<&2, S.Of(of)>>) -> Type:
+def Aftered(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +acc: List<&2, S.Of(of)>,
+  out: Walk.Out<List<&2, S.Of(of)>>
+) -> Type:
   Done(List<&2, S.Of(of)>, tree, out, v => l => a => AfterSpec(tree, of, left0, at0, acc, v, l, a))
 
 def is_some(-A: Data, got: Maybe<&2, A>) -> Bool:
@@ -1430,21 +1935,41 @@ def some_one(-A: Data, +one: A, +value: A, eq: {Some{one} == Some{value} : Maybe
   Equal.sym(A, one, value, Equal.cong(Maybe<&2, A>, A, m => get_or(A, m, one), Some{one}, Some{value}, eq))
 
 # the items after a value, said of one equal to it
-def after_same(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +value: S.Of(of), +one: S.Of(of),
-  +acc: List<&2, S.Of(of)>, +values: List<&2, S.Of(of)>, +l: Nat, +a: U32, e: {value == one : S.Of(of)},
-  after: AfterSpec(tree, of, left0, at0, value <> acc, values, l, a))
-  -> AfterSpec(tree, of, left0, at0, one <> acc, values, l, a):
+def after_same(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +value: S.Of(of),
+  +one: S.Of(of),
+  +acc: List<&2, S.Of(of)>,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  e: {value == one : S.Of(of)},
+  after: AfterSpec(tree, of, left0, at0, value <> acc, values, l, a)
+) -> AfterSpec(tree, of, left0, at0, one <> acc, values, l, a):
   %e : AfterSpec(tree, of, left0, at0, _ <> acc, values, l, a)
   after
 
 # the reader's way to another place with the same items before it, then on
-def onward_after(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
-  +vs: List<&2, S.Of(of)>, +l: Nat, +a: U32, +more: List<&2, Parse.Frame>, +before: V.Json, +one: Parse.Slot,
+def onward_after(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +vs: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +before: V.Json,
+  +one: Parse.Slot,
   +two: Parse.Slot,
-  first: {R.over(arr_at(before, one, more), R.view(tree, left0, at0))
-    == R.over(arr_at(before, two, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
-  on: Onward(tree, of, l1, a1, vs, l, a, more, before, two))
-  -> Onward(tree, of, left0, at0, vs, l, a, more, before, one):
+  first: {R.over(arr_at(before, one, more), R.view(tree, left0, at0)) == R.over(arr_at(before, two, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  on: Onward(tree, of, l1, a1, vs, l, a, more, before, two)
+) -> Onward(tree, of, left0, at0, vs, l, a, more, before, one):
   (+js, p) = on
   (all, rest) = p
   (js, (all, Equal.trans(Maybe<&2, V.Json>, R.over(arr_at(before, one, more), R.view(tree, left0, at0)),
@@ -1452,27 +1977,42 @@ def onward_after(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Na
     R.over(arr_done(before, js, more), R.view(tree, l, a)), first, rest)))
 
 # a comma was passed: the next item's start
-def after_comma(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
-  +acc: List<&2, S.Of(of)>, +values: List<&2, S.Of(of)>, +l: Nat, +a: U32,
-  stops: W.Stops(R.view(tree, left0, at0)), items: ItemsSpec(tree, of, l1, a1, acc, values, l, a),
-  comma: @+more: List<&2, Parse.Frame> -> @+before: V.Json ->
-    {R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0))
-      == R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
-  -> AfterSpec(tree, of, left0, at0, acc, values, l, a):
+def after_comma(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +acc: List<&2, S.Of(of)>,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  stops: W.Stops(R.view(tree, left0, at0)),
+  items: ItemsSpec(tree, of, l1, a1, acc, values, l, a),
+  comma: @+more: List<&2, Parse.Frame> -> @+before: V.Json ->{R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0)) == R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}
+) -> AfterSpec(tree, of, left0, at0, acc, values, l, a):
   (+vs, p) = items
   (same, on) = p
   (stops, (vs, (same, more => before => onward_after(tree, of, left0, at0, l1, a1, vs, l, a, more, before,
     Parse.SComma{}, Parse.SValue{}, comma(more, before), on(more, before)))))
 
 # no comma: the same place, past the blanks
-def after_blanks(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
-  +acc: List<&2, S.Of(of)>, +values: List<&2, S.Of(of)>, +l: Nat, +a: U32,
+def after_blanks(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +acc: List<&2, S.Of(of)>,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
   back: W.Stops(R.view(tree, l1, a1)) -> W.Stops(R.view(tree, left0, at0)),
   after: AfterSpec(tree, of, l1, a1, acc, values, l, a),
-  blanks: @+more: List<&2, Parse.Frame> -> @+before: V.Json ->
-    {R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0))
-      == R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
-  -> AfterSpec(tree, of, left0, at0, acc, values, l, a):
+  blanks: @+more: List<&2, Parse.Frame> -> @+before: V.Json ->{R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0)) == R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}
+) -> AfterSpec(tree, of, left0, at0, acc, values, l, a):
   (stops, p0) = after
   (+vs, p) = p0
   (same, on) = p
@@ -1480,15 +2020,21 @@ def after_blanks(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Na
     Parse.SComma{}, Parse.SComma{}, blanks(more, before), on(more, before)))))
 
 # the value the walk had when it looked for a comma
-def after_claim(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, +value: S.Of(of), +acc: List<&2, S.Of(of)>,
+def after_claim(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +value: S.Of(of),
+  +acc: List<&2, S.Of(of)>,
   past: Walk.Past,
   nil: R.Tokened(tree, left, at, Read.Start{}, [], 6, past),
-  tokened: @+more: List<&2, Parse.Frame> -> @+before: V.Json
-    -> R.Tokened(tree, left, at, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more, 6, past),
+  tokened: @+more: List<&2, Parse.Frame> -> @+before: V.Json -> R.Tokened(tree, left, at, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more, 6, past),
   stops: {M.passed_it(past) == True{} : Bool} -> W.Stops(R.view(tree, left, at)),
   back: Back(tree, left, at, past),
-  out: Walk.Out<List<&2, S.Of(of)>>, done: Claim(tree, Walk.Comma{of, past, value <> acc}, out))
-  -> Done(List<&2, S.Of(of)>, tree, out, v => l => a =>
+  out: Walk.Out<List<&2, S.Of(of)>>,
+  done: Claim(tree, Walk.Comma{of, past, value <> acc}, out)
+) -> Done(List<&2, S.Of(of)>, tree, out, v => l => a =>
     AfterClaim(tree, of, Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{value}}, acc, v, l, a)):
   match past:
     case Walk.Past{Walk.Cur{words, +l1, +a1}, True{}}:
@@ -1510,12 +2056,16 @@ def after_claim(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, +value: S.
             arr_at(before, Parse.SComma{}, more), tokened(more, before))))),
         done)
 
-def end_chain(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +more: List<&2, Parse.Frame>,
+def end_chain(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +more: List<&2, Parse.Frame>,
   +before: V.Json,
-  eq: {R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0))
-    == R.over(R.passed(2, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more), R.view(tree, l1, a1))
-    : Maybe<&2, V.Json>})
-  -> {R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0))
+  eq: {R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0)) == R.over(R.passed(2, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}
+) -> {R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0))
     == R.over(arr_done(before, [], more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}:
   Equal.trans(Maybe<&2, V.Json>, R.over(arr_at(before, Parse.SComma{}, more), R.view(tree, left0, at0)),
     R.over(R.passed(2, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more), R.view(tree, l1, a1)),
@@ -1524,34 +2074,57 @@ def end_chain(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +mor
       R.passed(2, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more), arr_done(before, [], more),
       closes_arr(before, more)))
 
-def open_end(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32)
-  -> Claim(tree, Walk.Open{of, Walk.Arr{Walk.Cur{Held.held(tree), left, at}, True{}, True{}}},
+def open_end(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32
+) -> Claim(tree, Walk.Open{of, Walk.Arr{Walk.Cur{Held.held(tree), left, at}, True{}, True{}}},
     Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{[]}}):
   ({==}, ({==}, ({==}, ({==}, {==}))))
 
-def open_items(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, out: Walk.Out<List<&2, S.Of(of)>>,
-  done: Itemed(tree, of, left, at, [], out))
-  -> Claim(tree, Walk.Open{of, Walk.Arr{Walk.Cur{Held.held(tree), left, at}, True{}, False{}}}, out):
+def open_items(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  out: Walk.Out<List<&2, S.Of(of)>>,
+  done: Itemed(tree, of, left, at, [], out)
+) -> Claim(tree, Walk.Open{of, Walk.Arr{Walk.Cur{Held.held(tree), left, at}, True{}, False{}}}, out):
   done_map(List<&2, S.Of(of)>, tree, out,
     v => l => a => ItemsSpec(tree, of, left, at, [], v, l, a),
     v => l => a => {True{} == True{} : Bool} & OpenSpec(tree, False{}, of, left, at, v, l, a),
     v => l => a => items => ({==}, items), done)
 
-def Fielded(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32,
-  out: Walk.Out<S.Of(shape)>) -> Type:
+def Fielded(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  out: Walk.Out<S.Of(shape)>
+) -> Type:
   Done(S.Of(shape), tree, out, v => l => a => FieldsSpec(tree, shape, record, skips, first, left, at, v, l, a))
 
 # the object the members make, closed, is the value there
-def object_here(+pl: F.Place, +more: List<&2, Parse.Frame>, +ms: List<&2, Sh.Mem>)
-  -> {Read.put.closed(V.JObj{V.reverse(Sh.push(ms, V.JNil{}), V.JNil{})}, F.under(pl, more))
+def object_here(
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +ms: List<&2, Sh.Mem>
+) -> {Read.put.closed(V.JObj{V.reverse(Sh.push(ms, V.JNil{}), V.JNil{})}, F.under(pl, more))
     == Read.put(V.JObj{Sh.chain(ms)}, F.top.of(pl), more) : Read.Read}:
   %Equal.sym(V.Json, V.reverse(Sh.push(ms, V.JNil{}), V.JNil{}), Sh.chain(ms), Sh.push_chain(ms)) :
     {Read.put.closed(V.JObj{_}, F.under(pl, more)) == Read.put(V.JObj{Sh.chain(ms)}, F.top.of(pl), more) : Read.Read}
   closed_here(pl, V.JObj{Sh.chain(ms)}, more)
 
-def closed_record(shape: S.Shape, +ms: List<&2, Sh.Mem>, record: Record(shape),
-  only: {Walked.only(Sh.chain(ms), Declared.names(shape)) == True{} : Bool})
-  -> {Walked.closed(shape, V.JObj{Sh.chain(ms)}) == True{} : Bool}:
+def closed_record(
+  shape: S.Shape,
+  +ms: List<&2, Sh.Mem>,
+  record: Record(shape),
+  only: {Walked.only(Sh.chain(ms), Declared.names(shape)) == True{} : Bool}
+) -> {Walked.closed(shape, V.JObj{Sh.chain(ms)}) == True{} : Bool}:
   match shape:
     case S.Row{_, _, _, _, _}:
       only
@@ -1581,8 +2154,11 @@ def closed_record(shape: S.Shape, +ms: List<&2, Sh.Mem>, record: Record(shape),
       {==}
 
 # a value that is no record has no member too many
-def closed_other(shape: S.Shape, +json: V.Json, other: {Declared.is_record(shape) == False{} : Bool})
-  -> {Walked.closed(shape, json) == True{} : Bool}:
+def closed_other(
+  shape: S.Shape,
+  +json: V.Json,
+  other: {Declared.is_record(shape) == False{} : Bool}
+) -> {Walked.closed(shape, json) == True{} : Bool}:
   match shape:
     case S.Row{_, _, _, _, _}:
       Empty.absurd({Walked.closed(shape, json) == True{} : Bool}, Bools.impossible(
@@ -1614,36 +2190,66 @@ def closed_other(shape: S.Shape, +json: V.Json, other: {Declared.is_record(shape
       {==}
 
 # the reader over the item, and then over those after it
-def item_chain(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +json: V.Json, +js: List<&2, V.Json>,
-  +l: Nat, +a: U32, +more: List<&2, Parse.Frame>, +before: V.Json,
-  item: {R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, left0, at0))
-    == R.over(arr_at(V.JCons{json, before}, Parse.SComma{}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
-  rest: {R.over(arr_at(V.JCons{json, before}, Parse.SComma{}, more), R.view(tree, l1, a1))
-    == R.over(arr_done(V.JCons{json, before}, js, more), R.view(tree, l, a)) : Maybe<&2, V.Json>})
-  -> {R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, left0, at0))
+def item_chain(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +json: V.Json,
+  +js: List<&2, V.Json>,
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +before: V.Json,
+  item: {R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, left0, at0)) == R.over(arr_at(V.JCons{json, before}, Parse.SComma{}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  rest: {R.over(arr_at(V.JCons{json, before}, Parse.SComma{}, more), R.view(tree, l1, a1)) == R.over(arr_done(V.JCons{json, before}, js, more), R.view(tree, l, a)) : Maybe<&2, V.Json>}
+) -> {R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, left0, at0))
     == R.over(arr_done(before, json <> js, more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
   Equal.trans(Maybe<&2, V.Json>, R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, left0, at0)),
     R.over(arr_at(V.JCons{json, before}, Parse.SComma{}, more), R.view(tree, l1, a1)),
     R.over(arr_done(before, json <> js, more), R.view(tree, l, a)), item, rest)
 
-def item_join(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +value: S.Of(of),
-  +vs: List<&2, S.Of(of)>, +l: Nat, +a: U32, +more: List<&2, Parse.Frame>, +before: V.Json, +json: V.Json,
+def item_join(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +value: S.Of(of),
+  +vs: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +before: V.Json,
+  +json: V.Json,
   reads: Sh.Reads(of, json, value),
-  item: {R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, left0, at0))
-    == R.over(arr_at(V.JCons{json, before}, Parse.SComma{}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
-  on: Onward(tree, of, l1, a1, vs, l, a, more, V.JCons{json, before}, Parse.SComma{}))
-  -> Onward(tree, of, left0, at0, value <> vs, l, a, more, before, Parse.SValue{}):
+  item: {R.over(arr_at(before, Parse.SValue{}, more), R.view(tree, left0, at0)) == R.over(arr_at(V.JCons{json, before}, Parse.SComma{}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  on: Onward(tree, of, l1, a1, vs, l, a, more, V.JCons{json, before}, Parse.SComma{})
+) -> Onward(tree, of, left0, at0, value <> vs, l, a, more, before, Parse.SValue{}):
   (+js, p) = on
   (all, rest) = p
   (json <> js, (Sh.items_read(of, json, value, js, vs, reads, all),
     item_chain(tree, left0, at0, l1, a1, json, js, l, a, more, before, item, rest)))
 
-def item_onward(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +value: S.Of(of),
-  +vs: List<&2, S.Of(of)>, +l: Nat, +a: U32, +more: List<&2, Parse.Frame>, +before: V.Json,
+def item_onward(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +value: S.Of(of),
+  +vs: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +before: V.Json,
   stops: W.Stops(R.view(tree, l1, a1)),
   first: ValSpec(tree, F.Item{before}, more, of, left0, at0, value, l1, a1),
-  on: @+b: V.Json -> Onward(tree, of, l1, a1, vs, l, a, more, b, Parse.SComma{}))
-  -> Onward(tree, of, left0, at0, value <> vs, l, a, more, before, Parse.SValue{}):
+  on: @+b: V.Json -> Onward(tree, of, l1, a1, vs, l, a, more, b, Parse.SComma{})
+) -> Onward(tree, of, left0, at0, value <> vs, l, a, more, before, Parse.SValue{}):
   (+json, p) = first
   (reads, p2) = p
   (_, chain) = p2
@@ -1651,11 +2257,21 @@ def item_onward(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat
     on(V.JCons{json, before}))
 
 # an item, then what follows it
-def item_spec(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +value: S.Of(of),
-  +acc: List<&2, S.Of(of)>, +values: List<&2, S.Of(of)>, +l: Nat, +a: U32,
+def item_spec(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +value: S.Of(of),
+  +acc: List<&2, S.Of(of)>,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
   first: @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, value, l1, a1),
-  after: AfterSpec(tree, of, l1, a1, value <> acc, values, l, a))
-  -> ItemsSpec(tree, of, left0, at0, acc, values, l, a):
+  after: AfterSpec(tree, of, l1, a1, value <> acc, values, l, a)
+) -> ItemsSpec(tree, of, left0, at0, acc, values, l, a):
   (stops, q) = after
   (+vs, q2) = q
   (same, on) = q2
@@ -1667,13 +2283,21 @@ def item_spec(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, 
       first(F.Item{before}, more), b => on(more, b))))
 
 # the value after is the one before's
-def items_next(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
-  +acc: List<&2, S.Of(of)>, +values: List<&2, S.Of(of)>, +l: Nat, +a: U32, got: Maybe<&2, S.Of(of)>,
-  item: Got(S.Of(of), got, l1, a1, v => l => a =>
-    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, v, l, a)),
-  next: &value: S.Of(of) -> {got == Some{value} : Maybe<&2, S.Of(of)>} &
-    AfterSpec(tree, of, l1, a1, value <> acc, values, l, a))
-  -> ItemsSpec(tree, of, left0, at0, acc, values, l, a):
+def items_next(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +acc: List<&2, S.Of(of)>,
+  +values: List<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  got: Maybe<&2, S.Of(of)>,
+  item: Got(S.Of(of), got, l1, a1, v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, v, l, a)),
+  next: &value: S.Of(of) -> {got == Some{value} : Maybe<&2, S.Of(of)>} & AfterSpec(tree, of, l1, a1, value <> acc, values, l, a)
+) -> ItemsSpec(tree, of, left0, at0, acc, values, l, a):
   match got:
     case None{}:
       (+value, p) = next
@@ -1687,12 +2311,17 @@ def items_next(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +l1: Nat,
         after_same(tree, of, l1, a1, value, one, acc, values, l, a, some_one(S.Of(of), one, value, eq), after))
 
 # the value an item's walk took, and the items after it
-def items_claim(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +acc: List<&2, S.Of(of)>,
+def items_claim(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +acc: List<&2, S.Of(of)>,
   before: Walk.Out<S.Of(of)>,
-  item: Done(S.Of(of), tree, before, v => l => a =>
-    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, v, l, a)),
-  out: Walk.Out<List<&2, S.Of(of)>>, after: Claim(tree, Walk.After{of, before, acc}, out))
-  -> Itemed(tree, of, left0, at0, acc, out):
+  item: Done(S.Of(of), tree, before, v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, v, l, a)),
+  out: Walk.Out<List<&2, S.Of(of)>>,
+  after: Claim(tree, Walk.After{of, before, acc}, out)
+) -> Itemed(tree, of, left0, at0, acc, out):
   match before:
     case Walk.Out{Walk.Cur{words, +l1, +a1}, got}:
       (_, spec) = item
@@ -1702,12 +2331,17 @@ def items_claim(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +acc: Li
         v => l => a => next => items_next(tree, of, left0, at0, l1, a1, acc, v, l, a, got, spec, next), after)
 
 # no more items: the `]`
-def end_claim(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, +acc: List<&2, S.Of(of)>, past: Walk.Past,
+def end_claim(
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +acc: List<&2, S.Of(of)>,
+  past: Walk.Past,
   nil: R.Tokened(tree, left, at, Read.Start{}, [], 2, past),
-  tokened: @+more: List<&2, Parse.Frame> -> @+before: V.Json
-    -> R.Tokened(tree, left, at, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more, 2, past),
-  stops: {M.passed_it(past) == True{} : Bool} -> W.Stops(R.view(tree, left, at)))
-  -> Aftered(tree, of, left, at, acc, Walk.items.end(S.Of(of), past, acc)):
+  tokened: @+more: List<&2, Parse.Frame> -> @+before: V.Json -> R.Tokened(tree, left, at, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more, 2, past),
+  stops: {M.passed_it(past) == True{} : Bool} -> W.Stops(R.view(tree, left, at))
+) -> Aftered(tree, of, left, at, acc, Walk.items.end(S.Of(of), past, acc)):
   match past:
     case Walk.Past{Walk.Cur{words, +l1, +a1}, False{}}:
       (words_of_token(tree, left, at, words, l1, a1, Read.idle(Read.Start{}, []), Read.idle(Read.Start{}, []), nil),
@@ -1726,8 +2360,18 @@ def end_claim(+tree: Held.Tree, +of: S.Shape, +left: Nat, +at: U32, +acc: List<&
 # --- records ---
 
 # what a record from its `{` says at one place
-def Recorded(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +shape: S.Shape, +skips: Bool,
-  +left0: Nat, +at0: U32, +value: S.Of(shape), +l: Nat, +a: U32) -> Type:
+def Recorded(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +shape: S.Shape,
+  +skips: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32
+) -> Type:
   &ms: List<&2, Sh.Mem> ->
     (@closed: {skips == False{} : Bool} -> {Walked.only(Sh.chain(ms), Declared.names(shape)) == True{} : Bool}) &
     Sh.Reads(shape, V.JObj{Sh.chain(ms)}, value) &
@@ -1735,14 +2379,20 @@ def Recorded(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +shap
       == R.over(Read.put(V.JObj{Sh.chain(ms)}, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}
 
 # the `{`, the members and the `}`
-def record_chain(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +l: Nat, +a: U32, +pl: F.Place,
-  +more: List<&2, Parse.Frame>, +ms: List<&2, Sh.Mem>,
-  opened: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
-    == R.over(R.passed(3, F.top.of(pl), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
-  members: {R.over(M.between_members(True{}, V.JNil{}, F.under(pl, more)), R.view(tree, l1, a1))
-    == R.over(Read.put.closed(V.JObj{V.reverse(Sh.push(ms, V.JNil{}), V.JNil{})}, F.under(pl, more)),
-      R.view(tree, l, a)) : Maybe<&2, V.Json>})
-  -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
+def record_chain(
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +l: Nat,
+  +a: U32,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +ms: List<&2, Sh.Mem>,
+  opened: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)) == R.over(R.passed(3, F.top.of(pl), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  members: {R.over(M.between_members(True{}, V.JNil{}, F.under(pl, more)), R.view(tree, l1, a1)) == R.over(Read.put.closed(V.JObj{V.reverse(Sh.push(ms, V.JNil{}), V.JNil{})}, F.under(pl, more)), R.view(tree, l, a)) : Maybe<&2, V.Json>}
+) -> {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
     == R.over(Read.put(V.JObj{Sh.chain(ms)}, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
   Equal.trans(Maybe<&2, V.Json>, R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)),
     R.over(M.between_members(True{}, V.JNil{}, F.under(pl, more)), R.view(tree, l1, a1)),
@@ -1762,12 +2412,22 @@ def record_chain(+tree: Held.Tree, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +
         Read.put.closed(V.JObj{V.reverse(Sh.push(ms, V.JNil{}), V.JNil{})}, F.under(pl, more)),
         Read.put(V.JObj{Sh.chain(ms)}, F.top.of(pl), more), object_here(pl, more, ms))))
 
-def record_at(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +shape: S.Shape, +skips: Bool,
-  +left0: Nat, +at0: U32, +l1: Nat, +a1: U32, +value: S.Of(shape), +l: Nat, +a: U32,
-  opened: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
-    == R.over(R.passed(3, F.top.of(pl), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
-  members: Membered(tree, shape, shape, skips, True{}, l1, a1, value, l, a, F.under(pl, more), V.JNil{}))
-  -> Recorded(tree, pl, more, shape, skips, left0, at0, value, l, a):
+def record_at(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +shape: S.Shape,
+  +skips: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
+  opened: {R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)) == R.over(R.passed(3, F.top.of(pl), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  members: Membered(tree, shape, shape, skips, True{}, l1, a1, value, l, a, F.under(pl, more), V.JNil{})
+) -> Recorded(tree, pl, more, shape, skips, left0, at0, value, l, a):
   (+ms, p) = members
   (_, p2) = p
   (closed, p3) = p2
@@ -1775,12 +2435,22 @@ def record_at(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +sha
   (ms, (closed, (reads, record_chain(tree, left0, at0, l1, a1, l, a, pl, more, ms, opened, chain))))
 
 # a record from its `{`, by whether there was one
-def record_past(+tree: Held.Tree, +shape: S.Shape, +skips: Bool, +left0: Nat, +at0: U32, +l1: Nat, +a1: U32,
-  +ok: Bool, +value: S.Of(shape), +l: Nat, +a: U32, -words: Array<U32>,
+def record_past(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +skips: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +l1: Nat,
+  +a1: U32,
+  +ok: Bool,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
+  -words: Array<U32>,
   spec: {ok == True{} : Bool} & FieldsSpec(tree, shape, shape, skips, True{}, l1, a1, value, l, a),
-  tokened: @+pl: F.Place -> @+more: List<&2, Parse.Frame>
-    -> R.Tokened(tree, left0, at0, F.top.of(pl), more, 3, Walk.Past{Walk.Cur{words, l1, a1}, ok}))
-  -> @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> Recorded(tree, pl, more, shape, skips, left0, at0, value, l, a):
+  tokened: @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> R.Tokened(tree, left0, at0, F.top.of(pl), more, 3, Walk.Past{Walk.Cur{words, l1, a1}, ok})
+) -> @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> Recorded(tree, pl, more, shape, skips, left0, at0, value, l, a):
   match ok:
     case False{}:
       (no, _) = spec
@@ -1793,15 +2463,19 @@ def record_past(+tree: Held.Tree, +shape: S.Shape, +skips: Bool, +left0: Nat, +a
           tokened(pl, more)),
         members(F.under(pl, more), V.JNil{}))
 
-def record_done(+tree: Held.Tree, +shape: S.Shape, +skips: Bool, +left0: Nat, +at0: U32, past: Walk.Past,
-  tokened: @+pl: F.Place -> @+more: List<&2, Parse.Frame>
-    -> R.Tokened(tree, left0, at0, F.top.of(pl), more, 3, past),
-  out: Walk.Out<S.Of(shape)>, done: Claim(tree, Walk.Record{shape, past, skips}, out),
+def record_done(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +skips: Bool,
+  +left0: Nat,
+  +at0: U32,
+  past: Walk.Past,
+  tokened: @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> R.Tokened(tree, left0, at0, F.top.of(pl), more, 3, past),
+  out: Walk.Out<S.Of(shape)>,
+  done: Claim(tree, Walk.Record{shape, past, skips}, out),
   -end: S.Of(shape) -> Nat -> U32 -> Type,
-  each: @+v: S.Of(shape) -> @+l: Nat -> @+a: U32 ->
-    @got: (@+pl: F.Place -> @+more: List<&2, Parse.Frame> -> Recorded(tree, pl, more, shape, skips, left0, at0, v, l, a))
-    -> end(v, l, a))
-  -> Done(S.Of(shape), tree, out, end):
+  each: @+v: S.Of(shape) -> @+l: Nat -> @+a: U32 -> @got: (@+pl: F.Place -> @+more: List<&2, Parse.Frame> -> Recorded(tree, pl, more, shape, skips, left0, at0, v, l, a)) -> end(v, l, a)
+) -> Done(S.Of(shape), tree, out, end):
   match past:
     case Walk.Past{Walk.Cur{words, +l1, +a1}, +ok}:
       done_map(S.Of(shape), tree, out,
@@ -1812,17 +2486,31 @@ def record_done(+tree: Held.Tree, +shape: S.Shape, +skips: Bool, +left0: Nat, +a
         done)
 
 # a record as a value
-def recorded_val(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +shape: S.Shape, +left: Nat, +at: U32,
-  +value: S.Of(shape), +l: Nat, +a: U32, got: Recorded(tree, pl, more, shape, True{}, left, at, value, l, a))
-  -> ValSpec(tree, pl, more, shape, left, at, value, l, a):
+def recorded_val(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +shape: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
+  got: Recorded(tree, pl, more, shape, True{}, left, at, value, l, a)
+) -> ValSpec(tree, pl, more, shape, left, at, value, l, a):
   (+ms, p) = got
   (_, p2) = p
   (reads, chain) = p2
   (V.JObj{Sh.chain(ms)}, (reads, (Unit{}, stops => chain)))
 
-def record_val(+tree: Held.Tree, +shape: S.Shape, +left: Nat, +at: U32, out: Walk.Out<S.Of(shape)>,
-  done: Claim(tree, Walk.Record{shape, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), True{}}, out))
-  -> Done(S.Of(shape), tree, out, v => l => a =>
+def record_val(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +left: Nat,
+  +at: U32,
+  out: Walk.Out<S.Of(shape)>,
+  done: Claim(tree, Walk.Record{shape, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), True{}}, out)
+) -> Done(S.Of(shape), tree, out, v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, shape, left, at, v, l, a)):
   record_done(tree, shape, True{}, left, at, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3),
     pl => more => R.token_ok(tree, left, at, F.top.of(pl), more, 3, {==}), out, done,
@@ -1830,38 +2518,62 @@ def record_val(+tree: Held.Tree, +shape: S.Shape, +left: Nat, +at: U32, out: Wal
     v => l => a => got => pl => more => recorded_val(tree, pl, more, shape, left, at, v, l, a, got(pl, more)))
 
 # a record that is the whole text's value
-def recorded_top(+tree: Held.Tree, +shape: S.Shape, +left: Nat, +at: U32, record: Record(shape),
-  +value: S.Of(shape), +l: Nat, +a: U32, got: Recorded(tree, F.Rooted{}, [], shape, False{}, left, at, value, l, a))
-  -> TopSpec(tree, shape, left, at, value, l, a):
+def recorded_top(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +left: Nat,
+  +at: U32,
+  record: Record(shape),
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
+  got: Recorded(tree, F.Rooted{}, [], shape, False{}, left, at, value, l, a)
+) -> TopSpec(tree, shape, left, at, value, l, a):
   (+ms, p) = got
   (closed, p2) = p
   (reads, chain) = p2
   (V.JObj{Sh.chain(ms)}, (reads, (closed_record(shape, ms, record, closed({==})), stops => chain)))
 
-def record_top(+tree: Held.Tree, +shape: S.Shape, +left: Nat, +at: U32, record: Record(shape),
+def record_top(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +left: Nat,
+  +at: U32,
+  record: Record(shape),
   out: Walk.Out<S.Of(shape)>,
-  done: Claim(tree, Walk.Record{shape, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), False{}}, out))
-  -> Done(S.Of(shape), tree, out, v => l => a => TopSpec(tree, shape, left, at, v, l, a)):
+  done: Claim(tree, Walk.Record{shape, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), False{}}, out)
+) -> Done(S.Of(shape), tree, out, v => l => a => TopSpec(tree, shape, left, at, v, l, a)):
   record_done(tree, shape, False{}, left, at, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3),
     pl => more => R.token_ok(tree, left, at, F.top.of(pl), more, 3, {==}), out, done,
     v => l => a => TopSpec(tree, shape, left, at, v, l, a),
     v => l => a => got => recorded_top(tree, shape, left, at, record, v, l, a, got(F.Rooted{}, [])))
 
 # a value that is no record, as the whole text's value
-def top_spec(+tree: Held.Tree, +shape: S.Shape, +left: Nat, +at: U32, +value: S.Of(shape), +l: Nat, +a: U32,
+def top_spec(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
   other: {Declared.is_record(shape) == False{} : Bool},
-  spec: ValSpec(tree, F.Rooted{}, [], shape, left, at, value, l, a))
-  -> TopSpec(tree, shape, left, at, value, l, a):
+  spec: ValSpec(tree, F.Rooted{}, [], shape, left, at, value, l, a)
+) -> TopSpec(tree, shape, left, at, value, l, a):
   (+json, p) = spec
   (reads, p2) = p
   (_, chain) = p2
   (json, (reads, (closed_other(shape, json, other), chain)))
 
-def top_val(+tree: Held.Tree, +shape: S.Shape, +left: Nat, +at: U32,
-  +other: {Declared.is_record(shape) == False{} : Bool}, out: Walk.Out<S.Of(shape)>,
-  done: Done(S.Of(shape), tree, out, v => l => a =>
-    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, shape, left, at, v, l, a)))
-  -> Done(S.Of(shape), tree, out, v => l => a => TopSpec(tree, shape, left, at, v, l, a)):
+def top_val(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +other: {Declared.is_record(shape) == False{} : Bool},
+  out: Walk.Out<S.Of(shape)>,
+  done: Done(S.Of(shape), tree, out, v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, shape, left, at, v, l, a))
+) -> Done(S.Of(shape), tree, out, v => l => a => TopSpec(tree, shape, left, at, v, l, a)):
   done_map(S.Of(shape), tree, out,
     v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, shape, left, at, v, l, a),
     v => l => a => TopSpec(tree, shape, left, at, v, l, a),
@@ -1870,8 +2582,11 @@ def top_val(+tree: Held.Tree, +shape: S.Shape, +left: Nat, +at: U32,
 # --- a record's end ---
 
 # past a member or in a new object, the reader is idle with the object open
-def between_is(first: Bool, +pairs: V.Json, +more: List<&2, Parse.Frame>)
-  -> {M.between_members(first, pairs, more) == Read.idle(M.obj_top(first, pairs), more) : Read.Read}:
+def between_is(
+  first: Bool,
+  +pairs: V.Json,
+  +more: List<&2, Parse.Frame>
+) -> {M.between_members(first, pairs, more) == Read.idle(M.obj_top(first, pairs), more) : Read.Read}:
   match first:
     case True{}:
       {==}
@@ -1879,13 +2594,24 @@ def between_is(first: Bool, +pairs: V.Json, +more: List<&2, Parse.Frame>)
       {==}
 
 # the same reading from a place before: its members are read from there
-def membered_back(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left0: Nat,
-  +at0: U32, +left1: Nat, +at1: U32, +value: S.Of(shape), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>,
+def membered_back(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +left1: Nat,
+  +at1: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
   +pairs: V.Json,
-  step: {R.over(M.between_members(first, pairs, more), R.view(tree, left0, at0))
-    == R.over(M.between_members(first, pairs, more), R.view(tree, left1, at1)) : Maybe<&2, V.Json>},
-  members: Membered(tree, shape, record, skips, first, left1, at1, value, l, a, more, pairs))
-  -> Membered(tree, shape, record, skips, first, left0, at0, value, l, a, more, pairs):
+  step: {R.over(M.between_members(first, pairs, more), R.view(tree, left0, at0)) == R.over(M.between_members(first, pairs, more), R.view(tree, left1, at1)) : Maybe<&2, V.Json>},
+  members: Membered(tree, shape, record, skips, first, left1, at1, value, l, a, more, pairs)
+) -> Membered(tree, shape, record, skips, first, left0, at0, value, l, a, more, pairs):
   (+ms, p) = members
   (keys, p2) = p
   (closed, p3) = p2
@@ -1897,11 +2623,19 @@ def membered_back(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: B
     step, chain)))))
 
 # no member is left, and the `}` stands here
-def end_members(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, +l1: Nat,
-  +a1: U32, +more: List<&2, Parse.Frame>, +pairs: V.Json,
-  closes: {R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at))
-    == R.over(R.passed(4, M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
-  -> Membered(tree, S.End{}, record, skips, first, left, at, Unit{}, l1, a1, more, pairs):
+def end_members(
+  +tree: Held.Tree,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  closes: {R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at)) == R.over(R.passed(4, M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}
+) -> Membered(tree, S.End{}, record, skips, first, left, at, Unit{}, l1, a1, more, pairs):
   +done = Read.put.closed(V.JObj{V.reverse(M.base(first, pairs), V.JNil{})}, more)
   ([], ({==}, (e => {==}, (vs => Sh.reads_end([], record, skips, {==}, vs),
     Equal.trans(Maybe<&2, V.Json>, R.over(M.between_members(first, pairs, more), R.view(tree, left, at)),
@@ -1914,13 +2648,22 @@ def end_members(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, 
         Equal.cong(Read.Read, Maybe<&2, V.Json>, rd => R.over(rd, R.view(tree, l1, a1)),
           R.passed(4, M.obj_top(first, pairs), more), done, closes_obj(first, pairs, more))))))))
 
-def end_fields(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, +l1: Nat,
-  +a1: U32, +value: Unit, +l: Nat, +a: U32, there: {l == l1 : Nat} & {a == a1 : U32},
+def end_fields(
+  +tree: Held.Tree,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  +value: Unit,
+  +l: Nat,
+  +a: U32,
+  there: {l == l1 : Nat} & {a == a1 : U32},
   later: {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
-  closes: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
-    {R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at))
-      == R.over(R.passed(4, M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
-  -> FieldsSpec(tree, S.End{}, record, skips, first, left, at, value, l, a):
+  closes: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->{R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at)) == R.over(R.passed(4, M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}
+) -> FieldsSpec(tree, S.End{}, record, skips, first, left, at, value, l, a):
   match value:
     case Unit{}:
       (el, ea) = there
@@ -1929,11 +2672,17 @@ def end_fields(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +
       (later, more => pairs => end_members(tree, record, skips, first, left, at, l1, a1, more, pairs,
         closes(more, pairs)))
 
-def between_same(+tree: Held.Tree, +first: Bool, +pairs: V.Json, +more: List<&2, Parse.Frame>, +left: Nat, +at: U32,
-  +l1: Nat, +a1: U32,
-  same: {R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at))
-    == R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
-  -> {R.over(M.between_members(first, pairs, more), R.view(tree, left, at))
+def between_same(
+  +tree: Held.Tree,
+  +first: Bool,
+  +pairs: V.Json,
+  +more: List<&2, Parse.Frame>,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  same: {R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at)) == R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}
+) -> {R.over(M.between_members(first, pairs, more), R.view(tree, left, at))
     == R.over(M.between_members(first, pairs, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}:
   %Equal.sym(Read.Read, M.between_members(first, pairs, more), Read.idle(M.obj_top(first, pairs), more),
       between_is(first, pairs, more)) :
@@ -1941,28 +2690,44 @@ def between_same(+tree: Held.Tree, +first: Bool, +pairs: V.Json, +more: List<&2,
   same
 
 # fields read from past the blanks are read from before them
-def fields_back(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat,
-  +at: U32, +l1: Nat, +a1: U32, +value: S.Of(shape), +l: Nat, +a: U32,
+def fields_back(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
   back: W.Stops(R.view(tree, l1, a1)) -> W.Stops(R.view(tree, left, at)),
   spec: FieldsSpec(tree, shape, record, skips, first, l1, a1, value, l, a),
-  blanks: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
-    {R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at))
-      == R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
-  -> FieldsSpec(tree, shape, record, skips, first, left, at, value, l, a):
+  blanks: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->{R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at)) == R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}
+) -> FieldsSpec(tree, shape, record, skips, first, left, at, value, l, a):
   (later, members) = spec
   (e => back(later(e)), more => pairs => membered_back(tree, shape, record, skips, first, left, at, l1, a1, value, l, a,
     more, pairs, between_same(tree, first, pairs, more, left, at, l1, a1, blanks(more, pairs)),
     members(more, pairs)))
 
 # the end of a record's fields, by whether a `}` was passed
-def fields_end(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, past: Walk.Past,
+def fields_end(
+  +tree: Held.Tree,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  past: Walk.Past,
   nil: R.Tokened(tree, left, at, Read.Start{}, [], 4, past),
-  tokened: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json
-    -> R.Tokened(tree, left, at, M.obj_top(first, pairs), more, 4, past),
+  tokened: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json -> R.Tokened(tree, left, at, M.obj_top(first, pairs), more, 4, past),
   stops: {M.passed_it(past) == True{} : Bool} -> W.Stops(R.view(tree, left, at)),
   back: Back(tree, left, at, past),
-  out: Walk.Out<Unit>, done: Claim(tree, Walk.Shut{record, skips, first, past}, out))
-  -> Fielded(tree, S.End{}, record, skips, first, left, at, out):
+  out: Walk.Out<Unit>,
+  done: Claim(tree, Walk.Shut{record, skips, first, past}, out)
+) -> Fielded(tree, S.End{}, record, skips, first, left, at, out):
   match past:
     case Walk.Past{Walk.Cur{words, +l1, +a1}, True{}}:
       done_map(Unit, tree, out,
@@ -1985,9 +2750,15 @@ def fields_end(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +
 # --- a member that no field names ---
 
 # nothing is skipped where nothing may be
-def went_skips(skips: Bool, +record: S.Shape, +first: Bool, +left: Nat, +at: U32, -words: Array<U32>,
-  went: {M.went(Walk.skip.member(skips, record, first, Walk.Cur{words, left, at})) == True{} : Bool})
-  -> {skips == True{} : Bool}:
+def went_skips(
+  skips: Bool,
+  +record: S.Shape,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  -words: Array<U32>,
+  went: {M.went(Walk.skip.member(skips, record, first, Walk.Cur{words, left, at})) == True{} : Bool}
+) -> {skips == True{} : Bool}:
   match skips:
     case True{}:
       {==}
@@ -1995,36 +2766,74 @@ def went_skips(skips: Bool, +record: S.Shape, +first: Bool, +left: Nat, +at: U32
       Empty.absurd({False{} == True{} : Bool}, Bools.impossible(went))
 
 # whether a member was skipped, seen from where it started
-def Skip(+tree: Held.Tree, +record: S.Shape, +first: Bool, +left: Nat, +at: U32, +more: List<&2, Parse.Frame>,
-  +pairs: V.Json, got: Walk.Skipped) -> Type:
+def Skip(
+  +tree: Held.Tree,
+  +record: S.Shape,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  got: Walk.Skipped
+) -> Type:
   M.Skipped(tree, left, at, Declared.names(record), M.between_members(first, pairs, more), M.base(first, pairs), more,
     got)
 
-def SkippedDone(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool,
-  skipped: Walk.Skipped, out: Walk.Out<S.Of(shape)>) -> Type:
+def SkippedDone(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  skipped: Walk.Skipped,
+  out: Walk.Out<S.Of(shape)>
+) -> Type:
   match skipped:
     case Walk.Skipped{Walk.Cur{_, +l1, +a1}, +ok}:
       Done(S.Of(shape), tree, out, v => l => a =>
         FieldsSpec(tree, shape, record, skips, next_first(ok, first), l1, a1, v, l, a))
 
-def took_of(+tree: Held.Tree, +left: Nat, +at: U32, +names: List<&2, String>, -rd0: Read.Read, +pairs: V.Json,
-  +more: List<&2, Parse.Frame>, -words: Array<U32>, +l: Nat, +a: U32,
-  got: M.Skipped(tree, left, at, names, rd0, pairs, more, Walk.Skipped{Walk.Cur{words, l, a}, True{}}))
-  -> M.Took(tree, left, at, names, rd0, pairs, more, l, a, True{}):
+def took_of(
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +names: List<&2, String>,
+  -rd0: Read.Read,
+  +pairs: V.Json,
+  +more: List<&2, Parse.Frame>,
+  -words: Array<U32>,
+  +l: Nat,
+  +a: U32,
+  got: M.Skipped(tree, left, at, names, rd0, pairs, more, Walk.Skipped{Walk.Cur{words, l, a}, True{}})
+) -> M.Took(tree, left, at, names, rd0, pairs, more, l, a, True{}):
   (_, took) = got
   took
 
-def skipped_member(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat,
-  +at: U32, +l1: Nat, +a1: U32, +value: S.Of(shape), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>,
-  +pairs: V.Json, +yes: {skips == True{} : Bool},
-  record_is: Record(shape), proper: Proper(shape), within: Within(shape, record),
-  +key: String, +val: V.Json, +unknown: {Declared.has(key, Declared.names(record)) == False{} : Bool},
-  step: {R.over(M.between_members(first, pairs, more), R.view(tree, left, at))
-    == R.over(M.between_members(False{}, V.JPair{key, val, M.base(first, pairs)}, more), R.view(tree, l1, a1))
-    : Maybe<&2, V.Json>},
-  members: Membered(tree, shape, record, skips, False{}, l1, a1, value, l, a, more,
-    V.JPair{key, val, M.base(first, pairs)}))
-  -> Membered(tree, shape, record, skips, first, left, at, value, l, a, more, pairs):
+def skipped_member(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  +yes: {skips == True{} : Bool},
+  record_is: Record(shape),
+  proper: Proper(shape),
+  within: Within(shape, record),
+  +key: String,
+  +val: V.Json,
+  +unknown: {Declared.has(key, Declared.names(record)) == False{} : Bool},
+  step: {R.over(M.between_members(first, pairs, more), R.view(tree, left, at)) == R.over(M.between_members(False{}, V.JPair{key, val, M.base(first, pairs)}, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  members: Membered(tree, shape, record, skips, False{}, l1, a1, value, l, a, more, V.JPair{key, val, M.base(first, pairs)})
+) -> Membered(tree, shape, record, skips, first, left, at, value, l, a, more, pairs):
   (+ms, p) = members
   (keys, p2) = p
   (_, p3) = p2
@@ -2051,30 +2860,58 @@ def skipped_member(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: 
           R.over(Read.put.closed(V.JObj{V.reverse(Sh.push(Sh.Mem{key, val} <> ms, M.base(first, pairs)), V.JNil{})},
             more), R.view(tree, l, a)), step, chain)))))
 
-def skipped_one(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat,
-  +at: U32, +l1: Nat, +a1: U32, +value: S.Of(shape), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>,
-  +pairs: V.Json, +yes: {skips == True{} : Bool},
-  record_is: Record(shape), proper: Proper(shape), within: Within(shape, record),
-  took: M.Took(tree, left, at, Declared.names(record), M.between_members(first, pairs, more), M.base(first, pairs),
-    more, l1, a1, True{}),
-  inner: @+b: V.Json -> Membered(tree, shape, record, skips, False{}, l1, a1, value, l, a, more, b))
-  -> Membered(tree, shape, record, skips, first, left, at, value, l, a, more, pairs):
+def skipped_one(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  +yes: {skips == True{} : Bool},
+  record_is: Record(shape),
+  proper: Proper(shape),
+  within: Within(shape, record),
+  took: M.Took(tree, left, at, Declared.names(record), M.between_members(first, pairs, more), M.base(first, pairs), more, l1, a1, True{}),
+  inner: @+b: V.Json -> Membered(tree, shape, record, skips, False{}, l1, a1, value, l, a, more, b)
+) -> Membered(tree, shape, record, skips, first, left, at, value, l, a, more, pairs):
   (+key, p) = took
   (+val, p2) = p
   (unknown, step) = p2
   skipped_member(tree, shape, record, skips, first, left, at, l1, a1, value, l, a, more, pairs, yes, record_is,
     proper, within, key, val, unknown, step, inner(V.JPair{key, val, M.base(first, pairs)}))
 
-def skipped_at(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat,
-  +at: U32, +l1: Nat, +a1: U32, +value: S.Of(shape), +l: Nat, +a: U32, +ok: Bool, -words: Array<U32>,
+def skipped_at(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32,
+  +ok: Bool,
+  -words: Array<U32>,
   spec: FieldsSpec(tree, shape, record, skips, next_first(ok, first), l1, a1, value, l, a),
   nil: Skip(tree, record, first, left, at, [], V.JNil{}, Walk.Skipped{Walk.Cur{words, l1, a1}, ok}),
-  took: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json
-    -> Skip(tree, record, first, left, at, more, pairs, Walk.Skipped{Walk.Cur{words, l1, a1}, ok}),
+  took: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json -> Skip(tree, record, first, left, at, more, pairs, Walk.Skipped{Walk.Cur{words, l1, a1}, ok}),
   stops: {ok == True{} : Bool} -> {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
   may: {ok == True{} : Bool} -> {skips == True{} : Bool},
-  record_is: Record(shape), proper: Proper(shape), within: Within(shape, record))
-  -> FieldsSpec(tree, shape, record, skips, first, left, at, value, l, a):
+  record_is: Record(shape),
+  proper: Proper(shape),
+  within: Within(shape, record)
+) -> FieldsSpec(tree, shape, record, skips, first, left, at, value, l, a):
   match ok:
     case False{}:
       (_, p) = nil
@@ -2091,15 +2928,25 @@ def skipped_at(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool
         b => members(more, b)))
 
 # fields after a member that was, or wasn't, skipped are fields from before it
-def skipped_fields(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat,
-  +at: U32, skipped: Walk.Skipped,
+def skipped_fields(
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  skipped: Walk.Skipped,
   nil: Skip(tree, record, first, left, at, [], V.JNil{}, skipped),
   took: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json -> Skip(tree, record, first, left, at, more, pairs, skipped),
   stops: {M.went(skipped) == True{} : Bool} -> {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
   may: {M.went(skipped) == True{} : Bool} -> {skips == True{} : Bool},
-  record_is: Record(shape), proper: Proper(shape), within: Within(shape, record),
-  out: Walk.Out<S.Of(shape)>, done: SkippedDone(tree, shape, record, skips, first, skipped, out))
-  -> Fielded(tree, shape, record, skips, first, left, at, out):
+  record_is: Record(shape),
+  proper: Proper(shape),
+  within: Within(shape, record),
+  out: Walk.Out<S.Of(shape)>,
+  done: SkippedDone(tree, shape, record, skips, first, skipped, out)
+) -> Fielded(tree, shape, record, skips, first, left, at, out):
   match skipped:
     case Walk.Skipped{Walk.Cur{words, +l1, +a1}, +ok}:
       done_map(S.Of(shape), tree, out,
@@ -2116,14 +2963,29 @@ def Pairs(+presence: S.Presence, +of: S.Shape, +rest: S.Shape) -> Data:
   Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>
 
 # the next member is met by the field's name: the fields from before it
-def met_members(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, +l1: Nat, +a1: U32,
-  +h: S.Held(presence, S.Of(of)), +after: S.Of(rest), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>,
+def met_members(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  +h: S.Held(presence, S.Of(of)),
+  +after: S.Of(rest),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
   +pairs: V.Json,
-  step: {R.over(M.between_members(first, pairs, more), R.view(tree, left, at))
-    == R.over(M.value_state(M.base(first, pairs), name, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
-  valued: Valued(tree, name, presence, of, rest, record, skips, l1, a1, h, after, l, a, more, M.base(first, pairs)))
-  -> Membered(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, (h, after), l, a, more,
+  step: {R.over(M.between_members(first, pairs, more), R.view(tree, left, at)) == R.over(M.value_state(M.base(first, pairs), name, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  valued: Valued(tree, name, presence, of, rest, record, skips, l1, a1, h, after, l, a, more, M.base(first, pairs))
+) -> Membered(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, (h, after), l, a, more,
     pairs):
   (+json, p) = valued
   (+ms, p2) = p
@@ -2151,24 +3013,42 @@ def met_members(+tree: Held.Tree, +name: String, +says: String, +presence: S.Pre
           R.over(Read.put.closed(V.JObj{V.reverse(Sh.push(Sh.Mem{name, json} <> ms, M.base(first, pairs)), V.JNil{})},
             more), R.view(tree, l, a)), step, chain)))))
 
-def met_fields(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, +l1: Nat, +a1: U32,
-  value: Pairs(presence, of, rest), +l: Nat, +a: U32,
+def met_fields(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  value: Pairs(presence, of, rest),
+  +l: Nat,
+  +a: U32,
   stops: {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
-  step: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
-    {R.over(M.between_members(first, pairs, more), R.view(tree, left, at))
-      == R.over(M.value_state(M.base(first, pairs), name, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
-  spec: MetSpec(tree, name, presence, of, rest, record, skips, l1, a1, value, l, a))
-  -> FieldsSpec(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, value, l, a):
+  step: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->{R.over(M.between_members(first, pairs, more), R.view(tree, left, at)) == R.over(M.value_state(M.base(first, pairs), name, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>},
+  spec: MetSpec(tree, name, presence, of, rest, record, skips, l1, a1, value, l, a)
+) -> FieldsSpec(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, value, l, a):
   match value:
     case Tuple{+h, +after}:
       (stops, more => pairs => met_members(tree, name, says, presence, of, rest, record, skips, first, left, at, l1,
         a1, h, after, l, a, more, pairs, step(more, pairs), spec(more, M.base(first, pairs))))
 
 # a try that met the name had the comma a later member needs
-def try_stops(first: Bool, +tree: Held.Tree, +left: Nat, +at: U32, +name: String,
+def try_stops(
+  first: Bool,
+  +tree: Held.Tree,
+  +left: Nat,
+  +at: U32,
+  +name: String,
   met: {M.met(Walk.try.member(first, name, Walk.Cur{Held.held(tree), left, at})) == True{} : Bool},
-  later: {first == False{} : Bool}) -> W.Stops(R.view(tree, left, at)):
+  later: {first == False{} : Bool}
+) -> W.Stops(R.view(tree, left, at)):
   match first:
     case True{}:
       Empty.absurd(W.Stops(R.view(tree, left, at)), Bools.impossible(Equal.sym(Bool, True{}, False{}, later)))
@@ -2176,35 +3056,78 @@ def try_stops(first: Bool, +tree: Held.Tree, +left: Nat, +at: U32, +name: String
       M.token_stops(tree, left, at, 6, {==},
         M.try_comma(Walk.token(Walk.Cur{Held.held(tree), left, at}, 6), name, left, at, met))
 
-def Trying(+tree: Held.Tree, +name: String, +first: Bool, +left: Nat, +at: U32, +more: List<&2, Parse.Frame>,
-  +pairs: V.Json, got: Walk.Try) -> Type:
+def Trying(
+  +tree: Held.Tree,
+  +name: String,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  got: Walk.Try
+) -> Type:
   M.Tried(tree, left, at, name, M.between_members(first, pairs, more), M.base(first, pairs), more, got)
 
-def tried_step(+tree: Held.Tree, +name: String, +first: Bool, +left: Nat, +at: U32, +more: List<&2, Parse.Frame>,
-  +pairs: V.Json, -words: Array<U32>, +l: Nat, +a: U32,
-  got: Trying(tree, name, first, left, at, more, pairs, Walk.Try{Walk.Cur{words, l, a}, True{}}))
-  -> {R.over(M.between_members(first, pairs, more), R.view(tree, left, at))
+def tried_step(
+  +tree: Held.Tree,
+  +name: String,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  -words: Array<U32>,
+  +l: Nat,
+  +a: U32,
+  got: Trying(tree, name, first, left, at, more, pairs, Walk.Try{Walk.Cur{words, l, a}, True{}})
+) -> {R.over(M.between_members(first, pairs, more), R.view(tree, left, at))
     == R.over(M.value_state(M.base(first, pairs), name, more), R.view(tree, l, a)) : Maybe<&2, V.Json>}:
   (_, met) = got
   met
 
 # what a try's claim is, by whether the name was met
-def TryDone(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +first: Bool, try: Walk.Try, out: Walk.Out<Pairs(presence, of, rest)>) -> Type:
+def TryDone(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  try: Walk.Try,
+  out: Walk.Out<Pairs(presence, of, rest)>
+) -> Type:
   match try:
     case Walk.Try{Walk.Cur{_, +l1, +a1}, +hit}:
       Done(Pairs(presence, of, rest), tree, out, v => l => a =>
         TriedSpec(tree, hit, name, says, presence, of, rest, record, skips, first, l1, a1, v, l, a))
 
-def tried_at(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, +l1: Nat, +a1: U32, +hit: Bool,
-  -words: Array<U32>, value: Pairs(presence, of, rest), +l: Nat, +a: U32,
+def tried_at(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +l1: Nat,
+  +a1: U32,
+  +hit: Bool,
+  -words: Array<U32>,
+  value: Pairs(presence, of, rest),
+  +l: Nat,
+  +a: U32,
   nil: Trying(tree, name, first, left, at, [], V.JNil{}, Walk.Try{Walk.Cur{words, l1, a1}, hit}),
-  tried: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json
-    -> Trying(tree, name, first, left, at, more, pairs, Walk.Try{Walk.Cur{words, l1, a1}, hit}),
+  tried: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json -> Trying(tree, name, first, left, at, more, pairs, Walk.Try{Walk.Cur{words, l1, a1}, hit}),
   stops: {hit == True{} : Bool} -> {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
-  spec: TriedSpec(tree, hit, name, says, presence, of, rest, record, skips, first, l1, a1, value, l, a))
-  -> FieldsSpec(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, value, l, a):
+  spec: TriedSpec(tree, hit, name, says, presence, of, rest, record, skips, first, l1, a1, value, l, a)
+) -> FieldsSpec(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, value, l, a):
   match hit:
     case False{}:
       (_, p) = nil
@@ -2218,14 +3141,25 @@ def tried_at(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presen
         more => pairs => tried_step(tree, name, first, left, at, more, pairs, words, l1, a1, tried(more, pairs)),
         spec)
 
-def fields_row(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, try: Walk.Try,
+def fields_row(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  try: Walk.Try,
   nil: Trying(tree, name, first, left, at, [], V.JNil{}, try),
   tried: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json -> Trying(tree, name, first, left, at, more, pairs, try),
   stops: {M.met(try) == True{} : Bool} -> {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
   out: Walk.Out<Pairs(presence, of, rest)>,
-  done: TryDone(tree, name, says, presence, of, rest, record, skips, first, try, out))
-  -> Fielded(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, out):
+  done: TryDone(tree, name, says, presence, of, rest, record, skips, first, try, out)
+) -> Fielded(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, out):
   match try:
     case Walk.Try{Walk.Cur{words, +l1, +a1}, +hit}:
       done_map(Pairs(presence, of, rest), tree, out,
@@ -2238,8 +3172,19 @@ def fields_row(+tree: Held.Tree, +name: String, +says: String, +presence: S.Pres
 # --- the value of a met field ---
 
 # what a field's value is to the record that reads it, after some pairs
-def Slot(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Shape, +left0: Nat, +at0: U32,
-  +x: S.Held(presence, S.Of(of)), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>, +pairs: V.Json) -> Type:
+def Slot(
+  +tree: Held.Tree,
+  +name: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +x: S.Held(presence, S.Of(of)),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json
+) -> Type:
   &json: V.Json ->
     {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, Some{json}), of)) == Some{x}
       : Maybe<&2, S.Held(presence, S.Of(of))>} &
@@ -2248,8 +3193,15 @@ def Slot(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Shape, +
         == R.over(M.between_members(False{}, V.JPair{name, json, pairs}, more), R.view(tree, l, a))
         : Maybe<&2, V.Json>})
 
-def Slots(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Shape, +left0: Nat, +at0: U32,
-  out: Walk.Out<S.Held(presence, S.Of(of))>) -> Type:
+def Slots(
+  +tree: Held.Tree,
+  +name: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  out: Walk.Out<S.Held(presence, S.Of(of))>
+) -> Type:
   Done(S.Held(presence, S.Of(of)), tree, out, x => l => a =>
     @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
       Slot(tree, name, presence, of, left0, at0, x, l, a, more, pairs))
@@ -2262,30 +3214,58 @@ def only_one(-A: Data, got: Maybe<&2, A>) -> {Quick.first(A, Quick.cons(A, got, 
     case Some{_}:
       {==}
 
-def slot_needed(+tree: Held.Tree, +name: String, +of: S.Shape, +left0: Nat, +at0: U32, +x: S.Of(of), +l: Nat,
-  +a: U32, +more: List<&2, Parse.Frame>, +pairs: V.Json,
-  spec: ValSpec(tree, F.Member{pairs, name}, more, of, left0, at0, x, l, a))
-  -> Slot(tree, name, S.Needed{}, of, left0, at0, x, l, a, more, pairs):
+def slot_needed(
+  +tree: Held.Tree,
+  +name: String,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +x: S.Of(of),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  spec: ValSpec(tree, F.Member{pairs, name}, more, of, left0, at0, x, l, a)
+) -> Slot(tree, name, S.Needed{}, of, left0, at0, x, l, a, more, pairs):
   (+json, p) = spec
   (reads, p2) = p
   (_, chain) = p2
   (json, (Equal.cong(Maybe<&2, List<&2, S.Of(of)>>, Maybe<&2, S.Of(of)>, g => Quick.first(S.Of(of), g),
     Quick.read.turns(of, [json], of), Some{[x]}, Sh.reads_alone(of, json, x, reads)), chain))
 
-def slot_or(+tree: Held.Tree, +name: String, +value: V.Json, +of: S.Shape, +left0: Nat, +at0: U32, +x: S.Of(of),
-  +l: Nat, +a: U32, +more: List<&2, Parse.Frame>, +pairs: V.Json,
-  spec: ValSpec(tree, F.Member{pairs, name}, more, of, left0, at0, x, l, a))
-  -> Slot(tree, name, S.Or{value}, of, left0, at0, x, l, a, more, pairs):
+def slot_or(
+  +tree: Held.Tree,
+  +name: String,
+  +value: V.Json,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +x: S.Of(of),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  spec: ValSpec(tree, F.Member{pairs, name}, more, of, left0, at0, x, l, a)
+) -> Slot(tree, name, S.Or{value}, of, left0, at0, x, l, a, more, pairs):
   (+json, p) = spec
   (reads, p2) = p
   (_, chain) = p2
   (json, (Equal.cong(Maybe<&2, List<&2, S.Of(of)>>, Maybe<&2, S.Of(of)>, g => Quick.first(S.Of(of), g),
     Quick.read.turns(of, [json], of), Some{[x]}, Sh.reads_alone(of, json, x, reads)), chain))
 
-def slot_optional(+tree: Held.Tree, +name: String, +of: S.Shape, +left0: Nat, +at0: U32,
-  +x: Maybe<&2, S.Of(of)>, +l: Nat, +a: U32, +more: List<&2, Parse.Frame>, +pairs: V.Json,
-  spec: ValSpec(tree, F.Member{pairs, name}, more, S.Opt{of}, left0, at0, x, l, a))
-  -> Slot(tree, name, S.Optional{}, of, left0, at0, x, l, a, more, pairs):
+def slot_optional(
+  +tree: Held.Tree,
+  +name: String,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +x: Maybe<&2, S.Of(of)>,
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  spec: ValSpec(tree, F.Member{pairs, name}, more, S.Opt{of}, left0, at0, x, l, a)
+) -> Slot(tree, name, S.Optional{}, of, left0, at0, x, l, a, more, pairs):
   (+json, p) = spec
   (reads, p2) = p
   (_, chain) = p2
@@ -2300,10 +3280,15 @@ def slot_optional(+tree: Held.Tree, +name: String, +of: S.Shape, +left0: Nat, +a
       g => Quick.first(Maybe<&2, S.Of(of)>, g), Quick.read.turns(S.Opt{of}, [json], S.Opt{of}), Some{[x]},
       Sh.reads_alone(S.Opt{of}, json, x, reads))), chain))
 
-def slots_needed(+tree: Held.Tree, +name: String, +of: S.Shape, +left0: Nat, +at0: U32, out: Walk.Out<S.Of(of)>,
-  done: Done(S.Of(of), tree, out, v => l => a =>
-    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, v, l, a)))
-  -> Slots(tree, name, S.Needed{}, of, left0, at0, out):
+def slots_needed(
+  +tree: Held.Tree,
+  +name: String,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  out: Walk.Out<S.Of(of)>,
+  done: Done(S.Of(of), tree, out, v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, v, l, a))
+) -> Slots(tree, name, S.Needed{}, of, left0, at0, out):
   done_map(S.Of(of), tree, out,
     v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, v, l, a),
     v => l => a => @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
@@ -2312,11 +3297,16 @@ def slots_needed(+tree: Held.Tree, +name: String, +of: S.Shape, +left0: Nat, +at
       spec(F.Member{pairs, name}, more)),
     done)
 
-def slots_or(+tree: Held.Tree, +name: String, +value: V.Json, +of: S.Shape, +left0: Nat, +at0: U32,
+def slots_or(
+  +tree: Held.Tree,
+  +name: String,
+  +value: V.Json,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
   out: Walk.Out<S.Of(of)>,
-  done: Done(S.Of(of), tree, out, v => l => a =>
-    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, v, l, a)))
-  -> Slots(tree, name, S.Or{value}, of, left0, at0, out):
+  done: Done(S.Of(of), tree, out, v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, v, l, a))
+) -> Slots(tree, name, S.Or{value}, of, left0, at0, out):
   done_map(S.Of(of), tree, out,
     v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, v, l, a),
     v => l => a => @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
@@ -2325,11 +3315,15 @@ def slots_or(+tree: Held.Tree, +name: String, +value: V.Json, +of: S.Shape, +lef
       spec(F.Member{pairs, name}, more)),
     done)
 
-def slots_optional(+tree: Held.Tree, +name: String, +of: S.Shape, +left0: Nat, +at0: U32,
+def slots_optional(
+  +tree: Held.Tree,
+  +name: String,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
   out: Walk.Out<Maybe<&2, S.Of(of)>>,
-  done: Done(Maybe<&2, S.Of(of)>, tree, out, v => l => a =>
-    @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Opt{of}, left0, at0, v, l, a)))
-  -> Slots(tree, name, S.Optional{}, of, left0, at0, out):
+  done: Done(Maybe<&2, S.Of(of)>, tree, out, v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Opt{of}, left0, at0, v, l, a))
+) -> Slots(tree, name, S.Optional{}, of, left0, at0, out):
   done_map(Maybe<&2, S.Of(of)>, tree, out,
     v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame>
       -> ValSpec(tree, pl, more, S.Opt{of}, left0, at0, v, l, a),
@@ -2339,15 +3333,29 @@ def slots_optional(+tree: Held.Tree, +name: String, +of: S.Shape, +left0: Nat, +
       spec(F.Member{pairs, name}, more)),
     done)
 
-def present_rest(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +left0: Nat, +at0: U32, +l2: Nat, +a2: U32, +x: S.Held(presence, S.Of(of)),
-  +after: S.Of(rest), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>, +pairs: V.Json, +json: V.Json,
-  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, Some{json}), of)) == Some{x}
-    : Maybe<&2, S.Held(presence, S.Of(of))>},
-  step: {R.over(M.value_state(pairs, name, more), R.view(tree, left0, at0))
-    == R.over(M.between_members(False{}, V.JPair{name, json, pairs}, more), R.view(tree, l2, a2)) : Maybe<&2, V.Json>},
-  members: Membered(tree, rest, record, skips, False{}, l2, a2, after, l, a, more, V.JPair{name, json, pairs}))
-  -> Valued(tree, name, presence, of, rest, record, skips, left0, at0, x, after, l, a, more, pairs):
+def present_rest(
+  +tree: Held.Tree,
+  +name: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +l2: Nat,
+  +a2: U32,
+  +x: S.Held(presence, S.Of(of)),
+  +after: S.Of(rest),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  +json: V.Json,
+  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, Some{json}), of)) == Some{x} : Maybe<&2, S.Held(presence, S.Of(of))>},
+  step: {R.over(M.value_state(pairs, name, more), R.view(tree, left0, at0)) == R.over(M.between_members(False{}, V.JPair{name, json, pairs}, more), R.view(tree, l2, a2)) : Maybe<&2, V.Json>},
+  members: Membered(tree, rest, record, skips, False{}, l2, a2, after, l, a, more, V.JPair{name, json, pairs})
+) -> Valued(tree, name, presence, of, rest, record, skips, left0, at0, x, after, l, a, more, pairs):
   (+ms, p) = members
   (keys, p2) = p
   (closed, p3) = p2
@@ -2364,34 +3372,71 @@ def present_rest(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.
         R.view(tree, l, a)), step, chain)))))))
 
 # the value, then the fields after it
-def present_value(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +left0: Nat, +at0: U32, +l2: Nat, +a2: U32, +x: S.Held(presence, S.Of(of)),
-  +after: S.Of(rest), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>, +pairs: V.Json,
+def present_value(
+  +tree: Held.Tree,
+  +name: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +l2: Nat,
+  +a2: U32,
+  +x: S.Held(presence, S.Of(of)),
+  +after: S.Of(rest),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
   slot: Slot(tree, name, presence, of, left0, at0, x, l2, a2, more, pairs),
   stops: W.Stops(R.view(tree, l2, a2)),
-  inner: @+b: V.Json -> Membered(tree, rest, record, skips, False{}, l2, a2, after, l, a, more, b))
-  -> Valued(tree, name, presence, of, rest, record, skips, left0, at0, x, after, l, a, more, pairs):
+  inner: @+b: V.Json -> Membered(tree, rest, record, skips, False{}, l2, a2, after, l, a, more, b)
+) -> Valued(tree, name, presence, of, rest, record, skips, left0, at0, x, after, l, a, more, pairs):
   (+json, p) = slot
   (holds, chain) = p
   present_rest(tree, name, presence, of, rest, record, skips, left0, at0, l2, a2, x, after, l, a, more, pairs, json,
     holds, chain(stops), inner(V.JPair{name, json, pairs}))
 
-def slot_same(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Shape, +left0: Nat, +at0: U32,
-  +x: S.Held(presence, S.Of(of)), +h: S.Held(presence, S.Of(of)), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>,
-  +pairs: V.Json, e: {h == x : S.Held(presence, S.Of(of))},
-  slot: Slot(tree, name, presence, of, left0, at0, x, l, a, more, pairs))
-  -> Slot(tree, name, presence, of, left0, at0, h, l, a, more, pairs):
+def slot_same(
+  +tree: Held.Tree,
+  +name: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +x: S.Held(presence, S.Of(of)),
+  +h: S.Held(presence, S.Of(of)),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  e: {h == x : S.Held(presence, S.Of(of))},
+  slot: Slot(tree, name, presence, of, left0, at0, x, l, a, more, pairs)
+) -> Slot(tree, name, presence, of, left0, at0, h, l, a, more, pairs):
   %Equal.sym(S.Held(presence, S.Of(of)), h, x, e) : Slot(tree, name, presence, of, left0, at0, _, l, a, more, pairs)
   slot
 
-def present_at(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +left0: Nat, +at0: U32, +l2: Nat, +a2: U32,
-  got: Maybe<&2, S.Held(presence, S.Of(of))>, value: Pairs(presence, of, rest), +l: Nat, +a: U32,
-  item: Got(S.Held(presence, S.Of(of)), got, l2, a2, x => l => a =>
-    @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
-      Slot(tree, name, presence, of, left0, at0, x, l, a, more, pairs)),
-  spec: ThenSpec(tree, S.Held(presence, S.Of(of)), rest, record, skips, False{}, l2, a2, got, value, l, a))
-  -> MetSpec(tree, name, presence, of, rest, record, skips, left0, at0, value, l, a):
+def present_at(
+  +tree: Held.Tree,
+  +name: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +l2: Nat,
+  +a2: U32,
+  got: Maybe<&2, S.Held(presence, S.Of(of))>,
+  value: Pairs(presence, of, rest),
+  +l: Nat,
+  +a: U32,
+  item: Got(S.Held(presence, S.Of(of)), got, l2, a2, x => l => a => @+more: List<&2, Parse.Frame> -> @+pairs: V.Json -> Slot(tree, name, presence, of, left0, at0, x, l, a, more, pairs)),
+  spec: ThenSpec(tree, S.Held(presence, S.Of(of)), rest, record, skips, False{}, l2, a2, got, value, l, a)
+) -> MetSpec(tree, name, presence, of, rest, record, skips, left0, at0, value, l, a):
   match got value:
     case None{} Tuple{h, _}:
       (no, _) = spec
@@ -2408,11 +3453,21 @@ def present_at(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Sh
         later({==}), b => members(more, b))
 
 # a met field: its value, and the fields after it
-def present_claim(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  +record: S.Shape, +skips: Bool, +left0: Nat, +at0: U32, before: Walk.Out<S.Held(presence, S.Of(of))>,
-  item: Slots(tree, name, presence, of, left0, at0, before), out: Walk.Out<Pairs(presence, of, rest)>,
-  done: Claim(tree, Walk.Then{presence, of, rest, record, skips, False{}, before}, out))
-  -> Done(Pairs(presence, of, rest), tree, out, v => l => a =>
+def present_claim(
+  +tree: Held.Tree,
+  +name: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +left0: Nat,
+  +at0: U32,
+  before: Walk.Out<S.Held(presence, S.Of(of))>,
+  item: Slots(tree, name, presence, of, left0, at0, before),
+  out: Walk.Out<Pairs(presence, of, rest)>,
+  done: Claim(tree, Walk.Then{presence, of, rest, record, skips, False{}, before}, out)
+) -> Done(Pairs(presence, of, rest), tree, out, v => l => a =>
     MetSpec(tree, name, presence, of, rest, record, skips, left0, at0, v, l, a)):
   match before:
     case Walk.Out{Walk.Cur{words, +l2, +a2}, got}:
@@ -2426,10 +3481,19 @@ def present_claim(+tree: Held.Tree, +name: String, +presence: S.Presence, +of: S
 
 # --- a value that is already known, then the fields after it ---
 
-def then_pair(+tree: Held.Tree, -A: Data, +rest: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool,
-  +left: Nat, +at: U32, +x: A, out: Walk.Out<S.Of(rest)>,
-  done: Fielded(tree, rest, record, skips, first, left, at, out))
-  -> Done(Sigma<&2, &2, A, _ => S.Of(rest)>, tree, Walk.pair(A, S.Of(rest), x, out), v => l => a =>
+def then_pair(
+  +tree: Held.Tree,
+  -A: Data,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +x: A,
+  out: Walk.Out<S.Of(rest)>,
+  done: Fielded(tree, rest, record, skips, first, left, at, out)
+) -> Done(Sigma<&2, &2, A, _ => S.Of(rest)>, tree, Walk.pair(A, S.Of(rest), x, out), v => l => a =>
     ThenSpec(tree, A, rest, record, skips, first, left, at, Some{x}, v, l, a)):
   match out:
     case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
@@ -2442,15 +3506,29 @@ def then_pair(+tree: Held.Tree, -A: Data, +rest: S.Shape, +record: S.Shape, +ski
 # --- a field with no member ---
 
 # the field's stand-in is what the walk took, then the fields after it
-def absent_members(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape,
-  +rest: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32,
-  +h: S.Held(presence, S.Of(of)), +after: S.Of(rest), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>,
-  +pairs: V.Json, proper: Proper(S.Row{name, says, presence, of, rest}),
+def absent_members(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +h: S.Held(presence, S.Of(of)),
+  +after: S.Of(rest),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  proper: Proper(S.Row{name, says, presence, of, rest}),
   within: Within(S.Row{name, says, presence, of, rest}, record),
-  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, None{}), of)) == Some{h}
-    : Maybe<&2, S.Held(presence, S.Of(of))>},
-  members: Membered(tree, rest, record, skips, first, left, at, after, l, a, more, pairs))
-  -> Membered(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, (h, after), l, a, more,
+  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, None{}), of)) == Some{h} : Maybe<&2, S.Held(presence, S.Of(of))>},
+  members: Membered(tree, rest, record, skips, first, left, at, after, l, a, more, pairs)
+) -> Membered(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, (h, after), l, a, more,
     pairs):
   (+ms, p) = members
   (+keys, p2) = p
@@ -2473,14 +3551,27 @@ def absent_members(+tree: Held.Tree, +name: String, +says: String, +presence: S.
               Sh.turns_nil(rest, record))), vs),
         chain))))
 
-def absent_at(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape,
-  +rest: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32,
-  +got: Maybe<&2, S.Held(presence, S.Of(of))>, value: Pairs(presence, of, rest), +l: Nat, +a: U32,
-  proper: Proper(S.Row{name, says, presence, of, rest}), within: Within(S.Row{name, says, presence, of, rest}, record),
-  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, None{}), of)) == got
-    : Maybe<&2, S.Held(presence, S.Of(of))>},
-  spec: ThenSpec(tree, S.Held(presence, S.Of(of)), rest, record, skips, first, left, at, got, value, l, a))
-  -> FieldsSpec(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, value, l, a):
+def absent_at(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +got: Maybe<&2, S.Held(presence, S.Of(of))>,
+  value: Pairs(presence, of, rest),
+  +l: Nat,
+  +a: U32,
+  proper: Proper(S.Row{name, says, presence, of, rest}),
+  within: Within(S.Row{name, says, presence, of, rest}, record),
+  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, None{}), of)) == got : Maybe<&2, S.Held(presence, S.Of(of))>},
+  spec: ThenSpec(tree, S.Held(presence, S.Of(of)), rest, record, skips, first, left, at, got, value, l, a)
+) -> FieldsSpec(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, value, l, a):
   match value:
     case Tuple{+h, +after}:
       (eq, fields) = spec
@@ -2493,16 +3584,25 @@ def absent_at(+tree: Held.Tree, +name: String, +says: String, +presence: S.Prese
         members(more, pairs)))
 
 # the walk's own stand-in for a field with no member
-def absent_claim(+tree: Held.Tree, +name: String, +says: String, +presence: S.Presence, +of: S.Shape,
-  +rest: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32,
-  +got: Maybe<&2, S.Held(presence, S.Of(of))>, proper: Proper(S.Row{name, says, presence, of, rest}),
+def absent_claim(
+  +tree: Held.Tree,
+  +name: String,
+  +says: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +record: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +left: Nat,
+  +at: U32,
+  +got: Maybe<&2, S.Held(presence, S.Of(of))>,
+  proper: Proper(S.Row{name, says, presence, of, rest}),
   within: Within(S.Row{name, says, presence, of, rest}, record),
-  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, None{}), of)) == got
-    : Maybe<&2, S.Held(presence, S.Of(of))>},
+  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, None{}), of)) == got : Maybe<&2, S.Held(presence, S.Of(of))>},
   out: Walk.Out<Pairs(presence, of, rest)>,
-  done: Claim(tree, Walk.Then{presence, of, rest, record, skips, first,
-    Walk.Out{Walk.Cur{Held.held(tree), left, at}, got}}, out))
-  -> Fielded(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, out):
+  done: Claim(tree, Walk.Then{presence, of, rest, record, skips, first, Walk.Out{Walk.Cur{Held.held(tree), left, at}, got}}, out)
+) -> Fielded(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, out):
   done_map(Pairs(presence, of, rest), tree, out,
     v => l => a => ThenSpec(tree, S.Held(presence, S.Of(of)), rest, record, skips, first, left, at, got, v, l, a),
     v => l => a => FieldsSpec(tree, S.Row{name, says, presence, of, rest}, record, skips, first, left, at, v, l, a),
@@ -2510,8 +3610,9 @@ def absent_claim(+tree: Held.Tree, +name: String, +says: String, +presence: S.Pr
       proper, within, holds, spec),
     done)
 
-def optional_holds(+of: S.Shape)
-  -> {Quick.held(S.Optional{}, S.Of(of), Quick.read.turns(of, Quick.given(S.Optional{}, None{}), of)) == Some{None{}}
+def optional_holds(
+  +of: S.Shape
+) -> {Quick.held(S.Optional{}, S.Of(of), Quick.read.turns(of, Quick.given(S.Optional{}, None{}), of)) == Some{None{}}
     : Maybe<&2, Maybe<&2, S.Of(of)>>}:
   %Equal.sym(Maybe<&2, List<&2, S.Of(of)>>, Quick.read.turns(of, [], of), Some{[]}, Sh.turns_nil(of, of)) :
     {Quick.perhaps(S.Of(of), _) == Some{None{}} : Maybe<&2, Maybe<&2, S.Of(of)>>}

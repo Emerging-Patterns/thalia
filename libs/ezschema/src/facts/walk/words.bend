@@ -33,9 +33,15 @@ def Stops(octets: List<&2, U32>) -> Type:
       {R.delim(Read.kind(octet)) == True{} : Bool}
 
 # a comparison that would make false true is false
-def unlike(+octet: U32, +code: U32, -holds: U32 -> Bool, so: {holds(octet) == True{} : Bool},
-  no: {holds(code) == False{} : Bool}, hit: Bool, e: {U32.is_eq(octet, code) == hit : Bool})
-  -> {U32.is_eq(octet, code) == False{} : Bool}:
+def unlike(
+  +octet: U32,
+  +code: U32,
+  -holds: U32 -> Bool,
+  so: {holds(octet) == True{} : Bool},
+  no: {holds(code) == False{} : Bool},
+  hit: Bool,
+  e: {U32.is_eq(octet, code) == hit : Bool}
+) -> {U32.is_eq(octet, code) == False{} : Bool}:
   match hit:
     case False{}:
       e
@@ -47,12 +53,17 @@ def unlike(+octet: U32, +code: U32, -holds: U32 -> Bool, so: {holds(octet) == Tr
           so)))
 
 # what an octet is when none of the twelve characters the reader knows
-def other(+o: U32,
-  e1: {U32.is_eq(o, 91) == False{} : Bool}, e2: {U32.is_eq(o, 93) == False{} : Bool},
-  e3: {U32.is_eq(o, 123) == False{} : Bool}, e4: {U32.is_eq(o, 125) == False{} : Bool},
-  e5: {U32.is_eq(o, 58) == False{} : Bool}, e6: {U32.is_eq(o, 44) == False{} : Bool},
-  e7: {U32.is_eq(o, 34) == False{} : Bool}, e8: {U32.is_eq(o, 92) == False{} : Bool})
-  -> @e9: {U32.is_eq(o, 32) == False{} : Bool} -> @e10: {U32.is_eq(o, 10) == False{} : Bool} ->
+def other(
+  +o: U32,
+  e1: {U32.is_eq(o, 91) == False{} : Bool},
+  e2: {U32.is_eq(o, 93) == False{} : Bool},
+  e3: {U32.is_eq(o, 123) == False{} : Bool},
+  e4: {U32.is_eq(o, 125) == False{} : Bool},
+  e5: {U32.is_eq(o, 58) == False{} : Bool},
+  e6: {U32.is_eq(o, 44) == False{} : Bool},
+  e7: {U32.is_eq(o, 34) == False{} : Bool},
+  e8: {U32.is_eq(o, 92) == False{} : Bool}
+) -> @e9: {U32.is_eq(o, 32) == False{} : Bool} -> @e10: {U32.is_eq(o, 10) == False{} : Bool} ->
     @e11: {U32.is_eq(o, 13) == False{} : Bool} -> @e12: {U32.is_eq(o, 9) == False{} : Bool} ->
     {Read.kind(o) == Lex.COther{} : Lex.Class}:
   e9 => e10 => e11 => e12 =>
@@ -100,10 +111,17 @@ def other(+o: U32,
 
 # an octet that something holds of, which none of the reader's characters does,
 # is a character of a word
-def wordy(+o: U32, -holds: U32 -> Bool, +so: {holds(o) == True{} : Bool},
-  n1: {holds(91) == False{} : Bool}, n2: {holds(93) == False{} : Bool}, n3: {holds(123) == False{} : Bool},
-  n4: {holds(125) == False{} : Bool}, n5: {holds(58) == False{} : Bool}, n6: {holds(44) == False{} : Bool})
-  -> @n7: {holds(34) == False{} : Bool} -> @n8: {holds(92) == False{} : Bool} ->
+def wordy(
+  +o: U32,
+  -holds: U32 -> Bool,
+  +so: {holds(o) == True{} : Bool},
+  n1: {holds(91) == False{} : Bool},
+  n2: {holds(93) == False{} : Bool},
+  n3: {holds(123) == False{} : Bool},
+  n4: {holds(125) == False{} : Bool},
+  n5: {holds(58) == False{} : Bool},
+  n6: {holds(44) == False{} : Bool}
+) -> @n7: {holds(34) == False{} : Bool} -> @n8: {holds(92) == False{} : Bool} ->
     @n9: {holds(32) == False{} : Bool} -> @n10: {holds(10) == False{} : Bool} ->
     @n11: {holds(13) == False{} : Bool} -> @n12: {holds(9) == False{} : Bool} ->
     {Read.kind(o) == Lex.COther{} : Lex.Class}:
@@ -217,8 +235,11 @@ def settled(+val: V.Json, top: Read.Top, +more: List<&2, Parse.Frame>) -> Settle
       Inl{{==}}
 
 # the character after a word acts on such a reader as on any
-def after_same(+rd: Read.Read, +o: U32, settled: Settled(rd))
-  -> {Read.after(Read.kind(o), Chr{o}, rd) == Read.feed(Chr{o}, rd) : Read.Read}:
+def after_same(
+  +rd: Read.Read,
+  +o: U32,
+  settled: Settled(rd)
+) -> {Read.after(Read.kind(o), Chr{o}, rd) == Read.feed(Chr{o}, rd) : Read.Read}:
   match settled:
     case Inl{e}:
       %Equal.sym(Read.Read, rd, Read.bad(), e) :
@@ -233,8 +254,10 @@ def after_same(+rd: Read.Read, +o: U32, settled: Settled(rd))
       {==}
 
 # the end of the text ends such a reader as it ends any
-def finish_same(+rd: Read.Read, settled: Settled(rd))
-  -> {Read.finish.word(rd) == Read.finish(rd) : Maybe<&2, V.Json>}:
+def finish_same(
+  +rd: Read.Read,
+  settled: Settled(rd)
+) -> {Read.finish.word(rd) == Read.finish(rd) : Maybe<&2, V.Json>}:
   match settled:
     case Inl{e}:
       %Equal.sym(Read.Read, rd, Read.bad(), e) : {Read.finish.word(_) == Read.finish(_) : Maybe<&2, V.Json>}
@@ -245,9 +268,14 @@ def finish_same(+rd: Read.Read, settled: Settled(rd))
       {==}
 
 # a character that is no part of a word ends the one that is open
-def in_word_ends(cls: Lex.Class, +ch: Char, +buf: List<&2, Char>, +top: Read.Top, +more: List<&2, Parse.Frame>,
-  hh: {R.delim(cls) == True{} : Bool})
-  -> {Read.in_word(cls, ch, buf, top, more) ==
+def in_word_ends(
+  cls: Lex.Class,
+  +ch: Char,
+  +buf: List<&2, Char>,
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
+  hh: {R.delim(cls) == True{} : Bool}
+) -> {Read.in_word(cls, ch, buf, top, more) ==
     Read.after(cls, ch, Read.put.word(Read.word(Lex.text(buf)), top, more)) : Read.Read}:
   match cls:
     case Lex.COther{}:
@@ -264,9 +292,13 @@ def in_word_ends(cls: Lex.Class, +ch: Char, +buf: List<&2, Char>, +top: Read.Top
       {==}
 
 # the word that was read, put where the reader is
-def word_put(+buf: List<&2, Char>, +val: V.Json, said: {Read.word(Lex.text(buf)) == Some{val} : Maybe<&2, V.Json>},
-  +top: Read.Top, +more: List<&2, Parse.Frame>)
-  -> {Read.put.word(Read.word(Lex.text(buf)), top, more) == Read.put(val, top, more) : Read.Read}:
+def word_put(
+  +buf: List<&2, Char>,
+  +val: V.Json,
+  said: {Read.word(Lex.text(buf)) == Some{val} : Maybe<&2, V.Json>},
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>
+) -> {Read.put.word(Read.word(Lex.text(buf)), top, more) == Read.put(val, top, more) : Read.Read}:
   %Equal.sym(Maybe<&2, V.Json>, Read.word(Lex.text(buf)), Some{val}, said) :
     {Read.put.word(_, top, more) == Read.put(val, top, more) : Read.Read}
   {==}

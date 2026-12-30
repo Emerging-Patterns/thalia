@@ -146,8 +146,11 @@ def not_live(g: F.F, live: Live(g), e: {F.alone(g) == Read.bad() : Read.Read}) -
 # --- the end of a word, and of the text ---
 
 # a value put into brackets leaves them open
-def sub_open(+val: V.Json, frame: Parse.Frame, +below: List<&2, Parse.Frame>)
-  -> {Read.finish(Read.put(val, Read.Open{frame}, below)) == None{} : Maybe<&2, V.Json>}:
+def sub_open(
+  +val: V.Json,
+  frame: Parse.Frame,
+  +below: List<&2, Parse.Frame>
+) -> {Read.finish(Read.put(val, Read.Open{frame}, below)) == None{} : Maybe<&2, V.Json>}:
   match frame:
     case Parse.FArr{_, Parse.SValue{}}:
       {==}
@@ -167,8 +170,11 @@ def sub_open(+val: V.Json, frame: Parse.Frame, +below: List<&2, Parse.Frame>)
       {==}
 
 # so a word inside them is no whole value
-def word_open(val: Maybe<&2, V.Json>, +frame: Parse.Frame, +below: List<&2, Parse.Frame>)
-  -> {Read.finish(Read.put.word(val, Read.Open{frame}, below)) == None{} : Maybe<&2, V.Json>}:
+def word_open(
+  val: Maybe<&2, V.Json>,
+  +frame: Parse.Frame,
+  +below: List<&2, Parse.Frame>
+) -> {Read.finish(Read.put.word(val, Read.Open{frame}, below)) == None{} : Maybe<&2, V.Json>}:
   match val:
     case None{}:
       {==}
@@ -246,16 +252,27 @@ def over_here(
 # --- octet by octet ---
 
 # what an octet left, as the loop takes it
-def turned(-words: Array<U32>, +left: Nat, +at: U32, +utf: Utf8.Utf, rd: Read.Read)
-  -> {Walk.skip.turn(Octets.Here{words, left, at, utf, rd}) == Walk.Skip{words, at, utf, rd, Walk.stand(utf, rd)}
+def turned(
+  -words: Array<U32>,
+  +left: Nat,
+  +at: U32,
+  +utf: Utf8.Utf,
+  rd: Read.Read
+) -> {Walk.skip.turn(Octets.Here{words, left, at, utf, rd}) == Walk.Skip{words, at, utf, rd, Walk.stand(utf, rd)}
     : Walk.Skip}:
   match rd:
     case Read.Read{_, _, _, _}:
       {==}
 
 # a reader that stayed live is the one that follows
-def follow_live(+pl: F.Place, +more: List<&2, Parse.Frame>, -two: Read.Read, g: F.F, live: Live(g),
-  follows: F.Follows(pl, more, two, g)) -> {two == F.placed(pl, more, g) : Read.Read}:
+def follow_live(
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  -two: Read.Read,
+  g: F.F,
+  live: Live(g),
+  follows: F.Follows(pl, more, two, g)
+) -> {two == F.placed(pl, more, g) : Read.Read}:
   match g:
     case F.Spoil{}:
       Empty.absurd({two == F.placed(pl, more, F.Spoil{}) : Read.Read}, live)
@@ -265,8 +282,13 @@ def follow_live(+pl: F.Place, +more: List<&2, Parse.Frame>, -two: Read.Read, g: 
       follows
 
 # one that stays live after some characters was live before them
-def live_before(f: F.F, +g: F.F, +chars: String, live: Live(g),
-  lone: {Octets.feed(chars, F.alone(f)) == F.alone(g) : Read.Read}) -> Live(f):
+def live_before(
+  f: F.F,
+  +g: F.F,
+  +chars: String,
+  live: Live(g),
+  lone: {Octets.feed(chars, F.alone(f)) == F.alone(g) : Read.Read}
+) -> Live(f):
   match f:
     case F.Spoil{}:
       not_live(g, live, Equal.trans(Read.Read, F.alone(g), Octets.feed(chars, Read.bad()), Read.bad(),
@@ -574,8 +596,13 @@ def loop(
         t => u => loop(n, tree, pl, more, U32.add(at, 1), u, t))
 
 # a value skipped from a place is one the reader reads there
-def value(+tree: Held.Tree, +pl: F.Place, +more: List<&2, Parse.Frame>, +left: Nat, +at: U32)
-  -> Skips(tree, pl, more, F.Going{F.MIdle{}, [], F.Top{}},
+def value(
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +left: Nat,
+  +at: U32
+) -> Skips(tree, pl, more, F.Going{F.MIdle{}, [], F.Top{}},
     T.overu(F.placed(pl, more, F.Going{F.MIdle{}, [], F.Top{}}), Utf8.Whole{}, R.view(tree, left, at)),
     Walk.skip.value(Walk.Cur{Held.held(tree), left, at})):
   loop(left, tree, pl, more, at, Utf8.Whole{}, F.Going{F.MIdle{}, [], F.Top{}})

@@ -363,8 +363,10 @@ def in_str(
       (In{IStr{}, ch <> buf}, ({==}, {==}))
 
 # a refused text stays refused, whatever comes
-def lex_bad(cls: Lex.Class, +ch: Char) -> {Lex.step(Lex.Bad{}, cls, ch, [], []) == Lex.Lex{Lex.Bad{}, [], []}
-  : Lex.Lex}:
+def lex_bad(
+  cls: Lex.Class,
+  +ch: Char
+) -> {Lex.step(Lex.Bad{}, cls, ch, [], []) == Lex.Lex{Lex.Bad{}, [], []} : Lex.Lex}:
   match cls:
     case Lex.CPunct{_}:
       {==}
@@ -415,8 +417,12 @@ def Lost(+top: Read.Top, +more: List<&2, Parse.Frame>, +s: St) -> Type:
     {Read.feed(Utf8.lost(), real(top, more, s)) == real(top, more, t) : Read.Read}
 
 # by where the text stands
-def lost(+top: Read.Top, +more: List<&2, Parse.Frame>, s: St, nd: {done(s) == False{} : Bool})
-  -> Lost(top, more, s):
+def lost(
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
+  s: St,
+  nd: {done(s) == False{} : Bool}
+) -> Lost(top, more, s):
   match s:
     case In{IStr{}, +buf}:
       (In{IStr{}, Utf8.lost() <> buf}, ({==}, ({==}, {==})))
@@ -467,8 +473,13 @@ def between_open(ended: Bool, +utf: Utf8.Utf, nd: {ended == False{} : Bool}) -> 
       Unit{}
 
 # no character
-def fed.none(+top: Read.Top, +more: List<&2, Parse.Frame>, +s: St, +utf: Utf8.Utf, nd: {done(s) == False{} : Bool})
-  -> Stepped(top, more, s, Utf8.Step{"", utf}):
+def fed.none(
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
+  +s: St,
+  +utf: Utf8.Utf,
+  nd: {done(s) == False{} : Bool}
+) -> Stepped(top, more, s, Utf8.Step{"", utf}):
   (s, ({==}, ({==}, between_open(done(s), utf, nd))))
 
 # the step's proof from the character's
@@ -484,21 +495,36 @@ def fed.one.of(
   (t, (alone, (open, between_whole(done(t)))))
 
 # one character, between characters after it
-def fed.one(+top: Read.Top, +more: List<&2, Parse.Frame>, +s: St, +ch: Char, nd: {done(s) == False{} : Bool})
-  -> Stepped(top, more, s, Utf8.Step{SCon{ch, ""}, Utf8.Whole{}}):
+def fed.one(
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
+  +s: St,
+  +ch: Char,
+  nd: {done(s) == False{} : Bool}
+) -> Stepped(top, more, s, Utf8.Step{SCon{ch, ""}, Utf8.Whole{}}):
   fed.one.of(top, more, s, ch, one(top, more, s, ch, nd))
 
 # the step's proof from the lost character's
-def fed.lost.of(+top: Read.Top, +more: List<&2, Parse.Frame>, +s: St, +utf: Utf8.Utf, got: Lost(top, more, s))
-  -> Stepped(top, more, s, Utf8.Step{SCon{Utf8.lost(), ""}, utf}):
+def fed.lost.of(
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
+  +s: St,
+  +utf: Utf8.Utf,
+  got: Lost(top, more, s)
+) -> Stepped(top, more, s, Utf8.Step{SCon{Utf8.lost(), ""}, utf}):
   (+t, rest) = got
   (still, pair) = rest
   (alone, open) = pair
   (t, (alone, (open, between_open(done(t), utf, still))))
 
 # the U+FFFD alone
-def fed.lost(+top: Read.Top, +more: List<&2, Parse.Frame>, +s: St, +utf: Utf8.Utf, nd: {done(s) == False{} : Bool})
-  -> Stepped(top, more, s, Utf8.Step{SCon{Utf8.lost(), ""}, utf}):
+def fed.lost(
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
+  +s: St,
+  +utf: Utf8.Utf,
+  nd: {done(s) == False{} : Bool}
+) -> Stepped(top, more, s, Utf8.Step{SCon{Utf8.lost(), ""}, utf}):
   fed.lost.of(top, more, s, utf, lost(top, more, s, nd))
 
 # the second character, given where the first left the readers
@@ -524,16 +550,26 @@ def fed.both.next(
     between_whole(done(u)))))
 
 # the first character's proof, then the second's
-def fed.both.of(+top: Read.Top, +more: List<&2, Parse.Frame>, +s: St, +ch: Char, got: Lost(top, more, s))
-  -> Stepped(top, more, s, Utf8.Step{SCon{Utf8.lost(), SCon{ch, ""}}, Utf8.Whole{}}):
+def fed.both.of(
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
+  +s: St,
+  +ch: Char,
+  got: Lost(top, more, s)
+) -> Stepped(top, more, s, Utf8.Step{SCon{Utf8.lost(), SCon{ch, ""}}, Utf8.Whole{}}):
   (+t, rest) = got
   (still, pair) = rest
   (alone, open) = pair
   fed.both.next(top, more, s, t, ch, alone, open, one(top, more, t, ch, still))
 
 # the U+FFFD and one more
-def fed.both(+top: Read.Top, +more: List<&2, Parse.Frame>, +s: St, +ch: Char, nd: {done(s) == False{} : Bool})
-  -> Stepped(top, more, s, Utf8.Step{SCon{Utf8.lost(), SCon{ch, ""}}, Utf8.Whole{}}):
+def fed.both(
+  +top: Read.Top,
+  +more: List<&2, Parse.Frame>,
+  +s: St,
+  +ch: Char,
+  nd: {done(s) == False{} : Bool}
+) -> Stepped(top, more, s, Utf8.Step{SCon{Utf8.lost(), SCon{ch, ""}}, Utf8.Whole{}}):
   fed.both.of(top, more, s, ch, lost(top, more, s, nd))
 
 # an octet between characters

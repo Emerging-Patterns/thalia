@@ -116,8 +116,13 @@ def Stepd(+pl: Place, +more: List<&2, Parse.Frame>, +one: Read.Read, +two: Read.
   &f: F -> {one == alone(f) : Read.Read} & Follows(pl, more, two, f)
 
 # a refused step says nothing of the placed reader
-def spoiled(+pl: Place, +more: List<&2, Parse.Frame>, +one: Read.Read, -two: Read.Read,
-  e: {one == Read.bad() : Read.Read}) -> Stepd(pl, more, one, two):
+def spoiled(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +one: Read.Read,
+  -two: Read.Read,
+  e: {one == Read.bad() : Read.Read}
+) -> Stepd(pl, more, one, two):
   (Spoil{}, (e, Unit{}))
 
 # the placed reader's top and frames
@@ -139,8 +144,13 @@ def rest(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft) -> List<&2, Parse.Fr
 # --- a value lands ---
 
 # into one of the value's own frames
-def put.sub(+pl: Place, +more: List<&2, Parse.Frame>, +val: V.Json, frame: Parse.Frame,
-  +below: List<&2, Parse.Frame>) -> Stepd(pl, more, Read.put(val, Read.Open{frame}, below),
+def put.sub(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +val: V.Json,
+  frame: Parse.Frame,
+  +below: List<&2, Parse.Frame>
+) -> Stepd(pl, more, Read.put(val, Read.Open{frame}, below),
     Read.put(val, Read.Open{frame}, List.append(&2, Parse.Frame, below, under(pl, more)))):
   match frame:
     case Parse.FArr{+items, Parse.SValue{}}:
@@ -161,8 +171,12 @@ def put.sub(+pl: Place, +more: List<&2, Parse.Frame>, +val: V.Json, frame: Parse
       (Spoil{}, ({==}, Unit{}))
 
 # a value into what is open
-def put(+pl: Place, +more: List<&2, Parse.Frame>, +val: V.Json, +ft: Ft)
-  -> Stepd(pl, more, Read.put(val, ft.top(ft), ft.more(ft)), Read.put(val, top(pl, ft), rest(pl, more, ft))):
+def put(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +val: V.Json,
+  +ft: Ft
+) -> Stepd(pl, more, Read.put(val, ft.top(ft), ft.more(ft)), Read.put(val, top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Full{val}, ({==}, {==}))
@@ -170,8 +184,11 @@ def put(+pl: Place, +more: List<&2, Parse.Frame>, +val: V.Json, +ft: Ft)
       put.sub(pl, more, val, frame, below)
 
 # the outermost end puts the value at its place
-def closed.root(pl: Place, +more: List<&2, Parse.Frame>, +val: V.Json)
-  -> {Read.put.closed(val, under(pl, more)) == Read.put(val, top.of(pl), more) : Read.Read}:
+def closed.root(
+  pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +val: V.Json
+) -> {Read.put.closed(val, under(pl, more)) == Read.put(val, top.of(pl), more) : Read.Read}:
   match pl:
     case Rooted{}:
       {==}
@@ -181,8 +198,12 @@ def closed.root(pl: Place, +more: List<&2, Parse.Frame>, +val: V.Json)
       {==}
 
 # a value's end closes the innermost
-def closed(+pl: Place, +more: List<&2, Parse.Frame>, +val: V.Json, below: List<&2, Parse.Frame>)
-  -> Stepd(pl, more, Read.put.closed(val, below),
+def closed(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +val: V.Json,
+  below: List<&2, Parse.Frame>
+) -> Stepd(pl, more, Read.put.closed(val, below),
     Read.put.closed(val, List.append(&2, Parse.Frame, below, under(pl, more)))):
   match below:
     case Nil{}:
@@ -193,8 +214,11 @@ def closed(+pl: Place, +more: List<&2, Parse.Frame>, +val: V.Json, below: List<&
 # --- between tokens ---
 
 # the outermost opens at its place
-def open.root(pl: Place, +more: List<&2, Parse.Frame>, +frame: Parse.Frame)
-  -> {Read.open(frame, top.of(pl), more) == Read.idle(Read.Open{frame}, under(pl, more)) : Read.Read}:
+def open.root(
+  pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +frame: Parse.Frame
+) -> {Read.open(frame, top.of(pl), more) == Read.idle(Read.Open{frame}, under(pl, more)) : Read.Read}:
   match pl:
     case Rooted{}:
       {==}
@@ -204,8 +228,12 @@ def open.root(pl: Place, +more: List<&2, Parse.Frame>, +frame: Parse.Frame)
       {==}
 
 # a `[` or a `{`
-def open(+pl: Place, +more: List<&2, Parse.Frame>, +frame: Parse.Frame, +ft: Ft)
-  -> Stepd(pl, more, Read.open(frame, ft.top(ft), ft.more(ft)), Read.open(frame, top(pl, ft), rest(pl, more, ft))):
+def open(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +frame: Parse.Frame,
+  +ft: Ft
+) -> Stepd(pl, more, Read.open(frame, ft.top(ft), ft.more(ft)), Read.open(frame, top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Going{MIdle{}, [], Sub{frame, []}}, ({==}, open.root(pl, more, frame)))
@@ -227,8 +255,11 @@ def open(+pl: Place, +more: List<&2, Parse.Frame>, +frame: Parse.Frame, +ft: Ft)
       (Spoil{}, ({==}, Unit{}))
 
 # a `]`
-def close.arr(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
-  -> Stepd(pl, more, Read.close.arr(ft.top(ft), ft.more(ft)), Read.close.arr(top(pl, ft), rest(pl, more, ft))):
+def close.arr(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +ft: Ft
+) -> Stepd(pl, more, Read.close.arr(ft.top(ft), ft.more(ft)), Read.close.arr(top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Spoil{}, ({==}, Unit{}))
@@ -270,8 +301,11 @@ def close.arr(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
       (Spoil{}, ({==}, Unit{}))
 
 # a `}`
-def close.obj(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
-  -> Stepd(pl, more, Read.close.obj(ft.top(ft), ft.more(ft)), Read.close.obj(top(pl, ft), rest(pl, more, ft))):
+def close.obj(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +ft: Ft
+) -> Stepd(pl, more, Read.close.obj(ft.top(ft), ft.more(ft)), Read.close.obj(top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Spoil{}, ({==}, Unit{}))
@@ -313,8 +347,11 @@ def close.obj(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
       (Spoil{}, ({==}, Unit{}))
 
 # a `,`
-def comma(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
-  -> Stepd(pl, more, Read.comma(ft.top(ft), ft.more(ft)), Read.comma(top(pl, ft), rest(pl, more, ft))):
+def comma(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +ft: Ft
+) -> Stepd(pl, more, Read.comma(ft.top(ft), ft.more(ft)), Read.comma(top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Spoil{}, ({==}, Unit{}))
@@ -336,8 +373,11 @@ def comma(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
       (Spoil{}, ({==}, Unit{}))
 
 # a `:`
-def colon(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
-  -> Stepd(pl, more, Read.colon(ft.top(ft), ft.more(ft)), Read.colon(top(pl, ft), rest(pl, more, ft))):
+def colon(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +ft: Ft
+) -> Stepd(pl, more, Read.colon(ft.top(ft), ft.more(ft)), Read.colon(top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Spoil{}, ({==}, Unit{}))
@@ -359,8 +399,12 @@ def colon(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
       (Spoil{}, ({==}, Unit{}))
 
 # a bracket, a comma or a colon
-def punct(+pl: Place, +more: List<&2, Parse.Frame>, tok: Lex.Tok, +ft: Ft)
-  -> Stepd(pl, more, Read.punct(tok, ft.top(ft), ft.more(ft)), Read.punct(tok, top(pl, ft), rest(pl, more, ft))):
+def punct(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  tok: Lex.Tok,
+  +ft: Ft
+) -> Stepd(pl, more, Read.punct(tok, ft.top(ft), ft.more(ft)), Read.punct(tok, top(pl, ft), rest(pl, more, ft))):
   match tok:
     case Lex.TOpenArr{}:
       open(pl, more, Parse.FArr{V.JNil{}, Parse.SValue{}}, ft)
@@ -382,8 +426,11 @@ def punct(+pl: Place, +more: List<&2, Parse.Frame>, tok: Lex.Tok, +ft: Ft)
       (Spoil{}, ({==}, Unit{}))
 
 # the placed reader of a text that opened
-def quoted(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
-  -> {Read.Read{Lex.Str{}, [], top(pl, ft), rest(pl, more, ft)} == placed(pl, more, Going{MIn{Str.IStr{}}, [], ft})
+def quoted(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +ft: Ft
+) -> {Read.Read{Lex.Str{}, [], top(pl, ft), rest(pl, more, ft)} == placed(pl, more, Going{MIn{Str.IStr{}}, [], ft})
     : Read.Read}:
   match ft:
     case Top{}:
@@ -392,8 +439,11 @@ def quoted(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
       {==}
 
 # after a blank
-def spaced(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
-  -> {Read.idle(top(pl, ft), rest(pl, more, ft)) == placed(pl, more, Going{MIdle{}, [], ft}) : Read.Read}:
+def spaced(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +ft: Ft
+) -> {Read.idle(top(pl, ft), rest(pl, more, ft)) == placed(pl, more, Going{MIdle{}, [], ft}) : Read.Read}:
   match ft:
     case Top{}:
       {==}
@@ -401,8 +451,12 @@ def spaced(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft)
       {==}
 
 # inside a word
-def worded(+pl: Place, +more: List<&2, Parse.Frame>, +ch: Char, +ft: Ft)
-  -> {Read.Read{Lex.Word{}, [ch], top(pl, ft), rest(pl, more, ft)} == placed(pl, more, Going{MWord{}, [ch], ft})
+def worded(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +ch: Char,
+  +ft: Ft
+) -> {Read.Read{Lex.Word{}, [ch], top(pl, ft), rest(pl, more, ft)} == placed(pl, more, Going{MWord{}, [ch], ft})
     : Read.Read}:
   match ft:
     case Top{}:
@@ -411,8 +465,13 @@ def worded(+pl: Place, +more: List<&2, Parse.Frame>, +ch: Char, +ft: Ft)
       {==}
 
 # a character between tokens
-def between(+pl: Place, +more: List<&2, Parse.Frame>, cls: Lex.Class, +ch: Char, +ft: Ft)
-  -> Stepd(pl, more, Read.between(cls, ch, ft.top(ft), ft.more(ft)),
+def between(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  cls: Lex.Class,
+  +ch: Char,
+  +ft: Ft
+) -> Stepd(pl, more, Read.between(cls, ch, ft.top(ft), ft.more(ft)),
     Read.between(cls, ch, top(pl, ft), rest(pl, more, ft))):
   match cls:
     case Lex.CPunct{tok}:
@@ -429,8 +488,11 @@ def between(+pl: Place, +more: List<&2, Parse.Frame>, cls: Lex.Class, +ch: Char,
 # --- a string's end ---
 
 # at the value's own place a string is a value
-def name.root(pl: Place, +more: List<&2, Parse.Frame>, +txt: String)
-  -> {Read.put.str(txt, top.of(pl), more) == Read.put(V.JStr{txt}, top.of(pl), more) : Read.Read}:
+def name.root(
+  pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +txt: String
+) -> {Read.put.str(txt, top.of(pl), more) == Read.put(V.JStr{txt}, top.of(pl), more) : Read.Read}:
   match pl:
     case Rooted{}:
       {==}
@@ -440,8 +502,12 @@ def name.root(pl: Place, +more: List<&2, Parse.Frame>, +txt: String)
       {==}
 
 # a string where a name has to be, or a value
-def put.str(+pl: Place, +more: List<&2, Parse.Frame>, +txt: String, +ft: Ft)
-  -> Stepd(pl, more, Read.put.str(txt, ft.top(ft), ft.more(ft)), Read.put.str(txt, top(pl, ft), rest(pl, more, ft))):
+def put.str(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +txt: String,
+  +ft: Ft
+) -> Stepd(pl, more, Read.put.str(txt, ft.top(ft), ft.more(ft)), Read.put.str(txt, top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Full{V.JStr{txt}}, ({==}, name.root(pl, more, txt)))
@@ -518,8 +584,13 @@ def same_text(+one: Str.St, +two: Str.St, e: {Str.fresh(one) == Str.fresh(two) :
       Equal.cong(Read.Read, Str.St, rd => unfresh(rd), Str.fresh(one), Str.fresh(two), e), unfresh_fresh(two)))
 
 # the placed reader inside a text
-def held(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft, +m: Str.Inner, +buf: List<&2, Char>)
-  -> {Str.real(top(pl, ft), rest(pl, more, ft), Str.In{m, buf}) == placed(pl, more, Going{MIn{m}, buf, ft})
+def held(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +ft: Ft,
+  +m: Str.Inner,
+  +buf: List<&2, Char>
+) -> {Str.real(top(pl, ft), rest(pl, more, ft), Str.In{m, buf}) == placed(pl, more, Going{MIn{m}, buf, ft})
     : Read.Read}:
   match ft:
     case Top{}:
@@ -528,9 +599,16 @@ def held(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft, +m: Str.Inner, +buf:
       {==}
 
 # the reader whose text is over, or goes on, at both places
-def said(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft, s: Str.St, -one: Read.Read, -two: Read.Read,
+def said(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +ft: Ft,
+  s: Str.St,
+  -one: Read.Read,
+  -two: Read.Read,
   e1: {one == Str.real(ft.top(ft), ft.more(ft), s) : Read.Read},
-  e2: {two == Str.real(top(pl, ft), rest(pl, more, ft), s) : Read.Read}) -> Stepd(pl, more, one, two):
+  e2: {two == Str.real(top(pl, ft), rest(pl, more, ft), s) : Read.Read}
+) -> Stepd(pl, more, one, two):
   match s:
     case Str.In{+m, +buf}:
       (Going{MIn{m}, buf, ft}, (e1,
@@ -546,9 +624,16 @@ def said(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft, s: Str.St, -one: Rea
 
 # one character to a text, at both places, from the two readers' accounts: `lone`
 # is what the text's reader alone comes to
-def in.both(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft, -lone: Read.Read, -one: Read.Read, -two: Read.Read,
+def in.both(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +ft: Ft,
+  -lone: Read.Read,
+  -one: Read.Read,
+  -two: Read.Read,
   here: Str.Rel(ft.top(ft), ft.more(ft), lone, one),
-  there: Str.Rel(top(pl, ft), rest(pl, more, ft), lone, two)) -> Stepd(pl, more, one, two):
+  there: Str.Rel(top(pl, ft), rest(pl, more, ft), lone, two)
+) -> Stepd(pl, more, one, two):
   (+s, p1) = here
   (e_lone, e_one) = p1
   (+t, p2) = there
@@ -560,8 +645,14 @@ def in.both(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft, -lone: Read.Read,
     e_two)
 
 # one character inside a text
-def in.step(+pl: Place, +more: List<&2, Parse.Frame>, +m: Str.Inner, +buf: List<&2, Char>, +ft: Ft, +ch: Char)
-  -> Stepd(pl, more, Read.feed(ch, Str.real(ft.top(ft), ft.more(ft), Str.In{m, buf})),
+def in.step(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +m: Str.Inner,
+  +buf: List<&2, Char>,
+  +ft: Ft,
+  +ch: Char
+) -> Stepd(pl, more, Read.feed(ch, Str.real(ft.top(ft), ft.more(ft), Str.In{m, buf})),
     Read.feed(ch, Str.real(top(pl, ft), rest(pl, more, ft), Str.In{m, buf}))):
   in.both(pl, more, ft, Read.feed(ch, Str.fresh(Str.In{m, buf})),
     Read.feed(ch, Str.real(ft.top(ft), ft.more(ft), Str.In{m, buf})),
@@ -583,9 +674,15 @@ def Safe(f: F, cp: U32) -> Data:
       Unit
 
 # a character after a word that was put into a frame
-def after.sub(+pl: Place, +more: List<&2, Parse.Frame>, +cls: Lex.Class, +ch: Char, +val: V.Json,
-  frame: Parse.Frame, +below: List<&2, Parse.Frame>)
-  -> Stepd(pl, more, Read.after(cls, ch, Read.put(val, Read.Open{frame}, below)),
+def after.sub(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +cls: Lex.Class,
+  +ch: Char,
+  +val: V.Json,
+  frame: Parse.Frame,
+  +below: List<&2, Parse.Frame>
+) -> Stepd(pl, more, Read.after(cls, ch, Read.put(val, Read.Open{frame}, below)),
     Read.after(cls, ch, Read.put(val, Read.Open{frame}, List.append(&2, Parse.Frame, below, under(pl, more))))):
   match frame:
     case Parse.FArr{+items, Parse.SValue{}}:
@@ -606,9 +703,15 @@ def after.sub(+pl: Place, +more: List<&2, Parse.Frame>, +cls: Lex.Class, +ch: Ch
       (Spoil{}, ({==}, Unit{}))
 
 # the character that ends a word inside brackets, by what the word says
-def ended(+pl: Place, +more: List<&2, Parse.Frame>, +cls: Lex.Class, +ch: Char, val: Maybe<&2, V.Json>,
-  +frame: Parse.Frame, +below: List<&2, Parse.Frame>)
-  -> Stepd(pl, more, Read.after(cls, ch, Read.put.word(val, Read.Open{frame}, below)),
+def ended(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +cls: Lex.Class,
+  +ch: Char,
+  val: Maybe<&2, V.Json>,
+  +frame: Parse.Frame,
+  +below: List<&2, Parse.Frame>
+) -> Stepd(pl, more, Read.after(cls, ch, Read.put.word(val, Read.Open{frame}, below)),
     Read.after(cls, ch, Read.put.word(val, Read.Open{frame},
       List.append(&2, Parse.Frame, below, under(pl, more))))):
   match val:
@@ -634,8 +737,12 @@ def Lone(cls: Lex.Class, ft: Ft) -> Data:
       Unit
 
 # the placed reader in a word
-def in.word(+pl: Place, +more: List<&2, Parse.Frame>, +buf: List<&2, Char>, +ft: Ft)
-  -> {Read.Read{Lex.Word{}, buf, top(pl, ft), rest(pl, more, ft)} == placed(pl, more, Going{MWord{}, buf, ft})
+def in.word(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +buf: List<&2, Char>,
+  +ft: Ft
+) -> {Read.Read{Lex.Word{}, buf, top(pl, ft), rest(pl, more, ft)} == placed(pl, more, Going{MWord{}, buf, ft})
     : Read.Read}:
   match ft:
     case Top{}:
@@ -644,9 +751,15 @@ def in.word(+pl: Place, +more: List<&2, Parse.Frame>, +buf: List<&2, Char>, +ft:
       {==}
 
 # a character in a word
-def word.step(+pl: Place, +more: List<&2, Parse.Frame>, cls: Lex.Class, +ch: Char, +buf: List<&2, Char>, ft: Ft,
-  ok: Lone(cls, ft))
-  -> Stepd(pl, more, Read.in_word(cls, ch, buf, ft.top(ft), ft.more(ft)),
+def word.step(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  cls: Lex.Class,
+  +ch: Char,
+  +buf: List<&2, Char>,
+  ft: Ft,
+  ok: Lone(cls, ft)
+) -> Stepd(pl, more, Read.in_word(cls, ch, buf, ft.top(ft), ft.more(ft)),
     Read.in_word(cls, ch, buf, top(pl, ft), rest(pl, more, ft))):
   match cls ft:
     case Lex.COther{} +ft:
@@ -673,8 +786,13 @@ def word.step(+pl: Place, +more: List<&2, Parse.Frame>, cls: Lex.Class, +ch: Cha
       ended(pl, more, Lex.CSpace{}, ch, Read.word(Lex.text(buf)), frame, below)
 
 # one character to a reader that goes on
-def step(+pl: Place, +more: List<&2, Parse.Frame>, f: F, +cp: U32, safe: Safe(f, cp))
-  -> Stepd(pl, more, Read.feed(Chr{cp}, alone(f)), Read.feed(Chr{cp}, placed(pl, more, f))):
+def step(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  f: F,
+  +cp: U32,
+  safe: Safe(f, cp)
+) -> Stepd(pl, more, Read.feed(Chr{cp}, alone(f)), Read.feed(Chr{cp}, placed(pl, more, f))):
   match f:
     case Going{MIdle{}, buf, Top{}}:
       between(pl, more, Read.kind(cp), Chr{cp}, Top{})
@@ -801,8 +919,13 @@ def lost(+pl: Place, +more: List<&2, Parse.Frame>, f: F, text: InText(f)) -> Los
       Empty.absurd(Lost(pl, more, f), text)
 
 # one character
-def one(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, +cp: U32, safe: Safe(f, cp))
-  -> Stepped(pl, more, f, Utf8.Step{SCon{Chr{cp}, ""}, Utf8.Whole{}}):
+def one(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +f: F,
+  +cp: U32,
+  safe: Safe(f, cp)
+) -> Stepped(pl, more, f, Utf8.Step{SCon{Chr{cp}, ""}, Utf8.Whole{}}):
   step(pl, more, f, cp, safe)
 
 # what an ASCII character may follow, U+FFFD may too
@@ -873,24 +996,40 @@ def both.next(
       step(pl, more, Full{val}, cp, safe)
 
 # the first character's proof, then the second's
-def both.of(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, +cp: U32, got: Lost(pl, more, f))
-  -> Stepped(pl, more, f, Utf8.Step{SCon{Utf8.lost(), SCon{Chr{cp}, ""}}, Utf8.Whole{}}):
+def both.of(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +f: F,
+  +cp: U32,
+  got: Lost(pl, more, f)
+) -> Stepped(pl, more, f, Utf8.Step{SCon{Utf8.lost(), SCon{Chr{cp}, ""}}, Utf8.Whole{}}):
   (+g, p1) = got
   (intext, p2) = p1
   (lone, follows) = p2
   both.next(pl, more, f, g, cp, safe_text(g, cp, intext), lone, follows)
 
 # the U+FFFD alone, in a text
-def lost.of(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, +utf: Utf8.Utf, got: Lost(pl, more, f))
-  -> Stepped(pl, more, f, Utf8.Step{SCon{Utf8.lost(), ""}, utf}):
+def lost.of(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +f: F,
+  +utf: Utf8.Utf,
+  got: Lost(pl, more, f)
+) -> Stepped(pl, more, f, Utf8.Step{SCon{Utf8.lost(), ""}, utf}):
   (+g, p1) = got
   (intext, p2) = p1
   (lone, follows) = p2
   (g, (lone, follows))
 
 # an octet between characters
-def step_lead(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, +o: U32, ld: Utf8.Lead, safe: Safe(f, o))
-  -> Stepped(pl, more, f, Utf8.step.lead(o, ld)):
+def step_lead(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +f: F,
+  +o: U32,
+  ld: Utf8.Lead,
+  safe: Safe(f, o)
+) -> Stepped(pl, more, f, Utf8.step.lead(o, ld)):
   match ld:
     case Utf8.Ascii{}:
       one(pl, more, f, o, safe)
@@ -900,8 +1039,14 @@ def step_lead(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, +o: U32, ld: Utf8
       none(pl, more, f)
 
 # the same after a sequence cut short, in a text
-def step_cut(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, +o: U32, ld: Utf8.Lead, text: InText(f))
-  -> Stepped(pl, more, f, Utf8.step.cut(Utf8.step.lead(o, ld))):
+def step_cut(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +f: F,
+  +o: U32,
+  ld: Utf8.Lead,
+  text: InText(f)
+) -> Stepped(pl, more, f, Utf8.step.cut(Utf8.step.lead(o, ld))):
   match ld:
     case Utf8.Ascii{}:
       both.of(pl, more, f, o, lost(pl, more, f, text))
@@ -911,8 +1056,14 @@ def step_cut(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, +o: U32, ld: Utf8.
       lost.of(pl, more, f, Utf8.Part{cp, left, lo, hi}, lost(pl, more, f, text))
 
 # an octet that goes on with a sequence
-def step_more(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, +cp: U32, left: Nat, text: InText(f))
-  -> Stepped(pl, more, f, Utf8.step.more(cp, left)):
+def step_more(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +f: F,
+  +cp: U32,
+  left: Nat,
+  text: InText(f)
+) -> Stepped(pl, more, f, Utf8.step.more(cp, left)):
   match left:
     case 0n:
       one(pl, more, f, cp, safe_text(f, cp, text))
@@ -920,8 +1071,16 @@ def step_more(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, +cp: U32, left: N
       none(pl, more, f)
 
 # an octet in a sequence, by whether it fits
-def step_part(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, fits: Bool, +cp: U32, +left: Nat, +o: U32,
-  text: InText(f)) -> Stepped(pl, more, f, Utf8.step.part(fits, cp, left, o)):
+def step_part(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +f: F,
+  fits: Bool,
+  +cp: U32,
+  +left: Nat,
+  +o: U32,
+  text: InText(f)
+) -> Stepped(pl, more, f, Utf8.step.part(fits, cp, left, o)):
   match fits:
     case True{}:
       step_more(pl, more, f, Utf8.add(cp, o), left, text)
@@ -929,8 +1088,14 @@ def step_part(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, fits: Bool, +cp: 
       step_cut(pl, more, f, o, Utf8.lead(o), text)
 
 # one octet, from wherever the decoding stands
-def octet(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, utf: Utf8.Utf, +o: U32, ready: Ready(utf, f, o))
-  -> Stepped(pl, more, f, Utf8.step(utf, o)):
+def octet(
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +f: F,
+  utf: Utf8.Utf,
+  +o: U32,
+  ready: Ready(utf, f, o)
+) -> Stepped(pl, more, f, Utf8.step(utf, o)):
   match utf:
     case Utf8.Whole{}:
       step_lead(pl, more, f, o, Utf8.lead(o), ready)
