@@ -361,6 +361,14 @@ def between_members(first: Bool, pairs: V.Json, more: List<&2, Parse.Frame>) -> 
     case False{}:
       Read.idle(Read.Open{Parse.FObj{pairs, "", Parse.SComma{}}}, more)
 
+# what is open there
+def obj_top(first: Bool, pairs: V.Json) -> Read.Top:
+  match first:
+    case True{}:
+      Read.Open{Parse.FObj{V.JNil{}, "", Parse.SKey{}}}
+    case False{}:
+      Read.Open{Parse.FObj{pairs, "", Parse.SComma{}}}
+
 # where a name has to stand
 def key_top(pairs: V.Json) -> Read.Top:
   Read.Open{Parse.FObj{pairs, "", Parse.SKey{}}}
@@ -777,3 +785,71 @@ def skip_member(skips: Bool, first: Bool, +tree: Held.Tree, +left: Nat, +at: U32
       skip_comma(tree, left, at, Declared.names(record), pairs, more,
         Walk.token(Walk.Cur{Held.held(tree), left, at}, 6),
         R.token_ok(tree, left, at, Read.Open{Parse.FObj{pairs, "", Parse.SComma{}}}, more, 6, {==}))
+
+# --- what ends a word, seen from before the blanks ---
+
+# what stands after a word, where an octet was seen
+def Ends(+tree: Held.Tree, seen: Walk.Seen) -> Type:
+  match seen:
+    case Walk.Seen{words, +l, +a, octet}:
+      W.Stops(R.view(tree, l, a))
+
+# blanks before what ends a word end it too
+def stops_back.on(left: Nat, +tree: Held.Tree, +at: U32, on: Bool,
+  +e: {Walk.blank(Read.kind(Held.octet(tree, at))) == on : Bool},
+  ends: Ends(tree, Walk.blanks.go(left, Walk.Mark{Held.held(tree), Held.octet(tree, at), on}, at)))
+  -> W.Stops(R.view(tree, left, at)):
+  match left on:
+    case 0n _:
+      Unit{}
+    case 1n+_ True{}:
+      R.blank_delim(Read.kind(Held.octet(tree, at)), e)
+    case 1n+_ False{}:
+      ends
+
+# the same, of the octet as the words give it
+def stops_read(+tree: Held.Tree, +left: Nat, +at: U32, -got: Array<U32> & U32,
+  same: {(Held.held(tree), Held.octet(tree, at)) == got : Array<U32> & U32},
+  ends: Ends(tree, Walk.blanks.go(left, Walk.mark.blank(got), at))) -> W.Stops(R.view(tree, left, at)):
+  +o = Held.octet(tree, at)
+  stops_back.on(left, tree, at, Walk.blank(Read.kind(o)), {==},
+    %Equal.sym(Array<U32> & U32, (Held.held(tree), o), got, same) :
+      Ends(tree, Walk.blanks.go(left, Walk.mark.blank(_), at))
+    ends)
+
+# from where `next` stopped
+def stops_back(+tree: Held.Tree, +left: Nat, +at: U32, ends: Ends(tree, Walk.next(Walk.Cur{Held.held(tree), left, at})))
+  -> W.Stops(R.view(tree, left, at)):
+  stops_read(tree, left, at, Octets.peek(Held.held(tree), at), Held.peek_same(tree, at), ends)
+
+# --- whether a comma stood before a member ---
+
+# whether a name was met
+def met(got: Walk.Try) -> Bool:
+  match got:
+    case Walk.Try{_, hit}:
+      hit
+
+# a later member met had its comma
+def try_comma(past: Walk.Past, +name: String, +left: Nat, +at: U32,
+  hit: {met(Walk.try.sep(past, name, left, at)) == True{} : Bool}) -> {passed_it(past) == True{} : Bool}:
+  match past:
+    case Walk.Past{Walk.Cur{_, _, _}, True{}}:
+      {==}
+    case Walk.Past{Walk.Cur{_, _, _}, False{}}:
+      Empty.absurd({False{} == True{} : Bool}, Bools.impossible(hit))
+
+# whether a member was skipped
+def went(got: Walk.Skipped) -> Bool:
+  match got:
+    case Walk.Skipped{_, ok}:
+      ok
+
+# and so had a later member skipped
+def skip_comma_passed(past: Walk.Past, +names: List<&2, String>, +left: Nat, +at: U32,
+  ok: {went(Walk.skip.name(past, names, left, at)) == True{} : Bool}) -> {passed_it(past) == True{} : Bool}:
+  match past:
+    case Walk.Past{Walk.Cur{_, _, _}, True{}}:
+      {==}
+    case Walk.Past{Walk.Cur{_, _, _}, False{}}:
+      Empty.absurd({False{} == True{} : Bool}, Bools.impossible(ok))
