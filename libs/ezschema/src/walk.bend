@@ -261,18 +261,22 @@ type Digs is Type:
 type Digit is Type:
   Digit{words: Array<U32>, value: U32, on: Bool}
 
+# an ASCII octet that is so
+def ascii(octet: U32, so: Bool) -> Bool:
+  Bool.and(U32.is_lt(octet, 128), so)
+
 # whether the octet at a place is a digit, as number.bend asks it and as
 # ezjson's check of a number's text does
 def mark.digit(got: Array<U32> & U32) -> Digit:
   (words, +octet) = got
   +value = U32.sub(octet, 48)
-  Digit{words, value, Bool.and(U32.is_lt(value, 10), Value.num.ok.digit(octet))}
+  Digit{words, value, ascii(octet, Bool.and(U32.is_lt(value, 10), Value.num.ok.digit(octet)))}
 
 # whether the octet at a place starts a number that isn't 0
 def mark.lead(got: Array<U32> & U32) -> Digit:
   (words, +octet) = got
   +value = U32.sub(octet, 48)
-  Digit{words, value, Bool.and(U32.is_lt(value, 10), Value.num.ok.lead(octet))}
+  Digit{words, value, ascii(octet, Bool.and(U32.is_lt(value, 10), Value.num.ok.lead(octet)))}
 
 # the digits from a place, after those read so far
 def digits.go(left: Nat, mark: Digit, +at: U32, some: Bool, acc: N.Size) -> Digs:
@@ -342,7 +346,7 @@ def numeric(+c: U32) -> Bool:
 # whether the octet at a place is one a number is made of
 def mark.num(got: Array<U32> & U32) -> Mark:
   (words, +octet) = got
-  Mark{words, octet, numeric(octet)}
+  Mark{words, octet, ascii(octet, numeric(octet))}
 
 # a number with a point or an exponent is left to the reading of its text: the
 # run of octets a number is made of
