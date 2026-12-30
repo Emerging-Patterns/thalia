@@ -1,0 +1,129 @@
+# examples/demo: an API of four routes, with an input in each place a request
+# has one: the path, the query and the body.
+#
+#   demo [PORT]    serve on 127.0.0.1:PORT, 8000 when it is absent
+#
+#   GET  /echo/{text}   the text back, as many times as asked
+#   GET  /count         the numbers from 1 on, or the even or odd ones
+#   GET  /less          whether one whole number is less than another
+#   POST /divide        one whole number by another, 400 when that is 0
+import Base
+import ezhttp@0.36.0.0/main.bend as Http
+import ezhttp@0.36.0.0/src/http.bend as Msg
+import ezhttp@0.36.0.0/src/server.bend as Server
+import ../../main.bend as T
+
+# --- echo ---
+
+# a text and how long it is
+def echoed() -> T.Shape():
+  T.named("Echo", T.record([
+    T.field("text", T.text()),
+    T.needed("length", "in characters", T.whole())]))
+
+# a text and its length
+def measured(+text: String) -> T.Of(echoed()):
+  T.make(echoed())("text", text, "length", U32.from_nat(String.length(text)))
+
+# the text back
+def echo(+text: String, +times: U32) -> IO(T.Reply<T.Of(echoed())>):
+  IO.pure(T.Reply<T.Of(echoed())>,
+    T.Ok{measured(String.repeat(text, U32.to_nat(times)))})
+
+# --- count ---
+
+# whether a number is of this kind, any when none is asked for
+def is_kind(+number: U32, kind: Maybe<&2, String>) -> Bool:
+  match kind:
+    case None{}:
+      True{}
+    case Some{kind}:
+      Bool.xor(String.eq(kind, "odd"), U32.is_zero(U32.mod(number, 2)))
+
+# the numbers of this kind up to one, before these
+def up_to(
+  last: Nat,
+  +kind: Maybe<&2, String>,
+  +more: List<&2, U32>
+) -> List<&2, U32>:
+  match last:
+    case 0n:
+      more
+    case 1n+ +less:
+      +number = U32.inc(U32.from_nat(less))
+      up_to(less, kind,
+        Bool.pick(List<&2, U32>, is_kind(number, kind), number <> more, more))
+
+# the numbers from 1 on
+def count(
+  +to: U32,
+  +only: Maybe<&2, String>
+) -> IO(T.Reply<List<&2, U32>>):
+  IO.pure(T.Reply<List<&2, U32>>, T.Ok{up_to(U32.to_nat(to), only, [])})
+
+# --- less ---
+
+# whether `a` is less than `b`
+def less(+a: T.Int(), +b: T.Int()) -> IO(T.Reply<Bool>):
+  IO.pure(T.Reply<Bool>, T.Ok{T.is_less(a, b)})
+
+# --- divide ---
+
+# how often one number is in another, and what is left
+def quotient() -> T.Shape():
+  T.named("Quotient", T.record([
+    T.field("times", T.whole()),
+    T.field("rest", T.whole())]))
+
+# `a` by `b`, unless that is 0
+def divided(+a: U32, +b: U32, none: Bool) -> T.Reply<T.Of(quotient())>:
+  match none:
+    case True{}:
+      T.No{400, "b is 0"}
+    case False{}:
+      T.Ok{T.make(quotient())("times", U32.div(a, b), "rest", U32.mod(a, b))}
+
+# `a` by `b`
+def divide(+a: U32, +b: U32) -> IO(T.Reply<T.Of(quotient())>):
+  IO.pure(T.Reply<T.Of(quotient())>, divided(a, b, U32.is_zero(b)))
+
+# --- the API ---
+
+# every route: its path, its name for programs, what it says to people, its
+# inputs, its answer and its handler, which takes the inputs in that order
+def routes() -> List<&1, T.Route()>:
+  [T.get("/echo/{text}", "echo", "The text back.",
+      [T.path(T.field("text", T.text())),
+        T.query(T.or("times", "how many times", T.between(1, 10), 1))],
+      echoed(), echo),
+    T.get("/count", "count", "The numbers from 1 on.",
+      [T.query(T.needed("to", "the last one", T.between(0, 100))),
+        T.query(T.optional("only", "all when missing",
+          T.one_of(["even", "odd"])))],
+      T.list(T.whole()), count),
+    T.get("/less", "less", "Whether a is less than b.",
+      [T.query(T.field("a", T.integer())), T.query(T.field("b", T.integer()))],
+      T.flag(), less),
+    T.post("/divide", "divide", "a by b.",
+      [T.body(T.field("a", T.whole())), T.body(T.field("b", T.whole()))],
+      quotient(), divide)]
+
+# one request, by ezhttp's server
+def handle(_state: Unit, req: Server.Req) -> IO(Server.Answer):
+  Server.Req{method, target, _headers, body, _bytes} = req
+  IO.bind(Msg.Reply, Server.Answer,
+    T.serve("demo", "1.0.0", routes(), method, target, body), Server.server.text)
+
+# the port to serve on, 8000 unless one is given
+def port(args: List<String>) -> U32:
+  match args:
+    case _prog <> given <> _more:
+      Maybe.default(&2, U32, U32.read(given), 8000)
+    case _:
+      8000
+
+# serve until stopped
+@unsafe def main() -> IO(Unit):
+  IO.bind(List<String>, Unit, IO.args(),
+    args => Http.http.serve_forever_with(~Unit, ~handle, Unit{}, "127.0.0.1",
+      port(args), 0))

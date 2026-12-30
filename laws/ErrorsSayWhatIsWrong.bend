@@ -1,6 +1,6 @@
-# What is wrong is told as pydantic does, which people and models know from
-# FastAPI: under `detail` a list of what is wrong, each with its `type`, the way
-# to it as `loc`, what it says to people as `msg`, and the `input` there was.
+# What is wrong is told as pydantic tells it: under `detail` a list of what is
+# wrong, each with its `type`, the way to it as `loc`, what it says to people as
+# `msg`, and the `input` there was.
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value

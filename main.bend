@@ -3,18 +3,18 @@
 # takes, the checks of a request, the answer's JSON and the OpenAPI document at
 # /openapi.json.
 #
-#   def model() -> T.Shape():
-#     T.named("Model", T.record([
-#       T.field("id", T.text()),
-#       T.needed("grams", "before slicing", T.nullable(T.decimal()))]))
+#   def echoed() -> T.Shape():
+#     T.named("Echo", T.record([
+#       T.field("text", T.text()),
+#       T.needed("length", "in characters", T.whole())]))
 #
 #   def routes() -> List<&1, T.Route()>:
-#     [T.get("/models/{id}", "get_model", "A model by its id.",
-#       [T.path(T.field("id", T.text())),
-#         T.query(T.or("limit", "", T.between(1, 50), 10))],
-#       model(), +id => +limit => ...)]    # IO(T.Reply<T.Of(model())>)
+#     [T.get("/echo/{text}", "echo", "The text back.",
+#       [T.path(T.field("text", T.text())),
+#         T.query(T.or("times", "how many times", T.between(1, 10), 1))],
+#       echoed(), +text => +times => ...)]    # IO(T.Reply<T.Of(echoed())>)
 #
-#   T.serve("models", "1.0", routes(), method, target, body)
+#   T.serve("demo", "1.0", routes(), method, target, body)
 #
 # A request that doesn't fit never gets to its handler, and a handler that
 # doesn't fit its route doesn't compile. This file is the whole public
@@ -37,7 +37,7 @@ import ./src/route.bend as R
 def Shape() -> Data:  # noqa: L001 re-export of the type S.Shape
   S.Shape
 
-# the type of a shape's values: `T.Of(model())`
+# the type of a shape's values: `T.Of(echoed())`
 def Of(shape: S.Shape) -> Data:  # noqa: L001 re-export of S.Of
   S.Of(shape)
 
@@ -61,7 +61,7 @@ def between(low: U32, high: U32) -> S.Shape:  # noqa: L001 the S.Whole construct
 def integer() -> S.Shape:  # noqa: L001 the S.Signed constructor
   S.Signed{None{}, None{}}
 
-# a whole number from `low` to `high`: `T.integer.between(T.minus(20), T.plus(60))`
+# a whole number from `low` to `high`: `T.integer.between(T.minus(10), T.plus(10))`
 def integer.between(low: N.Int, high: N.Int) -> S.Shape:
   S.Signed{Some{low}, Some{high}}
 
@@ -127,7 +127,7 @@ def or(  # noqa: L001 the S.Field constructor
 # --- values ---
 
 # the value of a record, each field after its name and in the order they are
-# declared: `T.make(model())("id", "7", "grams", None{})`. Another name, one too
+# declared: `T.make(echoed())("text", "hi", "length", 2)`. Another name, one too
 # many or too few, or a value of another type doesn't compile
 def make(+shape: S.Shape) -> S.Makes(shape, S.Of(shape)):  # noqa: L001 re-export of S.make
   S.make(shape)
@@ -328,8 +328,8 @@ def does(
     case Some{+why}:
       never(R.Asked -> IO(R.Said), why, handler)
 
-# a route. `id` is its name for programs, `says` is what the document has for
-# people and for models that choose a tool, and `status` is that of an answer
+# a route. `id` is its name for programs, `says` is its summary for people and
+# `status` is that of an answer
 def route(
   verb: String,
   +path: String,
