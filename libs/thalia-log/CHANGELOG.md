@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-log-v0.1.0...thalia-log-v0.2.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* on ezhttp 0.46, a busy client no longer holds up the others ([#33](https://github.com/Emerging-Patterns/thalia/issues/33)) ([e4468f4](https://github.com/Emerging-Patterns/thalia/commit/e4468f498469db5d82512efeb8f72072ddba98d7))
+
 ## 0.1.0 (2026-12-30)
 
 

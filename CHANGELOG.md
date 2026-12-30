@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.6.0](https://github.com/Emerging-Patterns/thalia/compare/v0.5.0...v0.6.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* the document has only what OpenAPI has a place for ([#30](https://github.com/Emerging-Patterns/thalia/issues/30))
+
+### Bug Fixes
+
+* on ezhttp 0.46, a busy client no longer holds up the others ([#33](https://github.com/Emerging-Patterns/thalia/issues/33)) ([e4468f4](https://github.com/Emerging-Patterns/thalia/commit/e4468f498469db5d82512efeb8f72072ddba98d7))
+* the document has only what OpenAPI has a place for ([#30](https://github.com/Emerging-Patterns/thalia/issues/30)) ([17c661f](https://github.com/Emerging-Patterns/thalia/commit/17c661f2e387548bc852eb2362cfa8744d6df886))
+
+
+### Performance Improvements
+
+* a record's fields are read in turn from a body that has them so ([#32](https://github.com/Emerging-Patterns/thalia/issues/32)) ([b77a1f0](https://github.com/Emerging-Patterns/thalia/commit/b77a1f0489d9b4830b451161b28a6d160d992aad))
+
 ## [0.5.0](https://github.com/Emerging-Patterns/thalia/compare/v0.4.0...v0.5.0) (2026-12-30)
 
 

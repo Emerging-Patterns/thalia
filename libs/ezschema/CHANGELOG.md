@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.4.0...ezschema-v0.5.0) (2026-12-30)
+
+
+### Performance Improvements
+
+* a record's fields are read in turn from a body that has them so ([#32](https://github.com/Emerging-Patterns/thalia/issues/32)) ([b77a1f0](https://github.com/Emerging-Patterns/thalia/commit/b77a1f0489d9b4830b451161b28a6d160d992aad))
+
 ## [0.4.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.3.0...ezschema-v0.4.0) (2026-12-30)
 
 
