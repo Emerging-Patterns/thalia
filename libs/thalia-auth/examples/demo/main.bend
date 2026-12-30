@@ -27,12 +27,17 @@ def routes() -> List<&1, T.Route()>:
 def is_good(token: String) -> IO(Bool):
   IO.pure(Bool, String.eq(token, "open-sesame"))
 
-# one request, with the plugin around the routes
+# the paths that need no token
+def open() -> List<&2, String>:
+  ["/health"]
+
+# one request, with the plugins around the routes: the second has the document
+# say which paths need a token
 def handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
   Server.Raw{method, target, headers, body} = req
   IO.bind(Msg.Reply, Server.Answer,
-    T.serve_with([Auth.bearer(["/health"], is_good)], "demo", "1.0.0",
-      routes(), method, target, headers, body), Server.server.text)
+    T.serve_with([Auth.bearer(open(), is_good), Auth.documented(open())], "demo",
+      "1.0.0", routes(), method, target, headers, body), Server.server.text)
 
 # the port to serve on, 8000 unless one is given
 def port(args: List<String>) -> U32:

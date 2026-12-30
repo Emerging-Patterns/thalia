@@ -35,3 +35,12 @@ asked 'true 200 ' "$at/health?deep=1"
 asked "$none" $at/healt%68
 asked "$none" $at/nowhere
 asked "$none" $at/openapi.json
+# with a good one, the document says where a token is needed, and how: the
+# open path is as it was
+curl -s -m 5 -H "$good" -o "$dir/doc" $at/openapi.json
+has() { grep -qF -- "$1" "$dir/doc" || { echo "the document lacks $1" >&2; exit 1; }; }
+has '"securitySchemes":{"HTTPBearer":{"type":"http","scheme":"bearer"}}'
+has '"401":{"description":"Not authenticated"}},"security":[{"HTTPBearer":[]}]}},"/health"'
+has '"/health":{"get":{"operationId":"health","description":"That it is up.","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"type":"boolean"}}}}}}}}'
+[ "$(grep -oF '"security":' "$dir/doc" | wc -l)" = 1 ]
+[ "$(curl -s -m 5 -I -H "$good" -o "$dir/body" -w '%{http_code}' $at/openapi.json)" = 200 ]

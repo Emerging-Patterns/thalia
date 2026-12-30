@@ -27,8 +27,14 @@ import ./thalia-auth/main.bend as Auth
 def is_good(token: String) -> IO(Bool):
   ...
 
-T.serve_with([Auth.bearer(["/health"], is_good)],
+# the paths that need no token
+def open() -> List<&2, String>:
+  ["/health"]
+
+T.serve_with([Auth.bearer(open(), is_good), Auth.documented(open())],
   "demo", "1.0", routes(), method, target, headers, body)
 ```
 
-Every path needs a token but the ones listed, here `/health`. A request without a good one gets a 401 and no route is asked. See [examples/demo/main.bend](examples/demo/main.bend) for a whole server.
+Every path needs a token but the ones listed, here `/health`. A request without a good one gets a 401 and no route is asked. `documented` has `/openapi.json` say which operations need the token (`components.securitySchemes.HTTPBearer`, and `security` on each), so that a generated client sends one and a docs page has a field for it. Give it the same paths as `bearer`.
+
+See [examples/demo/main.bend](examples/demo/main.bend) for a whole server.
