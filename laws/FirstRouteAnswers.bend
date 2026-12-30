@@ -4,8 +4,8 @@
 # and 404 when none has that either. /openapi.json is the document's (laws/DocumentHoldsTheRoutes.bend).
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezhttp@0.39.0.0/src/http.bend as Http
-import ezhttp@0.39.0.0/src/qs.bend as Qs
+import ezhttp@0.43.0.0/src/http.bend as Http
+import ezhttp@0.43.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/shape.bend as S
 import ./defs/Finding.bend as Defs
