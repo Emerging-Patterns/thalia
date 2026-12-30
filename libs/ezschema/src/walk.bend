@@ -1,0 +1,631 @@
+# A value read straight from the octets of a JSON text, with no JSON value made
+# on the way. It takes what fits as it is and is written the common way; None
+# says nothing about the text, and what it doesn't take is left to the reading
+# of the parsed value (laws/WalkedIsReading.bend).
+#
+# It tells characters apart as ezjson's reader does (`Read.kind`, and inside a
+# text `Octets.run.str`), so a proof follows the reader step for step.
+import Base
+import ezjson@1.10.0.0/src/lex.bend as Lex
+import ezjson@1.10.0.0/src/read.bend as Read
+import ezjson@1.10.0.0/src/octets.bend as Octets
+import ./number.bend as N
+import ./shape.bend as S
+import ./declared.bend as Declared
+import ./quick.bend as Quick
+
+# --- where the reading stands ---
+
+# the octets left and the place of the next one
+type Cur is Type:
+  Cur{words: Array<U32>, left: Nat, at: U32}
+
+# an octet, and where it stands
+type Seen is Type:
+  Seen{words: Array<U32>, left: Nat, at: U32, octet: U32}
+
+# what was read, when something was, and where the reading stands after it
+type Out<-A: Data> is Type:
+  Out{st: Cur, got: Maybe<&2, A>}
+
+# a place, and whether what was asked for stood before it
+type Past is Type:
+  Past{st: Cur, ok: Bool}
+
+# the octet at a place, as read from the words
+def seen.of(got: Array<U32> & U32, left: Nat, at: U32) -> Seen:
+  (words, octet) = got
+  Seen{words, left, at, octet}
+
+# the octet that stands at a place; 0, which no JSON has, past the end
+def look.in(left: Nat, words: Array<U32>, +at: U32) -> Seen:
+  match left:
+    case 0n:
+      Seen{words, 0n, at, 0}
+    case 1n+left:
+      seen.of(Octets.peek(words, at), 1n+left, at)
+
+# the octet where the reading stands
+def look(st: Cur) -> Seen:
+  match st:
+    case Cur{words, left, at}:
+      look.in(left, words, at)
+
+# past the next octet
+def step(left: Nat, words: Array<U32>, at: U32) -> Cur:
+  match left:
+    case 0n:
+      Cur{words, 0n, at}
+    case 1n+left:
+      Cur{words, left, U32.add(at, 1)}
+
+# whether an octet is a blank between tokens
+def blank(cls: Lex.Class) -> Bool:
+  match cls:
+    case Lex.CSpace{}:
+      True{}
+    case _:
+      False{}
+
+# an octet, and whether it is a blank
+type Mark is Type:
+  Mark{words: Array<U32>, octet: U32, on: Bool}
+
+# whether the octet at a place is a blank
+def mark.blank(got: Array<U32> & U32) -> Mark:
+  (words, +octet) = got
+  Mark{words, octet, blank(Read.kind(octet))}
+
+# past the blanks
+def blanks.go(left: Nat, mark: Mark, +at: U32) -> Seen:
+  match left mark:
+    case 0n Mark{words, _, _}:
+      Seen{words, 0n, at, 0}
+    case 1n+left Mark{words, octet, False{}}:
+      Seen{words, 1n+left, at, octet}
+    case 1n+left Mark{words, _, True{}}:
+      blanks.go(left, mark.blank(Octets.peek(words, U32.add(at, 1))), U32.add(at, 1))
+
+# the octet after the blanks from here
+def next(st: Cur) -> Seen:
+  match st:
+    case Cur{words, left, +at}:
+      blanks.go(left, mark.blank(Octets.peek(words, at)), at)
+
+# --- tokens ---
+
+# the bracket, comma, colon or quote an octet is, by number; 0 for what is none
+def punct(cls: Lex.Class) -> U32:
+  match cls:
+    case Lex.CPunct{Lex.TOpenArr{}}:
+      1
+    case Lex.CPunct{Lex.TCloseArr{}}:
+      2
+    case Lex.CPunct{Lex.TOpenObj{}}:
+      3
+    case Lex.CPunct{Lex.TCloseObj{}}:
+      4
+    case Lex.CPunct{Lex.TColon{}}:
+      5
+    case Lex.CPunct{Lex.TComma{}}:
+      6
+    case Lex.CQuote{}:
+      7
+    case _:
+      0
+
+# past an octet, when it is the one asked for
+def pass.on(same: Bool, left: Nat, words: Array<U32>, at: U32) -> Past:
+  match same:
+    case True{}:
+      Past{step(left, words, at), True{}}
+    case False{}:
+      Past{Cur{words, left, at}, False{}}
+
+# past the octet seen, when it is this punctuation
+def token.on(seen: Seen, want: U32) -> Past:
+  match seen:
+    case Seen{words, left, at, octet}:
+      pass.on(U32.is_eq(punct(Read.kind(octet)), want), left, words, at)
+
+# past the next token after the blanks, when it is this punctuation
+def token(st: Cur, want: U32) -> Past:
+  token.on(next(st), want)
+
+# whether an octet is a character of a text that stands for itself
+def plain(+octet: U32) -> Bool:
+  Octets.plain(U32.is_eq(octet, 34), U32.is_eq(octet, 92), U32.is_lt(octet, 32), U32.is_lt(octet, 128))
+
+# whether the characters of a word stand here, each an octet that is its own
+def lit.go(want: String, seen: Seen, ok: Bool) -> Past:
+  match want seen:
+    case SNil{} Seen{words, left, at, _}:
+      Past{Cur{words, left, at}, ok}
+    case SCon{Chr{code}, want} Seen{words, left, at, +octet}:
+      lit.go(want, look(step(left, words, at)), Bool.and(ok, Bool.and(U32.is_eq(octet, code), plain(octet))))
+
+# past a word's characters, when they stand here
+def lit(want: String, st: Cur) -> Past:
+  lit.go(want, look(st), True{})
+
+# --- texts ---
+
+# the text that was copied, and where the reading stands after it
+def text.copy(got: Array<U32> & String, left: Nat, at: U32) -> Out<String>:
+  (words, txt) = got
+  Out{Cur{words, left, at}, Some{txt}}
+
+# the text of a run that a quote ended, and past the quote
+def text.at(quote: Bool, count: Nat, words: Array<U32>, left: Nat, +at: U32) -> Out<String>:
+  match quote:
+    case True{}:
+      text.copy(Octets.copy(count, words, at), left, U32.add(at, 1))
+    case False{}:
+      Out{Cur{words, 1n+left, at}, None{}}
+
+# the text that a run of plain octets is, when a quote ends it
+def text.ran(ran: Octets.Ran) -> Out<String>:
+  match ran:
+    case Octets.Ran{words, 0n, at, _, _}:
+      Out{Cur{words, 0n, at}, None{}}
+    case Octets.Ran{words, 1n+left, at, count, octet}:
+      text.at(U32.is_eq(octet, 34), count, words, left, at)
+
+# the text that starts here, after its quote
+def text.of(st: Cur) -> Out<String>:
+  match st:
+    case Cur{words, left, +at}:
+      text.ran(Octets.run.str(left, Octets.mark.str(Octets.peek(words, at)), at, 0n))
+
+# a text, when its quote was passed
+def text.open(past: Past) -> Out<String>:
+  match past:
+    case Past{st, True{}}:
+      text.of(st)
+    case Past{st, False{}}:
+      Out{st, None{}}
+
+# a text of plain ASCII
+def text(st: Cur) -> Out<String>:
+  text.open(token(st, 7))
+
+# --- numbers ---
+
+# the digits from here, as number.bend counts them
+type Digs is Type:
+  Digs{st: Cur, ok: Bool, size: N.Size}
+
+# an octet, and whether it is a digit
+type Digit is Type:
+  Digit{words: Array<U32>, value: U32, on: Bool}
+
+# whether the octet at a place is a digit
+def mark.digit(got: Array<U32> & U32) -> Digit:
+  (words, octet) = got
+  +value = U32.sub(octet, 48)
+  Digit{words, value, U32.is_lt(value, 10)}
+
+# the digits from a place, after those read so far
+def digits.go(left: Nat, mark: Digit, +at: U32, some: Bool, acc: N.Size) -> Digs:
+  match left mark:
+    case 0n Digit{words, _, _}:
+      Digs{Cur{words, 0n, at}, some, acc}
+    case 1n+left Digit{words, _, False{}}:
+      Digs{Cur{words, 1n+left, at}, some, acc}
+    case 1n+left Digit{words, value, True{}}:
+      digits.go(left, mark.digit(Octets.peek(words, U32.add(at, 1))), U32.add(at, 1), True{},
+        N.more(acc, U32.to_nat(value)))
+
+# a number that starts with 0 is that digit alone
+def digits.on(zero: Bool, seen: Seen) -> Digs:
+  match zero seen:
+    case True{} Seen{words, left, at, _}:
+      Digs{step(left, words, at), True{}, N.Size{0}}
+    case False{} Seen{words, left, +at, _}:
+      digits.go(left, mark.digit(Octets.peek(words, at)), at, False{}, N.Size{0})
+
+# the digits that stand here
+def digits(seen: Seen) -> Digs:
+  match seen:
+    case Seen{words, left, at, +octet}:
+      digits.on(U32.is_eq(octet, 48), Seen{words, left, at, octet})
+
+# a value, when there was one to read
+def keep(-A: Data, ok: Bool, st: Cur, value: Maybe<&2, A>) -> Out<A>:
+  match ok:
+    case True{}:
+      Out{st, value}
+    case False{}:
+      Out{st, None{}}
+
+# a whole number from its digits
+def whole(low: U32, high: Maybe<&2, U32>, digs: Digs) -> Out<U32>:
+  match digs:
+    case Digs{st, ok, size}:
+      keep(U32, ok, st, Quick.whole.of(low, high, N.count.of(size, False{})))
+
+# a signed number from its digits and whether a minus stood before them
+def signed.of(below: Bool, low: Maybe<&2, N.Int>, high: Maybe<&2, N.Int>, digs: Digs) -> Out<N.Int>:
+  match digs:
+    case Digs{st, ok, size}:
+      keep(N.Int, ok, st, Quick.signed.of(low, high, N.count.of(size, below)))
+
+# past a minus, when one stands here
+def minus.on(below: Bool, seen: Seen) -> Seen:
+  match below seen:
+    case True{} Seen{words, left, at, _}:
+      look(step(left, words, at))
+    case False{} seen:
+      seen
+
+# a signed number that starts here
+def signed(low: Maybe<&2, N.Int>, high: Maybe<&2, N.Int>, seen: Seen) -> Out<N.Int>:
+  match seen:
+    case Seen{words, left, at, +octet}:
+      +below = U32.is_eq(octet, 45)
+      signed.of(below, low, high, digits(minus.on(below, Seen{words, left, at, octet})))
+
+# whether an octet is one a number is made of
+def numeric(+c: U32) -> Bool:
+  Bool.or(U32.is_lt(U32.sub(c, 48), 10), Bool.or(U32.is_eq(c, 45), Bool.or(U32.is_eq(c, 43),
+    Bool.or(U32.is_eq(c, 46), Bool.or(U32.is_eq(c, 101), U32.is_eq(c, 69))))))
+
+# whether the octet at a place is one a number is made of
+def mark.num(got: Array<U32> & U32) -> Mark:
+  (words, +octet) = got
+  Mark{words, octet, numeric(octet)}
+
+# a number with a point or an exponent is left to the reading of its text: the
+# run of octets a number is made of
+def decimal.text(got: Array<U32> & String, left: Nat, at: U32) -> Out<S.Decimal>:
+  (words, txt) = got
+  Out{Cur{words, left, at}, Quick.decimal(Some{txt})}
+
+# to the end of a number's octets
+def decimal.go(left: Nat, mark: Mark, +at: U32, count: Nat) -> Out<S.Decimal>:
+  match left mark:
+    case 0n Mark{words, _, _}:
+      decimal.text(Octets.copy(count, words, at), 0n, at)
+    case 1n+left Mark{words, _, False{}}:
+      decimal.text(Octets.copy(count, words, at), 1n+left, at)
+    case 1n+left Mark{words, _, True{}}:
+      decimal.go(left, mark.num(Octets.peek(words, U32.add(at, 1))), U32.add(at, 1), 1n+count)
+
+# a number that starts here
+def decimal(seen: Seen) -> Out<S.Decimal>:
+  match seen:
+    case Seen{words, left, +at, _}:
+      decimal.go(left, mark.num(Octets.peek(words, at)), at, 0n)
+
+# --- words ---
+
+# true or false, when its word was passed
+def flag.of(past: Past, value: Bool) -> Out<Bool>:
+  match past:
+    case Past{st, ok}:
+      keep(Bool, ok, st, Some{value})
+
+# the one of the two words that starts here
+def flag.on(true: Bool, st: Cur) -> Out<Bool>:
+  match true:
+    case True{}:
+      flag.of(lit("true", st), True{})
+    case False{}:
+      flag.of(lit("false", st), False{})
+
+# a flag that starts here
+def flag(seen: Seen) -> Out<Bool>:
+  match seen:
+    case Seen{words, left, at, +octet}:
+      flag.on(U32.is_eq(octet, 116), Cur{words, left, at})
+
+# no value, when `null` was passed
+def null(-A: Data, past: Past) -> Out<Maybe<&2, A>>:
+  match past:
+    case Past{st, True{}}:
+      Out{st, Some{None{}}}
+    case Past{st, False{}}:
+      Out{st, None{}}
+
+# a value that may be null, and whether it starts as `null` does
+type Perhaps is Type:
+  Perhaps{st: Cur, null: Bool}
+
+# whether `null` starts here
+def perhaps(seen: Seen) -> Perhaps:
+  match seen:
+    case Seen{words, left, at, +octet}:
+      Perhaps{Cur{words, left, at}, U32.is_eq(octet, 110)}
+
+# a value as one that may be missing
+def just(-A: Data, out: Out<A>) -> Out<Maybe<&2, A>>:
+  match out:
+    case Out{st, None{}}:
+      Out{st, None{}}
+    case Out{st, Some{value}}:
+      Out{st, Some{Some{value}}}
+
+# a text that is one of the names
+def among(names: List<&2, String>, out: Out<String>) -> Out<String>:
+  match out:
+    case Out{st, got}:
+      Out{st, Quick.one(names, got)}
+
+# --- arrays ---
+
+# after a `[`: whether it was there, and whether the array ends at once
+type Arr is Type:
+  Arr{st: Cur, open: Bool, empty: Bool}
+
+# an opened array, by whether a `]` was passed
+def arr.empty(past: Past) -> Arr:
+  match past:
+    case Past{st, empty}:
+      Arr{st, True{}, empty}
+
+# whether an array that was opened is empty
+def arr.first(seen: Seen) -> Arr:
+  match seen:
+    case Seen{words, left, at, octet}:
+      arr.empty(pass.on(U32.is_eq(punct(Read.kind(octet)), 2), left, words, at))
+
+# past a `[`, when there is one
+def arr(past: Past) -> Arr:
+  match past:
+    case Past{st, True{}}:
+      arr.first(next(st))
+    case Past{st, False{}}:
+      Arr{st, False{}, False{}}
+
+# the items read, at the array's end
+def items.end(-A: Data, past: Past, acc: List<&2, A>) -> Out<List<&2, A>>:
+  match past:
+    case Past{st, True{}}:
+      Out{st, Some{List.reverse(&2, A, acc)}}
+    case Past{st, False{}}:
+      Out{st, None{}}
+
+# --- records ---
+
+# where the next member is: after its name and colon when it has this name,
+# else where the reading stood
+type Try is Type:
+  Try{st: Cur, hit: Bool}
+
+# after the name's colon, or back where the member started
+def try.back(ok: Bool, st: Cur, left: Nat, at: U32) -> Try:
+  match ok st:
+    case True{} st:
+      Try{st, True{}}
+    case False{} Cur{words, _, _}:
+      Try{Cur{words, left, at}, False{}}
+
+# the colon after a name
+def try.colon(past: Past, left: Nat, at: U32) -> Try:
+  match past:
+    case Past{st, ok}:
+      try.back(ok, st, left, at)
+
+# the closing quote, right after the name
+def try.quote(ok: Bool, st: Cur, left: Nat, at: U32) -> Try:
+  match ok:
+    case True{}:
+      try.colon(token(st, 5), left, at)
+    case False{}:
+      try.back(False{}, st, left, at)
+
+# whether the name ends here
+def try.close(seen: Seen, ok: Bool, left: Nat, at: U32) -> Try:
+  match seen:
+    case Seen{words, more, place, +octet}:
+      +same = Bool.and(ok, U32.is_eq(octet, 34))
+      try.quote(same, step(more, words, place), left, at)
+
+# what follows the name
+def try.lit(past: Past, left: Nat, at: U32) -> Try:
+  match past:
+    case Past{st, ok}:
+      try.close(look(st), ok, left, at)
+
+# the name, after the member's quote
+def try.name(past: Past, name: String, left: Nat, at: U32) -> Try:
+  match past:
+    case Past{st, True{}}:
+      try.lit(lit(name, st), left, at)
+    case Past{st, False{}}:
+      try.back(False{}, st, left, at)
+
+# the quote of a member, after the comma that a later member needs
+def try.sep(past: Past, name: String, left: Nat, at: U32) -> Try:
+  match past:
+    case Past{st, True{}}:
+      try.name(token(st, 7), name, left, at)
+    case Past{st, False{}}:
+      try.back(False{}, st, left, at)
+
+# past the member's name and colon, when the next member has this name
+def try.member(first: Bool, name: String, st: Cur) -> Try:
+  match first st:
+    case True{} Cur{words, +left, +at}:
+      try.name(token(Cur{words, left, at}, 7), name, left, at)
+    case False{} Cur{words, +left, +at}:
+      try.sep(token(Cur{words, left, at}, 6), name, left, at)
+
+# the end of a record
+def end(past: Past) -> Out<Unit>:
+  match past:
+    case Past{st, True{}}:
+      Out{st, Some{Unit{}}}
+    case Past{st, False{}}:
+      Out{st, None{}}
+
+# a field's value before the fields after it
+def pair(-A: Data, -B: Data, value: A, out: Out<B>) -> Out<Sigma<&2, &2, A, _ => B>>:
+  match out:
+    case Out{st, None{}}:
+      Out{st, None{}}
+    case Out{st, Some{more}}:
+      Out{st, Some{(value, more)}}
+
+# --- a value of a shape ---
+
+# what is to be read next, with what the reading needs
+type Mode is Type:
+  # a value of a shape
+  Val{shape: S.Shape, st: Cur}
+  # an array, after what `arr` saw
+  Open{+of: S.Shape, arr: Arr}
+  # the items after one that was read
+  After{+of: S.Shape, out: Out<S.Of(of)>, acc: List<&2, S.Of(of)>}
+  # the items after a comma that was, or wasn't, passed
+  Comma{+of: S.Shape, past: Past, acc: List<&2, S.Of(of)>}
+  # a value that may be null
+  Null{+of: S.Shape, perhaps: Perhaps}
+  # a record, after its `{`
+  Record{shape: S.Shape, past: Past}
+  # a record's fields from here; `first` when none was read
+  Fields{shape: S.Shape, first: Bool, st: Cur}
+  # a field, by whether the next member is its
+  Field{+presence: S.Presence, +of: S.Shape, +rest: S.Shape, first: Bool, try: Try}
+  # the fields after one whose value is known
+  Then{+presence: S.Presence, +of: S.Shape, +rest: S.Shape, first: Bool, out: Out<S.Held(presence, S.Of(of))>}
+
+# what a mode reads
+def Reads(m: Mode) -> Data:
+  match m:
+    case Val{shape, _}:
+      S.Of(shape)
+    case Open{of, _}:
+      List<&2, S.Of(of)>
+    case After{of, _, _}:
+      List<&2, S.Of(of)>
+    case Comma{of, _, _}:
+      List<&2, S.Of(of)>
+    case Null{of, _}:
+      Maybe<&2, S.Of(of)>
+    case Record{shape, _}:
+      S.Of(shape)
+    case Fields{shape, _, _}:
+      S.Of(shape)
+    case Field{presence, of, rest, _, _}:
+      Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>
+    case Then{presence, of, rest, _, _}:
+      Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>
+
+# nothing, where the walk has nothing to go on with
+def lost(m: Mode) -> Out<Reads(m)>:
+  match m:
+    case Val{_, st}:
+      Out{st, None{}}
+    case Open{_, Arr{st, _, _}}:
+      Out{st, None{}}
+    case After{_, Out{st, _}, _}:
+      Out{st, None{}}
+    case Comma{_, Past{st, _}, _}:
+      Out{st, None{}}
+    case Null{_, Perhaps{st, _}}:
+      Out{st, None{}}
+    case Record{_, Past{st, _}}:
+      Out{st, None{}}
+    case Fields{_, _, st}:
+      Out{st, None{}}
+    case Field{_, _, _, _, Try{st, _}}:
+      Out{st, None{}}
+    case Then{_, _, _, _, Out{st, _}}:
+      Out{st, None{}}
+
+# one function for every recursion: a shape's parts, an array's items and a
+# record's fields. Each call spends one of `fuel`; with none left, or where
+# the text goes on otherwise, None
+def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
+  match fuel m:
+    case 1n+f Val{S.Str{}, st}:
+      text(st)
+    case 1n+f Val{S.One{names}, st}:
+      among(names, text(st))
+    case 1n+f Val{S.Whole{low, high}, st}:
+      whole(low, high, digits(next(st)))
+    case 1n+f Val{S.Signed{low, high}, st}:
+      signed(low, high, next(st))
+    case 1n+f Val{S.Dec{}, st}:
+      decimal(next(st))
+    case 1n+f Val{S.Flag{}, st}:
+      flag(next(st))
+    case 1n+f Val{S.Many{+of}, st}:
+      walk(f, Open{of, arr(token(st, 1))})
+    case 1n+f Val{S.Opt{+of}, st}:
+      walk(f, Null{of, perhaps(next(st))})
+    case 1n+f Val{S.Named{_, of}, st}:
+      walk(f, Val{of, st})
+    case 1n+f Val{S.End{}, st}:
+      walk(f, Record{S.End{}, token(st, 3)})
+    case 1n+f Val{S.Row{name, says, presence, of, rest}, st}:
+      walk(f, Record{S.Row{name, says, presence, of, rest}, token(st, 3)})
+    case 1n+(+f) Open{+of, Arr{st, True{}, False{}}}:
+      walk(f, After{of, walk(f, Val{of, st}), []})
+    case 1n+f Open{of, Arr{st, True{}, True{}}}:
+      Out{st, Some{[]}}
+    case 1n+f After{+of, Out{st, Some{value}}, acc}:
+      walk(f, Comma{of, token(st, 6), value <> acc})
+    case 1n+(+f) Comma{+of, Past{st, True{}}, acc}:
+      walk(f, After{of, walk(f, Val{of, st}), acc})
+    case 1n+f Comma{of, Past{st, False{}}, acc}:
+      items.end(S.Of(of), token(st, 2), acc)
+    case 1n+f Null{of, Perhaps{st, True{}}}:
+      null(S.Of(of), lit("null", st))
+    case 1n+f Null{of, Perhaps{st, False{}}}:
+      just(S.Of(of), walk(f, Val{of, st}))
+    case 1n+f Record{shape, Past{st, True{}}}:
+      walk(f, Fields{shape, True{}, st})
+    case 1n+f Fields{S.End{}, _, st}:
+      end(token(st, 4))
+    case 1n+f Fields{S.Row{name, _, +presence, +of, +rest}, +first, st}:
+      walk(f, Field{presence, of, rest, first, try.member(first, name, st)})
+    case 1n+(+f) Field{S.Needed{}, +of, +rest, _, Try{st, True{}}}:
+      walk(f, Then{S.Needed{}, of, rest, False{}, walk(f, Val{of, st})})
+    case 1n+(+f) Field{S.Optional{}, +of, +rest, _, Try{st, True{}}}:
+      walk(f, Then{S.Optional{}, of, rest, False{}, walk(f, Val{S.Opt{of}, st})})
+    case 1n+(+f) Field{S.Or{value}, +of, +rest, _, Try{st, True{}}}:
+      walk(f, Then{S.Or{value}, of, rest, False{}, walk(f, Val{of, st})})
+    case 1n+f Field{S.Optional{}, +of, +rest, first, Try{st, False{}}}:
+      walk(f, Then{S.Optional{}, of, rest, first, Out{st, Some{None{}}}})
+    case 1n+f Field{S.Or{+value}, +of, +rest, first, Try{st, False{}}}:
+      walk(f, Then{S.Or{value}, of, rest, first, Out{st, Quick.first(S.Of(of), Quick.read(of, [value]))}})
+    case 1n+f Then{+presence, +of, +rest, first, Out{st, Some{value}}}:
+      pair(S.Held(presence, S.Of(of)), S.Of(rest), value, walk(f, Fields{rest, first, st}))
+    case _ m:
+      lost(m)
+
+# --- the whole text ---
+
+# the words back, and the value when the walk took the whole text
+type Took<-A: Data> is Type:
+  Took{words: Array<U32>, got: Maybe<&2, A>}
+
+# a value, when nothing but blanks is left after it
+def done.at(-A: Data, seen: Seen, value: A) -> Took<A>:
+  match seen:
+    case Seen{words, 0n, _, _}:
+      Took{words, Some{value}}
+    case Seen{words, _, _, _}:
+      Took{words, None{}}
+
+# what a walk of a whole text took
+def done(-A: Data, out: Out<A>) -> Took<A>:
+  match out:
+    case Out{Cur{words, _, _}, None{}}:
+      Took{words, None{}}
+    case Out{st, Some{value}}:
+      done.at(A, next(st), value)
+
+# `proper` shapes only: a record with a name twice is read otherwise
+def read.on(proper: Bool, +shape: S.Shape, +len: U32, words: Array<U32>) -> Took<S.Of(shape)>:
+  match proper:
+    case True{}:
+      done(S.Of(shape), walk(Nat.add(64n, U32.to_nat(len)), Val{shape, Cur{words, U32.to_nat(len), 0}}))
+    case False{}:
+      Took{words, None{}}
+
+# the value of a shape that a text's `len` octets write the common way
+def read(+shape: S.Shape, +len: U32, words: Array<U32>) -> Took<S.Of(shape)>:
+  read.on(Declared.proper(shape), shape, len, words)

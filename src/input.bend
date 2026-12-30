@@ -6,9 +6,10 @@ import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0xef223930550869011c2beec7301a3081/src/shape.bend as S
-import 0xef223930550869011c2beec7301a3081/src/check.bend as Check
-import 0xef223930550869011c2beec7301a3081/src/quick.bend as Quick
+import 0x9d15f772359c4652b91b37697341b27f/src/shape.bend as S
+import 0x9d15f772359c4652b91b37697341b27f/src/check.bend as Check
+import 0x9d15f772359c4652b91b37697341b27f/src/quick.bend as Quick
+import 0x9d15f772359c4652b91b37697341b27f/src/walk.bend as Walk
 
 # where in a request an input is
 type Place is Data:
@@ -328,6 +329,77 @@ def take(
         gather(inputs, Asked{path, query, headers, Some{body}}),
         List.append(&2, Value.Json, strays(body, known), doubled(body, known)))
 
+# --- a body walked ---
+
+# the body's inputs as the record its object is
+def body.shape(inputs: List<&2, Input>) -> S.Shape:
+  match inputs:
+    case Nil{}:
+      S.End{}
+    case Con{Input{_, S.Field{name, says, presence, shape}}, more}:
+      S.Row{name, says, presence, shape, body.shape(more)}
+
+# the values of that record as the inputs' values
+def body.given(inputs: List<&2, Input>, value: S.Of(body.shape(inputs))) -> Given(inputs):
+  match inputs value:
+    case Nil{} _:
+      Unit{}
+    case Con{Input{_, S.Field{_, _, _, _}}, more} Tuple{one, others}:
+      (one, body.given(more, others))
+
+# whether every input is in the body
+def body.all(inputs: List<&2, Input>) -> Bool:
+  match inputs:
+    case Nil{}:
+      False{}
+    case Con{Input{Body{}, _}, Nil{}}:
+      True{}
+    case Con{Input{Body{}, _}, more}:
+      body.all(more)
+    case _:
+      False{}
+
+# the values of a route's inputs, with the body read as a value first
+def given.tree(
+  +inputs: List<&2, Input>,
+  path: List<&2, Qs.Kv()>,
+  query: List<&2, Qs.Kv()>,
+  headers: List<&2, Http.Header>,
+  octets: Bytes.Bytes
+) -> Check.Read<Given(inputs)>:
+  +known = names(Body{}, inputs)
+  take(inputs, path, query, headers, body.for(known, octets), known)
+
+# what the walk took, else what the reading of the parsed body gives
+def given.walked(
+  +inputs: List<&2, Input>,
+  path: List<&2, Qs.Kv()>,
+  query: List<&2, Qs.Kv()>,
+  headers: List<&2, Http.Header>,
+  len: U32,
+  took: Walk.Took<S.Of(body.shape(inputs))>
+) -> Check.Read<Given(inputs)>:
+  match took:
+    case Walk.Took{_, Some{value}}:
+      Check.Good{body.given(inputs, value)}
+    case Walk.Took{words, None{}}:
+      given.tree(inputs, path, query, headers, Bytes.Bytes{len, words})
+
+# a body that all inputs are in is walked
+def given.walk(
+  all: Bool,
+  +inputs: List<&2, Input>,
+  path: List<&2, Qs.Kv()>,
+  query: List<&2, Qs.Kv()>,
+  headers: List<&2, Http.Header>,
+  octets: Bytes.Bytes
+) -> Check.Read<Given(inputs)>:
+  match all octets:
+    case True{} Bytes.Bytes{+len, words}:
+      given.walked(inputs, path, query, headers, len, Walk.read(body.shape(inputs), len, words))
+    case False{} octets:
+      given.tree(inputs, path, query, headers, octets)
+
 # the values of a route's inputs from the parts of a path, a query, the
 # headers and a body's octets
 def given(
@@ -337,5 +409,4 @@ def given(
   headers: List<&2, Http.Header>,
   octets: Bytes.Bytes
 ) -> Check.Read<Given(inputs)>:
-  +known = names(Body{}, inputs)
-  take(inputs, path, query, headers, body.for(known, octets), known)
+  given.walk(body.all(inputs), inputs, path, query, headers, octets)

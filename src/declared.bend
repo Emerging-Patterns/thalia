@@ -1,9 +1,9 @@
 # Whether a route is declared right. What is wrong shows in the error of the
 # compiler, so that a route there is has none of it.
 import Base
-import 0xef223930550869011c2beec7301a3081/src/shape.bend as S
-import 0xef223930550869011c2beec7301a3081/src/declared.bend as Shapes
-import 0xef223930550869011c2beec7301a3081/src/facts/defs/schemas.bend as Names
+import 0x9d15f772359c4652b91b37697341b27f/src/shape.bend as S
+import 0x9d15f772359c4652b91b37697341b27f/src/declared.bend as Shapes
+import 0x9d15f772359c4652b91b37697341b27f/src/facts/defs/schemas.bend as Names
 import ./input.bend as I
 
 # whether every text of one list is in the other
