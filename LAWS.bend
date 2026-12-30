@@ -30,4 +30,5 @@ import ./laws/TextsAreReadAsNumbers.bend as TextsAreReadAsNumbers
 import ./laws/UnknownMembersRefused.bend as UnknownMembersRefused
 import ./laws/ValuesAreWrittenAsJson.bend as ValuesAreWrittenAsJson
 import ./laws/WrittenValuesReadBack.bend as WrittenValuesReadBack
+import ./laws/WrongRoutesDoNotCompile.bend as WrongRoutesDoNotCompile
 import ./laws/WrongValuesAreTold.bend as WrongValuesAreTold

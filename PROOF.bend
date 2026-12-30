@@ -24,4 +24,5 @@ import ./proofs/TextsAreReadAsNumbers.bend as PTextsAreReadAsNumbers
 import ./proofs/UnknownMembersRefused.bend as PUnknownMembersRefused
 import ./proofs/ValuesAreWrittenAsJson.bend as PValuesAreWrittenAsJson
 import ./proofs/WrittenValuesReadBack.bend as PWrittenValuesReadBack
+import ./proofs/WrongRoutesDoNotCompile.bend as PWrongRoutesDoNotCompile
 import ./proofs/WrongValuesAreTold.bend as PWrongValuesAreTold

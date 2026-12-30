@@ -177,6 +177,10 @@ def is_below(number: N.Int) -> Bool:
     case N.Minus{_}:
       True{}
 
+# whether the first whole number is less than the second
+def is_less(one: N.Int, two: N.Int) -> Bool:  # noqa: L001 re-export of N.less
+  N.less(one, two)
+
 # --- inputs ---
 
 # an input of a route

@@ -19,9 +19,8 @@ def laws() -> String:
   "error"
 
 # a def no quantified law reaches. One no law can reach carries
-# `# noqa: L001` with the reason: main.bend's re-exports, the closed
-# constants, the defs only src/io.bend calls, and the examples. Dotted defs
-# are helpers, which bolt never grades
+# `# noqa: L001` with the reason: main.bend's re-exports and the shapes that
+# are one constructor. Dotted defs are helpers, which bolt never grades
 def coverage() -> String:
   "error"
 
