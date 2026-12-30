@@ -147,7 +147,10 @@ def beside() -> List<&1, T.Route()>:
 def refusing() -> List<&1, T.Route()>:
   [T.route("GET", "/taken/{id}", "taken", "",
       [T.path(T.field("id", T.text()))], 422, item(), one),
-    T.route("GET", "/denied", "denied", "", [], 401, T.text(), bare)]
+    T.route("GET", "/denied", "denied", "", [], 401, T.text(), bare),
+    T.refuses([(404, "No such item."), (409, "The name is taken.")],
+      T.get("/told/{id}", "told", "", [T.path(T.field("id", T.text()))],
+        item(), one))]
 
 # every shape in a body
 def in_body() -> List<&1, T.Route()>:
