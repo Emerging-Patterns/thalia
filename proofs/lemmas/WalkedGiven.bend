@@ -3,8 +3,8 @@
 # read from the same octets
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezhttp@0.49.0.0/src/http.bend as Http
-import ezhttp@0.49.0.0/src/qs.bend as Qs
+import ezhttp@0.50.0.0/src/http.bend as Http
+import ezhttp@0.50.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/octets.bend as Octets
 import ezjson@1.14.0.0/src/utf8.bend as Utf8

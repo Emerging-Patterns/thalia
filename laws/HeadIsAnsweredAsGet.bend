@@ -3,7 +3,7 @@
 # in the response". The server leaves the body out.
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezhttp@0.49.0.0/src/http.bend as Http
+import ezhttp@0.50.0.0/src/http.bend as Http
 import ../src/route.bend as R
 
 # LAW: a HEAD is the same request as a GET

@@ -7,7 +7,7 @@
 # another way, needs a token. Which token a request shows is said by
 # laws/TokenIsTheOneShown.bend.
 import Base
-import ezhttp@0.49.0.0/src/http.bend as Http
+import ezhttp@0.50.0.0/src/http.bend as Http
 import ../main.bend as Auth
 
 # LAW (RFC 6750 §3): without a token it is 401, and what answers isn't asked

@@ -9,8 +9,8 @@
 # page/page.html alone. What that page's headers and script are is not said
 # here: tests/smoke.sh and tests/page.sh hold those.
 import Base
-import ezhttp@0.49.0.0/src/http.bend as Http
-import ezhttp@0.49.0.0/src/qs.bend as Qs
+import ezhttp@0.50.0.0/src/http.bend as Http
+import ezhttp@0.50.0.0/src/qs.bend as Qs
 import ../main.bend as Docs
 
 # LAW: a GET of the path gets the path's page
