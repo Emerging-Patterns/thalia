@@ -5,6 +5,8 @@
 | Shape | A handler gets |
 | :-- | :-- |
 | `text()`, `one_of(names)` | `String` |
+| `text.between(1, 200)` | `String` of 1 to 200 characters |
+| `date_time()` | `String`: an RFC 3339 date-time, as it was sent |
 | `whole()`, `between(1, 50)` | `U32`, 0 to 4294967295 |
 | `integer()`, `integer.between(T.minus(10), T.plus(10))` | `T.Int()`, as far below 0 as above |
 | `decimal()` | `T.Decimal()`: its digits as they were sent, `12.40` too |
@@ -13,6 +15,10 @@
 | `nullable(shape)` | `Maybe<&2, T.Of(shape)>` |
 | `record(fields)`, `named(name, shape)` | `T.Of(shape)`, made with `T.make` |
 | `object()`, `any()` | ezjson's `Json` |
+
+`text.between(least, most)` counts characters (code points), as JSON Schema's `minLength` and `maxLength` do, so `é` is one and an emoji is one, while a letter with a combining accent is two. A text that is too short is told as `string_too_short` with `ctx` `{"min_length": 1}`, one that is too long as `string_too_long` with `max_length`. Nothing is trimmed. Bounds the wrong way round compile, as those of `between` do, and no text fits them.
+
+`date_time()` takes RFC 3339's `date-time`, `2026-12-30T18:00:00Z` or `2026-12-30t19:30:00.25+01:30`, and gives the text as it was sent. The offset has to be there, `T` and `Z` may be lower-case, a space in place of the `T` is not taken, and the date has to exist: no `02-30`, and `02-29` only in a leap year. A leap second (`:60`) is refused. What is not one is told as `datetime_parsing`.
 
 A field is `field(name, shape)`, or `needed(name, says, shape)` with a text for
 the document, `optional(name, says, shape)`, a `Maybe`, or
