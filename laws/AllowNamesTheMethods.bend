@@ -6,8 +6,8 @@
 # document's path is known under GET and HEAD.
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezhttp@0.48.0.0/src/http.bend as Http
-import ezhttp@0.48.0.0/src/qs.bend as Qs
+import ezhttp@0.49.0.0/src/http.bend as Http
+import ezhttp@0.49.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import 0x543a8e04acb15acf46b0628ce1e80576/src/declared.bend as Shapes
 import ./defs/Finding.bend as Defs

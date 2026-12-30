@@ -1,7 +1,7 @@
 # proofs of laws/ThePageHoldsNothingOfARequest.bend
 import Base
-import ezhttp@0.48.0.0/src/http.bend as Http
-import ezhttp@0.48.0.0/src/qs.bend as Qs
+import ezhttp@0.49.0.0/src/http.bend as Http
+import ezhttp@0.49.0.0/src/qs.bend as Qs
 import ../laws/ThePageHoldsNothingOfARequest.bend as Laws
 import ../main.bend as Docs
 

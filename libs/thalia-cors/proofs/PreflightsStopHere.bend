@@ -1,7 +1,7 @@
 # proofs of laws/PreflightsStopHere.bend
 import Base
-import ezhttp@0.48.0.0/src/cors.bend as Rules
-import ezhttp@0.48.0.0/src/http.bend as Http
+import ezhttp@0.49.0.0/src/cors.bend as Rules
+import ezhttp@0.49.0.0/src/http.bend as Http
 import ../laws/PreflightsStopHere.bend as Laws
 import ../main.bend as Cors
 

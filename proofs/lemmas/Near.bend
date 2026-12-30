@@ -2,7 +2,7 @@
 # walk along the request's parts can't tell that it is another's, is `slots` of
 # the path's parts
 import Base
-import ezhttp@0.48.0.0/src/qs.bend as Qs
+import ezhttp@0.49.0.0/src/qs.bend as Qs
 import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/bools.bend as Bools
 import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/text.bend as Text
 import ../../src/declared.bend as Declared
