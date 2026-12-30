@@ -26,6 +26,17 @@ law document_served:
     == IO.pure(Http.Reply, R.reply(R.Said{200,
       D.document(title, version, R.docs(routes))})) : IO(Http.Reply)}
 
+# LAW: any other method but HEAD is told that it isn't one of its
+law document_only_got:
+  for title: String
+  for version: String
+  for routes: List<&1, R.Route>
+  for +method: String
+  for body: String
+  for +other: {String.eq(R.verb(method), "GET") == False{} : Bool}
+  {R.serve(title, version, routes, method, "/openapi.json", body)
+    == R.refuse(405, "Method Not Allowed") : IO(Http.Reply)}
+
 # LAW: what is told of a route is what it is declared with, and what it does is
 # done with the same inputs, status and answer
 law route_told:

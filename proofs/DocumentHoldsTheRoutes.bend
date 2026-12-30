@@ -1,15 +1,24 @@
 # proofs of laws/DocumentHoldsTheRoutes.bend
 import Base
+import ezhttp@0.36.0.0/src/http.bend as Http
 import ezjson@1.8.0.0/src/value.bend as Value
 import ../laws/DocumentHoldsTheRoutes.bend as Laws
 import ../laws/defs/Documents.bend as Defs
 import ../src/check.bend as Check
 import ../src/input.bend as I
 import ../src/document.bend as D
+import ../src/route.bend as R
 import ./lemmas/Objects.bend as Objects
 import ./lemmas/Text.bend as Text
 
 def Laws.document_served(_title, _version, _routes, _body):
+  {==}
+
+def Laws.document_only_got(title, version, routes, method, body, other):
+  %Equal.sym(Bool, String.eq(R.verb(method), "GET"), False{}, other) :
+    {R.serve.on(True{}, _, title, version, routes, R.verb(method),
+      "/openapi.json", body) == R.refuse(405, "Method Not Allowed")
+      : IO(Http.Reply)}
   {==}
 
 def Laws.route_told(

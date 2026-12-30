@@ -9,6 +9,7 @@
 # that ezhttp's server gives a request as it came; both have their own laws.
 import Base
 import ./laws/AnswersFitTheirShape.bend as AnswersFitTheirShape
+import ./laws/BodiesAreObjects.bend as BodiesAreObjects
 import ./laws/DocumentHoldsTheRoutes.bend as DocumentHoldsTheRoutes
 import ./laws/DocumentTellsTheAnswers.bend as DocumentTellsTheAnswers
 import ./laws/DocumentTellsTheInputs.bend as DocumentTellsTheInputs
@@ -20,6 +21,7 @@ import ./laws/InputsComeFromTheirPlace.bend as InputsComeFromTheirPlace
 import ./laws/MissingInputs.bend as MissingInputs
 import ./laws/NumbersBelowZero.bend as NumbersBelowZero
 import ./laws/PathInputsAreGiven.bend as PathInputsAreGiven
+import ./laws/PathsMatchPartByPart.bend as PathsMatchPartByPart
 import ./laws/ReadValuesFit.bend as ReadValuesFit
 import ./laws/RecordsFilledByName.bend as RecordsFilledByName
 import ./laws/SchemasSayTheShapes.bend as SchemasSayTheShapes

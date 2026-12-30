@@ -3,6 +3,7 @@
 import Base
 import ./LAWS.bend as Laws
 import ./proofs/AnswersFitTheirShape.bend as PAnswersFitTheirShape
+import ./proofs/BodiesAreObjects.bend as PBodiesAreObjects
 import ./proofs/DocumentHoldsTheRoutes.bend as PDocumentHoldsTheRoutes
 import ./proofs/DocumentTellsTheAnswers.bend as PDocumentTellsTheAnswers
 import ./proofs/DocumentTellsTheInputs.bend as PDocumentTellsTheInputs
@@ -14,6 +15,7 @@ import ./proofs/InputsComeFromTheirPlace.bend as PInputsComeFromTheirPlace
 import ./proofs/MissingInputs.bend as PMissingInputs
 import ./proofs/NumbersBelowZero.bend as PNumbersBelowZero
 import ./proofs/PathInputsAreGiven.bend as PPathInputsAreGiven
+import ./proofs/PathsMatchPartByPart.bend as PPathsMatchPartByPart
 import ./proofs/ReadValuesFit.bend as PReadValuesFit
 import ./proofs/RecordsFilledByName.bend as PRecordsFilledByName
 import ./proofs/SchemasSayTheShapes.bend as PSchemasSayTheShapes
