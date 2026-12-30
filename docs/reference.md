@@ -109,6 +109,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | A missing optional is `None`, a missing default the default | [MissingInputs](../laws/MissingInputs.bend) |
 | A text in a path or a query is read as the number it says | [TextsAreReadAsNumbers](../libs/ezschema/laws/TextsAreReadAsNumbers.bend) |
 | Whole numbers go below 0 and never run over | [NumbersBelowZero](../libs/ezschema/laws/NumbersBelowZero.bend) |
+| A number has a fraction only when it has one, however large its exponent | [LongNumbersAreWhole](../libs/ezschema/laws/LongNumbersAreWhole.bend) |
 | **What a client is told** | |
 | Everything that is wrong, and nothing when all fits | [WrongValuesAreTold](../libs/ezschema/laws/WrongValuesAreTold.bend) |
 | In pydantic's words, all of it under `detail` | [ErrorsSayWhatIsWrong](../laws/ErrorsSayWhatIsWrong.bend), [its errors](../libs/ezschema/laws/ErrorsSayWhatIsWrong.bend) |

@@ -7,6 +7,7 @@ import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
 import ./shape.bend as S
 import ./number.bend as N
+import ./long.bend as Long
 
 # what was read, or all that is wrong with it
 type Read<-A: Data> is Data:
@@ -197,12 +198,21 @@ def count.told(count: N.Count, odd: Unit -> Read<N.Count>) -> Read<N.Count>:
     case count _:
       Good{count}
 
-# a number's text, or how JavaScript writes the number: 5.0 is whole too
-def count.num(count: N.Count, raw: String) -> N.Count:
+# how JavaScript writes a number, or when that is no whole number's digits
+# either, what the number's own parts say
+def count.js(count: N.Count, raw: String) -> N.Count:
   match count raw:
     case N.Odd{} raw:
-      N.count(Maybe.default(&2, String, Json.num.js(raw), ""))
+      Long.read(raw)
     case count _:
+      count
+
+# a number's text, or how JavaScript writes the number: 5.0 is whole too
+def count.num(count: N.Count, +raw: String) -> N.Count:
+  match count:
+    case N.Odd{}:
+      count.js(N.count(Maybe.default(&2, String, Json.num.js(raw), "")), raw)
+    case count:
       count
 
 # a number that is not whole, where one should be
