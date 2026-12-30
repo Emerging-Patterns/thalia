@@ -10,6 +10,15 @@ def absurd(h):
   %h : Bool.pick(Type, _, Unit, Empty)
   Unit{}
 
+# False is not True
+law impossible:
+  for hh: {False{} == True{} : Bool}
+  Empty
+
+def impossible(hh):
+  %hh : Bool.pick(Type, _, Empty, Unit)
+  Unit{}
+
 # a number after one more is not none
 law absurd_zero:
   for -aa: Nat
