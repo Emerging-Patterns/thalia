@@ -48,6 +48,26 @@ does so with a last step that needs no IO.
 T.then(A, B, first, a => second(a))
 ```
 
+## Plugins
+
+What isn't primary to an API of routes goes around it as a plugin. `serve_with` is `serve` with a list of them, and it takes the request's headers too:
+
+```
+T.serve_with([first, second], "demo", "1.0", routes(), method, target, headers, body)
+```
+
+A plugin is a function of the request and of what answers it, in ezhttp's types, so a package that has one needs nothing of thalia's:
+
+```
+Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply)
+```
+
+It answers in place of the routes, or asks for their reply, once, and hands it on as it is or changed. The first in the list sees the request first and the reply last. The body of the request it gets is empty: only the route that answers reads that.
+
+| | |
+| :-- | :-- |
+| [thalia-cors](../libs/thalia-cors/) | lets pages of other origins ask the API |
+
 ## Example
 
 [examples/demo](../examples/demo/main.bend) has an input in the path, the query and the body, behind ezhttp's server. `T.serve` takes a body as the octets that arrived, which is what `http.serve_octets` hands on:
@@ -92,6 +112,8 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | Paths match part by part, decoded after they are split | [PathsMatchPartByPart](../laws/PathsMatchPartByPart.bend) |
 | An input in the path is always there and never empty | [PathInputsAreGiven](../laws/PathInputsAreGiven.bend) |
 | HEAD is answered as GET | [HeadIsAnsweredAsGet](../laws/HeadIsAnsweredAsGet.bend) |
+| **Plugins** | |
+| They go around the answer in their order, and without any it is what `serve` answers | [PluginsGoAround](../laws/PluginsGoAround.bend) |
 | **What compiles** | |
 | A record has each value in the field it was named for | [RecordsFilledByName](../libs/ezschema/laws/RecordsFilledByName.bend) |
 | A route's path, names and handler agree | [WrongRoutesDoNotCompile](../laws/WrongRoutesDoNotCompile.bend) |

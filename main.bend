@@ -32,6 +32,7 @@ import 0xb47e1897812b9b77e9549ab9c7276b88/src/sure.bend as Sure
 import ./src/input.bend as I
 import ./src/declared.bend as Declared
 import ./src/document.bend as D
+import ./src/plugin.bend as P
 import ./src/route.bend as R
 
 # --- what a value may be ---
@@ -385,3 +386,24 @@ def serve(  # noqa: L001 re-export of R.serve
   body: Bytes.Bytes
 ) -> IO(Http.Reply):
   R.serve(title, version, routes, method, target, body)
+
+# --- plugins ---
+
+# what goes around the answering of a request: it is given the request, but for
+# its body, and what answers it
+def Plugin() -> Type:  # noqa: L001 re-export of P.Plugin
+  P.Plugin()
+
+# as `serve`, with these plugins around it, the first one outermost
+def serve_with(
+  plugins: List<&1, P.Plugin()>,
+  title: String,
+  version: String,
+  routes: List<&1, R.Route>,
+  +method: String,
+  +target: String,
+  headers: List<&2, Http.Header>,
+  body: Bytes.Bytes
+) -> IO(Http.Reply):
+  P.around(plugins, Http.Request{method, target, headers, ""},
+    _u => R.serve(title, version, routes, method, target, body))

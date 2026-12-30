@@ -24,6 +24,9 @@
     },
     "libs/ezsqlite": {
       "component": "ezsqlite"
+    },
+    "libs/thalia-cors": {
+      "component": "thalia-cors"
     }
   }
 }

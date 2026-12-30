@@ -44,6 +44,8 @@ def routes() -> List<&1, T.Route()>:
 
 Answer a request with `T.serve("demo", "1.0", routes(), method, target, body)`; see [examples/demo/main.bend](examples/demo/main.bend) for a whole server.
 
+[Plugins](docs/reference.md#plugins), such as [thalia-cors](libs/thalia-cors/), go around the routes with `T.serve_with`.
+
 ```
 GET /echo/hi?times=2     200  {"text":"hihi","length":4}
 GET /echo/hi?times=x     422  {"detail":[{"type":"int_parsing","loc":["query","times"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"x"}]}
