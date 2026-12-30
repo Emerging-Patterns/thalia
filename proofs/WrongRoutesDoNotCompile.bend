@@ -2,11 +2,11 @@
 import Base
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0x8251f5c9ac308ff142b1b7a93a0d70ef/src/shape.bend as S
-import 0x8251f5c9ac308ff142b1b7a93a0d70ef/src/check.bend as Check
-import 0x8251f5c9ac308ff142b1b7a93a0d70ef/src/declared.bend as Shapes
-import 0x8251f5c9ac308ff142b1b7a93a0d70ef/src/facts/bools.bend as Bools
-import 0x8251f5c9ac308ff142b1b7a93a0d70ef/src/facts/defs/schemas.bend as Schemas
+import 0x6de282ceca762e206192ee95ad2d83f1/src/shape.bend as S
+import 0x6de282ceca762e206192ee95ad2d83f1/src/check.bend as Check
+import 0x6de282ceca762e206192ee95ad2d83f1/src/declared.bend as Shapes
+import 0x6de282ceca762e206192ee95ad2d83f1/src/facts/bools.bend as Bools
+import 0x6de282ceca762e206192ee95ad2d83f1/src/facts/defs/schemas.bend as Schemas
 import ../laws/WrongRoutesDoNotCompile.bend as Laws
 import ../laws/defs/Documents.bend as Documents
 import ../laws/defs/Refused.bend as Defs
