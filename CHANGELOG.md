@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/Emerging-Patterns/thalia/compare/v0.16.0...v0.17.0) (2026-12-30)
+
+
+### Features
+
+* T.put, T.patch and T.delete, and docs that work from the first line ([#63](https://github.com/Emerging-Patterns/thalia/issues/63)) ([398065a](https://github.com/Emerging-Patterns/thalia/commit/398065abc02db1177f2b08fa53dbcc167c908db9))
+
 ## [0.16.0](https://github.com/Emerging-Patterns/thalia/compare/v0.15.0...v0.16.0) (2026-12-30)
 
 
