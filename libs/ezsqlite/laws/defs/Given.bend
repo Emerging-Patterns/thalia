@@ -1,7 +1,7 @@
 # What a record's value has for a name, in JSON.
 import Base
 import ezjson@1.13.0.0/src/value.bend as Value
-import 0x47a1e0e144caeab1654bae1c4b77d92b/src/shape.bend as S
+import 0x2f0d9fb12e5b8a016c645f51d5348a62/src/shape.bend as S
 
 # the first value, if there is one
 def one(values: List<&2, Value.Json>) -> Maybe<&2, Value.Json>:
