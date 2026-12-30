@@ -380,12 +380,12 @@ def next_first(skipped: Bool, first: Bool) -> Bool:
 
 # a record's end, by whether its `}` was passed
 def ShutSpec(+tree: Held.Tree, ok: Bool, +record: S.Shape, +skips: Bool, +first: Bool, +left0: Nat, +at0: U32,
-  +l: Nat, +a: U32) -> Type:
+  +value: Unit, +l: Nat, +a: U32) -> Type:
   match ok:
     case True{}:
       {l == left0 : Nat} & {a == at0 : U32}
     case False{}:
-      FieldsSpec(tree, S.End{}, record, skips, first, left0, at0, Unit{}, l, a)
+      FieldsSpec(tree, S.End{}, record, skips, first, left0, at0, value, l, a)
 
 # the items left, after what is open: their values, and the reader over them
 def Onward(+tree: Held.Tree, +of: S.Shape, +left0: Nat, +at0: U32, +vs: List<&2, S.Of(of)>, +l: Nat, +a: U32,
@@ -481,10 +481,10 @@ def Claim(+tree: Held.Tree, m: Walk.Mode, out: Walk.Out<Walk.Reads(m)>) -> Type:
       Done(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>, tree, out, v => l => a =>
         ThenClaim(tree, presence, of, rest, record, skips, first, before, v, l, a))
     case Walk.Shut{+record, +skips, +first, Walk.Past{Walk.Cur{_, +left, +at}, +ok}}:
-      Done(Unit, tree, out, v => l => a => ShutSpec(tree, ok, record, skips, first, left, at, l, a))
+      Done(Unit, tree, out, v => l => a => ShutSpec(tree, ok, record, skips, first, left, at, v, l, a))
     case Walk.Shutting{+record, +skips, Walk.Skipped{Walk.Cur{_, +left, +at}, +ok}}:
       Done(Unit, tree, out, v => l => a =>
-        {ok == True{} : Bool} & FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, Unit{}, l, a))
+        {ok == True{} : Bool} & FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a))
 
 # --- what each mode needs ---
 
@@ -1866,3 +1866,245 @@ def top_val(+tree: Held.Tree, +shape: S.Shape, +left: Nat, +at: U32,
     v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, shape, left, at, v, l, a),
     v => l => a => TopSpec(tree, shape, left, at, v, l, a),
     v => l => a => spec => top_spec(tree, shape, left, at, v, l, a, other, spec(F.Rooted{}, [])), done)
+
+# --- a record's end ---
+
+# past a member or in a new object, the reader is idle with the object open
+def between_is(first: Bool, +pairs: V.Json, +more: List<&2, Parse.Frame>)
+  -> {M.between_members(first, pairs, more) == Read.idle(M.obj_top(first, pairs), more) : Read.Read}:
+  match first:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# the same reading from a place before: its members are read from there
+def membered_back(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left0: Nat,
+  +at0: U32, +left1: Nat, +at1: U32, +value: S.Of(shape), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  step: {R.over(M.between_members(first, pairs, more), R.view(tree, left0, at0))
+    == R.over(M.between_members(first, pairs, more), R.view(tree, left1, at1)) : Maybe<&2, V.Json>},
+  members: Membered(tree, shape, record, skips, first, left1, at1, value, l, a, more, pairs))
+  -> Membered(tree, shape, record, skips, first, left0, at0, value, l, a, more, pairs):
+  (+ms, p) = members
+  (keys, p2) = p
+  (closed, p3) = p2
+  (turns, chain) = p3
+  (ms, (keys, (closed, (turns, Equal.trans(Maybe<&2, V.Json>,
+    R.over(M.between_members(first, pairs, more), R.view(tree, left0, at0)),
+    R.over(M.between_members(first, pairs, more), R.view(tree, left1, at1)),
+    R.over(Read.put.closed(V.JObj{V.reverse(Sh.push(ms, M.base(first, pairs)), V.JNil{})}, more), R.view(tree, l, a)),
+    step, chain)))))
+
+# no member is left, and the `}` stands here
+def end_members(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, +l1: Nat,
+  +a1: U32, +more: List<&2, Parse.Frame>, +pairs: V.Json,
+  closes: {R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at))
+    == R.over(R.passed(4, M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
+  -> Membered(tree, S.End{}, record, skips, first, left, at, Unit{}, l1, a1, more, pairs):
+  +done = Read.put.closed(V.JObj{V.reverse(M.base(first, pairs), V.JNil{})}, more)
+  ([], ({==}, (e => {==}, (vs => Sh.reads_end([], record, skips, {==}, vs),
+    Equal.trans(Maybe<&2, V.Json>, R.over(M.between_members(first, pairs, more), R.view(tree, left, at)),
+      R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at)), R.over(done, R.view(tree, l1, a1)),
+      Equal.cong(Read.Read, Maybe<&2, V.Json>, rd => R.over(rd, R.view(tree, left, at)),
+        M.between_members(first, pairs, more), Read.idle(M.obj_top(first, pairs), more), between_is(first, pairs, more)),
+      Equal.trans(Maybe<&2, V.Json>, R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at)),
+        R.over(R.passed(4, M.obj_top(first, pairs), more), R.view(tree, l1, a1)), R.over(done, R.view(tree, l1, a1)),
+        closes,
+        Equal.cong(Read.Read, Maybe<&2, V.Json>, rd => R.over(rd, R.view(tree, l1, a1)),
+          R.passed(4, M.obj_top(first, pairs), more), done, closes_obj(first, pairs, more))))))))
+
+def end_fields(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, +l1: Nat,
+  +a1: U32, +value: Unit, +l: Nat, +a: U32, there: {l == l1 : Nat} & {a == a1 : U32},
+  later: {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
+  closes: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
+    {R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at))
+      == R.over(R.passed(4, M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
+  -> FieldsSpec(tree, S.End{}, record, skips, first, left, at, value, l, a):
+  match value:
+    case Unit{}:
+      (el, ea) = there
+      %Equal.sym(Nat, l, l1, el) : FieldsSpec(tree, S.End{}, record, skips, first, left, at, Unit{}, _, a)
+      %Equal.sym(U32, a, a1, ea) : FieldsSpec(tree, S.End{}, record, skips, first, left, at, Unit{}, l1, _)
+      (later, more => pairs => end_members(tree, record, skips, first, left, at, l1, a1, more, pairs,
+        closes(more, pairs)))
+
+def between_same(+tree: Held.Tree, +first: Bool, +pairs: V.Json, +more: List<&2, Parse.Frame>, +left: Nat, +at: U32,
+  +l1: Nat, +a1: U32,
+  same: {R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at))
+    == R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
+  -> {R.over(M.between_members(first, pairs, more), R.view(tree, left, at))
+    == R.over(M.between_members(first, pairs, more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>}:
+  %Equal.sym(Read.Read, M.between_members(first, pairs, more), Read.idle(M.obj_top(first, pairs), more),
+      between_is(first, pairs, more)) :
+    {R.over(_, R.view(tree, left, at)) == R.over(_, R.view(tree, l1, a1)) : Maybe<&2, V.Json>}
+  same
+
+# fields read from past the blanks are read from before them
+def fields_back(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat,
+  +at: U32, +l1: Nat, +a1: U32, +value: S.Of(shape), +l: Nat, +a: U32,
+  back: W.Stops(R.view(tree, l1, a1)) -> W.Stops(R.view(tree, left, at)),
+  spec: FieldsSpec(tree, shape, record, skips, first, l1, a1, value, l, a),
+  blanks: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
+    {R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, left, at))
+      == R.over(Read.idle(M.obj_top(first, pairs), more), R.view(tree, l1, a1)) : Maybe<&2, V.Json>})
+  -> FieldsSpec(tree, shape, record, skips, first, left, at, value, l, a):
+  (later, members) = spec
+  (e => back(later(e)), more => pairs => membered_back(tree, shape, record, skips, first, left, at, l1, a1, value, l, a,
+    more, pairs, between_same(tree, first, pairs, more, left, at, l1, a1, blanks(more, pairs)),
+    members(more, pairs)))
+
+# the end of a record's fields, by whether a `}` was passed
+def fields_end(+tree: Held.Tree, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat, +at: U32, past: Walk.Past,
+  nil: R.Tokened(tree, left, at, Read.Start{}, [], 4, past),
+  tokened: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json
+    -> R.Tokened(tree, left, at, M.obj_top(first, pairs), more, 4, past),
+  stops: {M.passed_it(past) == True{} : Bool} -> W.Stops(R.view(tree, left, at)),
+  back: Back(tree, left, at, past),
+  out: Walk.Out<Unit>, done: Claim(tree, Walk.Shut{record, skips, first, past}, out))
+  -> Fielded(tree, S.End{}, record, skips, first, left, at, out):
+  match past:
+    case Walk.Past{Walk.Cur{words, +l1, +a1}, True{}}:
+      done_map(Unit, tree, out,
+        v => l => a => {l == l1 : Nat} & {a == a1 : U32},
+        v => l => a => FieldsSpec(tree, S.End{}, record, skips, first, left, at, v, l, a),
+        v => l => a => there => end_fields(tree, record, skips, first, left, at, l1, a1, v, l, a, there,
+          e => stops({==}),
+          more => pairs => token_eq(tree, left, at, words, l1, a1, Read.idle(M.obj_top(first, pairs), more),
+            R.passed(4, M.obj_top(first, pairs), more), tokened(more, pairs))),
+        done)
+    case Walk.Past{Walk.Cur{words, +l1, +a1}, False{}}:
+      done_map(Unit, tree, out,
+        v => l => a => FieldsSpec(tree, S.End{}, record, skips, first, l1, a1, v, l, a),
+        v => l => a => FieldsSpec(tree, S.End{}, record, skips, first, left, at, v, l, a),
+        v => l => a => spec => fields_back(tree, S.End{}, record, skips, first, left, at, l1, a1, v, l, a, back, spec,
+          more => pairs => token_eq(tree, left, at, words, l1, a1, Read.idle(M.obj_top(first, pairs), more),
+            Read.idle(M.obj_top(first, pairs), more), tokened(more, pairs))),
+        done)
+
+# --- a member that no field names ---
+
+# nothing is skipped where nothing may be
+def went_skips(skips: Bool, +record: S.Shape, +first: Bool, +left: Nat, +at: U32, -words: Array<U32>,
+  went: {M.went(Walk.skip.member(skips, record, first, Walk.Cur{words, left, at})) == True{} : Bool})
+  -> {skips == True{} : Bool}:
+  match skips:
+    case True{}:
+      {==}
+    case False{}:
+      Empty.absurd({False{} == True{} : Bool}, Bools.impossible(went))
+
+# whether a member was skipped, seen from where it started
+def Skip(+tree: Held.Tree, +record: S.Shape, +first: Bool, +left: Nat, +at: U32, +more: List<&2, Parse.Frame>,
+  +pairs: V.Json, got: Walk.Skipped) -> Type:
+  M.Skipped(tree, left, at, Declared.names(record), M.between_members(first, pairs, more), M.base(first, pairs), more,
+    got)
+
+def SkippedDone(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool,
+  skipped: Walk.Skipped, out: Walk.Out<S.Of(shape)>) -> Type:
+  match skipped:
+    case Walk.Skipped{Walk.Cur{_, +l1, +a1}, +ok}:
+      Done(S.Of(shape), tree, out, v => l => a =>
+        FieldsSpec(tree, shape, record, skips, next_first(ok, first), l1, a1, v, l, a))
+
+def took_of(+tree: Held.Tree, +left: Nat, +at: U32, +names: List<&2, String>, -rd0: Read.Read, +pairs: V.Json,
+  +more: List<&2, Parse.Frame>, -words: Array<U32>, +l: Nat, +a: U32,
+  got: M.Skipped(tree, left, at, names, rd0, pairs, more, Walk.Skipped{Walk.Cur{words, l, a}, True{}}))
+  -> M.Took(tree, left, at, names, rd0, pairs, more, l, a, True{}):
+  (_, took) = got
+  took
+
+def skipped_member(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat,
+  +at: U32, +l1: Nat, +a1: U32, +value: S.Of(shape), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>,
+  +pairs: V.Json, +yes: {skips == True{} : Bool},
+  record_is: Record(shape), proper: Proper(shape), within: Within(shape, record),
+  +key: String, +val: V.Json, +unknown: {Declared.has(key, Declared.names(record)) == False{} : Bool},
+  step: {R.over(M.between_members(first, pairs, more), R.view(tree, left, at))
+    == R.over(M.between_members(False{}, V.JPair{key, val, M.base(first, pairs)}, more), R.view(tree, l1, a1))
+    : Maybe<&2, V.Json>},
+  members: Membered(tree, shape, record, skips, False{}, l1, a1, value, l, a, more,
+    V.JPair{key, val, M.base(first, pairs)}))
+  -> Membered(tree, shape, record, skips, first, left, at, value, l, a, more, pairs):
+  (+ms, p) = members
+  (keys, p2) = p
+  (_, p3) = p2
+  (turns, chain) = p3
+  +has = {Declared.has(key, Declared.names(shape)) : Bool}
+  +extra = {Bool.and(skips, Bool.not(Declared.has(key, Declared.names(record)))) : Bool}
+  +passes = {%Equal.sym(Bool, skips, True{}, yes) :
+      {Bool.and(_, Bool.not(Declared.has(key, Declared.names(record)))) == True{} : Bool}
+    %Equal.sym(Bool, Declared.has(key, Declared.names(record)), False{}, unknown) :
+      {Bool.and(True{}, Bool.not(_)) == True{} : Bool}
+    {==}
+    : {Bool.and(skips, Bool.not(Declared.has(key, Declared.names(record)))) == True{} : Bool}}
+  (Sh.Mem{key, val} <> ms, (Bools.both(Bool.or(has, extra),
+      Sh.keys(ms, Declared.names(shape), Declared.names(record), skips), Bools.or_right(has, extra, passes), keys),
+    (e => Empty.absurd({Walked.only(Sh.chain(Sh.Mem{key, val} <> ms), Declared.names(shape)) == True{} : Bool},
+        Bools.impossible(Equal.trans(Bool, False{}, skips, True{}, Equal.sym(Bool, skips, False{}, e), yes))),
+      (vs => Equal.trans(Maybe<&2, List<&2, S.Of(shape)>>,
+          Quick.read.turns(shape, V.JObj{Sh.chain(Sh.Mem{key, val} <> ms)} <> vs, record),
+          Quick.read.turns(shape, V.JObj{Sh.chain(ms)} <> vs, record),
+          Quick.cons(S.Of(shape), Some{value}, Quick.read.turns(shape, vs, record)),
+          Sh.passed_by(shape, key, val, ms, record, vs, record_is, proper, within, unknown), turns(vs)),
+        Equal.trans(Maybe<&2, V.Json>, R.over(M.between_members(first, pairs, more), R.view(tree, left, at)),
+          R.over(M.between_members(False{}, V.JPair{key, val, M.base(first, pairs)}, more), R.view(tree, l1, a1)),
+          R.over(Read.put.closed(V.JObj{V.reverse(Sh.push(Sh.Mem{key, val} <> ms, M.base(first, pairs)), V.JNil{})},
+            more), R.view(tree, l, a)), step, chain)))))
+
+def skipped_one(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat,
+  +at: U32, +l1: Nat, +a1: U32, +value: S.Of(shape), +l: Nat, +a: U32, +more: List<&2, Parse.Frame>,
+  +pairs: V.Json, +yes: {skips == True{} : Bool},
+  record_is: Record(shape), proper: Proper(shape), within: Within(shape, record),
+  took: M.Took(tree, left, at, Declared.names(record), M.between_members(first, pairs, more), M.base(first, pairs),
+    more, l1, a1, True{}),
+  inner: @+b: V.Json -> Membered(tree, shape, record, skips, False{}, l1, a1, value, l, a, more, b))
+  -> Membered(tree, shape, record, skips, first, left, at, value, l, a, more, pairs):
+  (+key, p) = took
+  (+val, p2) = p
+  (unknown, step) = p2
+  skipped_member(tree, shape, record, skips, first, left, at, l1, a1, value, l, a, more, pairs, yes, record_is,
+    proper, within, key, val, unknown, step, inner(V.JPair{key, val, M.base(first, pairs)}))
+
+def skipped_at(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat,
+  +at: U32, +l1: Nat, +a1: U32, +value: S.Of(shape), +l: Nat, +a: U32, +ok: Bool, -words: Array<U32>,
+  spec: FieldsSpec(tree, shape, record, skips, next_first(ok, first), l1, a1, value, l, a),
+  nil: Skip(tree, record, first, left, at, [], V.JNil{}, Walk.Skipped{Walk.Cur{words, l1, a1}, ok}),
+  took: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json
+    -> Skip(tree, record, first, left, at, more, pairs, Walk.Skipped{Walk.Cur{words, l1, a1}, ok}),
+  stops: {ok == True{} : Bool} -> {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
+  may: {ok == True{} : Bool} -> {skips == True{} : Bool},
+  record_is: Record(shape), proper: Proper(shape), within: Within(shape, record))
+  -> FieldsSpec(tree, shape, record, skips, first, left, at, value, l, a):
+  match ok:
+    case False{}:
+      (_, p) = nil
+      (el, ea) = p
+      %el : FieldsSpec(tree, shape, record, skips, first, _, at, value, l, a)
+      %ea : FieldsSpec(tree, shape, record, skips, first, l1, _, value, l, a)
+      spec
+    case True{}:
+      (_, members) = spec
+      (e => stops({==}, e), more => pairs => skipped_one(tree, shape, record, skips, first, left, at, l1, a1, value,
+        l, a, more, pairs, may({==}), record_is, proper, within,
+        took_of(tree, left, at, Declared.names(record), M.between_members(first, pairs, more), M.base(first, pairs),
+          more, words, l1, a1, took(more, pairs)),
+        b => members(more, b)))
+
+# fields after a member that was, or wasn't, skipped are fields from before it
+def skipped_fields(+tree: Held.Tree, +shape: S.Shape, +record: S.Shape, +skips: Bool, +first: Bool, +left: Nat,
+  +at: U32, +value: S.Of(shape), +l: Nat, +a: U32, skipped: Walk.Skipped,
+  nil: Skip(tree, record, first, left, at, [], V.JNil{}, skipped),
+  took: @+more: List<&2, Parse.Frame> -> @+pairs: V.Json -> Skip(tree, record, first, left, at, more, pairs, skipped),
+  stops: {M.went(skipped) == True{} : Bool} -> {first == False{} : Bool} -> W.Stops(R.view(tree, left, at)),
+  may: {M.went(skipped) == True{} : Bool} -> {skips == True{} : Bool},
+  record_is: Record(shape), proper: Proper(shape), within: Within(shape, record),
+  out: Walk.Out<S.Of(shape)>, done: SkippedDone(tree, shape, record, skips, first, skipped, out))
+  -> Fielded(tree, shape, record, skips, first, left, at, out):
+  match skipped:
+    case Walk.Skipped{Walk.Cur{words, +l1, +a1}, +ok}:
+      done_map(S.Of(shape), tree, out,
+        v => l => a => FieldsSpec(tree, shape, record, skips, next_first(ok, first), l1, a1, v, l, a),
+        v => l => a => FieldsSpec(tree, shape, record, skips, first, left, at, v, l, a),
+        v => l => a => spec => skipped_at(tree, shape, record, skips, first, left, at, l1, a1, v, l, a, ok, words, spec,
+          nil, took, stops, may, record_is, proper, within),
+        done)
