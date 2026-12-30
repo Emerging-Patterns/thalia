@@ -8,8 +8,10 @@ import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/src/octets.bend as Octets
 import 0x543a8e04acb15acf46b0628ce1e80576/src/check.bend as Check
 import ./defs/Errors.bend as Defs
+import ../src/unicode.bend as Unicode
 import ../src/input.bend as I
 
 # LAW: a body that no input is in isn't looked at
@@ -47,6 +49,7 @@ law no_object:
   for words: Array<U32>
   for +some: {U32.is_zero(len) == False{} : Bool}
   for +value: Value.Json
+  for +said: {Unicode.holds(Octets.octets(len, words)) == True{} : Bool}
   for +parsed: {Json.parse_octets(len, words) == Some{value}
     : Maybe<&2, Value.Json>}
   for +other: {Json.is_obj(value) == False{} : Bool}
@@ -63,6 +66,7 @@ law object_read:
   for words: Array<U32>
   for +some: {U32.is_zero(len) == False{} : Bool}
   for +members: Value.Json
+  for +said: {Unicode.holds(Octets.octets(len, words)) == True{} : Bool}
   for +parsed: {Json.parse_octets(len, words) == Some{Value.JObj{members}}
     : Maybe<&2, Value.Json>}
   {I.body.for(name <> names, Bytes.Bytes{len, words})

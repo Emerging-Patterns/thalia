@@ -10,6 +10,7 @@ import 0x543a8e04acb15acf46b0628ce1e80576/src/shape.bend as S
 import 0x543a8e04acb15acf46b0628ce1e80576/src/check.bend as Check
 import 0x543a8e04acb15acf46b0628ce1e80576/src/quick.bend as Quick
 import 0x543a8e04acb15acf46b0628ce1e80576/src/walk.bend as Walk
+import ./unicode.bend as Unicode
 
 # where in a request an input is
 type Place is Data:
@@ -207,10 +208,23 @@ def body.at(
       Check.after(Value.Json, Check.not.record(Check.At{way, value}),
         Check.Good{value})
 
+# a body's JSON, by whether its octets say only characters
+def body.json(ok: Bool, len: U32, words: Array<U32>) -> Maybe<&2, Value.Json>:
+  match ok:
+    case True{}:
+      Json.parse_octets(len, words)
+    case False{}:
+      None{}
+
+# the same, once the octets were looked at
+def body.parsed(len: U32, got: Array<U32> & Bool) -> Maybe<&2, Value.Json>:
+  (words, ok) = got
+  body.json(ok, len, words)
+
 # a body as an object, or what is wrong with it
 def body.read(octets: Bytes.Bytes) -> Check.Read<Value.Json>:
   Bytes.Bytes{+len, words} = octets
-  body.at([Json.str("body")], U32.is_zero(len), Json.parse_octets(len, words))
+  body.at([Json.str("body")], U32.is_zero(len), body.parsed(len, Unicode.scan(len, words)))
 
 # a body that inputs with these names are in; one that none is in isn't looked at
 def body.for(
@@ -385,6 +399,21 @@ def given.walked(
     case Walk.Took{words, None{}}:
       given.tree(inputs, path, query, headers, Bytes.Bytes{len, words})
 
+# a body whose octets say only characters is walked; another is no JSON
+def given.scanned(
+  +inputs: List<&2, Input>,
+  path: List<&2, Qs.Kv()>,
+  query: List<&2, Qs.Kv()>,
+  headers: List<&2, Http.Header>,
+  +len: U32,
+  got: Array<U32> & Bool
+) -> Check.Read<Given(inputs)>:
+  match got:
+    case Tuple{words, True{}}:
+      given.walked(inputs, path, query, headers, len, Walk.read(body.shape(inputs), len, words))
+    case Tuple{words, False{}}:
+      given.tree(inputs, path, query, headers, Bytes.Bytes{len, words})
+
 # a body that all inputs are in is walked
 def given.walk(
   all: Bool,
@@ -396,7 +425,7 @@ def given.walk(
 ) -> Check.Read<Given(inputs)>:
   match all octets:
     case True{} Bytes.Bytes{+len, words}:
-      given.walked(inputs, path, query, headers, len, Walk.read(body.shape(inputs), len, words))
+      given.scanned(inputs, path, query, headers, len, Unicode.scan(len, words))
     case False{} octets:
       given.tree(inputs, path, query, headers, octets)
 

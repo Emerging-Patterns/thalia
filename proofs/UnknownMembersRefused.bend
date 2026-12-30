@@ -11,6 +11,10 @@ import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/defs/reads.bend as Reads
 import ../laws/UnknownMembersRefused.bend as Laws
 import ../laws/defs/Bodies.bend as Defs
 import ../src/input.bend as I
+import ../src/unicode.bend as U
+import ezjson@1.14.0.0/src/octets.bend as Octets
+import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
+import ./lemmas/Parsed.bend as Parsed
 import ./lemmas/WalkedGiven.bend as Walked
 
 def Laws.unknown_told(key, value, more, known, other):
@@ -195,6 +199,85 @@ def body_known(inputs, path, query, headers, way, is_empty, body, known, good):
       take_known(inputs, path, query, headers, body, known,
         Check.not.record(Check.At{way, body}), good)
 
+# of a body whose words some tree says
+def none_of_tree(
+  +inputs: List<&2, I.Input>,
+  +path: List<&2, Qs.Kv()>,
+  +query: List<&2, Qs.Kv()>,
+  +headers: List<&2, Http.Header>,
+  +len: U32,
+  +tree: Held.Tree,
+  +body: Value.Json,
+  +values: I.Given(inputs),
+  +name: String,
+  +names: List<&2, String>,
+  +some: {I.names(I.Body{}, inputs) == name <> names : List<&2, String>},
+  +said: {U.holds(Octets.octets(len, Held.held(tree))) == True{} : Bool},
+  +parsed: {Json.parse_octets(len, Held.held(tree)) == Some{body} : Maybe<&2, Value.Json>}
+) -> ({I.given(inputs, path, query, headers, Bytes.Bytes{len, Held.held(tree)})
+    == Check.Good{values} : Check.Read<I.Given(inputs)>}
+  -> {Defs.all_known(body, I.names(I.Body{}, inputs)) == True{} : Bool}):
+  good =>
+    +known = {I.names(I.Body{}, inputs) : List<&2, String>}
+    +way = {[Json.str("body")] : List<&2, Value.Json>}
+    +read = Equal.trans(Check.Read<Value.Json>, I.body.for(known, Bytes.Bytes{len, Held.held(tree)}),
+      I.body.at(way, U32.is_zero(len), I.body.parsed(len, U.scan(len, Held.held(tree)))),
+        I.body.at(way, U32.is_zero(len), Some{body}),
+      Equal.cong(List<&2, String>, Check.Read<Value.Json>,
+        xx => I.body.for(xx, Bytes.Bytes{len, Held.held(tree)}), known, name <> names, some),
+      Equal.cong(Maybe<&2, Value.Json>, Check.Read<Value.Json>,
+        xx => I.body.at(way, U32.is_zero(len), xx), I.body.parsed(len, U.scan(len, Held.held(tree))), Some{body},
+        Parsed.clean(len, Held.held(tree), Some{body}, said, parsed)))
+    body_known(inputs, path, query, headers, way, U32.is_zero(len), body, known,
+      Equal.trans(Bool, is_good(I.Given(inputs), I.take(inputs, path, query, headers,
+          I.body.at(way, U32.is_zero(len), Some{body}), known)),
+        is_good(I.Given(inputs), I.take(inputs, path, query, headers,
+          I.body.for(known, Bytes.Bytes{len, Held.held(tree)}), known)), True{},
+        Equal.cong(Check.Read<Value.Json>, Bool,
+          xx => is_good(I.Given(inputs), I.take(inputs, path, query, headers, xx, known)),
+          I.body.at(way, U32.is_zero(len), Some{body}), I.body.for(known, Bytes.Bytes{len, Held.held(tree)}),
+          Equal.sym(Check.Read<Value.Json>, I.body.for(known, Bytes.Bytes{len, Held.held(tree)}),
+            I.body.at(way, U32.is_zero(len), Some{body}), read)),
+        Equal.cong(Check.Read<I.Given(inputs)>, Bool,
+          xx => is_good(I.Given(inputs), xx), I.given.tree(inputs, path, query, headers,
+            Bytes.Bytes{len, Held.held(tree)}),
+          Check.Good{values},
+          Equal.trans(Check.Read<I.Given(inputs)>, I.given.tree(inputs, path, query, headers,
+            Bytes.Bytes{len, Held.held(tree)}),
+            I.given(inputs, path, query, headers, Bytes.Bytes{len, Held.held(tree)}), Check.Good{values},
+            Equal.sym(Check.Read<I.Given(inputs)>, I.given(inputs, path, query, headers,
+              Bytes.Bytes{len, Held.held(tree)}),
+              I.given.tree(inputs, path, query, headers, Bytes.Bytes{len, Held.held(tree)}),
+              Walked.given_same(inputs, path, query, headers, Bytes.Bytes{len, Held.held(tree)})), good))))
+
+# and of any array
+def none_of_array(
+  +inputs: List<&2, I.Input>,
+  +path: List<&2, Qs.Kv()>,
+  +query: List<&2, Qs.Kv()>,
+  +headers: List<&2, Http.Header>,
+  +len: U32,
+  -words: Array<U32>,
+  found: Held.Held(words),
+  +body: Value.Json,
+  +values: I.Given(inputs),
+  +name: String,
+  +names: List<&2, String>,
+  +some: {I.names(I.Body{}, inputs) == name <> names : List<&2, String>}
+) -> ({U.holds(Octets.octets(len, words)) == True{} : Bool}
+    -> {Json.parse_octets(len, words) == Some{body} : Maybe<&2, Value.Json>}
+    -> {I.given(inputs, path, query, headers, Bytes.Bytes{len, words})
+      == Check.Good{values} : Check.Read<I.Given(inputs)>}
+    -> {Defs.all_known(body, I.names(I.Body{}, inputs)) == True{} : Bool}):
+  (+tree, same) = found
+  %same : ({U.holds(Octets.octets(len, _)) == True{} : Bool}
+    -> {Json.parse_octets(len, _) == Some{body} : Maybe<&2, Value.Json>}
+    -> {I.given(inputs, path, query, headers, Bytes.Bytes{len, _})
+      == Check.Good{values} : Check.Read<I.Given(inputs)>}
+    -> {Defs.all_known(body, I.names(I.Body{}, inputs)) == True{} : Bool})
+  said => parsed => good =>
+    none_of_tree(inputs, path, query, headers, len, tree, body, values, name, names, some, said, parsed)(good)
+
 def Laws.none_unknown(
   inputs,
   path,
@@ -207,32 +290,9 @@ def Laws.none_unknown(
   name,
   names,
   some,
+  said,
   parsed,
   good
 ):
-  +known = {I.names(I.Body{}, inputs) : List<&2, String>}
-  +way = {[Json.str("body")] : List<&2, Value.Json>}
-  +read = Equal.trans(Check.Read<Value.Json>, I.body.for(known, Bytes.Bytes{len, words}),
-    I.body.at(way, U32.is_zero(len), Json.parse_octets(len, words)), I.body.at(way, U32.is_zero(len), Some{body}),
-    Equal.cong(List<&2, String>, Check.Read<Value.Json>,
-      xx => I.body.for(xx, Bytes.Bytes{len, words}), known, name <> names, some),
-    Equal.cong(Maybe<&2, Value.Json>, Check.Read<Value.Json>,
-      xx => I.body.at(way, U32.is_zero(len), xx), Json.parse_octets(len, words), Some{body}, parsed))
-  body_known(inputs, path, query, headers, way, U32.is_zero(len), body, known,
-    Equal.trans(Bool, is_good(I.Given(inputs), I.take(inputs, path, query, headers,
-        I.body.at(way, U32.is_zero(len), Some{body}), known)),
-      is_good(I.Given(inputs), I.take(inputs, path, query, headers,
-        I.body.for(known, Bytes.Bytes{len, words}), known)), True{},
-      Equal.cong(Check.Read<Value.Json>, Bool,
-        xx => is_good(I.Given(inputs), I.take(inputs, path, query, headers, xx, known)),
-        I.body.at(way, U32.is_zero(len), Some{body}), I.body.for(known, Bytes.Bytes{len, words}),
-        Equal.sym(Check.Read<Value.Json>, I.body.for(known, Bytes.Bytes{len, words}),
-          I.body.at(way, U32.is_zero(len), Some{body}), read)),
-      Equal.cong(Check.Read<I.Given(inputs)>, Bool,
-        xx => is_good(I.Given(inputs), xx), I.given.tree(inputs, path, query, headers, Bytes.Bytes{len, words}),
-        Check.Good{values},
-        Equal.trans(Check.Read<I.Given(inputs)>, I.given.tree(inputs, path, query, headers, Bytes.Bytes{len, words}),
-          I.given(inputs, path, query, headers, Bytes.Bytes{len, words}), Check.Good{values},
-          Equal.sym(Check.Read<I.Given(inputs)>, I.given(inputs, path, query, headers, Bytes.Bytes{len, words}),
-            I.given.tree(inputs, path, query, headers, Bytes.Bytes{len, words}),
-            Walked.given_same(inputs, path, query, headers, Bytes.Bytes{len, words})), good))))
+  none_of_array(inputs, path, query, headers, len, words, Held.is_held(words), body, values, name, names,
+    some)(said)(parsed)(good)

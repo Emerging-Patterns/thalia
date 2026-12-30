@@ -88,6 +88,8 @@ The status of a `route` is 200 to 599. A handler refuses with `T.No{status, why}
 
 A name that comes twice in the query or the headers gives its last value, or all of them when the field is a `list`.
 
+A body must be UTF-8, and a `\u` escape in it may not be half of a surrogate pair without its other half: a route with a body input refuses either with 422, as `json_invalid`, wherever in the body it stands. A text of thalia can't hold half a pair, so taking such a body would hand the handler something the client didn't send. U+FFFD that was sent, well formed, is taken like any character. In the path, the query and the headers, octets that are not UTF-8, sent raw or as `%` escapes, are not refused: they are read as U+FFFD.
+
 A JSON body may not have the name of a body input twice, and no record inside it the name of one of its fields: the second is refused with 422, as `duplicate_forbidden`, with the way to the name and its value. Names are compared as they are read, so `"a"` and `"\u0061"` are one. Without this thalia would take one value while a proxy in front of it may take the other. A name that nothing reads is treated as other such names are, however often it comes, and what a handler takes as raw JSON, `object()` or `any()`, is handed on as it came.
 
 What `object()` and `any()` take is ezjson's `Json`, whose type also has the cells that arrays and objects are made of (`JNil`, `JCons`, `JPair`, `JBind`), and numbers of any text. No request brings one in, but a handler can make one. An answer that holds one isn't sent: it is 500, `json_type`. As a default it doesn't compile, and neither does a default of such a shape that isn't a literal: use an `optional` field and put the value in its place in the handler.

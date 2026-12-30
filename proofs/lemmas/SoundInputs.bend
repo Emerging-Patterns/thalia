@@ -19,6 +19,7 @@ import 0x543a8e04acb15acf46b0628ce1e80576/src/declared.bend as Shapes
 import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/defs/reads.bend as Reads
 import ../../laws/defs/Fits.bend as Defs
 import ../../src/input.bend as I
+import ../../src/unicode.bend as U
 import ./WalkedGiven.bend as Walked
 import ../../src/declared.bend as Declared
 
@@ -243,7 +244,7 @@ def for_sound(inputs, path, query, headers, names, octets, known, proper):
         {==})
     case Con{_, _} Bytes.Bytes{+len, words}:
       at_sound(inputs, path, query, headers, U32.is_zero(len),
-        Json.parse_octets(len, words), known, proper)
+        I.body.parsed(len, U.scan(len, words)), known, proper)
 
 # of a body whose words some data says, as of one read as a value first
 def held_sound(
