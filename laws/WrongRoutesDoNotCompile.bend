@@ -21,10 +21,10 @@
 import Base
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0x276b74d347d4e60f7ff43bd063cd8cf0/src/shape.bend as S
-import 0x276b74d347d4e60f7ff43bd063cd8cf0/src/declared.bend as Shapes
-import 0x276b74d347d4e60f7ff43bd063cd8cf0/src/check.bend as Check
-import 0x276b74d347d4e60f7ff43bd063cd8cf0/src/facts/defs/schemas.bend as Schemas
+import 0x570a2b3e4c53a47b8b747b5c4c13d16f/src/shape.bend as S
+import 0x570a2b3e4c53a47b8b747b5c4c13d16f/src/declared.bend as Shapes
+import 0x570a2b3e4c53a47b8b747b5c4c13d16f/src/check.bend as Check
+import 0x570a2b3e4c53a47b8b747b5c4c13d16f/src/facts/defs/schemas.bend as Schemas
 import ./defs/Documents.bend as Documents
 import ./defs/Refused.bend as Defs
 import ../main.bend as T
