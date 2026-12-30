@@ -1,0 +1,10 @@
+# The proofs of the laws in LAWS.bend.
+import Base
+import ./LAWS.bend as Laws
+import ./proofs/ParametersGoByName.bend as ParametersGoByName
+import ./proofs/QueriesNameWhatTheyAsk.bend as QueriesNameWhatTheyAsk
+import ./proofs/RowsReadBack.bend as RowsReadBack
+import ./proofs/StepsAreWholeOrNothing.bend as StepsAreWholeOrNothing
+import ./proofs/StepsStopAtARefusal.bend as StepsStopAtARefusal
+import ./proofs/TextsAreCutWhole.bend as TextsAreCutWhole
+import ./proofs/UpgradesRunOnceInOrder.bend as UpgradesRunOnceInOrder

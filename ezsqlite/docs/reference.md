@@ -1,0 +1,114 @@
+# ezsqlite reference
+
+`Db` is this library. Its shapes and fields are [ezschema](../../ezschema/)'s, under the same names.
+
+## Columns
+
+Parameters and rows are records of ezschema's [shapes](../../ezschema/docs/reference.md#shapes-and-fields).
+
+| Shape | In a column |
+| :-- | :-- |
+| `text()`, `one_of(names)` | the text |
+| `whole()`, `integer()`, `decimal()` | the number |
+| `flag()` | 1 or 0 |
+| `list(shape)`, `record(fields)`, `object()`, `any()` | JSON in a text |
+| `nullable(shape)`, or a field that is `optional` | as `shape`, or NULL |
+
+A row that isn't as declared is refused with what is wrong, never guessed at.
+Blobs are refused too.
+
+## Queries
+
+A parameter is `:name` in the text, and a field of the same name.
+
+| Query | |
+| :-- | :-- |
+| `select(asks, gives, sql)` | any SELECT whose columns are named as `gives` says |
+| `change(asks, gives, sql)` | an INSERT, UPDATE or DELETE without its RETURNING; it gives these columns of each row it changed |
+| `insert(table, row, gives, tail)` | the insert of one record; `tail` may be an `ON CONFLICT ..` |
+| `insert_all(table, row, tail)` | the insert of a list of records, its one parameter `rows` |
+
+`only(shape, names)` is a record of some of another's fields, `nothing()` one without any, and `at(shape, name, row)` a row's field.
+
+A query runs within a step. Its arguments follow by name, in the order they are declared:
+
+| Call | Answers |
+| :-- | :-- |
+| `all(query, conn)("done", False{})` | every row |
+| `first(query, conn)(..)` | the first row, if there is one |
+| `run(query, conn)(..)` | how many rows were changed |
+
+## Steps
+
+A step is one transaction, and has the connection to itself.
+
+| Step | |
+| :-- | :-- |
+| `write(A, db, conn => ..)` | all it did is kept when it answers `Done`, nothing when it refuses |
+| `read(A, db, conn => ..)` | all it sees is of one moment; nothing it does is kept |
+
+`then` hands a query's answer to the next one, or stops at a refusal; `reading` does so with an end that needs no IO:
+
+```
+Db.then(A, B, first, a => second(a))
+```
+
+A step must not start another one on the same database: it would wait for itself.
+
+## Opening
+
+`open(path, patience, upgrades, queries)` makes the file when there is none, runs the upgrades it hasn't had, and has SQLite look at the queries, so that a column the tables lack is told at once. A step waits up to `patience` milliseconds for another program's write.
+
+An upgrade is a list of statements. The list only grows: a file remembers in `user_version` how many it had. One that had more than the program knows is refused.
+
+`close(db)` waits for the running step.
+
+## Answers
+
+Every call answers a `Db.Reply(A)`, which is Base's `Result`: `Done{value}`, or `Fail{refusal}`. `Db.why(refusal)` is its text, and one of these is so:
+
+| | When |
+| :-- | :-- |
+| `is_busy(refusal)` | another program kept the database busy for longer than `patience` |
+| `is_constraint(refusal)` | a constraint: UNIQUE, NOT NULL, CHECK, a foreign key, `RAISE(ABORT, ..)` |
+| `is_own(refusal)` | the step refused by itself, with `Db.refuse(A, "no such note")` |
+| none of them | any other error, a row that isn't as declared, a SQLite before 3.45 |
+
+## What doesn't compile
+
+The error gives the reason:
+
+```
+Db.select([Db.field("done", Db.flag())], note(), "SELECT * FROM notes WHERE done = :dome")
+- observed : QueryDeclaredWrong<":dome in the text is no parameter">
+
+Db.all(by_done(), conn)("dome", False{})
+- observed : TheNextFieldIs<"done", "dome">
+
+Db.at(note(), "txet", row)
+- observed : NoFieldNamed<"txet">
+```
+
+## What is proven
+
+[laws/](../laws) states each guarantee, and `bend PROOF.bend` checks them:
+
+- a query that compiles has a parameter for every `:name` and no other
+- each value goes by its parameter's name
+- rows read back as the values their columns hold, none left out and in order
+- a step is kept whole or not at all, and is tried again while the database is busy
+- queries after each other stop at the first that is refused, and a refusal is one of the four above
+- upgrades run once and in order
+
+That SQLite does what it says of transactions and JSON is trusted; [tests/](../tests) run it on real files, with several programs at once and with programs killed at any moment.
+
+## Example
+
+[examples/demo](../examples/demo/main.bend) keeps notes in a file:
+
+```bash
+bend examples/demo/main.bend -o demo
+./demo notes.db
+```
+
+A record declared with ezschema is taken here as it is, and so is one of another package on ezschema, when all of them come from one tag. A program that names ezjson too takes the version in [ez.toml](../ez.toml).

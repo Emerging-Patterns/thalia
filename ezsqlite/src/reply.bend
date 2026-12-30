@@ -1,0 +1,82 @@
+# What is answered: a value, or why there is none. It is Base's `Result`, so
+# `Done{value}` and `Fail{refusal}` say which.
+import Base
+
+# why there is no value: another connection has the lock, what was written
+# breaks a constraint, the step itself said no, or anything else
+type Reason is Data:
+  Busy{}
+  Broken{}
+  Own{}
+  Other{}
+
+# the reason, and what it says to people
+type Refusal is Data:
+  Refusal{reason: Reason, why: String}
+
+# a value, or a refusal
+def Reply(-A: Data) -> Data:
+  Result<&2, &2, Refusal, A>
+
+# whether another connection had the lock
+def is_busy(refusal: Refusal) -> Bool:
+  match refusal:
+    case Refusal{Busy{}, _}:
+      True{}
+    case _:
+      False{}
+
+# whether a constraint would have been broken
+def is_constraint(refusal: Refusal) -> Bool:
+  match refusal:
+    case Refusal{Broken{}, _}:
+      True{}
+    case _:
+      False{}
+
+# whether a step said no by itself (`refuse`)
+def is_own(refusal: Refusal) -> Bool:
+  match refusal:
+    case Refusal{Own{}, _}:
+      True{}
+    case _:
+      False{}
+
+# what it says to people
+def why(refusal: Refusal) -> String:
+  Refusal{_, why} = refusal
+  why
+
+# the refusal of a step by itself
+def refuse(-A: Data, why: String) -> Reply(A):
+  Fail{Refusal{Own{}, why}}
+
+def then.on(
+  -A: Data,
+  -B: Data,
+  got: Reply(A),
+  go: A -> IO(Reply(B))
+) -> IO(Reply(B)):
+  match got:
+    case Fail{refusal}:
+      IO.pure(Reply(B), Fail{refusal})
+    case Done{value}:
+      go(value)
+
+# what comes after a value, unless there is none
+def then(
+  -A: Data,
+  -B: Data,
+  act: IO(Reply(A)),
+  go: A -> IO(Reply(B))
+) -> IO(Reply(B)):
+  IO.bind(Reply(A), Reply(B), act, got => then.on(A, B, got, go))
+
+# an answer read on
+def reading(
+  -A: Data,
+  -B: Data,
+  act: IO(Reply(A)),
+  read: A -> Reply(B)
+) -> IO(Reply(B)):
+  then(A, B, act, value => IO.pure(Reply(B), read(value)))

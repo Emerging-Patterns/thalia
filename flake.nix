@@ -1,5 +1,5 @@
 {
-  description = "thalia: HTTP APIs in JSON for Bend 2, declared once";
+  description = "thalia, ezschema and ezsqlite: JSON APIs, records and SQLite for Bend 2, declared once";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   # bendlang/bend's flake at the commit that packages 2.0.41 (the v2.0.41 tag
@@ -28,6 +28,19 @@
           bolt = ez.toolPackage { name = "bolt"; src = self; inherit bend; wrapFlags = ez.rtsFlags bend [ "--gpu" "off" ]; };
           bend-cc = ez.bend-cc;
           llvm = pkgs.llvmPackages_19;
+          sqlite = "${pkgs.sqlite.out}/lib/libsqlite3${pkgs.stdenv.hostPlatform.extensions.sharedLibrary}";
+          # one of ezsqlite's test scripts, on a copy of the tree
+          ezsqlite = script: pkgs.runCommand "ezsqlite-${script}" {
+            nativeBuildInputs = [ bend llvm.clang pkgs.python3 ];
+            BEND_LIB = ez.bendLib ./ez.lock.toml;
+            BEND_LIBSQLITE = sqlite;
+            BEND_NO_TELEMETRY = "1";
+          } ''
+            export HOME=$TMPDIR CC=${llvm.clang}/bin/clang
+            cp -r ${self} src && chmod -R u+w src
+            bash src/ezsqlite/tests/${script}.sh
+            touch $out
+          '';
         in {
           packages = {
             inherit bend bend-cc;
@@ -36,11 +49,28 @@
           };
 
           checks = {
+            # both for every package of the workspace
             proofs = ez.mkProofs { ez = ezBin; src = self; };
             lint = ez.mkLint { src = self; };
+            # ez names a member of a workspace by its files without LICENSE and
+            # README.md, and a package that `ez add` takes by its files with
+            # them. ezschema is taken both ways and has to be one package, so
+            # its two files have other names.
+            ezschema-one-name = pkgs.runCommand "ezschema-one-name" { } ''
+              for file in LICENSE README.md; do
+                [ ! -e ${self}/ezschema/$file ] || { echo "ezschema/$file gives it a second name" >&2; exit 1; }
+              done
+              touch $out
+            '';
+            # What of a query must not compile, and the reason the compiler
+            # gives for it (ezsqlite/tests/uncompiled.sh).
+            ezsqlite-refused = ezsqlite "uncompiled";
+            # Its programs on real files, several at once and killed at any
+            # moment (ezsqlite/tests/files.sh). Not evidence for any guarantee.
+            ezsqlite-files = ezsqlite "files";
             # What the compiler says of a record filled wrong and of a route
             # declared wrong: the reason has to be in it. The laws have the
-            # rest (laws/RecordsFilledByName.bend,
+            # rest (ezschema/laws/RecordsFilledByName.bend,
             # laws/WrongRoutesDoNotCompile.bend).
             refused = pkgs.runCommand "thalia-refused" {
               nativeBuildInputs = [ bend ];
@@ -131,7 +161,9 @@
               bend
               bend-cc
               ezBin
+              pkgs.python3
             ];
+            extraHook = "export BEND_LIBSQLITE=${sqlite}";
           };
         };
       perSystem = forEach outputsFor;

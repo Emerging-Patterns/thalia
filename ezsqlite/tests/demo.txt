@@ -1,0 +1,5 @@
+two notes, the second is: [{"id":2,"text":"two","done":false}]
+two more, one of them there: refused: database: UNIQUE constraint failed: notes.text
+one is done: 1
+not done: [{"id":2,"text":"two","done":false}]
+all: [{"id":1,"text":"one","done":true},{"id":2,"text":"two","done":false}]

@@ -1,0 +1,71 @@
+# Several queries stop at the first that is refused: `then` gives a value to
+# what comes next, and passes a refusal on as it is, without that. `reading`
+# does the same with an end that needs no IO. What was refused can be told: by a
+# busy database, a constraint, the step itself, or anything else, one of these
+# and no other.
+import Base
+import ../src/reply.bend as R
+
+# what is told of a refusal: busy, a constraint, the step's own
+def told(+refusal: R.Refusal) -> List<&2, Bool>:
+  [R.is_busy(refusal), R.is_constraint(refusal), R.is_own(refusal)]
+
+# LAW: after a value the next one runs, on that value
+law value_goes_on:
+  for -A: Data
+  for -B: Data
+  for value: A
+  for go: A -> IO(R.Reply(B))
+  {R.then(A, B, IO.pure(R.Reply(A), Done{value}), go) == go(value)
+    : IO(R.Reply(B))}
+
+# LAW: after a refusal it doesn't, and the refusal stands
+law refusal_stops:
+  for -A: Data
+  for -B: Data
+  for refusal: R.Refusal
+  for go: A -> IO(R.Reply(B))
+  {R.then(A, B, IO.pure(R.Reply(A), Fail{refusal}), go)
+    == IO.pure(R.Reply(B), Fail{refusal}) : IO(R.Reply(B))}
+
+# LAW: an answer that is read on is what is read of its value
+law value_is_read:
+  for -A: Data
+  for -B: Data
+  for value: A
+  for read: A -> R.Reply(B)
+  {R.reading(A, B, IO.pure(R.Reply(A), Done{value}), read)
+    == IO.pure(R.Reply(B), read(value)) : IO(R.Reply(B))}
+
+# LAW: unless there is none
+law refusal_is_not:
+  for -A: Data
+  for -B: Data
+  for refusal: R.Refusal
+  for read: A -> R.Reply(B)
+  {R.reading(A, B, IO.pure(R.Reply(A), Fail{refusal}), read)
+    == IO.pure(R.Reply(B), Fail{refusal}) : IO(R.Reply(B))}
+
+# LAW: what a step refuses with is its own, and says what it said
+law own_is_told:
+  for -A: Data
+  for why: String
+  {R.refuse(A, why) == Fail{R.Refusal{R.Own{}, why}} : R.Reply(A)}
+
+# LAW: each reason is told from the others
+law reasons_differ:
+  for +why: String
+  ({told(R.Refusal{R.Busy{}, why}) == [True{}, False{}, False{}]
+      : List<&2, Bool>}
+    & {told(R.Refusal{R.Broken{}, why}) == [False{}, True{}, False{}]
+      : List<&2, Bool>}
+    & {told(R.Refusal{R.Own{}, why}) == [False{}, False{}, True{}]
+      : List<&2, Bool>}
+    & {told(R.Refusal{R.Other{}, why}) == [False{}, False{}, False{}]
+      : List<&2, Bool>})
+
+# LAW: and says what it says
+law why_is_said:
+  for reason: R.Reason
+  for why: String
+  {R.why(R.Refusal{reason, why}) == why : String}
