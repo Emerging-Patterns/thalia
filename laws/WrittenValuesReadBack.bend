@@ -1,0 +1,38 @@
+# What is written of a value and read again is the same value: for every shape,
+# however deep, and every value that fits it (laws/defs/Values.bend, `fit`).
+# What a handler answers is what the other side reads, and a default that is
+# declared as a value arrives as that value. The shape is declared right when
+# no record in it has two fields of one name, which a route that compiles
+# never has (src/declared.bend).
+#
+# Two values have no JSON of their own (`plain`): a null inside an optional or
+# a nullable, which reads as none, and `-0`, which `minus` never makes. A number
+# by its digits keeps them all, `12.40` too.
+import Base
+import ezjson@1.8.0.0/src/value.bend as Value
+import ./defs/Values.bend as Values
+import ../src/shape.bend as S
+import ../src/number.bend as N
+import ../src/check.bend as Check
+import ../src/declared.bend as Declared
+
+# LAW: the JSON of a value is read as that value, wherever it is
+law value_back:
+  for +shape: S.Shape
+  for +value: S.Of(shape)
+  for +way: List<&2, Value.Json>
+  for +proper: {Declared.proper(shape) == True{} : Bool}
+  for +fit: {Values.fit(shape, [value]) == True{} : Bool}
+  for +plain: {Values.plain(shape, [value]) == True{} : Bool}
+  {Check.read(shape, [Check.At{way, S.json(shape, value)}])
+    == Check.Good{[value]} : Check.Read<List<&2, S.Of(shape)>>}
+
+# LAW: a whole number's text says that number, all 4294967296 of them
+law digits_back:
+  for +size: U32
+  {N.count(N.digits(size)) == N.Is{N.Plus{size}} : N.Count}
+
+# LAW: so does one below 0
+law minus_back:
+  for +size: U32
+  {N.count(N.show(N.Minus{size})) == N.Is{N.minus(size)} : N.Count}

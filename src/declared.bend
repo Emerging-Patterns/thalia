@@ -102,13 +102,13 @@ def first(checks: List<&2, Sigma<&2, &2, Bool, _ => String>>)
     case Con{(False{}, why), _}:
       Some{why}
 
-# what is wrong with a route of this path, with these inputs and this answer
-def trouble(path: String, +inputs: List<&2, I.Input>, answer: S.Shape)
-  -> Maybe<&2, String>:
+# what has to be so of a route of this path, with these inputs and this
+# answer, and what is wrong when it isn't
+def checks(path: String, +inputs: List<&2, I.Input>, answer: S.Shape)
+  -> List<&2, Sigma<&2, &2, Bool, _ => String>>:
   +slots = slots(String.split(path, '/'))
   +named = I.names(I.Path{}, inputs)
-  first([
-    (within(slots, named), "a {name} in the path has no path input"),
+  [(within(slots, named), "a {name} in the path has no path input"),
     (within(named, slots), "a path input has no {name} in the path"),
     (distinct(slots), "a {name} comes twice in the path"),
     (distinct(named), "two path inputs have the same name"),
@@ -116,4 +116,9 @@ def trouble(path: String, +inputs: List<&2, I.Input>, answer: S.Shape)
       "two query inputs have the same name"),
     (distinct(I.names(I.Body{}, inputs)), "two body inputs have the same name"),
     (proper.all(inputs), "a record in an input has two fields of one name"),
-    (proper(answer), "a record in the answer has two fields of one name")])
+    (proper(answer), "a record in the answer has two fields of one name")]
+
+# what is wrong with such a route
+def trouble(path: String, +inputs: List<&2, I.Input>, answer: S.Shape)
+  -> Maybe<&2, String>:
+  first(checks(path, inputs, answer))
