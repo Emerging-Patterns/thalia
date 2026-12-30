@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.5.0...ezschema-v0.6.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* a JSON body that repeats a declared name is refused ([#39](https://github.com/Emerging-Patterns/thalia/issues/39))
+
+### Features
+
+* a JSON body that repeats a declared name is refused ([#39](https://github.com/Emerging-Patterns/thalia/issues/39)) ([5e420e7](https://github.com/Emerging-Patterns/thalia/commit/5e420e7f19f346610afe809e50f0ee5912268808))
+
 ## [0.5.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.4.0...ezschema-v0.5.0) (2026-12-30)
 
 

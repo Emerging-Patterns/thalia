@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.8.0](https://github.com/Emerging-Patterns/thalia/compare/v0.7.0...v0.8.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* a JSON body that repeats a declared name is refused ([#39](https://github.com/Emerging-Patterns/thalia/issues/39))
+
+### Features
+
+* a JSON body that repeats a declared name is refused ([#39](https://github.com/Emerging-Patterns/thalia/issues/39)) ([5e420e7](https://github.com/Emerging-Patterns/thalia/commit/5e420e7f19f346610afe809e50f0ee5912268808))
+
+
+### Performance Improvements
+
+* on ezhttp 0.48, a request in many small pieces is read once ([#38](https://github.com/Emerging-Patterns/thalia/issues/38)) ([06580cf](https://github.com/Emerging-Patterns/thalia/commit/06580cfbcad5619f85b6990fe9bd3e46c9a8bf95))
+
 ## [0.7.0](https://github.com/Emerging-Patterns/thalia/compare/v0.6.0...v0.7.0) (2026-12-30)
 
 
