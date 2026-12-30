@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.3.0...thalia-auth-v0.4.0) (2026-12-30)
+
+
+### Features
+
+* on ezhttp 0.47, a request's size is limited ([#34](https://github.com/Emerging-Patterns/thalia/issues/34)) ([779c865](https://github.com/Emerging-Patterns/thalia/commit/779c8653a8f808ecf84f3de66cbe465995e1b8e4))
+* thalia-auth's documented has /openapi.json say where a token is needed ([#36](https://github.com/Emerging-Patterns/thalia/issues/36)) ([0adefe6](https://github.com/Emerging-Patterns/thalia/commit/0adefe64fd3f00e6dccf6a23fe8aafca6418a88d))
+
 ## [0.3.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.2.0...thalia-auth-v0.3.0) (2026-12-30)
 
 

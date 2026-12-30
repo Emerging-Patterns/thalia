@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.4.0...thalia-cors-v0.5.0) (2026-12-30)
+
+
+### Features
+
+* on ezhttp 0.47, a request's size is limited ([#34](https://github.com/Emerging-Patterns/thalia/issues/34)) ([779c865](https://github.com/Emerging-Patterns/thalia/commit/779c8653a8f808ecf84f3de66cbe465995e1b8e4))
+
 ## [0.4.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.3.0...thalia-cors-v0.4.0) (2026-12-30)
 
 
