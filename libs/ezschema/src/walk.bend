@@ -549,13 +549,24 @@ def stand.of(rd: Read.Read) -> Stand:
     case _:
       SMore{}
 
-# the same, between characters only: in the middle of one there is more to come
+# in the middle of a character there is more to come, inside a text; outside
+# one no character that takes more than an octet is JSON
+def stand.part(rd: Read.Read) -> Stand:
+  match rd:
+    case Read.Read{Lex.Idle{}, _, _, _}:
+      SDead{}
+    case Read.Read{Lex.Word{}, _, _, _}:
+      SDead{}
+    case _:
+      SMore{}
+
+# where a reader stands, by whether it is between characters
 def stand(utf: Utf8.Utf, rd: Read.Read) -> Stand:
   match utf:
     case Utf8.Whole{}:
       stand.of(rd)
     case _:
-      SMore{}
+      stand.part(rd)
 
 # where the reader stands in a value that is skipped
 type Skip is Type:
