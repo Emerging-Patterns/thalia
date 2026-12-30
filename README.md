@@ -62,10 +62,10 @@ Requests per second on one core of GitHub's runner (AMD EPYC 7763), for the JSON
 
 | | Dynamic routing | JSON serialization | JSON deserialization |
 | :-- | --: | --: | --: |
-| Axum (Rust) | 86,834 | 30,377 | 7,050 |
-| Gin (Go) | 42,597 | 13,039 | 3,332 |
-| Express (Node.js) | 16,039 | 11,264 | 5,335 |
-| **thalia (Bend)** | **9,956** | **3,594** | **1,089** |
-| FastAPI (Python) | 8,520 | 6,416 | 3,337 |
+| Axum (Rust) | 86,936 | 31,104 | 7,212 |
+| Gin (Go) | 44,001 | 13,359 | 3,405 |
+| Express (Node.js) | 16,415 | 11,455 | 5,531 |
+| **thalia (Bend)** | **11,145** | **4,599** | **1,123** |
+| FastAPI (Python) | 8,761 | 6,605 | 3,442 |
 
 <!-- /benchmark -->
