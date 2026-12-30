@@ -230,8 +230,8 @@ LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
 [packages.0xedda8ad76d1b79eddcccc14afc591055]
 [packages.0xedda8ad76d1b79eddcccc14afc591055.source]
 kind = "member"
-path = "ezschema"
-entry = "ezschema/main.bend"
+path = "libs/ezschema"
+entry = "libs/ezschema/main.bend"
 [packages.0xedda8ad76d1b79eddcccc14afc591055.files]
 "main.bend" = "b0de157f3adda2ef7cf4d5d20ebc6659092cbdbece30e4fe1eb0604d3f657133"
 "src/check.bend" = "52a302aee4ec8ab0b49b780b0b5e9aba926428aeeb944510437468877f945cea"

@@ -4,11 +4,11 @@ name: release-please
 # ezschema-vX.Y.Z and ezsqlite as ezsqlite-vX.Y.Z. release-please opens one
 # release pull request from the conventional commits, for the packages whose
 # files changed; merging it tags them all at that commit and creates their
-# GitHub releases. The root's files are all but .github/ and the packages'
-# folders, so ez.lock.toml is one of them: a change to ezsqlite that moves it
-# releases thalia too.
-# A change to ezschema's code is always a `fix:` or a `feat:`: it gives ezschema
-# another hash, which the other two import, so all three are released with it.
+# GitHub releases. The root's files are all but .github/ and libs/, so
+# ez.lock.toml is one of them: a change to ezsqlite that moves it releases
+# thalia too. A change to ezschema's code is always a `fix:` or a `feat:`: it
+# gives ezschema another hash, which the other two import, so all three are
+# released with it.
 
 on:
   push:

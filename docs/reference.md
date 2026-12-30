@@ -57,29 +57,29 @@ bend examples/demo/main.bend -o demo
 ./demo 8000
 ```
 
-A program that names ezhttp or ezjson too takes the versions in [ez.toml](../ez.toml), so that the types agree. Shapes, fields and values are [ezschema](../ezschema/)'s: what is declared with it, or for [ezsqlite](../ezsqlite/), is taken here as it is, when all of them come from one tag.
+A program that names ezhttp or ezjson too takes the versions in [ez.toml](../ez.toml), so that the types agree. Shapes, fields and values are [ezschema](../libs/ezschema/)'s: what is declared with it, or for [ezsqlite](../libs/ezsqlite/), is taken here as it is, when all of them come from one tag.
 
 ## Guarantees and limits
 
-Each line is a file under [laws/](../laws/), or under [ezschema](../ezschema/)'s, said for every shape, every list of routes and every request, and proven by the file of the same name under `proofs/` beside it (`bend PROOF.bend` prints `ALL PROOFS CHECK`).
+Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschema/)'s, said for every shape, every list of routes and every request, and proven by the file of the same name under `proofs/` beside it (`bend PROOF.bend` prints `ALL PROOFS CHECK`).
 
 | | Law |
 | :-- | :-- |
 | **What a handler gets** | |
 | It runs only when every input fits, on exactly the values that were sent | [HandlersGetOnlyWhatFits](../laws/HandlersGetOnlyWhatFits.bend) |
-| Bounds, names and numbers hold for each of them | [ReadValuesFit](../ezschema/laws/ReadValuesFit.bend) |
+| Bounds, names and numbers hold for each of them | [ReadValuesFit](../libs/ezschema/laws/ReadValuesFit.bend) |
 | Each comes from its own name in its own place | [InputsComeFromTheirPlace](../laws/InputsComeFromTheirPlace.bend) |
 | A missing optional is `None`, a missing default the default | [MissingInputs](../laws/MissingInputs.bend) |
-| A text in a path or a query is read as the number it says | [TextsAreReadAsNumbers](../ezschema/laws/TextsAreReadAsNumbers.bend) |
-| Whole numbers go below 0 and never run over | [NumbersBelowZero](../ezschema/laws/NumbersBelowZero.bend) |
+| A text in a path or a query is read as the number it says | [TextsAreReadAsNumbers](../libs/ezschema/laws/TextsAreReadAsNumbers.bend) |
+| Whole numbers go below 0 and never run over | [NumbersBelowZero](../libs/ezschema/laws/NumbersBelowZero.bend) |
 | **What a client is told** | |
-| Everything that is wrong, and nothing when all fits | [WrongValuesAreTold](../ezschema/laws/WrongValuesAreTold.bend) |
-| In pydantic's words, all of it under `detail` | [ErrorsSayWhatIsWrong](../laws/ErrorsSayWhatIsWrong.bend), [its errors](../ezschema/laws/ErrorsSayWhatIsWrong.bend) |
+| Everything that is wrong, and nothing when all fits | [WrongValuesAreTold](../libs/ezschema/laws/WrongValuesAreTold.bend) |
+| In pydantic's words, all of it under `detail` | [ErrorsSayWhatIsWrong](../laws/ErrorsSayWhatIsWrong.bend), [its errors](../libs/ezschema/laws/ErrorsSayWhatIsWrong.bend) |
 | A body that is missing, no JSON or no object | [BodiesAreObjects](../laws/BodiesAreObjects.bend) |
 | A member of the body that no input is for | [UnknownMembersRefused](../laws/UnknownMembersRefused.bend) |
 | **What is answered** | |
-| What is written and read again is the same value | [WrittenValuesReadBack](../ezschema/laws/WrittenValuesReadBack.bend) |
-| The JSON of each shape, word for word | [ValuesAreWrittenAsJson](../ezschema/laws/ValuesAreWrittenAsJson.bend) |
+| What is written and read again is the same value | [WrittenValuesReadBack](../libs/ezschema/laws/WrittenValuesReadBack.bend) |
+| The JSON of each shape, word for word | [ValuesAreWrittenAsJson](../libs/ezschema/laws/ValuesAreWrittenAsJson.bend) |
 | An answer that doesn't fit its shape is not sent, but 500 | [AnswersFitTheirShape](../laws/AnswersFitTheirShape.bend) |
 | A handler stops at the first step that refuses | [StepsStopAtARefusal](../laws/StepsStopAtARefusal.bend) |
 | **Which route answers** | |
@@ -88,14 +88,14 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../ezschema/)'s
 | An input in the path is always there and never empty | [PathInputsAreGiven](../laws/PathInputsAreGiven.bend) |
 | HEAD is answered as GET | [HeadIsAnsweredAsGet](../laws/HeadIsAnsweredAsGet.bend) |
 | **What compiles** | |
-| A record has each value in the field it was named for | [RecordsFilledByName](../ezschema/laws/RecordsFilledByName.bend) |
+| A record has each value in the field it was named for | [RecordsFilledByName](../libs/ezschema/laws/RecordsFilledByName.bend) |
 | A route's path, names and handler agree | [WrongRoutesDoNotCompile](../laws/WrongRoutesDoNotCompile.bend) |
 | **The document** | |
 | It holds the routes there are and no others | [DocumentHoldsTheRoutes](../laws/DocumentHoldsTheRoutes.bend) |
 | It has exactly a route's inputs, and says `required` of exactly those that are | [DocumentTellsTheInputs](../laws/DocumentTellsTheInputs.bend) |
-| No name is in an object twice | [NamesComeOnce](../ezschema/laws/NamesComeOnce.bend) |
+| No name is in an object twice | [NamesComeOnce](../libs/ezschema/laws/NamesComeOnce.bend) |
 | It has the status and the schema of every answer | [DocumentTellsTheAnswers](../laws/DocumentTellsTheAnswers.bend) |
-| The schema of each shape, word for word | [SchemasSayTheShapes](../ezschema/laws/SchemasSayTheShapes.bend) |
+| The schema of each shape, word for word | [SchemasSayTheShapes](../libs/ezschema/laws/SchemasSayTheShapes.bend) |
 
 Limits:
 

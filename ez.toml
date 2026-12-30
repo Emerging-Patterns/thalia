@@ -2,7 +2,7 @@
 name = "thalia"
 entry = "main.bend"
 [workspace]
-members = ["ezschema", "ezsqlite"]
+members = ["libs/*"]
 [deps]
 [deps.ezhttp]
 hub = "ezhttp@0.36.0.0"

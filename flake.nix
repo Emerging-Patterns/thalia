@@ -38,7 +38,7 @@
           } ''
             export HOME=$TMPDIR CC=${llvm.clang}/bin/clang
             cp -r ${self} src && chmod -R u+w src
-            bash src/ezsqlite/tests/${script}.sh
+            bash src/libs/ezsqlite/tests/${script}.sh
             touch $out
           '';
         in {
@@ -58,19 +58,19 @@
             # its two files have other names.
             ezschema-one-name = pkgs.runCommand "ezschema-one-name" { } ''
               for file in LICENSE README.md; do
-                [ ! -e ${self}/ezschema/$file ] || { echo "ezschema/$file gives it a second name" >&2; exit 1; }
+                [ ! -e ${self}/libs/ezschema/$file ] || { echo "libs/ezschema/$file gives it a second name" >&2; exit 1; }
               done
               touch $out
             '';
             # What of a query must not compile, and the reason the compiler
-            # gives for it (ezsqlite/tests/uncompiled.sh).
+            # gives for it (libs/ezsqlite/tests/uncompiled.sh).
             ezsqlite-refused = ezsqlite "uncompiled";
             # Its programs on real files, several at once and killed at any
-            # moment (ezsqlite/tests/files.sh). Not evidence for any guarantee.
+            # moment (libs/ezsqlite/tests/files.sh). Not evidence for any guarantee.
             ezsqlite-files = ezsqlite "files";
             # What the compiler says of a record filled wrong and of a route
             # declared wrong: the reason has to be in it. The laws have the
-            # rest (ezschema/laws/RecordsFilledByName.bend,
+            # rest (libs/ezschema/laws/RecordsFilledByName.bend,
             # laws/WrongRoutesDoNotCompile.bend).
             refused = pkgs.runCommand "thalia-refused" {
               nativeBuildInputs = [ bend ];

@@ -18,8 +18,8 @@ Easily install with [`ez`](https://github.com/Emerging-Patterns/ez):
 
 <!-- x-release-please-start-version -->
 ```bash
-ez add Emerging-Patterns/thalia ezsqlite-v0.1.0 ezschema/main.bend --rename ezschema
-ez add Emerging-Patterns/thalia ezsqlite-v0.1.0 ezsqlite/main.bend --rename ezsqlite
+ez add Emerging-Patterns/thalia ezsqlite-v0.1.0 libs/ezschema/main.bend --rename ezschema
+ez add Emerging-Patterns/thalia ezsqlite-v0.1.0 libs/ezsqlite/main.bend --rename ezsqlite
 ```
 <!-- x-release-please-end -->
 

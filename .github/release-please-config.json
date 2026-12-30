@@ -7,7 +7,7 @@
   "packages": {
     ".": {
       "include-component-in-tag": false,
-      "exclude-paths": [".github", "ezschema", "ezsqlite"],
+      "exclude-paths": [".github", "libs"],
       "extra-files": [
         {
           "type": "generic",
@@ -19,7 +19,7 @@
         }
       ]
     },
-    "ezschema": {
+    "libs/ezschema": {
       "component": "ezschema",
       "extra-files": [
         {
@@ -28,7 +28,7 @@
         }
       ]
     },
-    "ezsqlite": {
+    "libs/ezsqlite": {
       "component": "ezsqlite",
       "extra-files": [
         {
