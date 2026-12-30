@@ -2,7 +2,7 @@
 
 Typed JSON APIs over HTTP for [Bend 2](https://github.com/bendlang/bend). Declare a route once to get a typed handler, checked requests, the answer's JSON, and an OpenAPI document at `/openapi.json`, served over [ezhttp](https://github.com/Emerging-Patterns/ezhttp).
 
-See [docs/reference.md](docs/reference.md) for every shape, what doesn't compile, and what is proven.
+See [docs/reference.md](docs/reference.md) for the full API.
 
 ## Install
 
