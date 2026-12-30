@@ -207,24 +207,32 @@ LICENSE = "c07ec7f05f7fb37a6ffd4a817420b5734ddc5b6f2a457cd0bdb52520ffb5a817"
 "sort.bend" = "1876136033b5fc3be1d4e488bdc2607e858a12017f526858bbef872485f5ae4c"
 "string.bend" = "f474e769c05b62d19b7e3d70e5962c60316b9f4f0d7152a211eb3175b023eda7"
 "u32.bend" = "6b386bec23b134775189db78f229311c8de58a0f94efc2816fc741dcab571908"
-[packages.0x84a347f33b0252d59c1241bc8bb63664]
-[packages.0x84a347f33b0252d59c1241bc8bb63664.source]
+[packages.0x9bf2c4100bf9328348d215e7ae1657de]
+[packages.0x9bf2c4100bf9328348d215e7ae1657de.source]
+kind = "hub"
+[packages.0x9bf2c4100bf9328348d215e7ae1657de.files]
+"dns.bend" = "4f13455fc5cb6150a23f431e8a2cc09c56ab0aa8a4b2935f1d89e689b1ff7843"
+"effs/dns.c" = "5d216d6c8c86e78e49fb84939790c496e68500f3e6fa18bf2b8b96aea5ab71af"
+"effs/dns.js" = "3abdd6528b6c8b885639b81a2542fdfb2668af78e2a16c70b45b94dfc50d1010"
+[packages.0xa5afbcffeb87f21e7984edd01b11c026]
+[packages.0xa5afbcffeb87f21e7984edd01b11c026.source]
 kind = "member"
 path = "libs/ezschema"
 entry = "libs/ezschema/main.bend"
-[packages.0x84a347f33b0252d59c1241bc8bb63664.files]
+[packages.0xa5afbcffeb87f21e7984edd01b11c026.files]
 LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 "README.md" = "f18d7ec044034ad150599823261fab33e73e8a8bfbb452c11e64f7572d98b9bc"
 "main.bend" = "9c080976c87303e2d6ad4056d4576a54789566f3639c6057172cc0303541d871"
 "src/check.bend" = "cd015a4fe060edd45659ebdd50fa73a8299246689d1d47f7489338dab50341c7"
 "src/declared.bend" = "a74aee88bd543a5e4501c89365973e7f19d29887432fe7e02fcd79b7e89bf553"
-"src/facts.bend" = "7167bc084904084f8d88e111f5c182a8fd36813797a59f3b57d9915c1ce65228"
+"src/facts.bend" = "7ef49fdc13a1aa569017ef07a9c123e1f4629317aadd5f9531a789b6117f4f49"
 "src/facts/bools.bend" = "138e7d3af76d6fcfd9de154f38098ecc7de4fd18e995e287da23f1fb22d673b0"
 "src/facts/cells.bend" = "362ff3d19254f78e5f5be966cfb13531c9da024072917a9b51fa4a4eb8b9d2e7"
 "src/facts/defs/objects.bend" = "6705475d55dc890f0c5eba666ad591ae61fdab6922a5e692b4176fd74343f51e"
 "src/facts/defs/reads.bend" = "82238d9b7ba7e20aea7a318cbf99822f76add8b6e91deea84d6da5eecd51717f"
 "src/facts/defs/schemas.bend" = "7cb969c1c9a7c7ea34c6ccc27c1cffde5380f0ed20a6a420114762e2070ce74a"
 "src/facts/defs/values.bend" = "57b12213cab9642730e8977c039a96b8e9b59bbea1f1b662ce303e3b1f8d84b2"
+"src/facts/defs/walked.bend" = "b2890ea339f9695d32774a7e0af7f3712dd8cda03a5487a437a1b6941d754b4c"
 "src/facts/digits.bend" = "6501da55cff7a6986878560697d3aa235967fa0dfe1c1dfc630e7ae3cf5cd0e0"
 "src/facts/fits.bend" = "27c6524fa49fd14fa2abfe4777cc5c1fafb557e6b5e85156b8535b40bef8a36a"
 "src/facts/json_numbers.bend" = "e43e8fb2c5859650b693d70fd4c975639f4780d3121f8bdafa91fc95ac390195"
@@ -242,6 +250,18 @@ LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 "src/facts/sure.bend" = "b12f6a38c2870e5c91ab651b20e36aba6e6f0c3551f9d3195f7b7879ea098941"
 "src/facts/text.bend" = "32f29b019fb1e6280f349201809998965c33b2c73241bd0013a933f45b6c3b9d"
 "src/facts/turns.bend" = "ec8b15d0b80b1b89ca903e6fb87671a0dcb4cbf71db2e04743a63c7ed2b1c45d"
+"src/facts/walk.bend" = "f88101ed1595aab24645af26ff0ee84b5eb76b205515cc4a262a21ebf50cb18b"
+"src/facts/walk/follow.bend" = "219775b6475512db849eb23f478fdaf6d76558a4f2db0c074a59050e3813e320"
+"src/facts/walk/frame.bend" = "ea649fc3673cb31ca3c87a7a56741354ea6d03abe0a852f1097ebfc80439f62c"
+"src/facts/walk/induct.bend" = "4791399635e84e7bc9a8f7a40fabce5a19dfdf40b183314fc3d45ee0e989e8cd"
+"src/facts/walk/members.bend" = "9d5877d6e41d24225a98c7b299d199bc3c3a8450c90ce22400ce35627e0b63c4"
+"src/facts/walk/numbers.bend" = "f2e9f2923ec08b88f1e667f4e57e31e968029982f94bef7eebe271647623fb02"
+"src/facts/walk/reader.bend" = "bb0ad7c276294038ae2c743113b04c9ed44fbc8f5ba23ad3ddf93b678083c34f"
+"src/facts/walk/shapes.bend" = "3af407baf1f8f3c5e8c7581263e5273ea05973af931cdde40d143e9784e06257"
+"src/facts/walk/skip.bend" = "47fd1d97032af2812e9bb8e16f444c895e6b90e2138c8b731d8445d63616f9a5"
+"src/facts/walk/strings.bend" = "55ad921ba7fd3d87233306d09cd50410a0a610cc0b4109bfd135a0b83dbf2c00"
+"src/facts/walk/texts.bend" = "0a0e51601480477849b4b9c917eae9e927b5e19822bfae699c9d6dd1f1f2e2ca"
+"src/facts/walk/words.bend" = "f377312dbb483026c278905e883801a97f16cd8e88c484f421a69bb966609f72"
 "src/facts/writes.bend" = "cd9d227bd56d7cfaed54889c946e571a2cda5c50ecb566b64e6fd678fdeb5a02"
 "src/json_schema.bend" = "2bfd6118efe897a1d548dfc37a0db55216a9fdc6dfe2c7c4ba2308090920d583"
 "src/long.bend" = "aadb7f06a218e35b1f0aafce0a32187ee0949b888daaf3010df655aec910153c"
@@ -251,13 +271,6 @@ LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 "src/shape.bend" = "cfa2a39f79444a7b30f2cbde98a544506f45e0a0d7e131bceaeb0225c70b5612"
 "src/sure.bend" = "8c93dff53b45b70e37e012e7c99f20ab97d72be0e0924b06983eb3cdd05328b7"
 "src/walk.bend" = "f83d9205e4db6b245eeaaee02b2bf6199b03052bd6408678186e01b84871324b"
-[packages.0x9bf2c4100bf9328348d215e7ae1657de]
-[packages.0x9bf2c4100bf9328348d215e7ae1657de.source]
-kind = "hub"
-[packages.0x9bf2c4100bf9328348d215e7ae1657de.files]
-"dns.bend" = "4f13455fc5cb6150a23f431e8a2cc09c56ab0aa8a4b2935f1d89e689b1ff7843"
-"effs/dns.c" = "5d216d6c8c86e78e49fb84939790c496e68500f3e6fa18bf2b8b96aea5ab71af"
-"effs/dns.js" = "3abdd6528b6c8b885639b81a2542fdfb2668af78e2a16c70b45b94dfc50d1010"
 [packages.0xb5c8145e53a6a127d611f45f602666ec]
 [packages.0xb5c8145e53a6a127d611f45f602666ec.source]
 kind = "hub"

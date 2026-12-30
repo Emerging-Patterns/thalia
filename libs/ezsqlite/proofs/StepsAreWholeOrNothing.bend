@@ -1,6 +1,6 @@
 # proofs of laws/StepsAreWholeOrNothing.bend
 import Base
-import 0x84a347f33b0252d59c1241bc8bb63664/src/facts/bools.bend as Bools
+import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/bools.bend as Bools
 import ../src/reply.bend as R
 import ../src/step.bend as Step
 import ../laws/defs/World.bend as W

@@ -6,8 +6,8 @@
 # it doesn't compile: none is ever sent with a parameter that is missing or
 # that goes nowhere.
 import Base
-import 0x84a347f33b0252d59c1241bc8bb63664/src/shape.bend as S
-import 0x84a347f33b0252d59c1241bc8bb63664/src/declared.bend as Declared
+import 0xa5afbcffeb87f21e7984edd01b11c026/src/shape.bend as S
+import 0xa5afbcffeb87f21e7984edd01b11c026/src/declared.bend as Declared
 import ../src/query.bend as Q
 
 # LAW: every name in the text is a parameter's
