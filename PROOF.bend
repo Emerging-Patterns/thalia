@@ -2,6 +2,7 @@
 # `bend PROOF.bend` prints exactly `ALL PROOFS CHECK` as its first line.
 import Base
 import ./LAWS.bend as Laws
+import ./proofs/AllowNamesTheMethods.bend as PAllowNamesTheMethods
 import ./proofs/AnswersFitTheirShape.bend as PAnswersFitTheirShape
 import ./proofs/BodiesAreObjects.bend as PBodiesAreObjects
 import ./proofs/DocumentHoldsTheRoutes.bend as PDocumentHoldsTheRoutes

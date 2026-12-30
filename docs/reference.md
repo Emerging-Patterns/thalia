@@ -88,6 +88,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | A handler stops at the first step that refuses | [StepsStopAtARefusal](../laws/StepsStopAtARefusal.bend) |
 | **Which route answers** | |
 | The first with the path and the method; 405 exactly when the path is known under another method only, else 404 | [FirstRouteAnswers](../laws/FirstRouteAnswers.bend) |
+| A 405 names the methods there are in `allow` | [AllowNamesTheMethods](../laws/AllowNamesTheMethods.bend) |
 | Paths match part by part, decoded after they are split | [PathsMatchPartByPart](../laws/PathsMatchPartByPart.bend) |
 | An input in the path is always there and never empty | [PathInputsAreGiven](../laws/PathInputsAreGiven.bend) |
 | HEAD is answered as GET | [HeadIsAnsweredAsGet](../laws/HeadIsAnsweredAsGet.bend) |
