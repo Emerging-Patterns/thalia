@@ -2,11 +2,11 @@
 import Base
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
-import 0xa3bd90e7b67e3adaedd3d8710b548541/src/number.bend as N
-import 0xa3bd90e7b67e3adaedd3d8710b548541/src/shape.bend as S
-import 0xa3bd90e7b67e3adaedd3d8710b548541/src/object.bend as Object
-import 0xa3bd90e7b67e3adaedd3d8710b548541/src/json_schema.bend as J
-import 0xa3bd90e7b67e3adaedd3d8710b548541/src/declared.bend as Shapes
+import 0x9000fd9d37549081c57d5c41e5f2a061/src/number.bend as N
+import 0x9000fd9d37549081c57d5c41e5f2a061/src/shape.bend as S
+import 0x9000fd9d37549081c57d5c41e5f2a061/src/object.bend as Object
+import 0x9000fd9d37549081c57d5c41e5f2a061/src/json_schema.bend as J
+import 0x9000fd9d37549081c57d5c41e5f2a061/src/declared.bend as Shapes
 import ./input.bend as I
 import ./declared.bend as Declared
 
