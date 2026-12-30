@@ -115,17 +115,27 @@ def Laws.first_found(
           Bools.neither_right(this, Defs.any_answers(more, verb, parts), none),
           has))
 
-def Laws.found_answers(title, version, routes, method, target, body, other):
+def Laws.found_answers(
+  title,
+  version,
+  routes,
+  method,
+  target,
+  headers,
+  body,
+  other
+):
   %Equal.sym(Bool, String.eq(Qs.target.path(target), "/openapi.json"), False{},
     other) :
-    {R.serve.on(_, String.eq(R.verb(method), "GET"), title, version, routes,
-      R.verb(method), target, body) == R.answer(R.find(routes, R.verb(method),
+    {R.serve.on(_, String.eq(R.verb(method), "GET"),
+      docs => D.document(title, version, docs), routes, R.verb(method), target, headers, body)
+      == R.answer(R.find(routes, R.verb(method),
         R.parts(String.split(Qs.target.path(target), '/')), Nil{}),
-        Qs.parse(Qs.target.query(target)), body) : IO(Http.Reply)}
+        Qs.parse(Qs.target.query(target)), headers, body) : IO(Http.Reply)}
   {==}
 
-def Laws.here_answers(_run, _path, _query, _body):
+def Laws.here_answers(_run, _path, _query, _headers, _body):
   {==}
 
-def Laws.else_refused(_query, _body):
+def Laws.else_refused(_query, _headers, _body):
   {==}

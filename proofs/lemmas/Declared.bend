@@ -57,7 +57,7 @@ law inputs_proper:
   {Declared.proper.all(inputs) == True{} : Bool}
 
 def inputs_proper(path, inputs, answer, sound):
-  all_hold(Declared.checks(path, inputs, answer), 6n, sound)
+  all_hold(Declared.checks(path, inputs, answer), 7n, sound)
 
 # nor has its answer
 law answer_proper:
@@ -69,7 +69,7 @@ law answer_proper:
   {Shapes.proper(answer) == True{} : Bool}
 
 def answer_proper(path, inputs, answer, sound):
-  all_hold(Declared.checks(path, inputs, answer), 7n, sound)
+  all_hold(Declared.checks(path, inputs, answer), 8n, sound)
 
 # each of its path inputs is in the path
 law slots_there:

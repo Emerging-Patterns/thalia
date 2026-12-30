@@ -10,10 +10,11 @@ import ./declared.bend as Declared
 import ./document.bend as D
 import ./input.bend as I
 
-# what a route is asked: the parts of the path that are inputs, the query and
-# the body's octets
+# what a route is asked: the parts of the path that are inputs, the query,
+# the headers and the body's octets
 type Asked is Type:
-  Asked{path: List<&2, Qs.Kv()>, query: List<&2, Qs.Kv()>, body: Bytes.Bytes}
+  Asked{path: List<&2, Qs.Kv()>, query: List<&2, Qs.Kv()>,
+    headers: List<&2, Http.Header>, body: Bytes.Bytes}
 
 # an answer before it is written
 type Said is Data:
@@ -162,11 +163,12 @@ def not_allowed(verbs: List<&2, String>) -> Http.Reply:
 def answer(
   found: Found,
   query: List<&2, Qs.Kv()>,
+  headers: List<&2, Http.Header>,
   body: Bytes.Bytes
 ) -> IO(Http.Reply):
   match found:
     case Here{run, path}:
-      IO.bind(Said, Http.Reply, run(Asked{path, query, body}),
+      IO.bind(Said, Http.Reply, run(Asked{path, query, headers, body}),
         said => IO.pure(Http.Reply, reply(said)))
     case Elsewhere{Nil{}}:
       refuse(404, "Not Found")
@@ -177,26 +179,27 @@ def answer(
 def verb(+method: String) -> String:
   Bool.pick(String, String.eq(method, "HEAD"), "GET", method)
 
+# the document, which `told` makes of what is told of the routes, or what the
+# route that is found answers
 def serve.on(
   is_document: Bool,
   is_get: Bool,
-  title: String,
-  version: String,
+  told: List<&2, D.Doc> -> Value.Json,
   routes: List<&1, Route>,
   verb: String,
   +target: String,
+  headers: List<&2, Http.Header>,
   body: Bytes.Bytes
 ) -> IO(Http.Reply):
   match is_document is_get:
     case True{} True{}:
-      IO.pure(Http.Reply,
-        reply(Said{200, D.document(title, version, docs(routes))}))
+      IO.pure(Http.Reply, reply(Said{200, told(docs(routes))}))
     case True{} False{}:
       IO.pure(Http.Reply, not_allowed(["GET"]))
     case False{} _:
       answer(find(routes, verb,
           parts(String.split(Qs.target.path(target), '/')), Nil{}),
-        Qs.parse(Qs.target.query(target)), body)
+        Qs.parse(Qs.target.query(target)), headers, body)
 
 # what these routes, and the document of them at /openapi.json, answer to a
 # request
@@ -206,8 +209,10 @@ def serve(
   routes: List<&1, Route>,
   method: String,
   +target: String,
+  headers: List<&2, Http.Header>,
   body: Bytes.Bytes
 ) -> IO(Http.Reply):
   +verb = verb(method)
   serve.on(String.eq(Qs.target.path(target), "/openapi.json"),
-    String.eq(verb, "GET"), title, version, routes, verb, target, body)
+    String.eq(verb, "GET"), docs => D.document(title, version, docs), routes,
+    verb, target, headers, body)

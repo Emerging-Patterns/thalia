@@ -1,8 +1,9 @@
 # A route that compiles is declared right: each `{name}` in its path is a path
 # input and each path input is in the path, no two of its path, query or body
-# inputs have the same name, nor have two fields of a record in an input or in
-# the answer. For any other route a handler would have to be of a type that
-# nothing is of, RouteDeclaredWrong, and the compiler shows it with the reason.
+# inputs have the same name, nor two of its header inputs, whatever letters it
+# is in, nor have two fields of a record in an input or in the answer. For any
+# other route a handler would have to be of a type that nothing is of,
+# RouteDeclaredWrong, and the compiler shows it with the reason.
 # So is a handler that takes other values than the route's inputs, or answers
 # another, no function of the type it should have.
 import Base
@@ -55,7 +56,9 @@ law names_right:
   ({Shapes.distinct(Declared.slots(String.split(path, '/'))) == True{} : Bool}
     & ({Shapes.distinct(I.names(I.Path{}, inputs)) == True{} : Bool}
       & ({Shapes.distinct(I.names(I.Query{}, inputs)) == True{} : Bool}
-        & {Shapes.distinct(I.names(I.Body{}, inputs)) == True{} : Bool})))
+        & ({Shapes.distinct(I.names(I.Body{}, inputs)) == True{} : Bool}
+          & {Shapes.distinct(Declared.small(I.names(I.Header{}, inputs)))
+            == True{} : Bool}))))
 
 # LAW: nor in a record
 law records_right:

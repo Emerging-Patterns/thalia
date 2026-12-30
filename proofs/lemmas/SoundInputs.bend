@@ -2,6 +2,7 @@
 # told what is wrong.
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/http.bend as Http
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
@@ -53,24 +54,27 @@ law one_field:
   for +name: String
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for +body: Value.Json
   {Check.field(presence, shape,
       [Json.str(name), Json.str(I.place.name(place))],
-      I.look(place, I.Asked{path, query, Some{body}}, shape, name),
-      I.source(place, I.Asked{path, query, Some{body}}))
-    == I.one(place, presence, shape, name, I.Asked{path, query, Some{body}})
+      I.look(place, I.Asked{path, query, headers, Some{body}}, shape, name),
+      I.source(place, I.Asked{path, query, headers, Some{body}}))
+    == I.one(place, presence, shape, name, I.Asked{path, query, headers, Some{body}})
     : Check.Read<S.Held(presence, S.Of(shape))>}
 
 # from ezschema's quick_field
-def one_field(place, presence, shape, name, path, query, body):
+def one_field(place, presence, shape, name, path, query, headers, body):
   match place:
     case I.Path{}:
       {==}
     case I.Query{}:
       {==}
+    case I.Header{}:
+      {==}
     case I.Body{}:
       quick_back(I.Body{}, presence, shape, name,
-        I.Asked{path, query, Some{body}})
+        I.Asked{path, query, headers, Some{body}})
 
 # an input's value, when the body is an object
 law one_sound:
@@ -80,19 +84,20 @@ law one_sound:
   for +name: String
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for +body: Value.Json
   for +proper: {Shapes.proper(shape) == True{} : Bool}
   {Reads.sound(S.Held(presence, S.Of(shape)),
     xx => Reads.fit.held(presence, shape, xx),
-    I.one(place, presence, shape, name, I.Asked{path, query, Some{body}}))
+    I.one(place, presence, shape, name, I.Asked{path, query, headers, Some{body}}))
     == True{} : Bool}
 
-def one_sound(place, presence, shape, name, path, query, body, proper):
-  +asked = {I.Asked{path, query, Some{body}} : I.Asked}
+def one_sound(place, presence, shape, name, path, query, headers, body, proper):
+  +asked = {I.Asked{path, query, headers, Some{body}} : I.Asked}
   +way = {[Json.str(name), Json.str(I.place.name(place))]
     : List<&2, Value.Json>}
   +got = {I.look(place, asked, shape, name) : Maybe<&2, Value.Json>}
-  %one_field(place, presence, shape, name, path, query, body) :
+  %one_field(place, presence, shape, name, path, query, headers, body) :
     {Reads.sound(S.Held(presence, S.Of(shape)),
       xx => Reads.fit.held(presence, shape, xx), _) == True{} : Bool}
   Values.field_sound(presence, shape, way, got, I.source(place, asked),
@@ -103,12 +108,13 @@ law gather_sound:
   for +inputs: List<&2, I.Input>
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for +body: Value.Json
   for +proper: {Declared.proper.all(inputs) == True{} : Bool}
   {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
-    I.gather(inputs, I.Asked{path, query, Some{body}})) == True{} : Bool}
+    I.gather(inputs, I.Asked{path, query, headers, Some{body}})) == True{} : Bool}
 
-def gather_sound(inputs, path, query, body, proper):
+def gather_sound(inputs, path, query, headers, body, proper):
   match inputs:
     case Nil{}:
       {==}
@@ -118,12 +124,12 @@ def gather_sound(inputs, path, query, body, proper):
         xx => Defs.fit.all(more, xx),
         xx => Defs.fit.all(
           I.Input{place, S.Field{name, says, presence, shape}} <> more, xx),
-        I.one(place, presence, shape, name, I.Asked{path, query, Some{body}}),
-        I.gather(more, I.Asked{path, query, Some{body}}),
-        one_sound(place, presence, shape, name, path, query, body,
+        I.one(place, presence, shape, name, I.Asked{path, query, headers, Some{body}}),
+        I.gather(more, I.Asked{path, query, headers, Some{body}}),
+        one_sound(place, presence, shape, name, path, query, headers, body,
           Bools.left(Shapes.proper(shape), Declared.proper.all(more),
             proper)),
-        gather_sound(more, path, query, body,
+        gather_sound(more, path, query, headers, body,
           Bools.right(Shapes.proper(shape), Declared.proper.all(more),
             proper)),
         xx => yy => e1 => e2 => Leaves.so_both(
@@ -174,39 +180,41 @@ law take_sound:
   for +inputs: List<&2, I.Input>
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for +body: Check.Read<Value.Json>
   for +known: List<&2, String>
   for +proper: {Declared.proper.all(inputs) == True{} : Bool}
   for +hh: {Reads.sound(Value.Json, xx => Leaves.any(Value.Json, xx), body)
     == True{} : Bool}
   {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
-    I.take(inputs, path, query, body, known)) == True{} : Bool}
+    I.take(inputs, path, query, headers, body, known)) == True{} : Bool}
 
-def take_sound(inputs, path, query, body, known, proper, hh):
+def take_sound(inputs, path, query, headers, body, known, proper, hh):
   match body:
     case Check.Wrong{+errors}:
       Sound.after_told(I.Given(inputs), xx => Defs.fit.all(inputs, xx), errors,
-        I.gather(inputs, I.Asked{path, query, None{}}), hh)
+        I.gather(inputs, I.Asked{path, query, headers, None{}}), hh)
     case Check.Good{+body}:
       before_sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
-        I.gather(inputs, I.Asked{path, query, Some{body}}),
-        I.strays(body, known), gather_sound(inputs, path, query, body, proper))
+        I.gather(inputs, I.Asked{path, query, headers, Some{body}}),
+        I.strays(body, known), gather_sound(inputs, path, query, headers, body, proper))
 
 # whatever a body's octets are parsed as
 law at_sound:
   for +inputs: List<&2, I.Input>
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for +is_empty: Bool
   for +got: Maybe<&2, Value.Json>
   for +known: List<&2, String>
   for +proper: {Declared.proper.all(inputs) == True{} : Bool}
   {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
-    I.take(inputs, path, query, I.body.at([Json.str("body")], is_empty, got),
+    I.take(inputs, path, query, headers, I.body.at([Json.str("body")], is_empty, got),
       known)) == True{} : Bool}
 
-def at_sound(inputs, path, query, is_empty, got, known, proper):
-  take_sound(inputs, path, query,
+def at_sound(inputs, path, query, headers, is_empty, got, known, proper):
+  take_sound(inputs, path, query, headers,
     I.body.at([Json.str("body")], is_empty, got), known, proper,
     body_at_sound([Json.str("body")], is_empty, got))
 
@@ -215,21 +223,22 @@ law for_sound:
   for +inputs: List<&2, I.Input>
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for +names: List<&2, String>
   for octets: Bytes.Bytes
   for +known: List<&2, String>
   for +proper: {Declared.proper.all(inputs) == True{} : Bool}
   {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
-    I.take(inputs, path, query, I.body.for(names, octets), known))
+    I.take(inputs, path, query, headers, I.body.for(names, octets), known))
     == True{} : Bool}
 
-def for_sound(inputs, path, query, names, octets, known, proper):
+def for_sound(inputs, path, query, headers, names, octets, known, proper):
   match names octets:
     case Nil{} _:
-      take_sound(inputs, path, query, Check.Good{Json.null()}, known, proper,
+      take_sound(inputs, path, query, headers, Check.Good{Json.null()}, known, proper,
         {==})
     case Con{_, _} Bytes.Bytes{+len, words}:
-      at_sound(inputs, path, query, U32.is_zero(len),
+      at_sound(inputs, path, query, headers, U32.is_zero(len),
         Json.parse_octets(len, words), known, proper)
 
 # the values of all inputs of a request
@@ -237,11 +246,12 @@ law given_sound:
   for +inputs: List<&2, I.Input>
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for octets: Bytes.Bytes
   for +proper: {Declared.proper.all(inputs) == True{} : Bool}
   {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
-    I.given(inputs, path, query, octets)) == True{} : Bool}
+    I.given(inputs, path, query, headers, octets)) == True{} : Bool}
 
-def given_sound(inputs, path, query, octets, proper):
+def given_sound(inputs, path, query, headers, octets, proper):
   +known = I.names(I.Body{}, inputs)
-  for_sound(inputs, path, query, known, octets, known, proper)
+  for_sound(inputs, path, query, headers, known, octets, known, proper)

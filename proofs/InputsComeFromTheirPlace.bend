@@ -1,5 +1,6 @@
 # proofs of laws/InputsComeFromTheirPlace.bend
 import Base
+import ezhttp@0.39.0.0/src/http.bend as Http
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
@@ -112,32 +113,56 @@ def query_as(shape, pairs, name):
     case S.Row{_, _, _, _, _}:
       text_as(Qs.get(pairs, name))
 
-def Laws.from_path(_shape, name, path, _query, _body):
+def Laws.from_path(_shape, name, path, _query, _headers, _body):
   text_as(Qs.get(path, name))
 
-def Laws.from_query(shape, name, _path, query, _body):
+def Laws.from_query(shape, name, _path, query, headers, _body):
   query_as(shape, query, name)
 
-def Laws.from_body(_shape, _name, _path, _query, _body):
+# headers in small letters are those
+law small_same:
+  for +headers: List<&2, Http.Header>
+  {I.small(headers) == Defs.in_small(headers) : List<&2, Qs.Kv()>}
+
+def small_same(headers):
+  match headers:
+    case Nil{}:
+      {==}
+    case Con{Http.H{+name, +value}, +more}:
+      Equal.cong(List<&2, Qs.Kv()>, List<&2, Qs.Kv()>,
+        xx => (String.to_lower(name), value) <> xx, I.small(more),
+        Defs.in_small(more), small_same(more))
+
+def Laws.from_header(shape, name, _path, _query, headers, _body):
+  %small_same(headers) :
+    {I.in.query(shape, I.small(headers), String.to_lower(name))
+      == Bool.pick(Maybe<&2, Value.Json>, Defs.is_list(shape),
+        Defs.as_list(Defs.all_named(_, String.to_lower(name))),
+        Defs.as_text(Qs.get(_, String.to_lower(name)))) : Maybe<&2, Value.Json>}
+  query_as(shape, I.small(headers), String.to_lower(name))
+
+def Laws.from_body(_shape, _name, _path, _query, _headers, _body):
   {==}
 
 def Laws.each_read(_place, _name, _says, _presence, _shape, _more, _asked):
   {==}
 
-def Laws.found_read(place, presence, shape, name, path, query, body):
+def Laws.found_read(place, presence, shape, name, path, query, headers, body):
   Equal.sym(Check.Read<S.Held(presence, S.Of(shape))>,
     Check.field(presence, shape,
       [Json.str(name), Json.str(I.place.name(place))],
-      I.look(place, I.Asked{path, query, Some{body}}, shape, name),
-      I.source(place, I.Asked{path, query, Some{body}})),
-    I.one(place, presence, shape, name, I.Asked{path, query, Some{body}}),
-    SoundInputs.one_field(place, presence, shape, name, path, query, body))
+      I.look(place, I.Asked{path, query, headers, Some{body}}, shape, name),
+      I.source(place, I.Asked{path, query, headers, Some{body}})),
+    I.one(place, presence, shape, name, I.Asked{path, query, headers, Some{body}}),
+    SoundInputs.one_field(place, presence, shape, name, path, query, headers, body))
 
 def Laws.place_names(place):
   match place:
     case I.Path{}:
       {==}
     case I.Query{}:
+      {==}
+    case I.Header{}:
       {==}
     case I.Body{}:
       {==}

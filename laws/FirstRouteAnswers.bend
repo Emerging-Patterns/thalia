@@ -54,27 +54,30 @@ law found_answers:
   for routes: List<&1, R.Route>
   for +method: String
   for +target: String
+  for headers: List<&2, Http.Header>
   for body: Bytes.Bytes
   for +other: {String.eq(Qs.target.path(target), "/openapi.json") == False{}
     : Bool}
-  {R.serve(title, version, routes, method, target, body)
+  {R.serve(title, version, routes, method, target, headers, body)
     == R.answer(R.find(routes, R.verb(method),
       R.parts(String.split(Qs.target.path(target), '/')), Nil{}),
-      Qs.parse(Qs.target.query(target)), body) : IO(Http.Reply)}
+      Qs.parse(Qs.target.query(target)), headers, body) : IO(Http.Reply)}
 
 # LAW: with what it is asked, and nothing else
 law here_answers:
   for run: R.Asked -> IO(R.Said)
   for path: List<&2, Qs.Kv()>
   for query: List<&2, Qs.Kv()>
+  for headers: List<&2, Http.Header>
   for body: Bytes.Bytes
-  {R.answer(R.Here{run, path}, query, body)
-    == IO.bind(R.Said, Http.Reply, run(R.Asked{path, query, body}),
+  {R.answer(R.Here{run, path}, query, headers, body)
+    == IO.bind(R.Said, Http.Reply, run(R.Asked{path, query, headers, body}),
       said => IO.pure(Http.Reply, R.reply(said))) : IO(Http.Reply)}
 
 # LAW: a path that no route has is 404
 law else_refused:
   for query: List<&2, Qs.Kv()>
+  for headers: List<&2, Http.Header>
   for body: Bytes.Bytes
-  {R.answer(R.Elsewhere{Nil{}}, query, body) == IO.pure(Http.Reply,
+  {R.answer(R.Elsewhere{Nil{}}, query, headers, body) == IO.pure(Http.Reply,
     R.reply(R.Said{404, R.detail(Json.str("Not Found"))})) : IO(Http.Reply)}

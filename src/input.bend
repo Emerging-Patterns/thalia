@@ -2,6 +2,7 @@
 # from, read and handed to its handler one after the other.
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/http.bend as Http
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
@@ -13,6 +14,7 @@ import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/quick.bend as Quick
 type Place is Data:
   Path{}
   Query{}
+  Header{}
   Body{}
 
 # an input of a route
@@ -23,7 +25,7 @@ type Input is Data:
 # JSON object
 type Asked is Data:
   Asked{path: List<&2, Qs.Kv()>, query: List<&2, Qs.Kv()>,
-    body: Maybe<&2, Value.Json>}
+    headers: List<&2, Http.Header>, body: Maybe<&2, Value.Json>}
 
 # --- the type of a handler ---
 
@@ -66,6 +68,8 @@ def place.name(place: Place) -> String:
       "path"
     case Query{}:
       "query"
+    case Header{}:
+      "header"
     case Body{}:
       "body"
 
@@ -75,6 +79,8 @@ def same(one: Place, two: Place) -> Bool:
     case Path{} Path{}:
       True{}
     case Query{} Query{}:
+      True{}
+    case Header{} Header{}:
       True{}
     case Body{} Body{}:
       True{}
@@ -139,6 +145,14 @@ def in.query(
     case _:
       text(Qs.get(pairs, name))
 
+# headers with their names in small letters, as those are the same in any
+def small(headers: List<&2, Http.Header>) -> List<&2, Qs.Kv()>:
+  match headers:
+    case Nil{}:
+      Nil{}
+    case Con{Http.H{name, value}, more}:
+      (String.to_lower(name), value) <> small(more)
+
 # what a body gives for a name
 def in.body(
   body: Maybe<&2, Value.Json>,
@@ -158,18 +172,20 @@ def look(
   name: String
 ) -> Maybe<&2, Value.Json>:
   match place asked:
-    case Path{} Asked{path, _, _}:
+    case Path{} Asked{path, _, _, _}:
       text(Qs.get(path, name))
-    case Query{} Asked{_, query, _}:
+    case Query{} Asked{_, query, _, _}:
       in.query(shape, query, name)
-    case Body{} Asked{_, _, body}:
+    case Header{} Asked{_, _, headers, _}:
+      in.query(shape, small(headers), String.to_lower(name))
+    case Body{} Asked{_, _, _, body}:
       in.body(body, name)
 
 # what an input was looked for in, as pydantic tells it: the body, and nothing
-# for a query
+# for a query or a header
 def source(place: Place, asked: Asked) -> Value.Json:
   match place asked:
-    case Body{} Asked{_, _, Some{body}}:
+    case Body{} Asked{_, _, _, Some{body}}:
       body
     case _ _:
       Json.null()
@@ -233,7 +249,7 @@ def strays(body: Value.Json, +known: List<&2, String>) -> List<&2, Value.Json>:
 
 # an input's value. In a body that is no object it isn't looked for: that has
 # been told of. A body's JSON mostly fits as it is, so it is read quickly; what
-# is in a path or a query is a text
+# is in a path, a query or a header is a text
 def one(
   place: Place,
   +presence: S.Presence,
@@ -242,7 +258,7 @@ def one(
   +asked: Asked
 ) -> Check.Read<S.Held(presence, S.Of(shape))>:
   match place asked:
-    case Body{} Asked{_, _, None{}}:
+    case Body{} Asked{_, _, _, None{}}:
       Check.Wrong{Nil{}}
     case Body{} +asked:
       Quick.field(presence, shape,
@@ -285,24 +301,26 @@ def take(
   +inputs: List<&2, Input>,
   path: List<&2, Qs.Kv()>,
   query: List<&2, Qs.Kv()>,
+  headers: List<&2, Http.Header>,
   body: Check.Read<Value.Json>,
   known: List<&2, String>
 ) -> Check.Read<Given(inputs)>:
   match body:
     case Check.Wrong{errors}:
       Check.after(Given(inputs), errors,
-        gather(inputs, Asked{path, query, None{}}))
+        gather(inputs, Asked{path, query, headers, None{}}))
     case Check.Good{+body}:
       before(Given(inputs),
-        gather(inputs, Asked{path, query, Some{body}}), strays(body, known))
+        gather(inputs, Asked{path, query, headers, Some{body}}), strays(body, known))
 
-# the values of a route's inputs from the parts of a path, a query and a
-# body's octets
+# the values of a route's inputs from the parts of a path, a query, the
+# headers and a body's octets
 def given(
   +inputs: List<&2, Input>,
   path: List<&2, Qs.Kv()>,
   query: List<&2, Qs.Kv()>,
+  headers: List<&2, Http.Header>,
   octets: Bytes.Bytes
 ) -> Check.Read<Given(inputs)>:
   +known = names(Body{}, inputs)
-  take(inputs, path, query, body.for(known, octets), known)
+  take(inputs, path, query, headers, body.for(known, octets), known)

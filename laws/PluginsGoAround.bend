@@ -18,10 +18,11 @@ law none_changes_nothing:
   for routes: List<&1, R.Route>
   for +method: String
   for +target: String
-  for headers: List<&2, Http.Header>
+  for +headers: List<&2, Http.Header>
   for body: Bytes.Bytes
   {T.serve_with(Nil{}, title, version, routes, method, target, headers, body)
-    == R.serve(title, version, routes, method, target, body) : IO(Http.Reply)}
+    == R.serve(title, version, routes, method, target, headers, body)
+    : IO(Http.Reply)}
 
 # LAW: the first is given the request, and what the others make of it
 law first_outermost:

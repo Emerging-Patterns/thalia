@@ -1,5 +1,6 @@
 # What a request has for an input.
 import Base
+import ezhttp@0.39.0.0/src/http.bend as Http
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
@@ -13,6 +14,8 @@ def called(place: I.Place) -> String:
       "path"
     case I.Query{}:
       "query"
+    case I.Header{}:
+      "header"
     case I.Body{}:
       "body"
 
@@ -53,3 +56,11 @@ def as_list(values: List<&2, Value.Json>) -> Maybe<&2, Value.Json>:
       None{}
     case Con{value, more}:
       Some{Json.arr(value <> more)}
+
+# headers by their names in small letters
+def in_small(headers: List<&2, Http.Header>) -> List<&2, Qs.Kv()>:
+  match headers:
+    case Nil{}:
+      Nil{}
+    case Con{Http.H{name, value}, more}:
+      (String.to_lower(name), value) <> in_small(more)

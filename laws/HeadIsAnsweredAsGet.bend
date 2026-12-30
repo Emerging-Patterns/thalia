@@ -12,9 +12,11 @@ law head_as_get:
   for version: String
   for routes: List<&1, R.Route>
   for +target: String
+  for headers: List<&2, Http.Header>
   for body: Bytes.Bytes
-  {R.serve(title, version, routes, "HEAD", target, body)
-    == R.serve(title, version, routes, "GET", target, body) : IO(Http.Reply)}
+  {R.serve(title, version, routes, "HEAD", target, headers, body)
+    == R.serve(title, version, routes, "GET", target, headers, body)
+    : IO(Http.Reply)}
 
 # LAW: any other method is itself
 law other_itself:

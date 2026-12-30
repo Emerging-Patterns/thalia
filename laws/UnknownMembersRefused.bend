@@ -3,6 +3,7 @@
 # input in its body doesn't look at it.
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/http.bend as Http
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
@@ -25,6 +26,7 @@ law none_unknown:
   for +inputs: List<&2, I.Input>
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for +len: U32
   for words: Array<U32>
   for +body: Value.Json
@@ -33,6 +35,6 @@ law none_unknown:
   for +names: List<&2, String>
   for +some: {I.names(I.Body{}, inputs) == name <> names : List<&2, String>}
   for +parsed: {Json.parse_octets(len, words) == Some{body} : Maybe<&2, Value.Json>}
-  for +good: {I.given(inputs, path, query, Bytes.Bytes{len, words})
+  for +good: {I.given(inputs, path, query, headers, Bytes.Bytes{len, words})
     == Check.Good{values} : Check.Read<I.Given(inputs)>}
   {Defs.all_known(body, I.names(I.Body{}, inputs)) == True{} : Bool}

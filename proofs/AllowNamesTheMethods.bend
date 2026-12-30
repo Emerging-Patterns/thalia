@@ -79,7 +79,7 @@ def Laws.known_exactly(routes, parts, seen, method):
           == Bool.or(_, Defs.any_answers(more, method, parts)) : Bool}
       Laws.known_exactly(more, parts, now, method)
 
-def Laws.others_told(_verb, _more, _query, _body):
+def Laws.others_told(_verb, _more, _query, _headers, _body):
   {==}
 
 # a text left out because it is in a list is found there all the same

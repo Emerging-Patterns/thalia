@@ -1,6 +1,7 @@
 # proofs of laws/UnknownMembersRefused.bend
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/http.bend as Http
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
@@ -119,64 +120,67 @@ law take_known:
   for +inputs: List<&2, I.Input>
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for +body: Value.Json
   for +known: List<&2, String>
   for +wrong: List<&2, Value.Json>
-  for +good: {is_good(I.Given(inputs), I.take(inputs, path, query,
+  for +good: {is_good(I.Given(inputs), I.take(inputs, path, query, headers,
     Check.after(Value.Json, wrong, Check.Good{body}), known)) == True{} : Bool}
   {Defs.all_known(body, known) == True{} : Bool}
 
-def take_known(inputs, path, query, body, known, wrong, good):
+def take_known(inputs, path, query, headers, body, known, wrong, good):
   match wrong:
     case Nil{}:
       none_told(body, known, before_none(I.Given(inputs),
-        I.gather(inputs, I.Asked{path, query, Some{body}}),
+        I.gather(inputs, I.Asked{path, query, headers, Some{body}}),
         I.strays(body, known), good))
     case Con{+error, +errors}:
       Empty.absurd({Defs.all_known(body, known) == True{} : Bool},
         Bools.impossible(Equal.trans(Bool, False{}, is_good(I.Given(inputs),
           Check.after(I.Given(inputs), error <> errors,
-            I.gather(inputs, I.Asked{path, query, None{}}))), True{},
+            I.gather(inputs, I.Asked{path, query, headers, None{}}))), True{},
           Equal.sym(Bool, is_good(I.Given(inputs),
             Check.after(I.Given(inputs), error <> errors,
-              I.gather(inputs, I.Asked{path, query, None{}}))), False{},
+              I.gather(inputs, I.Asked{path, query, headers, None{}}))), False{},
             after_wrong(I.Given(inputs), error, errors,
-              I.gather(inputs, I.Asked{path, query, None{}}))), good)))
+              I.gather(inputs, I.Asked{path, query, headers, None{}}))), good)))
 
 # the inputs of a body that is JSON
 law body_known:
   for +inputs: List<&2, I.Input>
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for +way: List<&2, Value.Json>
   for +is_empty: Bool
   for +body: Value.Json
   for +known: List<&2, String>
-  for +good: {is_good(I.Given(inputs), I.take(inputs, path, query,
+  for +good: {is_good(I.Given(inputs), I.take(inputs, path, query, headers,
     I.body.at(way, is_empty, Some{body}), known)) == True{} : Bool}
   {Defs.all_known(body, known) == True{} : Bool}
 
-def body_known(inputs, path, query, way, is_empty, body, known, good):
+def body_known(inputs, path, query, headers, way, is_empty, body, known, good):
   match is_empty:
     case True{}:
       +error = {Check.missing(way, Json.null()) : Value.Json}
       Empty.absurd({Defs.all_known(body, known) == True{} : Bool},
         Bools.impossible(Equal.trans(Bool, False{}, is_good(I.Given(inputs),
           Check.after(I.Given(inputs), [error],
-            I.gather(inputs, I.Asked{path, query, None{}}))), True{},
+            I.gather(inputs, I.Asked{path, query, headers, None{}}))), True{},
           Equal.sym(Bool, is_good(I.Given(inputs),
             Check.after(I.Given(inputs), [error],
-              I.gather(inputs, I.Asked{path, query, None{}}))), False{},
+              I.gather(inputs, I.Asked{path, query, headers, None{}}))), False{},
             after_wrong(I.Given(inputs), error, Nil{},
-              I.gather(inputs, I.Asked{path, query, None{}}))), good)))
+              I.gather(inputs, I.Asked{path, query, headers, None{}}))), good)))
     case False{}:
-      take_known(inputs, path, query, body, known,
+      take_known(inputs, path, query, headers, body, known,
         Check.not.record(Check.At{way, body}), good)
 
 def Laws.none_unknown(
   inputs,
   path,
   query,
+  headers,
   len,
   words,
   body,
@@ -195,16 +199,16 @@ def Laws.none_unknown(
       xx => I.body.for(xx, Bytes.Bytes{len, words}), known, name <> names, some),
     Equal.cong(Maybe<&2, Value.Json>, Check.Read<Value.Json>,
       xx => I.body.at(way, U32.is_zero(len), xx), Json.parse_octets(len, words), Some{body}, parsed))
-  body_known(inputs, path, query, way, U32.is_zero(len), body, known,
-    Equal.trans(Bool, is_good(I.Given(inputs), I.take(inputs, path, query,
+  body_known(inputs, path, query, headers, way, U32.is_zero(len), body, known,
+    Equal.trans(Bool, is_good(I.Given(inputs), I.take(inputs, path, query, headers,
         I.body.at(way, U32.is_zero(len), Some{body}), known)),
-      is_good(I.Given(inputs), I.take(inputs, path, query,
+      is_good(I.Given(inputs), I.take(inputs, path, query, headers,
         I.body.for(known, Bytes.Bytes{len, words}), known)), True{},
       Equal.cong(Check.Read<Value.Json>, Bool,
-        xx => is_good(I.Given(inputs), I.take(inputs, path, query, xx, known)),
+        xx => is_good(I.Given(inputs), I.take(inputs, path, query, headers, xx, known)),
         I.body.at(way, U32.is_zero(len), Some{body}), I.body.for(known, Bytes.Bytes{len, words}),
         Equal.sym(Check.Read<Value.Json>, I.body.for(known, Bytes.Bytes{len, words}),
           I.body.at(way, U32.is_zero(len), Some{body}), read)),
       Equal.cong(Check.Read<I.Given(inputs)>, Bool,
-        xx => is_good(I.Given(inputs), xx), I.given(inputs, path, query, Bytes.Bytes{len, words}),
+        xx => is_good(I.Given(inputs), xx), I.given(inputs, path, query, headers, Bytes.Bytes{len, words}),
         Check.Good{values}, good)))

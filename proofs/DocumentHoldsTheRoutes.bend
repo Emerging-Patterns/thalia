@@ -13,13 +13,14 @@ import ../src/input.bend as I
 import ../src/document.bend as D
 import ../src/route.bend as R
 
-def Laws.document_served(_title, _version, _routes, _body):
+def Laws.document_served(_title, _version, _routes, _headers, _body):
   {==}
 
-def Laws.document_only_got(title, version, routes, method, body, other):
+def Laws.document_only_got(title, version, routes, method, headers, body, other):
   %Equal.sym(Bool, String.eq(R.verb(method), "GET"), False{}, other) :
-    {R.serve.on(True{}, _, title, version, routes, R.verb(method),
-      "/openapi.json", body) == IO.pure(Http.Reply, R.not_allowed(["GET"]))
+    {R.serve.on(True{}, _, docs => D.document(title, version, docs), routes,
+      R.verb(method),
+      "/openapi.json", headers, body) == IO.pure(Http.Reply, R.not_allowed(["GET"]))
       : IO(Http.Reply)}
   {==}
 

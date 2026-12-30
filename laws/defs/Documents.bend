@@ -36,7 +36,7 @@ def first_route(
 
 # --- inputs ---
 
-# what is told of the inputs in the path and the query
+# what is told of the inputs in the path, the query and the headers
 def outside(inputs: List<&2, I.Input>) -> List<&2, Value.Json>:
   match inputs:
     case Nil{}:
@@ -45,6 +45,8 @@ def outside(inputs: List<&2, I.Input>) -> List<&2, Value.Json>:
       D.parameter(I.Path{}, field) <> outside(more)
     case Con{I.Input{I.Query{}, field}, more}:
       D.parameter(I.Query{}, field) <> outside(more)
+    case Con{I.Input{I.Header{}, field}, more}:
+      D.parameter(I.Header{}, field) <> outside(more)
     case Con{I.Input{I.Body{}, _}, more}:
       outside(more)
 
@@ -56,6 +58,8 @@ def inside(inputs: List<&2, I.Input>) -> List<&2, S.Field>:
     case Con{I.Input{I.Path{}, _}, more}:
       inside(more)
     case Con{I.Input{I.Query{}, _}, more}:
+      inside(more)
+    case Con{I.Input{I.Header{}, _}, more}:
       inside(more)
     case Con{I.Input{I.Body{}, field}, more}:
       field <> inside(more)
