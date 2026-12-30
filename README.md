@@ -2,7 +2,7 @@
 
 # thalia
 
-Typed JSON APIs over HTTP for [Bend 2](https://github.com/bendlang/bend). Declare a route once to get a typed handler, checked requests, the answer's JSON, and an OpenAPI document at `/openapi.json`, served over [ezhttp](https://github.com/Emerging-Patterns/ezhttp).
+A web framework for JSON APIs in [Bend 2](https://github.com/bendlang/bend). Write an endpoint as a typed function: thalia parses and validates its inputs, sends what it returns as JSON, and generates the OpenAPI document. It runs on [ezhttp](https://github.com/Emerging-Patterns/ezhttp).
 
 See [docs/reference.md](docs/reference.md) for the full API.
 
@@ -45,8 +45,6 @@ def routes() -> List<&1, T.Route()>:
 ```
 
 Answer a request with `T.serve("demo", "1.0", routes(), method, target, headers, body)`; see [examples/demo/main.bend](examples/demo/main.bend) for a whole server.
-
-[Plugins](docs/reference.md#plugins), such as [thalia-cors](libs/thalia-cors/), [thalia-auth](libs/thalia-auth/) and [thalia-log](libs/thalia-log/), go around the routes with `T.serve_with`.
 
 ```
 GET /echo/hi?times=2     200  {"text":"hihi","length":4}

@@ -2,17 +2,41 @@
 import Base
 import ezjson@1.13.0.0/main.bend as Json
 import ezjson@1.13.0.0/src/value.bend as Value
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/shape.bend as S
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/check.bend as Check
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/declared.bend as Shapes
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/bools.bend as Bools
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/defs/schemas.bend as Schemas
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/shape.bend as S
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/check.bend as Check
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/bools.bend as Bools
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/defs/schemas.bend as Schemas
 import ../laws/WrongRoutesDoNotCompile.bend as Laws
 import ../laws/defs/Documents.bend as Documents
 import ../laws/defs/Refused.bend as Defs
 import ../src/declared.bend as Declared
 import ../src/input.bend as I
 import ./lemmas/Declared.bend as Sound
+
+# once it is known whether the status is one
+law status_sound:
+  for +is_one: Bool
+  for +trouble: Maybe<&2, String>
+  for +sound: {Declared.status.first(is_one, trouble) == None{}
+    : Maybe<&2, String>}
+  ({is_one == True{} : Bool} & {trouble == None{} : Maybe<&2, String>})
+
+def status_sound(is_one, trouble, sound):
+  match is_one:
+    case True{}:
+      ({==}, sound)
+    case False{}:
+      Empty.absurd(({False{} == True{} : Bool}
+          & {trouble == None{} : Maybe<&2, String>}),
+        Bools.absurd(Equal.cong(Maybe<&2, String>, Bool,
+          xx => Maybe.is_some(&2, String, xx),
+          Some{"the status is not one that ends an exchange, which are 200 to 599"}, None{},
+          sound)))
+
+def Laws.status_right(status, path, inputs, answer, sound):
+  status_sound(Declared.is_status(status),
+    Declared.trouble(path, inputs, answer), sound)
 
 def Laws.right_handler(_inputs, _answer):
   {==}

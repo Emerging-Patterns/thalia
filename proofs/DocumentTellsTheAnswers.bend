@@ -1,23 +1,34 @@
 # proofs of laws/DocumentTellsTheAnswers.bend
 import Base
 import ezjson@1.13.0.0/src/value.bend as Value
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/shape.bend as S
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/check.bend as Check
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/bools.bend as Bools
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/objects.bend as Objects
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/text.bend as Text
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/object.bend as Object
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/json_schema.bend as J
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/declared.bend as Shapes
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/defs/objects.bend as Members
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/defs/schemas.bend as Schemas
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/schemas.bend as SchemaFacts
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/digits.bend as Digits
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/shape.bend as S
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/check.bend as Check
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/bools.bend as Bools
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/objects.bend as Objects
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/text.bend as Text
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/object.bend as Object
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/json_schema.bend as J
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/defs/objects.bend as Members
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/defs/schemas.bend as Schemas
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/schemas.bend as SchemaFacts
 import ../laws/DocumentTellsTheAnswers.bend as Laws
 import ../laws/defs/Documents.bend as Defs
 import ezjson@1.13.0.0/main.bend as Json
 import ../src/input.bend as I
 import ../src/document.bend as D
+import ../src/declared.bend as Declared
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/number.bend as N
 import ./lemmas/Operations.bend as Operations
+
+# the number a text said
+def size.of(said: N.Size) -> U32:
+  match said:
+    case N.Size{value}:
+      value
+    case _:
+      0
 
 # the answers are the last members of an operation
 law first_responses:
@@ -65,11 +76,211 @@ def Laws.responses_told(_verb, _path, id, says, inputs, status, answer):
         first_responses(has, says, D.parameters(inputs), D.bodies(inputs),
       responses)))
 
-def Laws.status_told(_status, _answer):
+def Laws.status_told(status, answer, has):
+  %Equal.sym(Bool, Declared.bodiless(status), False{}, has) :
+    {[D.succeeded(_, N.digits(status), answer)] == [(N.digits(status),
+      Defs.answer_of("Successful Response",
+        J.json_schema(D.shapes(), answer)))] : List<&2, Object.Member()>}
   {==}
 
-def Laws.refusal_told(_status, _answer, _input, _more):
+def Laws.refusal_told(status, answer, _input, _more, has, other):
+  %Equal.sym(Bool, U32.is_eq(status, 422), False{}, other) :
+    {D.refusable(_, status, answer) == [(N.digits(status),
+        Defs.answer_of("Successful Response",
+          J.json_schema(D.shapes(), answer))),
+      ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
+        Json.str("#/components/schemas/HTTPValidationError"))])))]
+      : List<&2, Object.Member()>}
+  %Equal.sym(Bool, Declared.bodiless(status), False{}, has) :
+    {[D.succeeded(_, N.digits(status), answer),
+      D.answered("422", "Validation Error", D.refusal())] == [(N.digits(status),
+        Defs.answer_of("Successful Response",
+          J.json_schema(D.shapes(), answer))),
+      ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
+        Json.str("#/components/schemas/HTTPValidationError"))])))]
+      : List<&2, Object.Member()>}
   {==}
+
+# a status without a body is not 422
+law bodiless_other:
+  for +status: U32
+  for +same: Bool
+  for +seen: {U32.is_eq(status, 422) == same : Bool}
+  for +none: {Declared.bodiless(status) == True{} : Bool}
+  {same == False{} : Bool}
+
+# by the cases of same: 422 has a body
+def bodiless_other(status, same, seen, none):
+  match same:
+    case False{}:
+      {==}
+    case True{}:
+      Empty.absurd({True{} == False{} : Bool}, Bools.impossible(
+        Equal.trans(Bool, Declared.bodiless(422), Declared.bodiless(status),
+          True{}, Equal.cong(U32, Bool, xx => Declared.bodiless(xx), 422,
+            status, Equal.sym(U32, status, 422,
+              Text.number_equal(status, 422, seen))), none)))
+
+# without inputs
+law bodiless_alone:
+  for +status: U32
+  for +answer: S.Shape
+  for +none: {Declared.bodiless(status) == True{} : Bool}
+  {D.answers(status, answer, Nil{}) == [(N.digits(status),
+    Json.obj([("description", Json.str("Successful Response"))]))]
+    : List<&2, Object.Member()>}
+
+def bodiless_alone(status, answer, none):
+  %Equal.sym(Bool, Declared.bodiless(status), True{}, none) :
+    {[D.succeeded(_, N.digits(status), answer)] == [(N.digits(status),
+      Json.obj([("description", Json.str("Successful Response"))]))]
+      : List<&2, Object.Member()>}
+  {==}
+
+# with them
+law bodiless_given:
+  for +status: U32
+  for +answer: S.Shape
+  for +input: I.Input
+  for +more: List<&2, I.Input>
+  for +none: {Declared.bodiless(status) == True{} : Bool}
+  {D.answers(status, answer, input <> more) == [(N.digits(status),
+      Json.obj([("description", Json.str("Successful Response"))])),
+    ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
+      Json.str("#/components/schemas/HTTPValidationError"))])))]
+    : List<&2, Object.Member()>}
+
+def bodiless_given(status, answer, input, more, none):
+  %Equal.sym(Bool, U32.is_eq(status, 422), False{},
+    bodiless_other(status, U32.is_eq(status, 422), {==}, none)) :
+    {D.refusable(_, status, answer) == [(N.digits(status),
+        Json.obj([("description", Json.str("Successful Response"))])),
+      ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
+        Json.str("#/components/schemas/HTTPValidationError"))])))]
+      : List<&2, Object.Member()>}
+  %Equal.sym(Bool, Declared.bodiless(status), True{}, none) :
+    {[D.succeeded(_, N.digits(status), answer),
+      D.answered("422", "Validation Error", D.refusal())] == [(N.digits(status),
+        Json.obj([("description", Json.str("Successful Response"))])),
+      ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
+        Json.str("#/components/schemas/HTTPValidationError"))])))]
+      : List<&2, Object.Member()>}
+  {==}
+
+def Laws.bodiless_told(status, answer, input, more, none):
+  (bodiless_alone(status, answer, none),
+    bodiless_given(status, answer, input, more, none))
+
+def Laws.both_told(status, answer, _input, _more, same):
+  %Equal.sym(Bool, U32.is_eq(status, 422), True{}, same) :
+    {D.refusable(_, status, answer) == [(N.digits(status),
+      Defs.answer_of("Successful Response or Validation Error", Json.obj([
+        ("anyOf", Json.arr([J.json_schema(D.shapes(), answer),
+          Json.obj([("$ref",
+            Json.str("#/components/schemas/HTTPValidationError"))])]))])))]
+      : List<&2, Object.Member()>}
+  {==}
+
+# only 422 is written "422"
+law written_422:
+  for +status: U32
+  for +same: {String.eq(N.digits(status), "422") == True{} : Bool}
+  {U32.is_eq(status, 422) == True{} : Bool}
+
+# the digits of a status say it (ezschema's own_back), and "422" says 422
+def written_422(status, same):
+  +digits = {Text.text_equal(N.digits(status), "422", same)
+    : {N.digits(status) == "422" : String}}
+  +said = {Equal.trans(N.Size, N.Size{status},
+    N.number(N.digits(status), N.Unread{}), N.Size{422},
+    Equal.sym(N.Size, N.number(N.digits(status), N.Unread{}), N.Size{status},
+      Digits.own_back(status)),
+    Equal.cong(String, N.Size, xx => N.number(xx, N.Unread{}), N.digits(status),
+      "422", digits)) : {N.Size{status} == N.Size{422} : N.Size}}
+  %Equal.sym(U32, status, 422, Equal.cong(N.Size, U32, xx => size.of(xx),
+    N.Size{status}, N.Size{422}, said)) : {U32.is_eq(_, 422) == True{} : Bool}
+  {==}
+
+# 422 beside the status that is another
+law apart:
+  for +status: U32
+  for +same: Bool
+  for +seen: {String.eq(N.digits(status), "422") == same : Bool}
+  for +other: {U32.is_eq(status, 422) == False{} : Bool}
+  {same == False{} : Bool}
+
+# by the cases of same, with written_422
+def apart(status, same, seen, other):
+  match same:
+    case False{}:
+      {==}
+    case True{}:
+      Empty.absurd({True{} == False{} : Bool}, Bools.impossible(
+        Equal.trans(Bool, False{}, U32.is_eq(status, 422), True{},
+          Equal.sym(Bool, U32.is_eq(status, 422), False{}, other),
+          written_422(status, seen))))
+
+# the two of a route whose status is another
+law two_apart:
+  for +bare: Bool
+  for +status: U32
+  for +answer: S.Shape
+  for +differ: {String.eq(N.digits(status), "422") == False{} : Bool}
+  {Shapes.distinct(Members.keys([D.succeeded(bare, N.digits(status), answer),
+    D.answered("422", "Validation Error", D.refusal())])) == True{} : Bool}
+
+# by the cases of bare
+def two_apart(bare, status, answer, differ):
+  match bare:
+    case True{}:
+      %Equal.sym(Bool, String.eq(N.digits(status), "422"), False{}, differ) :
+        {Bool.and(Bool.not(Bool.or(_, False{})), True{}) == True{} : Bool}
+      {==}
+    case False{}:
+      %Equal.sym(Bool, String.eq(N.digits(status), "422"), False{}, differ) :
+        {Bool.and(Bool.not(Bool.or(_, False{})), True{}) == True{} : Bool}
+      {==}
+
+# with inputs, by whether the status is 422
+law given_once:
+  for +own: Bool
+  for +status: U32
+  for +answer: S.Shape
+  for +seen: {U32.is_eq(status, 422) == own : Bool}
+  {Shapes.distinct(Members.keys(D.refusable(own, status, answer))) == True{}
+    : Bool}
+
+# by the cases of own
+def given_once(own, status, answer, seen):
+  match own:
+    case True{}:
+      {==}
+    case False{}:
+      two_apart(Declared.bodiless(status), status, answer,
+        apart(status, String.eq(N.digits(status), "422"), {==}, seen))
+
+# the one without inputs
+law alone_once:
+  for +bare: Bool
+  for +status: String
+  for +answer: S.Shape
+  {Shapes.distinct(Members.keys([D.succeeded(bare, status, answer)])) == True{}
+    : Bool}
+
+# by the cases of bare
+def alone_once(bare, status, answer):
+  match bare:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def Laws.statuses_once(status, answer, inputs):
+  match inputs:
+    case Nil{}:
+      alone_once(Declared.bodiless(status), N.digits(status), answer)
+    case Con{_, _}:
+      given_once(U32.is_eq(status, 422), status, answer, {==})
 
 def Laws.components_there(_title, _version, _docs):
   {==}

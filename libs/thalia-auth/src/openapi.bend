@@ -1,5 +1,6 @@
-# The OpenAPI document of an API that is behind the token: it is read, told
-# that the operations of the paths that aren't open need one, and written
+# Which requests a list of entries opens, and the OpenAPI document of an API
+# that is behind the token: it is read, told that the operations that aren't
+# open need one, and written
 # again. What isn't understood is left as it is, and nothing that was there is
 # taken out or moved.
 #
@@ -12,7 +13,7 @@ import ezhttp@0.48.0.0/src/http.bend as Http
 import ezjson@1.13.0.0/main.bend as Json
 import ezjson@1.13.0.0/src/value.bend as Value
 
-# --- the open paths ---
+# --- what is open ---
 
 # whether a text is one of these
 def among(+txt: String, texts: List<&2, String>) -> Bool:
@@ -30,6 +31,79 @@ def held(+ch: Char, txt: String) -> Bool:
     case SCon{one, more}:
       Bool.or(Char.is_eq(ch, one), held(ch, more))
 
+# what an entry has before its first blank: the method it names
+def verb_of.at(blank: Bool, ch: Char, rest: String) -> String:
+  match blank:
+    case True{}:
+      ""
+    case False{}:
+      SCon{ch, rest}
+
+# the method an entry names: all of it, when it has no blank
+def verb_of(entry: String) -> String:
+  match entry:
+    case SNil{}:
+      ""
+    case SCon{+ch, more}:
+      verb_of.at(Char.is_eq(' ', ch), ch, verb_of(more))
+
+# what an entry has after its first blank, when this is it
+def path_of.at(blank: Bool, after: String, rest: String) -> String:
+  match blank:
+    case True{}:
+      after
+    case False{}:
+      rest
+
+# the path an entry names with a method: "" when it has no blank
+def path_of(entry: String) -> String:
+  match entry:
+    case SNil{}:
+      ""
+    case SCon{ch, +more}:
+      path_of.at(Char.is_eq(' ', ch), more, path_of(more))
+
+# whether this can be a method: not empty, and no path
+def method_like(+verb: String) -> Bool:
+  Bool.and(Bool.not(String.is_empty(verb)),
+    Bool.not(String.starts_with(verb, "/")))
+
+# whether a path is one a request can have: from the root, or the `*` of
+# `OPTIONS *`
+def rooted(+path: String) -> Bool:
+  Bool.or(String.starts_with(path, "/"), String.eq(path, "*"))
+
+# whether a request's method is the one an entry names, letter for letter
+# (RFC 9110 §9.1). HEAD goes with GET, as thalia answers it
+# (thalia's laws/HeadIsAnsweredAsGet.bend)
+def names(+verb: String, +method: String) -> Bool:
+  Bool.or(String.eq(method, verb),
+    Bool.and(String.eq(verb, "GET"), String.eq(method, "HEAD")))
+
+# whether an entry that names a method opens a request of this method and path
+def allows(+entry: String, method: String, path: String) -> Bool:
+  +verb = verb_of(entry)
+  +at = path_of(entry)
+  Bool.and(method_like(verb), Bool.and(names(verb, method),
+    Bool.and(String.eq(path, at), rooted(at))))
+
+# whether one of these entries does
+def allowed(
+  open: List<&2, String>,
+  +method: String,
+  +path: String
+) -> Bool:
+  match open:
+    case Nil{}:
+      False{}
+    case Con{entry, more}:
+      Bool.or(allows(entry, method, path), allowed(more, method, path))
+
+# whether a request of this method and path is open: an entry is the path, or
+# names the method and the path
+def opens(+open: List<&2, String>, method: String, +path: String) -> Bool:
+  Bool.or(among(path, open), allowed(open, method, path))
+
 # the characters that a path has as they are, without `%` (RFC 3986 §3.3). The
 # braces of a template aren't among them
 def unencoded() -> String:
@@ -43,10 +117,18 @@ def plain(path: String) -> Bool:
     case SCon{ch, more}:
       Bool.and(held(ch, unencoded()), plain(more))
 
-# whether the document says that a path of its is open: it is listed, and a
-# client sends it as it is written there
+# whether the document says that a path of its is open for every method: it is
+# listed, and a client sends it as it is written there
 def said_open(open: List<&2, String>, +path: String) -> Bool:
   Bool.and(among(path, open), plain(path))
+
+# whether it says so of one operation: the path's, asked with this method
+def said_open.at(
+  open: List<&2, String>,
+  method: String,
+  +path: String
+) -> Bool:
+  Bool.and(opens(open, method, path), plain(path))
 
 # --- what is added ---
 
@@ -234,31 +316,45 @@ def method.at(is_method: Bool, value: Value.Json) -> Value.Json:
     case False{}:
       value
 
-# the members of a path item that needs the token
+# the members of a path item of which not every operation is open: those that
+# aren't need the token
 def item.members(
+  +open: List<&2, String>,
+  +path: String,
   members: List<&2, Value.Member()>
 ) -> List<&2, Value.Member()>:
   match members:
     case Nil{}:
       Nil{}
     case Con{(+name, value), more}:
-      (name, method.at(among(name, methods()), value)) <> item.members(more)
+      (name, method.at(Bool.and(among(name, methods()),
+          Bool.not(said_open.at(open, String.to_upper(name), path))), value))
+        <> item.members(open, path, more)
 
-# a path item that needs the token
-def item(+value: Value.Json) -> Value.Json:
+# such a path item
+def item(
+  open: List<&2, String>,
+  path: String,
+  +value: Value.Json
+) -> Value.Json:
   match value:
     case Value.JObj{pairs}:
-      object(item.members(Json.members(Value.JObj{pairs})))
+      object(item.members(open, path, Json.members(Value.JObj{pairs})))
     case _:
       value
 
-# a path item: that of an open path is left as it is
-def path.at(free: Bool, value: Value.Json) -> Value.Json:
+# a path item: that of a path open for every method is left as it is
+def path.at(
+  free: Bool,
+  open: List<&2, String>,
+  path: String,
+  value: Value.Json
+) -> Value.Json:
   match free:
     case True{}:
       value
     case False{}:
-      item(value)
+      item(open, path, value)
 
 # the members of `paths`
 def paths(
@@ -269,7 +365,8 @@ def paths(
     case Nil{}:
       Nil{}
     case Con{(+path, value), more}:
-      (path, path.at(said_open(open, path), value)) <> paths(open, more)
+      (path, path.at(said_open(open, path), open, path, value))
+        <> paths(open, more)
 
 # --- the document ---
 

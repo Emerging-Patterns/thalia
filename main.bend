@@ -1,7 +1,7 @@
-# thalia: HTTP APIs in JSON, declared once. A route says what it is given, what
-# it answers and what both mean. From that come the arguments its handler
-# takes, the checks of a request, the answer's JSON and the OpenAPI document at
-# /openapi.json.
+# thalia: a web framework for JSON APIs. An endpoint is a typed function, and
+# its route says what it takes and what it answers: thalia parses and validates
+# the inputs, sends what the function returns as JSON, and generates the OpenAPI
+# document at /openapi.json.
 #
 #   def echoed() -> T.Shape():
 #     T.named("Echo", T.record([
@@ -24,16 +24,17 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezjson@1.13.0.0/main.bend as Json
 import ezjson@1.13.0.0/src/value.bend as Value
-import 0xa5afbcffeb87f21e7984edd01b11c026/main.bend as E
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/number.bend as N
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/shape.bend as S
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/check.bend as Check
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/sure.bend as Sure
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/main.bend as E
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/number.bend as N
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/shape.bend as S
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/check.bend as Check
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/sure.bend as Sure
 import ./src/input.bend as I
 import ./src/declared.bend as Declared
 import ./src/document.bend as D
 import ./src/plugin.bend as P
 import ./src/route.bend as R
+import ./src/value.bend as V
 
 # --- what a value may be ---
 
@@ -264,11 +265,27 @@ def held(
       sent(List<&2, S.Of(answer)>, status, sends,
         Check.read(answer, [Check.At{[Json.str("response")], sends}]))
 
+# what `held` says of an answer in JSON, when it is a JSON value at all
+def judged(
+  whole: Bool,
+  +status: U32,
+  +answer: S.Shape,
+  +sends: Value.Json
+) -> R.Said:
+  match whole:
+    case True{}:
+      held(Sure.sure(answer), status, answer, sends)
+    case False{}:
+      R.Said{500, R.detail(Json.arr([Check.wrong("json_type",
+        [Json.str("response")], "Input should be a JSON value", Json.null(),
+        Nil{})]))}
+
 # a handler's answer in JSON, when it fits its shape
 def said(+status: U32, +answer: S.Shape, reply: Reply<S.Of(answer)>) -> R.Said:
   match reply:
     case Ok{value}:
-      held(Sure.sure(answer), status, answer, S.json(answer, value))
+      +sends = S.json(answer, value)
+      judged(V.fit(V.loose(answer), sends), status, answer, sends)
     case No{status, why}:
       R.Said{status, R.detail(Json.str(why))}
 
@@ -352,11 +369,11 @@ def route(
   +inputs: List<&2, I.Input>,
   +status: U32,
   +answer: S.Shape,
-  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  handler: Handler(Declared.refused(status, path, inputs, answer), inputs, answer)
 ) -> R.Route:
   R.Route{D.Doc{verb, path, id, says, inputs, status, answer},
-    asked => does(Declared.trouble(path, inputs, answer), inputs, status,
-      answer, handler)(asked)}
+    asked => does(Declared.refused(status, path, inputs, answer), inputs,
+      status, answer, handler)(asked)}
 
 # a GET that answers 200
 def get(

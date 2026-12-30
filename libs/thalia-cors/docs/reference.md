@@ -21,8 +21,9 @@ List it first among the plugins, so that a reply another plugin gives has the he
 | | Law |
 | :-- | :-- |
 | A preflight is answered here and no route is asked; any other request is answered as it would be, with the headers added | [PreflightsStopHere](../laws/PreflightsStopHere.bend) |
+| Every reply to a request that is no preflight says `Vary: Origin`, unless all get `*`: also one without an `Origin` or with one that isn't allowed, so that a cache doesn't hand it to another origin | [RepliesVaryByOrigin](../laws/RepliesVaryByOrigin.bend) |
 
 Which headers those are, and which origins get them, is guaranteed by ezhttp's laws by `Cors`.
 
 - A preflight that isn't allowed is answered 400, whatever its path. One for a path that no route has is answered as any other.
-- A request whose origin isn't allowed is still answered, without the headers: it is the browser that keeps the page from reading it.
+- A request whose origin isn't allowed is still answered, without the headers of the protocol: it is the browser that keeps the page from reading it.

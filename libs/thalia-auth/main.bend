@@ -1,10 +1,11 @@
 # thalia-auth: a plugin of thalia's that asks for a bearer token (RFC 6750)
-# before any route does. The program says which tokens are good; every path but
-# the ones that it opens needs one.
+# before any route does. The program says which tokens are good; every request
+# but those that it opens needs one. "GET /items" opens that method of the path,
+# and HEAD with it; an entry without a method opens every method of its path.
 #
-#   T.serve_with([Auth.bearer(["/health"], token => is_good(token))], ...)
+#   T.serve_with([Auth.bearer(["GET /items"], token => is_good(token))], ...)
 #
-# `documented`, with the same paths, has the OpenAPI document say so.
+# `documented`, with the same list, has the OpenAPI document say so.
 import Base
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
@@ -30,13 +31,14 @@ def token(asked: Http.Request) -> Maybe<&2, String>:
     case Http.Request{_, _, headers, _}:
       Token.shown(headers)
 
-# whether a request is for one of these paths, letter for letter as it was sent
+# whether a request is one that an entry opens, its path letter for letter as
+# it was sent
 def opened(open: List<&2, String>, asked: Http.Request) -> Bool:
   match asked:
     case Http.Bad{_}:
       False{}
-    case Http.Request{_, target, _, _}:
-      Openapi.among(Qs.target.path(target), open)
+    case Http.Request{method, target, _, _}:
+      Openapi.opens(open, method, Qs.target.path(target))
 
 # what answers, when the token is good
 def judged(good: Bool, answer: Unit -> IO(Http.Reply)) -> IO(Http.Reply):
@@ -46,7 +48,7 @@ def judged(good: Bool, answer: Unit -> IO(Http.Reply)) -> IO(Http.Reply):
     case False{}:
       IO.pure(Http.Reply, refused("Bearer error=\"invalid_token\""))
 
-# what answers, for a path that is open or a token that is good
+# what answers, for a request that is open or a token that is good
 def answered(
   open: Bool,
   shown: Maybe<&2, String>,
@@ -62,7 +64,8 @@ def answered(
       IO.bind(Bool, Http.Reply, is_good(token), good => judged(good, answer))
 
 # the plugin: only a request with a token that `is_good` gets to the routes, or
-# one for a path in `open`
+# one that `open` opens: each entry is a path, "/health", or a method, a
+# blank and a path, "GET /items"
 def bearer(
   open: List<&2, String>,
   is_good: String -> IO(Bool)
@@ -94,7 +97,7 @@ def told(
       answer(Unit{})
 
 # the plugin that has /openapi.json say where a token is needed; give it the
-# paths that `bearer` is given. It asks for none: `bearer` does that
+# list that `bearer` is given. It asks for none: `bearer` does that
 def documented(
   open: List<&2, String>
 ) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):

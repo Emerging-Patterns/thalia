@@ -4,4 +4,5 @@ import Base
 import ./LAWS.bend as Laws
 import ./proofs/DocumentAsksForTheToken.bend as PDocumentAsksForTheToken
 import ./proofs/OnlyGoodTokensGoOn.bend as POnlyGoodTokensGoOn
+import ./proofs/OpenEntryNamesItsMethod.bend as POpenEntryNamesItsMethod
 import ./proofs/TokenIsTheOneShown.bend as PTokenIsTheOneShown

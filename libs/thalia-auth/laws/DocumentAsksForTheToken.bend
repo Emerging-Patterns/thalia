@@ -1,10 +1,12 @@
 # With `documented`, /openapi.json says that a token is needed. Of a document
 # it understands, `components.securitySchemes` gets `HTTPBearer`, and every
-# operation of a path that isn't said open gets `security` for it and, in its
-# `responses`, a 401 unless it has one. A path is said open when it is one of
-# those listed and is written only with characters that a client sends as they
-# are: a template such as `/users/{id}` needs a token even when a path that it
-# covers, or the template itself, is listed, as some request for it needs one.
+# operation that isn't said open gets `security` for it and, in its
+# `responses`, a 401 unless it has one. An operation is said open when `bearer`
+# opens its method and path (laws/OpenEntryNamesItsMethod.bend: the two ask one
+# function) and the path is written only with characters that a client sends as
+# they are: a template such as `/users/{id}` needs a token even when a path that
+# it covers, or the template itself, is listed, as some request for it needs
+# one. The method of an operation is its key in capitals.
 # What is said of an open path holds for the path as the document has it: the
 # same path written another way, with `%`, needs a token
 # (laws/OnlyGoodTokensGoOn.bend).
@@ -18,6 +20,7 @@
 # not that to another path, nor one that isn't 200.
 import Base
 import ezhttp@0.48.0.0/src/http.bend as Http
+import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ezjson@1.13.0.0/main.bend as Json
 import ezjson@1.13.0.0/src/value.bend as Value
 import ../main.bend as Auth
@@ -47,6 +50,29 @@ law template_closed:
   for +before: String
   for +after: String
   {Openapi.said_open(open, before ++ SCon{'{', after}) == False{} : Bool}
+
+# LAW: nor is any one operation of it
+law template_method_closed:
+  for +open: List<&2, String>
+  for +method: String
+  for +before: String
+  for +after: String
+  {Openapi.said_open.at(open, method, before ++ SCon{'{', after}) == False{}
+    : Bool}
+
+# LAW: of a path that a client sends as it is written, the document says of an
+# operation what the plugin does with a request for it
+law agrees:
+  for +open: List<&2, String>
+  for +method: String
+  for +target: String
+  for headers: List<&2, Http.Header>
+  for body: String
+  for +path: String
+  for +same: {Qs.target.path(target) == path : String}
+  for +clear: {Openapi.plain(path) == True{} : Bool}
+  {Openapi.said_open.at(open, method, path)
+    == Auth.opened(open, Http.Request{method, target, headers, body}) : Bool}
 
 # --- what is added, from the operation up ---
 
@@ -91,22 +117,41 @@ law refusal_kept:
 
 # LAW: of a path item's members only the operations change
 law other_member_kept:
+  for +open: List<&2, String>
+  for +path: String
   for +name: String
   for value: Value.Json
   for +more: List<&2, Value.Member()>
   for +other: {Openapi.among(name, Openapi.methods()) == False{} : Bool}
-  {Openapi.item.members((name, value) <> more)
-    == (name, value) <> Openapi.item.members(more)
+  {Openapi.item.members(open, path, (name, value) <> more)
+    == (name, value) <> Openapi.item.members(open, path, more)
     : List<&2, Value.Member()>}
 
-# LAW: and every operation is one that needs the token
+# LAW: and every operation that isn't said open is one that needs the token
 law method_secured:
+  for +open: List<&2, String>
+  for +path: String
   for +name: String
   for value: Value.Json
   for +more: List<&2, Value.Member()>
   for +method: {Openapi.among(name, Openapi.methods()) == True{} : Bool}
-  {Openapi.item.members((name, value) <> more)
-    == (name, Openapi.operation(value)) <> Openapi.item.members(more)
+  for +closed: {Openapi.said_open.at(open, String.to_upper(name), path)
+    == False{} : Bool}
+  {Openapi.item.members(open, path, (name, value) <> more)
+    == (name, Openapi.operation(value))
+      <> Openapi.item.members(open, path, more) : List<&2, Value.Member()>}
+
+# LAW: one that is said open is as it was
+law method_kept:
+  for +open: List<&2, String>
+  for +path: String
+  for +name: String
+  for value: Value.Json
+  for +more: List<&2, Value.Member()>
+  for +free: {Openapi.said_open.at(open, String.to_upper(name), path)
+    == True{} : Bool}
+  {Openapi.item.members(open, path, (name, value) <> more)
+    == (name, value) <> Openapi.item.members(open, path, more)
     : List<&2, Value.Member()>}
 
 # LAW: a path item of a path said open is as it was
@@ -119,7 +164,7 @@ law open_path_kept:
   {Openapi.paths(open, (path, value) <> more)
     == (path, value) <> Openapi.paths(open, more) : List<&2, Value.Member()>}
 
-# LAW: that of any other needs the token
+# LAW: in that of any other, each operation is judged
 law closed_path_secured:
   for +open: List<&2, String>
   for +path: String
@@ -127,7 +172,7 @@ law closed_path_secured:
   for +more: List<&2, Value.Member()>
   for +closed: {Openapi.said_open(open, path) == False{} : Bool}
   {Openapi.paths(open, (path, value) <> more)
-    == (path, Openapi.item(value)) <> Openapi.paths(open, more)
+    == (path, Openapi.item(open, path, value)) <> Openapi.paths(open, more)
     : List<&2, Value.Member()>}
 
 # LAW: every path stays, under its name and in its place
@@ -139,8 +184,10 @@ law paths_stay:
 
 # LAW: so does every member of a path item
 law item_members_stay:
+  for +open: List<&2, String>
+  for +path: String
   for +members: List<&2, Value.Member()>
-  {Names.of(Openapi.item.members(members)) == Names.of(members)
+  {Names.of(Openapi.item.members(open, path, members)) == Names.of(members)
     : List<&2, String>}
 
 # LAW: and of an operation
@@ -243,9 +290,12 @@ law operation_object:
 
 # LAW: so are those of a path item
 law item_object:
+  for +open: List<&2, String>
+  for +path: String
   for +pairs: Value.Json
-  {Openapi.item(Value.JObj{pairs})
-    == Openapi.object(Openapi.item.members(Json.members(Value.JObj{pairs})))
+  {Openapi.item(open, path, Value.JObj{pairs})
+    == Openapi.object(Openapi.item.members(open, path,
+      Json.members(Value.JObj{pairs})))
     : Value.Json}
 
 # LAW: a document that says nothing of who may ask is read for its paths
@@ -361,9 +411,11 @@ law odd_operation:
 
 # LAW: so is a path item that is none
 law odd_item:
+  for +open: List<&2, String>
+  for +path: String
   for +value: Value.Json
   for +other: {Json.is_obj(value) == False{} : Bool}
-  {Openapi.item(value) == value : Value.Json}
+  {Openapi.item(open, path, value) == value : Value.Json}
 
 # --- which reply ---
 

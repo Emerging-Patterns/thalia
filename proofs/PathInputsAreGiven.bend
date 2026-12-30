@@ -1,9 +1,9 @@
 # proofs of laws/PathInputsAreGiven.bend
 import Base
 import ezhttp@0.48.0.0/src/qs.bend as Qs
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/bools.bend as Bools
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/text.bend as Text
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/declared.bend as Shapes
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/bools.bend as Bools
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/text.bend as Text
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
 import ../laws/PathInputsAreGiven.bend as Laws
 import ../laws/defs/Texts.bend as Texts
 import ../src/input.bend as I

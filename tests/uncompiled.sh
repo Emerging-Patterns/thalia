@@ -9,6 +9,8 @@ says() {
   {
     echo 'import Base'
     echo 'import ./main.bend as T'
+    echo 'import ezjson@1.10.0.0/main.bend as Json'
+    echo 'import ezjson@1.10.0.0/src/value.bend as Value'
     echo 'def pair() -> T.Shape():'
     echo '  T.record([T.field("a", T.text()), T.field("b", T.text())])'
     echo 'def back(+text: String) -> IO(T.Reply<String>):'
@@ -107,6 +109,20 @@ says 'ALL PROOFS CHECK' <<'EOF'
 def one() -> T.Route():
   T.get("/", "echo", "", [], T.named("Az09._-", T.text()), back("ran"))
 EOF
+for status in 0 99 100 101 199 600 700; do
+  says 'the status is not one that ends an exchange' <<EOF
+def one() -> T.Route():
+  T.route("GET", "/", "echo", "", [], $status, T.text(), back("ran"))
+EOF
+done
+says 'ALL PROOFS CHECK' <<'EOF'
+def low() -> T.Route():
+  T.route("GET", "/a", "a", "", [], 200, T.text(), back("ran"))
+def none() -> T.Route():
+  T.route("DELETE", "/a", "n", "", [], 204, T.text(), back("ran"))
+def high() -> T.Route():
+  T.route("GET", "/b", "b", "", [], 599, T.text(), back("ran"))
+EOF
 says 'a path input is optional or has a default' <<'EOF'
 def two(+given: Maybe<&2, String>) -> IO(T.Reply<String>):
   back("ran")
@@ -137,3 +153,26 @@ def two(+given: List<&2, List<&2, String>>) -> IO(T.Reply<String>):
 def one() -> T.Route():
   T.get("/", "echo", "", [T.header(T.field("t", T.list(T.list(T.text()))))], T.text(), two)
 EOF
+# a default of an `any` has to be a JSON value, and one the compiler can see
+says 'ALL PROOFS CHECK' <<'EOF2'
+def two(+given: T.Of(T.any())) -> IO(T.Reply<String>):
+  back("ran")
+def one() -> T.Route():
+  T.get("/", "echo", "", [T.query(T.or("x", "", T.any(), Json.obj([("a", Json.num("-1.5e3"))])))], T.text(), two)
+def number(+given: U32) -> IO(T.Reply<String>):
+  back("ran")
+def with(+n: U32) -> T.Route():
+  T.get("/", "echo", "", [T.query(T.or("x", "", T.whole(), n))], T.text(), number)
+EOF2
+says 'a default of an input is no JSON value' <<'EOF2'
+def two(+given: T.Of(T.any())) -> IO(T.Reply<String>):
+  back("ran")
+def one() -> T.Route():
+  T.get("/", "echo", "", [T.query(T.or("x", "", T.any(), Value.JNil{}))], T.text(), two)
+EOF2
+says 'a default in the answer is no JSON value' <<'EOF2'
+def deep() -> T.Shape():
+  T.record([T.or("x", "", T.list(T.any()), [Value.JNil{}])])
+def one() -> T.Route():
+  T.get("/", "echo", "", [], deep(), IO.pure(T.Reply<T.Of(deep())>, T.Ok{T.make(deep())("x", [])}))
+EOF2

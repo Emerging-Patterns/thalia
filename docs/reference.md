@@ -20,6 +20,10 @@ the document, `optional(name, says, shape)`, a `Maybe`, or
 
 Errors have the form pydantic's have: under `detail` a list, each with its `type`, `loc`, `msg` and `input`.
 
+## Statuses
+
+The status of a `route` is 200 to 599. A handler refuses with `T.No{status, why}`; one outside that range is sent as 500, since a client would not take it for the answer. A 204, a 205 and a 304 have no body in HTTP: they are sent with none and no `content-type`, whatever the handler answers, and the document gives a route of one no content. A route with inputs whose own status is 422 has one answer under 422 in the document, `anyOf` its own and the errors'.
+
 ## Inputs
 
 | | Where a request has it |
@@ -32,6 +36,8 @@ Errors have the form pydantic's have: under `detail` a list, each with its `type
 A name that comes twice in the query or the headers gives its last value, or all of them when the field is a `list`.
 
 A JSON body may not have the name of a body input twice, and no record inside it the name of one of its fields: the second is refused with 422, as `duplicate_forbidden`, with the way to the name and its value. Names are compared as they are read, so `"a"` and `"\u0061"` are one. Without this thalia would take one value while a proxy in front of it may take the other. A name that nothing reads is treated as other such names are, however often it comes, and what a handler takes as raw JSON, `object()` or `any()`, is handed on as it came.
+
+What `object()` and `any()` take is ezjson's `Json`, whose type also has the cells that arrays and objects are made of (`JNil`, `JCons`, `JPair`, `JBind`), and numbers of any text. No request brings one in, but a handler can make one. An answer that holds one isn't sent: it is 500, `json_type`. As a default it doesn't compile, and neither does a default of such a shape that isn't a literal: use an `optional` field and put the value in its place in the handler.
 
 ```
 POST /divide {"a":7,"a":9,"b":1}
@@ -57,6 +63,7 @@ So is a route:
 - with a path input that has a `?`, `#`, `:`, `!` or `[` in its name, which the document can't have
 - with a shape named `ValidationError` or `HTTPValidationError`, as the document's own shapes of a 422 are
 - with a shape whose name is empty or has more than letters, digits, `.`, `-` and `_`
+- with a status outside 200 to 599, or one the compiler can't work out
 - whose handler is of other types than its own:
 
 ```
@@ -93,6 +100,7 @@ It answers in place of the routes, or asks for their reply, once, and hands it o
 | :-- | :-- |
 | [thalia-auth](../libs/thalia-auth/) | asks for a bearer token before any route answers |
 | [thalia-cors](../libs/thalia-cors/) | lets pages of other origins ask the API |
+| [thalia-docs](../libs/thalia-docs/) | serves a page where a person reads the endpoints and tries them |
 | [thalia-log](../libs/thalia-log/) | writes a line for each request answered |
 
 ## Example
@@ -140,10 +148,12 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | What is written and read again is the same value | [WrittenValuesReadBack](../libs/ezschema/laws/WrittenValuesReadBack.bend) |
 | The JSON of each shape, word for word | [ValuesAreWrittenAsJson](../libs/ezschema/laws/ValuesAreWrittenAsJson.bend) |
 | An answer that doesn't fit its shape is not sent, but 500 | [AnswersFitTheirShape](../laws/AnswersFitTheirShape.bend) |
+| An answer or a default that is no JSON value is never written | [OnlyJsonIsSent](../laws/OnlyJsonIsSent.bend) |
 | A handler stops at the first step that refuses | [StepsStopAtARefusal](../laws/StepsStopAtARefusal.bend) |
 | **Which route answers** | |
 | The first with the path and the method; 405 exactly when the path is known under another method only, else 404 | [FirstRouteAnswers](../laws/FirstRouteAnswers.bend) |
 | A 405 names the methods there are in `allow` | [AllowNamesTheMethods](../laws/AllowNamesTheMethods.bend) |
+| A 204, a 205 and a 304 have no body; a status that no reply ends with is sent as 500 | [RepliesFitTheirStatus](../laws/RepliesFitTheirStatus.bend) |
 | Paths match part by part, decoded after they are split | [PathsMatchPartByPart](../laws/PathsMatchPartByPart.bend) |
 | An input in the path is always there and never empty | [PathInputsAreGiven](../laws/PathInputsAreGiven.bend) |
 | HEAD is answered as GET | [HeadIsAnsweredAsGet](../laws/HeadIsAnsweredAsGet.bend) |
@@ -151,7 +161,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | They go around the answer in their order, and without any it is what `serve` answers | [PluginsGoAround](../laws/PluginsGoAround.bend) |
 | **What compiles** | |
 | A record has each value in the field it was named for | [RecordsFilledByName](../libs/ezschema/laws/RecordsFilledByName.bend) |
-| A route's path, names and handler agree | [WrongRoutesDoNotCompile](../laws/WrongRoutesDoNotCompile.bend) |
+| A route's path, names, status and handler agree | [WrongRoutesDoNotCompile](../laws/WrongRoutesDoNotCompile.bend) |
 | **The document** | |
 | It holds the routes OpenAPI has a place for, and no others | [DocumentHoldsTheRoutes](../laws/DocumentHoldsTheRoutes.bend) |
 | It has exactly a route's inputs, and says `required` of exactly those that are | [DocumentTellsTheInputs](../laws/DocumentTellsTheInputs.bend) |

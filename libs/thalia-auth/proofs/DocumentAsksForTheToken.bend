@@ -1,6 +1,7 @@
 # proofs of laws/DocumentAsksForTheToken.bend
 import Base
 import ezhttp@0.48.0.0/src/http.bend as Http
+import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ezjson@1.13.0.0/main.bend as Json
 import ezjson@1.13.0.0/src/value.bend as Value
 import ../laws/DocumentAsksForTheToken.bend as Laws
@@ -74,6 +75,33 @@ def Laws.template_closed(open, before, after):
       : Bool}
   and_false(Openapi.among(before ++ SCon{'{', after}, open))
 
+def Laws.template_method_closed(open, method, before, after):
+  %Equal.sym(Bool, Openapi.plain(before ++ SCon{'{', after}), False{},
+    brace(before, after)) :
+    {Bool.and(Openapi.opens(open, method, before ++ SCon{'{', after}), _)
+      == False{} : Bool}
+  and_false(Openapi.opens(open, method, before ++ SCon{'{', after}))
+
+# what is open, and written as it is sent, is said open
+law clear_said:
+  for +one: Bool
+  for +two: Bool
+  for +clear: {two == True{} : Bool}
+  {Bool.and(one, two) == one : Bool}
+
+def clear_said(one, two, clear):
+  match one:
+    case True{}:
+      clear
+    case False{}:
+      {==}
+
+def Laws.agrees(open, method, target, headers, body, path, same, clear):
+  %Equal.sym(String, Qs.target.path(target), path, same) :
+    {Openapi.said_open.at(open, method, path)
+      == Openapi.opens(open, method, _) : Bool}
+  clear_said(Openapi.opens(open, method, path), Openapi.plain(path), clear)
+
 def Laws.operation_secured(members, silent):
   %Equal.sym(Bool, Openapi.has("security", members), False{}, silent) :
     {Openapi.secured.at(_, members)
@@ -105,31 +133,61 @@ def Laws.refusal_kept(members, there):
       : List<&2, Value.Member()>}
   {==}
 
-def Laws.other_member_kept(name, value, more, other):
+def Laws.other_member_kept(open, path, name, value, more, other):
   %Equal.sym(Bool, Openapi.among(name, Openapi.methods()), False{}, other) :
-    {(name, Openapi.method.at(_, value)) <> Openapi.item.members(more)
-      == (name, value) <> Openapi.item.members(more)
+    {(name, Openapi.method.at(Bool.and(_,
+        Bool.not(Openapi.said_open.at(open, String.to_upper(name), path))),
+        value)) <> Openapi.item.members(open, path, more)
+      == (name, value) <> Openapi.item.members(open, path, more)
       : List<&2, Value.Member()>}
   {==}
 
-def Laws.method_secured(name, value, more, method):
+def Laws.method_secured(open, path, name, value, more, method, closed):
   %Equal.sym(Bool, Openapi.among(name, Openapi.methods()), True{}, method) :
-    {(name, Openapi.method.at(_, value)) <> Openapi.item.members(more)
-      == (name, Openapi.operation(value)) <> Openapi.item.members(more)
+    {(name, Openapi.method.at(Bool.and(_,
+        Bool.not(Openapi.said_open.at(open, String.to_upper(name), path))),
+        value)) <> Openapi.item.members(open, path, more)
+      == (name, Openapi.operation(value))
+        <> Openapi.item.members(open, path, more)
+      : List<&2, Value.Member()>}
+  %Equal.sym(Bool,
+    Openapi.said_open.at(open, String.to_upper(name), path), False{},
+    closed) :
+    {(name, Openapi.method.at(Bool.not(_), value))
+        <> Openapi.item.members(open, path, more)
+      == (name, Openapi.operation(value))
+        <> Openapi.item.members(open, path, more)
+      : List<&2, Value.Member()>}
+  {==}
+
+def Laws.method_kept(open, path, name, value, more, free):
+  %Equal.sym(Bool,
+    Openapi.said_open.at(open, String.to_upper(name), path), True{}, free) :
+    {(name, Openapi.method.at(Bool.and(
+        Openapi.among(name, Openapi.methods()), Bool.not(_)), value))
+        <> Openapi.item.members(open, path, more)
+      == (name, value) <> Openapi.item.members(open, path, more)
+      : List<&2, Value.Member()>}
+  %Equal.sym(Bool,
+    Bool.and(Openapi.among(name, Openapi.methods()), False{}), False{},
+    and_false(Openapi.among(name, Openapi.methods()))) :
+    {(name, Openapi.method.at(_, value))
+        <> Openapi.item.members(open, path, more)
+      == (name, value) <> Openapi.item.members(open, path, more)
       : List<&2, Value.Member()>}
   {==}
 
 def Laws.open_path_kept(open, path, value, more, free):
   %Equal.sym(Bool, Openapi.said_open(open, path), True{}, free) :
-    {(path, Openapi.path.at(_, value)) <> Openapi.paths(open, more)
+    {(path, Openapi.path.at(_, open, path, value)) <> Openapi.paths(open, more)
       == (path, value) <> Openapi.paths(open, more)
       : List<&2, Value.Member()>}
   {==}
 
 def Laws.closed_path_secured(open, path, value, more, closed):
   %Equal.sym(Bool, Openapi.said_open(open, path), False{}, closed) :
-    {(path, Openapi.path.at(_, value)) <> Openapi.paths(open, more)
-      == (path, Openapi.item(value)) <> Openapi.paths(open, more)
+    {(path, Openapi.path.at(_, open, path, value)) <> Openapi.paths(open, more)
+      == (path, Openapi.item(open, path, value)) <> Openapi.paths(open, more)
       : List<&2, Value.Member()>}
   {==}
 
@@ -142,14 +200,14 @@ def Laws.paths_stay(open, members):
         Names.of(Openapi.paths(open, more)), Names.of(more),
         Laws.paths_stay(open, more))
 
-def Laws.item_members_stay(members):
+def Laws.item_members_stay(open, path, members):
   match members:
     case Nil{}:
       {==}
     case Con{(+name, value), +more}:
       Equal.cong(List<&2, String>, List<&2, String>, xs => name <> xs,
-        Names.of(Openapi.item.members(more)), Names.of(more),
-        Laws.item_members_stay(more))
+        Names.of(Openapi.item.members(open, path, more)), Names.of(more),
+        Laws.item_members_stay(open, path, more))
 
 def Laws.operation_members_stay(members):
   match members:
@@ -275,7 +333,7 @@ def Laws.answers_object(pairs):
 def Laws.operation_object(pairs):
   {==}
 
-def Laws.item_object(pairs):
+def Laws.item_object(open, path, pairs):
   {==}
 
 def Laws.silent_read(open, pairs, silent):
@@ -429,10 +487,10 @@ def Laws.odd_operation(value, other):
     case Value.JBind{_, _, _, _}:
       {==}
 
-def Laws.odd_item(value, other):
+def Laws.odd_item(open, path, value, other):
   match value:
     case Value.JObj{pairs}:
-      %other : unless(_, {Openapi.item(Value.JObj{pairs}) == Value.JObj{pairs}
+      %other : unless(_, {Openapi.item(open, path, Value.JObj{pairs}) == Value.JObj{pairs}
         : Value.Json})
       Unit{}
     case Value.JNull{}:

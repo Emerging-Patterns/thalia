@@ -16,20 +16,35 @@
 # other shape, so such an input could never be given. For any other route a
 # handler would have to be of a type that nothing is of, RouteDeclaredWrong,
 # and the compiler shows it with the reason.
+# Its status is one a reply ends with, 200 to 599: after a 1xx a client waits
+# for another reply, and HTTP has no other statuses. `route` has to be given
+# one the compiler can work out.
 # So is a handler that takes other values than the route's inputs, or answers
 # another, no function of the type it should have.
 import Base
 import ezjson@1.13.0.0/main.bend as Json
 import ezjson@1.13.0.0/src/value.bend as Value
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/shape.bend as S
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/declared.bend as Shapes
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/check.bend as Check
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/facts/defs/schemas.bend as Schemas
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/shape.bend as S
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/check.bend as Check
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/defs/schemas.bend as Schemas
 import ./defs/Documents.bend as Documents
 import ./defs/Refused.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I
 import ../src/declared.bend as Declared
+
+# LAW: with nothing wrong, the status is 200 to 599 and nothing else is wrong
+law status_right:
+  for +status: U32
+  for +path: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for +sound: {Declared.refused(status, path, inputs, answer) == None{}
+    : Maybe<&2, String>}
+  ({Bool.and(U32.is_ge(status, 200), U32.is_lt(status, 600))
+      == True{} : Bool}
+    & {Declared.trouble(path, inputs, answer) == None{} : Maybe<&2, String>})
 
 # LAW: the handler of a route that is declared right takes its inputs and
 # answers its answer

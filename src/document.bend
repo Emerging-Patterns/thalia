@@ -2,11 +2,11 @@
 import Base
 import ezjson@1.13.0.0/main.bend as Json
 import ezjson@1.13.0.0/src/value.bend as Value
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/number.bend as N
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/shape.bend as S
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/object.bend as Object
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/json_schema.bend as J
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/declared.bend as Shapes
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/number.bend as N
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/shape.bend as S
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/object.bend as Object
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/json_schema.bend as J
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
 import ./input.bend as I
 import ./declared.bend as Declared
 
@@ -87,18 +87,53 @@ def given(params: List<&2, Value.Json>) -> List<&2, Object.Member()>:
     case params:
       [("parameters", Json.arr(params))]
 
+# the answer of a route's own status, with no content when HTTP gives that
+# status no body
+def succeeded(
+  bare: Bool,
+  +status: String,
+  answer: S.Shape
+) -> Object.Member():
+  match bare:
+    case True{}:
+      (status, Object.object([("description",
+        Json.str("Successful Response"))]))
+    case False{}:
+      answered(status, "Successful Response", answer)
+
+# the answer of a route whose own status is that of a refused request: one of
+# the two, its own first
+def either(+status: String, answer: S.Shape) -> Object.Member():
+  (status, Object.object([
+    ("description", Json.str("Successful Response or Validation Error")),
+    content(Json.obj([("anyOf", Json.arr([J.json_schema(shapes(), answer),
+      J.json_schema(shapes(), refusal())]))]))]))
+
+# what a route with inputs may answer: its own answer and, its request refused,
+# a 422. One status is told of once
+def refusable(
+  own: Bool,
+  +status: U32,
+  answer: S.Shape
+) -> List<&2, Object.Member()>:
+  match own:
+    case True{}:
+      [either(N.digits(status), answer)]
+    case False{}:
+      [succeeded(Declared.bodiless(status), N.digits(status), answer),
+        answered("422", "Validation Error", refusal())]
+
 # what a route may answer: a request without inputs is never refused
 def answers(
-  status: U32,
+  +status: U32,
   answer: S.Shape,
   inputs: List<&2, I.Input>
 ) -> List<&2, Object.Member()>:
   match inputs:
     case Nil{}:
-      [answered(N.digits(status), "Successful Response", answer)]
+      [succeeded(Declared.bodiless(status), N.digits(status), answer)]
     case _:
-      [answered(N.digits(status), "Successful Response", answer),
-        answered("422", "Validation Error", refusal())]
+      refusable(U32.is_eq(status, 422), status, answer)
 
 # the name of a route for programs, unless it has none
 def identified(+id: String) -> List<&2, Object.Member()>:

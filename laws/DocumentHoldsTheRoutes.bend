@@ -19,10 +19,10 @@ import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezjson@1.13.0.0/src/value.bend as Value
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/shape.bend as S
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/check.bend as Check
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/object.bend as Object
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/declared.bend as Shapes
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/shape.bend as S
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/check.bend as Check
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/object.bend as Object
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
 import ezjson@1.13.0.0/main.bend as Json
 import ./defs/Documents.bend as Defs
 import ../main.bend as T
@@ -64,11 +64,12 @@ law route_told:
   for +inputs: List<&2, I.Input>
   for +status: U32
   for +answer: S.Shape
-  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  for handler: T.Handler(Declared.refused(status, path, inputs, answer), inputs,
+    answer)
   {T.route(verb, path, id, says, inputs, status, answer, handler)
     == R.Route{D.Doc{verb, path, id, says, inputs, status, answer},
-      T.does(Declared.trouble(path, inputs, answer), inputs, status, answer,
-        handler)} : R.Route}
+      T.does(Declared.refused(status, path, inputs, answer), inputs, status,
+        answer, handler)} : R.Route}
 
 # LAW: `get` is a route of GET that answers 200
 law get_told:

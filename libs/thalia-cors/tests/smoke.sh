@@ -27,3 +27,6 @@ asked ' 400 ' -X OPTIONS -H 'Origin: https://other.example' \
   -H 'Access-Control-Request-Method: GET' $at
 asked '{"detail":"Method Not Allowed"} 405 https://app.example' -X OPTIONS \
   -H 'Origin: https://app.example' $at
+# for caches: a reply without the headers says that it varies too
+asked '"hello bend" 200 ' $at
+grep -qi '^vary: origin' "$dir/head" || { echo 'no Vary without an Origin' >&2; exit 1; }

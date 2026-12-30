@@ -5,7 +5,7 @@ import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ezjson@1.13.0.0/main.bend as Json
 import ezjson@1.13.0.0/src/value.bend as Value
-import 0xa5afbcffeb87f21e7984edd01b11c026/src/declared.bend as Shapes
+import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
 import ./declared.bend as Declared
 import ./document.bend as D
 import ./input.bend as I
@@ -130,11 +130,28 @@ def docs(routes: List<&1, Route>) -> List<&2, D.Doc>:
 def detail(why: Value.Json) -> Value.Json:
   Json.obj([("detail", why)])
 
+# an answer as it is sent, once it is known whether its status has a body and
+# whether a reply can end with it
+def written(
+  bare: Bool,
+  is_one: Bool,
+  status: U32,
+  body: Value.Json
+) -> Http.Reply:
+  match bare is_one:
+    case True{} _:
+      Http.Reply{status, [], ""}
+    case False{} True{}:
+      Http.Reply{status, [Http.H{"content-type", "application/json"}],
+        Json.print(body)}
+    case False{} False{}:
+      Http.Reply{500, [Http.H{"content-type", "application/json"}],
+        Json.print(body)}
+
 # an answer as it is sent
 def reply(said: Said) -> Http.Reply:
-  Said{status, body} = said
-  Http.Reply{status, [Http.H{"content-type", "application/json"}],
-    Json.print(body)}
+  Said{+status, body} = said
+  written(Declared.bodiless(status), Declared.is_status(status), status, body)
 
 # an answer that needs no handler
 def refuse(status: U32, why: String) -> IO(Http.Reply):

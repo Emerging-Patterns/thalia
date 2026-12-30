@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.11.0](https://github.com/Emerging-Patterns/thalia/compare/v0.10.0...v0.11.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* what any() and object() hold is sent only when it is JSON ([#50](https://github.com/Emerging-Patterns/thalia/issues/50)) ([c160e43](https://github.com/Emerging-Patterns/thalia/commit/c160e43f6cbd301e6871cacc76e165bb5024fc8a))
+
+## [0.10.0](https://github.com/Emerging-Patterns/thalia/compare/v0.9.0...v0.10.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* a status that no reply ends with is refused, and 204, 205, 304 are bare ([#46](https://github.com/Emerging-Patterns/thalia/issues/46))
+
+### Bug Fixes
+
+* a status that no reply ends with is refused, and 204, 205, 304 are bare ([#46](https://github.com/Emerging-Patterns/thalia/issues/46)) ([15cc711](https://github.com/Emerging-Patterns/thalia/commit/15cc7114021f084cc8393f12b5f65a81a46de845))
+
+## [0.9.0](https://github.com/Emerging-Patterns/thalia/compare/v0.8.0...v0.9.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* /openapi.json says how far a whole number goes ([#41](https://github.com/Emerging-Patterns/thalia/issues/41)) ([341a9f8](https://github.com/Emerging-Patterns/thalia/commit/341a9f8511f3687d7a4e59c063a6747ef81ebddc))
+
+## [0.8.0](https://github.com/Emerging-Patterns/thalia/compare/v0.7.0...v0.8.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* a JSON body that repeats a declared name is refused ([#39](https://github.com/Emerging-Patterns/thalia/issues/39))
+
+### Features
+
+* a JSON body that repeats a declared name is refused ([#39](https://github.com/Emerging-Patterns/thalia/issues/39)) ([5e420e7](https://github.com/Emerging-Patterns/thalia/commit/5e420e7f19f346610afe809e50f0ee5912268808))
+
+
+### Performance Improvements
+
+* on ezhttp 0.48, a request in many small pieces is read once ([#38](https://github.com/Emerging-Patterns/thalia/issues/38)) ([06580cf](https://github.com/Emerging-Patterns/thalia/commit/06580cfbcad5619f85b6990fe9bd3e46c9a8bf95))
+
 ## [0.7.0](https://github.com/Emerging-Patterns/thalia/compare/v0.6.0...v0.7.0) (2026-12-30)
 
 

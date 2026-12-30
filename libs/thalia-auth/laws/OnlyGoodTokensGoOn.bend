@@ -1,7 +1,8 @@
 # A request gets to the routes only with a token that the program finds good,
-# unless its path is one that the program opened. Without a token the program
+# unless it is one that the program opened. Without a token the program
 # isn't asked: the answer is 401. With one it is asked about that token, once,
-# and what it says decides. An open path is one of those listed, letter for
+# and what it says decides. An open request is one that an entry of the
+# program's list opens (laws/OpenEntryNamesItsMethod.bend), its path letter for
 # letter as the request has it, so a path that was forgotten, or is written
 # another way, needs a token. Which token a request shows is said by
 # laws/TokenIsTheOneShown.bend.
@@ -44,7 +45,7 @@ law good_goes_on:
   for answer: Unit -> IO(Http.Reply)
   {Auth.judged(True{}, answer) == answer(Unit{}) : IO(Http.Reply)}
 
-# LAW: so is a request for an open path, whatever it shows
+# LAW: so is a request that is open, whatever it shows
 law open_goes_on:
   for +open: List<&2, String>
   for is_good: String -> IO(Bool)
@@ -54,7 +55,7 @@ law open_goes_on:
   {Auth.bearer(open, is_good)(asked)(answer) == answer(Unit{})
     : IO(Http.Reply)}
 
-# LAW: when no path is opened, none is open
+# LAW: when nothing is opened, no request is open
 law all_closed:
   for asked: Http.Request
   {Auth.opened([], asked) == False{} : Bool}

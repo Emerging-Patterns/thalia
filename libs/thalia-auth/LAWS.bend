@@ -5,4 +5,5 @@
 import Base
 import ./laws/DocumentAsksForTheToken.bend as DocumentAsksForTheToken
 import ./laws/OnlyGoodTokensGoOn.bend as OnlyGoodTokensGoOn
+import ./laws/OpenEntryNamesItsMethod.bend as OpenEntryNamesItsMethod
 import ./laws/TokenIsTheOneShown.bend as TokenIsTheOneShown

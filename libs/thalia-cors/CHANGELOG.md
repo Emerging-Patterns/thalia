@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.6.0...thalia-cors-v0.7.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* thalia-cors says Vary: Origin on the replies without its headers too ([#42](https://github.com/Emerging-Patterns/thalia/issues/42)) ([1988845](https://github.com/Emerging-Patterns/thalia/commit/1988845dfd92c95c7c78a8932b3f5d0c873c7de6))
+
+## [0.6.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.5.0...thalia-cors-v0.6.0) (2026-12-30)
+
+
+### Performance Improvements
+
+* on ezhttp 0.48, a request in many small pieces is read once ([#38](https://github.com/Emerging-Patterns/thalia/issues/38)) ([06580cf](https://github.com/Emerging-Patterns/thalia/commit/06580cfbcad5619f85b6990fe9bd3e46c9a8bf95))
+
 ## [0.5.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.4.0...thalia-cors-v0.5.0) (2026-12-30)
 
 

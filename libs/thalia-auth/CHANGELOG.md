@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.5.0...thalia-auth-v0.6.0) (2026-12-30)
+
+
+### Features
+
+* an open entry of thalia-auth may name its method ([#44](https://github.com/Emerging-Patterns/thalia/issues/44)) ([cd75555](https://github.com/Emerging-Patterns/thalia/commit/cd75555f74f7fdabdd95236f27071a2fc1b2bbbb))
+
+## [0.5.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.4.0...thalia-auth-v0.5.0) (2026-12-30)
+
+
+### Performance Improvements
+
+* on ezhttp 0.48, a request in many small pieces is read once ([#38](https://github.com/Emerging-Patterns/thalia/issues/38)) ([06580cf](https://github.com/Emerging-Patterns/thalia/commit/06580cfbcad5619f85b6990fe9bd3e46c9a8bf95))
+
 ## [0.4.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.3.0...thalia-auth-v0.4.0) (2026-12-30)
 
 

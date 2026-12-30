@@ -14,10 +14,12 @@ import ./proofs/HandlersGetOnlyWhatFits.bend as PHandlersGetOnlyWhatFits
 import ./proofs/HeadIsAnsweredAsGet.bend as PHeadIsAnsweredAsGet
 import ./proofs/InputsComeFromTheirPlace.bend as PInputsComeFromTheirPlace
 import ./proofs/MissingInputs.bend as PMissingInputs
+import ./proofs/OnlyJsonIsSent.bend as POnlyJsonIsSent
 import ./proofs/PathInputsAreGiven.bend as PPathInputsAreGiven
 import ./proofs/PathsMatchPartByPart.bend as PPathsMatchPartByPart
 import ./proofs/PluginsGoAround.bend as PPluginsGoAround
 import ./proofs/RepeatedNamesRefused.bend as PRepeatedNamesRefused
+import ./proofs/RepliesFitTheirStatus.bend as PRepliesFitTheirStatus
 import ./proofs/StepsStopAtARefusal.bend as PStepsStopAtARefusal
 import ./proofs/UnknownMembersRefused.bend as PUnknownMembersRefused
 import ./proofs/WalkedBodiesAreRead.bend as PWalkedBodiesAreRead
