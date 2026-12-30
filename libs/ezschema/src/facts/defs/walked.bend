@@ -14,7 +14,7 @@ def without(+name: String, +names: List<&2, String>) -> List<&2, String>:
     case Nil{}:
       Nil{}
     case Con{+first, more}:
-      Bool.pick(List<&2, String>, String.eq(first, name), more, first <> without(name, more))
+      Bool.pick(List<&2, String>, String.eq(first, name), more, first <> without(name, more))  # noqa: C003
 
 # whether these members all have one of these names, no name more than once
 def only(members: Value.Json, +names: List<&2, String>) -> Bool:
@@ -46,7 +46,8 @@ def good(-A: Data, read: Check.Read<A>) -> Maybe<&2, A>:
       None{}
 
 # a value's reading, of one that has no member too many
-def of(closed: Bool, +shape: S.Shape, way: List<&2, Value.Json>, json: Value.Json) -> Maybe<&2, S.Of(shape)>:
+def of(closed: Bool, +shape: S.Shape, way: List<&2, Value.Json>, json: Value.Json) ->  # noqa: S003
+  Maybe<&2, S.Of(shape)>:
   match closed:
     case True{}:
       good(S.Of(shape), Quick.value(shape, way, json))
@@ -54,7 +55,8 @@ def of(closed: Bool, +shape: S.Shape, way: List<&2, Value.Json>, json: Value.Jso
       None{}
 
 # what the reading of a parsed text gives
-def reading(+shape: S.Shape, way: List<&2, Value.Json>, parsed: Maybe<&2, Value.Json>) -> Maybe<&2, S.Of(shape)>:
+def reading(+shape: S.Shape, way: List<&2, Value.Json>, parsed: Maybe<&2, Value.Json>) ->  # noqa: S003
+  Maybe<&2, S.Of(shape)>:
   match parsed:
     case Some{+json}:
       of(closed(shape, json), shape, way, json)

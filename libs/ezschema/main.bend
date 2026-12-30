@@ -22,7 +22,6 @@ import ./src/shape.bend as S
 import ./src/check.bend as Check
 import ./src/object.bend as Object
 import ./src/quick.bend as Quick
-import ./src/walk.bend as _Walk
 import ./src/json_schema.bend as J
 import ./src/facts.bend as _Facts
 

@@ -17,7 +17,7 @@ import ezjson@1.13.0.0/src/facts/octets/held.bend as Held
 # --- places ---
 
 # the octets from a place
-def view(+tree: Held.Tree, left: Nat, +at: U32) -> List<&2, U32>:
+def view(+tree: Held.Tree, left: Nat, +at: U32) -> List<&2, U32>:  # noqa: L001 only proofs read it
   Held.octets(tree, left, at)
 
 # what the walk sees at a place: nothing past the end
@@ -29,7 +29,7 @@ def seen.at(tree: Held.Tree, left: Nat, at: U32) -> U32:
       Held.octet(tree, at)
 
 # what the reader comes to over some octets, between characters
-def over(rd: Read.Read, octets: List<&2, U32>) -> Maybe<&2, V.Json>:
+def over(rd: Read.Read, octets: List<&2, U32>) -> Maybe<&2, V.Json>:  # noqa: L001 only proofs read it
   Read.run(Utf8.text.go(octets, Utf8.Whole{}), rd)
 
 # an octet under 128 is one character to the reader
@@ -50,7 +50,7 @@ def over_ascii(rd, octet, rest, low):
 # --- what an octet is ---
 
 # whether a character is no part of a word
-def delim(cls: Lex.Class) -> Bool:
+def delim(cls: Lex.Class) -> Bool:  # noqa: L001 only proofs read it
   match cls:
     case Lex.COther{}:
       False{}
@@ -221,7 +221,7 @@ def blank_fed(cls, ch, top, more, hh):
 
 # where the blanks end: the words as they were, the octet seen, and the reader
 # between tokens the same there
-def Blanked(
+def Blanked(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
@@ -287,7 +287,7 @@ def blanks.on(left, tree, at, top, more, on, e):
     case 1n+left False{}:
       ({==}, ({==}, {==}))
     case 1n+(+left) True{}:
-      +o = Held.octet(tree, at)
+      +_o = Held.octet(tree, at)
       %Held.peek_same(tree, U32.add(at, 1)) :
         Blanked(tree, 1n+left, at, top, more, Walk.blanks.go(left, Walk.mark.blank(_), U32.add(at, 1)))
       blanks.skip(tree, left, at, top, more, e,
@@ -321,7 +321,7 @@ def class.of(+n: U32) -> Lex.Class:
     Bool.pick(Lex.Class, U32.is_eq(n, 6), Lex.CPunct{Lex.TComma{}}, Lex.CQuote{}))))))
 
 # where the reader is once it has that punctuation
-def passed(+want: U32, top: Read.Top, more: List<&2, Parse.Frame>) -> Read.Read:
+def passed(+want: U32, top: Read.Top, more: List<&2, Parse.Frame>) -> Read.Read:  # noqa: L001 only proofs read it
   Read.between(class.of(want), Chr{0}, top, more)
 
 # a punctuation's number tells its class
@@ -460,7 +460,7 @@ law over_punct:
 
 # it is ASCII, and the reader takes it between tokens
 def over_punct(o, rest, want, top, more, same, some):
-  +cls = {Read.kind(o) : Lex.Class}
+  +_cls = {Read.kind(o) : Lex.Class}
   +stops = punct_delim(Read.kind(o), want, same, some)
   Equal.trans(Maybe<&2, V.Json>, over(Read.idle(top, more), o <> rest),
     over(Read.feed(Chr{o}, Read.idle(top, more)), rest), over(passed(want, top, more), rest),
@@ -475,7 +475,7 @@ def over_punct(o, rest, want, top, more, same, some):
 
 # where a token was looked for: the words as they were, and the reader past it
 # when it stood there, else at the same place as after the blanks
-def Tokened(
+def Tokened(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,

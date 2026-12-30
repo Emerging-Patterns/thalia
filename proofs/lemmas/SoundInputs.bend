@@ -246,10 +246,16 @@ def for_sound(inputs, path, query, headers, names, octets, known, proper):
         Json.parse_octets(len, words), known, proper)
 
 # of a body whose words some data says, as of one read as a value first
-def held_sound(+inputs: List<&2, I.Input>, +path: List<&2, Qs.Kv()>, +query: List<&2, Qs.Kv()>,
-  +headers: List<&2, Http.Header>, +len: U32, -words: Array<U32>, held: Held.Held(words),
-  +proper: {Declared.proper.all(inputs) == True{} : Bool})
-  -> {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
+def held_sound(
+  +inputs: List<&2, I.Input>,
+  +path: List<&2, Qs.Kv()>,
+  +query: List<&2, Qs.Kv()>,
+  +headers: List<&2, Http.Header>,
+  +len: U32,
+  -words: Array<U32>,
+  held: Held.Held(words),
+  +proper: {Declared.proper.all(inputs) == True{} : Bool}
+) -> {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
     I.given(inputs, path, query, headers, Bytes.Bytes{len, words})) == True{} : Bool}:
   (+tree, same) = held
   +known = {I.names(I.Body{}, inputs) : List<&2, String>}

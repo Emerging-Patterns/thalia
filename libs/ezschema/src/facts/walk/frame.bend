@@ -13,7 +13,7 @@ import ./strings.bend as Str
 # --- where the value stands, and where the reader is in it ---
 
 # where a value may be read: at the root, as an item, or as a member's value
-type Place is Data:
+type Place is Data:  # noqa: L001 only proofs read it
   Rooted{}
   Item{items: V.Json}
   Member{pairs: V.Json, key: String}
@@ -29,7 +29,7 @@ def top.of(pl: Place) -> Read.Top:
       Read.Open{Parse.FObj{pairs, key, Parse.SValue{}}}
 
 # the frames below the value's own
-def under(pl: Place, more: List<&2, Parse.Frame>) -> List<&2, Parse.Frame>:
+def under(pl: Place, more: List<&2, Parse.Frame>) -> List<&2, Parse.Frame>:  # noqa: L001 only proofs read it
   match pl:
     case Rooted{}:
       Nil{}
@@ -39,18 +39,18 @@ def under(pl: Place, more: List<&2, Parse.Frame>) -> List<&2, Parse.Frame>:
       Parse.FObj{pairs, key, Parse.SValue{}} <> more
 
 # what the lone reader has open: nothing, or some of the value
-type Ft is Data:
+type Ft is Data:  # noqa: L001 only proofs read it
   Top{}
   Sub{frame: Parse.Frame, more: List<&2, Parse.Frame>}
 
 # what it is inside of
-type Md is Data:
+type Md is Data:  # noqa: L001 only proofs read it
   MIdle{}
   MWord{}
   MIn{inner: Str.Inner}
 
 # the lone reader: going on, with the whole value, or refused
-type F is Data:
+type F is Data:  # noqa: L001 only proofs read it
   Going{m: Md, buf: List<&2, Char>, ft: Ft}
   Full{val: V.Json}
   Spoil{}
@@ -82,7 +82,7 @@ def ft.more(+ft: Ft) -> List<&2, Parse.Frame>:
       more
 
 # the lone reader itself
-def alone(f: F) -> Read.Read:
+def alone(f: F) -> Read.Read:  # noqa: L001 only proofs read it
   match f:
     case Going{m, buf, +ft}:
       Read.Read{mode.of(m), buf, ft.top(ft), ft.more(ft)}
@@ -92,7 +92,7 @@ def alone(f: F) -> Read.Read:
       Read.bad()
 
 # the reader that has the value at a place
-def placed(+pl: Place, +more: List<&2, Parse.Frame>, f: F) -> Read.Read:
+def placed(+pl: Place, +more: List<&2, Parse.Frame>, f: F) -> Read.Read:  # noqa: L001 only proofs read it
   match f:
     case Going{m, buf, Top{}}:
       Read.Read{mode.of(m), buf, top.of(pl), more}
@@ -104,7 +104,7 @@ def placed(+pl: Place, +more: List<&2, Parse.Frame>, f: F) -> Read.Read:
       Read.bad()
 
 # the placed reader follows, when the lone one has not refused
-def Follows(+pl: Place, +more: List<&2, Parse.Frame>, two: Read.Read, f: F) -> Type:
+def Follows(+pl: Place, +more: List<&2, Parse.Frame>, two: Read.Read, f: F) -> Type:  # noqa: L001 only proofs read it
   match f:
     case Spoil{}:
       Unit
@@ -112,11 +112,11 @@ def Follows(+pl: Place, +more: List<&2, Parse.Frame>, two: Read.Read, f: F) -> T
       {two == placed(pl, more, f) : Read.Read}
 
 # a step of both
-def Stepd(+pl: Place, +more: List<&2, Parse.Frame>, +one: Read.Read, +two: Read.Read) -> Type:
+def Stepd(+pl: Place, +more: List<&2, Parse.Frame>, +one: Read.Read, +two: Read.Read) -> Type:  # noqa: L001
   &f: F -> {one == alone(f) : Read.Read} & Follows(pl, more, two, f)
 
 # a refused step says nothing of the placed reader
-def spoiled(
+def spoiled(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +one: Read.Read,
@@ -126,7 +126,7 @@ def spoiled(
   (Spoil{}, (e, Unit{}))
 
 # the placed reader's top and frames
-def top(pl: Place, +ft: Ft) -> Read.Top:
+def top(pl: Place, +ft: Ft) -> Read.Top:  # noqa: L001 only proofs read it
   match ft:
     case Top{}:
       top.of(pl)
@@ -134,7 +134,7 @@ def top(pl: Place, +ft: Ft) -> Read.Top:
       Read.Open{frame}
 
 # and its frames
-def rest(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft) -> List<&2, Parse.Frame>:
+def rest(+pl: Place, +more: List<&2, Parse.Frame>, +ft: Ft) -> List<&2, Parse.Frame>:  # noqa: L001 only proofs read it
   match ft:
     case Top{}:
       more
@@ -171,12 +171,13 @@ def put.sub(
       (Spoil{}, ({==}, Unit{}))
 
 # a value into what is open
-def put(
+def put(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +val: V.Json,
   +ft: Ft
-) -> Stepd(pl, more, Read.put(val, ft.top(ft), ft.more(ft)), Read.put(val, top(pl, ft), rest(pl, more, ft))):
+) -> Stepd(pl, more, Read.put(val, ft.top(ft), ft.more(ft)),
+  Read.put(val, top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Full{val}, ({==}, {==}))
@@ -198,7 +199,7 @@ def closed.root(
       {==}
 
 # a value's end closes the innermost
-def closed(
+def closed(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +val: V.Json,
@@ -228,12 +229,13 @@ def open.root(
       {==}
 
 # a `[` or a `{`
-def open(
+def open(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +frame: Parse.Frame,
   +ft: Ft
-) -> Stepd(pl, more, Read.open(frame, ft.top(ft), ft.more(ft)), Read.open(frame, top(pl, ft), rest(pl, more, ft))):
+) -> Stepd(pl, more, Read.open(frame, ft.top(ft), ft.more(ft)),
+  Read.open(frame, top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Going{MIdle{}, [], Sub{frame, []}}, ({==}, open.root(pl, more, frame)))
@@ -259,7 +261,8 @@ def close.arr(
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +ft: Ft
-) -> Stepd(pl, more, Read.close.arr(ft.top(ft), ft.more(ft)), Read.close.arr(top(pl, ft), rest(pl, more, ft))):
+) -> Stepd(pl, more, Read.close.arr(ft.top(ft), ft.more(ft)),
+  Read.close.arr(top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Spoil{}, ({==}, Unit{}))
@@ -305,7 +308,8 @@ def close.obj(
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +ft: Ft
-) -> Stepd(pl, more, Read.close.obj(ft.top(ft), ft.more(ft)), Read.close.obj(top(pl, ft), rest(pl, more, ft))):
+) -> Stepd(pl, more, Read.close.obj(ft.top(ft), ft.more(ft)),
+  Read.close.obj(top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Spoil{}, ({==}, Unit{}))
@@ -347,11 +351,12 @@ def close.obj(
       (Spoil{}, ({==}, Unit{}))
 
 # a `,`
-def comma(
+def comma(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +ft: Ft
-) -> Stepd(pl, more, Read.comma(ft.top(ft), ft.more(ft)), Read.comma(top(pl, ft), rest(pl, more, ft))):
+) -> Stepd(pl, more, Read.comma(ft.top(ft), ft.more(ft)),
+  Read.comma(top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Spoil{}, ({==}, Unit{}))
@@ -373,11 +378,12 @@ def comma(
       (Spoil{}, ({==}, Unit{}))
 
 # a `:`
-def colon(
+def colon(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +ft: Ft
-) -> Stepd(pl, more, Read.colon(ft.top(ft), ft.more(ft)), Read.colon(top(pl, ft), rest(pl, more, ft))):
+) -> Stepd(pl, more, Read.colon(ft.top(ft), ft.more(ft)),
+  Read.colon(top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Spoil{}, ({==}, Unit{}))
@@ -399,12 +405,13 @@ def colon(
       (Spoil{}, ({==}, Unit{}))
 
 # a bracket, a comma or a colon
-def punct(
+def punct(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   tok: Lex.Tok,
   +ft: Ft
-) -> Stepd(pl, more, Read.punct(tok, ft.top(ft), ft.more(ft)), Read.punct(tok, top(pl, ft), rest(pl, more, ft))):
+) -> Stepd(pl, more, Read.punct(tok, ft.top(ft), ft.more(ft)),
+  Read.punct(tok, top(pl, ft), rest(pl, more, ft))):
   match tok:
     case Lex.TOpenArr{}:
       open(pl, more, Parse.FArr{V.JNil{}, Parse.SValue{}}, ft)
@@ -430,7 +437,8 @@ def quoted(
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +ft: Ft
-) -> {Read.Read{Lex.Str{}, [], top(pl, ft), rest(pl, more, ft)} == placed(pl, more, Going{MIn{Str.IStr{}}, [], ft})
+) -> {Read.Read{Lex.Str{}, [], top(pl, ft), rest(pl, more, ft)}
+  == placed(pl, more, Going{MIn{Str.IStr{}}, [], ft})
     : Read.Read}:
   match ft:
     case Top{}:
@@ -443,7 +451,8 @@ def spaced(
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +ft: Ft
-) -> {Read.idle(top(pl, ft), rest(pl, more, ft)) == placed(pl, more, Going{MIdle{}, [], ft}) : Read.Read}:
+) -> {Read.idle(top(pl, ft), rest(pl, more, ft)) == placed(pl, more,
+  Going{MIdle{}, [], ft}) : Read.Read}:
   match ft:
     case Top{}:
       {==}
@@ -456,7 +465,8 @@ def worded(
   +more: List<&2, Parse.Frame>,
   +ch: Char,
   +ft: Ft
-) -> {Read.Read{Lex.Word{}, [ch], top(pl, ft), rest(pl, more, ft)} == placed(pl, more, Going{MWord{}, [ch], ft})
+) -> {Read.Read{Lex.Word{}, [ch], top(pl, ft), rest(pl, more, ft)}
+  == placed(pl, more, Going{MWord{}, [ch], ft})
     : Read.Read}:
   match ft:
     case Top{}:
@@ -465,7 +475,7 @@ def worded(
       {==}
 
 # a character between tokens
-def between(
+def between(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   cls: Lex.Class,
@@ -507,7 +517,8 @@ def put.str(
   +more: List<&2, Parse.Frame>,
   +txt: String,
   +ft: Ft
-) -> Stepd(pl, more, Read.put.str(txt, ft.top(ft), ft.more(ft)), Read.put.str(txt, top(pl, ft), rest(pl, more, ft))):
+) -> Stepd(pl, more, Read.put.str(txt, ft.top(ft), ft.more(ft)),
+  Read.put.str(txt, top(pl, ft), rest(pl, more, ft))):
   match ft:
     case Top{}:
       (Full{V.JStr{txt}}, ({==}, name.root(pl, more, txt)))
@@ -547,7 +558,7 @@ def inner.of(mode: Lex.Mode) -> Str.Inner:
       Str.IStr{}
 
 # what a lone reader tells of its text
-def unfresh(rd: Read.Read) -> Str.St:
+def unfresh(rd: Read.Read) -> Str.St:  # noqa: L001 only proofs read it
   match rd:
     case Read.Read{Lex.Bad{}, _, _, _}:
       Str.Spoilt{}
@@ -577,7 +588,8 @@ def unfresh_fresh(s: Str.St) -> {unfresh(Str.fresh(s)) == s : Str.St}:
       {==}
 
 # so two states a lone reader stands the same in are one
-def same_text(+one: Str.St, +two: Str.St, e: {Str.fresh(one) == Str.fresh(two) : Read.Read}) -> {one == two : Str.St}:
+def same_text(+one: Str.St, +two: Str.St, e: {Str.fresh(one) == Str.fresh(two) : Read.Read}) ->  # noqa: S003
+  {one == two : Str.St}:
   Equal.trans(Str.St, one, unfresh(Str.fresh(one)), two,
     Equal.sym(Str.St, unfresh(Str.fresh(one)), one, unfresh_fresh(one)),
     Equal.trans(Str.St, unfresh(Str.fresh(one)), unfresh(Str.fresh(two)), two,
@@ -590,7 +602,8 @@ def held(
   +ft: Ft,
   +m: Str.Inner,
   +buf: List<&2, Char>
-) -> {Str.real(top(pl, ft), rest(pl, more, ft), Str.In{m, buf}) == placed(pl, more, Going{MIn{m}, buf, ft})
+) -> {Str.real(top(pl, ft), rest(pl, more, ft), Str.In{m, buf})
+  == placed(pl, more, Going{MIn{m}, buf, ft})
     : Read.Read}:
   match ft:
     case Top{}:
@@ -599,7 +612,7 @@ def held(
       {==}
 
 # the reader whose text is over, or goes on, at both places
-def said(
+def said(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +ft: Ft,
@@ -664,7 +677,7 @@ def in.step(
 
 # a word outside every bracket takes only more of itself: what ends it ends the
 # value
-def Safe(f: F, cp: U32) -> Data:
+def Safe(f: F, cp: U32) -> Data:  # noqa: L001 only proofs read it
   match f:
     case Going{MWord{}, _, Top{}}:
       {Read.kind(cp) == Lex.COther{} : Lex.Class}
@@ -683,7 +696,8 @@ def after.sub(
   frame: Parse.Frame,
   +below: List<&2, Parse.Frame>
 ) -> Stepd(pl, more, Read.after(cls, ch, Read.put(val, Read.Open{frame}, below)),
-    Read.after(cls, ch, Read.put(val, Read.Open{frame}, List.append(&2, Parse.Frame, below, under(pl, more))))):
+    Read.after(cls, ch, Read.put(val, Read.Open{frame},
+      List.append(&2, Parse.Frame, below, under(pl, more))))):
   match frame:
     case Parse.FArr{+items, Parse.SValue{}}:
       between(pl, more, cls, ch, Sub{Parse.FArr{V.JCons{val, items}, Parse.SComma{}}, below})
@@ -703,7 +717,7 @@ def after.sub(
       (Spoil{}, ({==}, Unit{}))
 
 # the character that ends a word inside brackets, by what the word says
-def ended(
+def ended(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +cls: Lex.Class,
@@ -721,7 +735,7 @@ def ended(
       (Spoil{}, ({==}, Unit{}))
 
 # whether a class is that of a word's characters
-def is_word(cls: Lex.Class) -> Bool:
+def is_word(cls: Lex.Class) -> Bool:  # noqa: L001 only proofs read it
   match cls:
     case Lex.COther{}:
       True{}
@@ -729,7 +743,7 @@ def is_word(cls: Lex.Class) -> Bool:
       False{}
 
 # outside every bracket a word takes its own characters only
-def Lone(cls: Lex.Class, ft: Ft) -> Data:
+def Lone(cls: Lex.Class, ft: Ft) -> Data:  # noqa: L001 only proofs read it
   match ft:
     case Top{}:
       {cls == Lex.COther{} : Lex.Class}
@@ -742,7 +756,8 @@ def in.word(
   +more: List<&2, Parse.Frame>,
   +buf: List<&2, Char>,
   +ft: Ft
-) -> {Read.Read{Lex.Word{}, buf, top(pl, ft), rest(pl, more, ft)} == placed(pl, more, Going{MWord{}, buf, ft})
+) -> {Read.Read{Lex.Word{}, buf, top(pl, ft), rest(pl, more, ft)}
+  == placed(pl, more, Going{MWord{}, buf, ft})
     : Read.Read}:
   match ft:
     case Top{}:
@@ -790,7 +805,7 @@ def word.step(
       ended(pl, more, Lex.CSpace{}, ch, Read.word(Lex.text(buf)), frame, below)
 
 # one character to a reader that goes on
-def step(
+def step(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   f: F,
@@ -843,7 +858,7 @@ def step(
 # --- one octet ---
 
 # a reader that is inside a text, or has refused
-def InText(f: F) -> Data:
+def InText(f: F) -> Data:  # noqa: L001 only proofs read it
   match f:
     case Going{MIn{_}, _, _}:
       Unit
@@ -854,7 +869,7 @@ def InText(f: F) -> Data:
 
 # what an octet needs of the reader: between characters a word that nothing is
 # around takes only its own, and in the middle of one it is inside a text
-def Ready(utf: Utf8.Utf, f: F, o: U32) -> Data:
+def Ready(utf: Utf8.Utf, f: F, o: U32) -> Data:  # noqa: L001 only proofs read it
   match utf:
     case Utf8.Whole{}:
       Safe(f, o)
@@ -862,13 +877,14 @@ def Ready(utf: Utf8.Utf, f: F, o: U32) -> Data:
       InText(f)
 
 # where both readers stand once a step's characters are in
-def Stepped(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, step: Utf8.Step) -> Type:
+def Stepped(+pl: Place, +more: List<&2, Parse.Frame>, +f: F, step: Utf8.Step) -> Type:  # noqa: L001 only proofs read it
   match step:
     case Utf8.Step{+chars, _}:
       Stepd(pl, more, Octets.feed(chars, alone(f)), Octets.feed(chars, placed(pl, more, f)))
 
 # a reader that goes on follows itself
-def itself(+pl: Place, +more: List<&2, Parse.Frame>, f: F) -> Follows(pl, more, placed(pl, more, f), f):
+def itself(+pl: Place, +more: List<&2, Parse.Frame>, f: F) ->  # noqa: L001,S003
+  Follows(pl, more, placed(pl, more, f), f):
   match f:
     case Going{_, _, _}:
       {==}
@@ -878,17 +894,21 @@ def itself(+pl: Place, +more: List<&2, Parse.Frame>, f: F) -> Follows(pl, more, 
       Unit{}
 
 # no character
-def none(+pl: Place, +more: List<&2, Parse.Frame>, +f: F) -> Stepd(pl, more, alone(f), placed(pl, more, f)):
+def none(  # noqa: L001 only proofs read it
+  +pl: Place,
+  +more: List<&2, Parse.Frame>,
+  +f: F
+) -> Stepd(pl, more, alone(f), placed(pl, more, f)):
   (f, ({==}, itself(pl, more, f)))
 
 # the U+FFFD of a sequence cut short, in a text
-def Lost(+pl: Place, +more: List<&2, Parse.Frame>, +f: F) -> Type:
+def Lost(+pl: Place, +more: List<&2, Parse.Frame>, +f: F) -> Type:  # noqa: L001 only proofs read it
   &g: F -> InText(g) & {Read.feed(Utf8.lost(), alone(f)) == alone(g) : Read.Read} &
     Follows(pl, more, Read.feed(Utf8.lost(), placed(pl, more, f)), g)
 
 # by where the text stands
-def lost(+pl: Place, +more: List<&2, Parse.Frame>, f: F, text: InText(f)) -> Lost(pl, more, f):
-  match f:
+def lost(+pl: Place, +more: List<&2, Parse.Frame>, fn: F, text: InText(fn)) -> Lost(pl, more, fn):  # noqa: L001
+  match fn:
     case Going{MIn{Str.IStr{}}, +buf, Top{}}:
       (Going{MIn{Str.IStr{}}, Utf8.lost() <> buf, Top{}}, (Unit{}, ({==}, {==})))
     case Going{MIn{Str.IStr{}}, +buf, Sub{+frame, +below}}:
@@ -916,14 +936,14 @@ def lost(+pl: Place, +more: List<&2, Parse.Frame>, f: F, text: InText(f)) -> Los
     case Spoil{}:
       (Spoil{}, (Unit{}, ({==}, Unit{})))
     case Going{MIdle{}, _, _}:
-      Empty.absurd(Lost(pl, more, f), text)
+      Empty.absurd(Lost(pl, more, fn), text)
     case Going{MWord{}, _, _}:
-      Empty.absurd(Lost(pl, more, f), text)
+      Empty.absurd(Lost(pl, more, fn), text)
     case Full{_}:
-      Empty.absurd(Lost(pl, more, f), text)
+      Empty.absurd(Lost(pl, more, fn), text)
 
 # one character
-def one(
+def one(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +f: F,
@@ -933,7 +953,7 @@ def one(
   step(pl, more, f, cp, safe)
 
 # what an ASCII character may follow, U+FFFD may too
-def safe_lost(f: F, +o: U32, safe: Safe(f, o)) -> Safe(f, 65533):
+def safe_lost(f: F, +o: U32, safe: Safe(f, o)) -> Safe(f, 65533):  # noqa: L001 only proofs read it
   match f:
     case Going{MIdle{}, _, _}:
       Unit{}
@@ -949,7 +969,7 @@ def safe_lost(f: F, +o: U32, safe: Safe(f, o)) -> Safe(f, 65533):
       Unit{}
 
 # a text takes any character
-def safe_text(f: F, +cp: U32, text: InText(f)) -> Safe(f, cp):
+def safe_text(f: F, +cp: U32, text: InText(f)) -> Safe(f, cp):  # noqa: L001 only proofs read it
   match f:
     case Going{MIn{_}, _, _}:
       Unit{}
@@ -968,34 +988,35 @@ def safe_text(f: F, +cp: U32, text: InText(f)) -> Safe(f, cp):
 def both.next(
   +pl: Place,
   +more: List<&2, Parse.Frame>,
-  +f: F,
+  +fn: F,
   +g: F,
   +cp: U32,
   safe: Safe(g, cp),
-  lone: {Read.feed(Utf8.lost(), alone(f)) == alone(g) : Read.Read},
-  follows: Follows(pl, more, Read.feed(Utf8.lost(), placed(pl, more, f)), g)
-) -> Stepd(pl, more, Read.feed(Chr{cp}, Read.feed(Utf8.lost(), alone(f))),
-  Read.feed(Chr{cp}, Read.feed(Utf8.lost(), placed(pl, more, f)))):
+  lone: {Read.feed(Utf8.lost(), alone(fn)) == alone(g) : Read.Read},
+  follows: Follows(pl, more, Read.feed(Utf8.lost(), placed(pl, more, fn)), g)
+) -> Stepd(pl, more, Read.feed(Chr{cp}, Read.feed(Utf8.lost(), alone(fn))),
+  Read.feed(Chr{cp}, Read.feed(Utf8.lost(), placed(pl, more, fn)))):
   match g:
     case Spoil{}:
-      %Equal.sym(Read.Read, Read.feed(Utf8.lost(), alone(f)), Read.bad(), lone) :
-        Stepd(pl, more, Read.feed(Chr{cp}, _), Read.feed(Chr{cp}, Read.feed(Utf8.lost(), placed(pl, more, f))))
+      %Equal.sym(Read.Read, Read.feed(Utf8.lost(), alone(fn)), Read.bad(), lone) :
+        Stepd(pl, more, Read.feed(Chr{cp}, _), Read.feed(Chr{cp}, Read.feed(Utf8.lost(), placed(pl, more, fn))))
       spoiled(pl, more, Read.feed(Chr{cp}, Read.bad()),
-        Read.feed(Chr{cp}, Read.feed(Utf8.lost(), placed(pl, more, f))),
+        Read.feed(Chr{cp}, Read.feed(Utf8.lost(), placed(pl, more, fn))),
         %Equal.sym(Lex.Lex, Lex.step(Lex.Bad{}, Lex.classify(Chr{cp}), Chr{cp}, [], []), Lex.Lex{Lex.Bad{}, [], []},
             Str.lex_bad(Lex.classify(Chr{cp}), Chr{cp})) :
           {Read.in_esc(_, Read.Start{}, []) == Read.bad() : Read.Read}
         {==})
     case Going{+m, +buf, +ft}:
-      %Equal.sym(Read.Read, Read.feed(Utf8.lost(), alone(f)), alone(Going{m, buf, ft}), lone) :
-        Stepd(pl, more, Read.feed(Chr{cp}, _), Read.feed(Chr{cp}, Read.feed(Utf8.lost(), placed(pl, more, f))))
-      %Equal.sym(Read.Read, Read.feed(Utf8.lost(), placed(pl, more, f)), placed(pl, more, Going{m, buf, ft}), follows) :
+      %Equal.sym(Read.Read, Read.feed(Utf8.lost(), alone(fn)), alone(Going{m, buf, ft}), lone) :
+        Stepd(pl, more, Read.feed(Chr{cp}, _), Read.feed(Chr{cp}, Read.feed(Utf8.lost(), placed(pl, more, fn))))
+      %Equal.sym(Read.Read, Read.feed(Utf8.lost(), placed(pl, more, fn)), placed(pl, more, Going{m, buf, ft}),
+        follows) :
         Stepd(pl, more, Read.feed(Chr{cp}, alone(Going{m, buf, ft})), Read.feed(Chr{cp}, _))
       step(pl, more, Going{m, buf, ft}, cp, safe)
     case Full{+val}:
-      %Equal.sym(Read.Read, Read.feed(Utf8.lost(), alone(f)), alone(Full{val}), lone) :
-        Stepd(pl, more, Read.feed(Chr{cp}, _), Read.feed(Chr{cp}, Read.feed(Utf8.lost(), placed(pl, more, f))))
-      %Equal.sym(Read.Read, Read.feed(Utf8.lost(), placed(pl, more, f)), placed(pl, more, Full{val}), follows) :
+      %Equal.sym(Read.Read, Read.feed(Utf8.lost(), alone(fn)), alone(Full{val}), lone) :
+        Stepd(pl, more, Read.feed(Chr{cp}, _), Read.feed(Chr{cp}, Read.feed(Utf8.lost(), placed(pl, more, fn))))
+      %Equal.sym(Read.Read, Read.feed(Utf8.lost(), placed(pl, more, fn)), placed(pl, more, Full{val}), follows) :
         Stepd(pl, more, Read.feed(Chr{cp}, alone(Full{val})), Read.feed(Chr{cp}, _))
       step(pl, more, Full{val}, cp, safe)
 
@@ -1026,7 +1047,7 @@ def lost.of(
   (g, (lone, follows))
 
 # an octet between characters
-def step_lead(
+def step_lead(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +f: F,
@@ -1043,7 +1064,7 @@ def step_lead(
       none(pl, more, f)
 
 # the same after a sequence cut short, in a text
-def step_cut(
+def step_cut(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +f: F,
@@ -1060,7 +1081,7 @@ def step_cut(
       lost.of(pl, more, f, Utf8.Part{cp, left, lo, hi}, lost(pl, more, f, text))
 
 # an octet that goes on with a sequence
-def step_more(
+def step_more(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +f: F,
@@ -1075,7 +1096,7 @@ def step_more(
       none(pl, more, f)
 
 # an octet in a sequence, by whether it fits
-def step_part(
+def step_part(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +f: F,
@@ -1092,7 +1113,7 @@ def step_part(
       step_cut(pl, more, f, o, Utf8.lead(o), text)
 
 # one octet, from wherever the decoding stands
-def octet(
+def octet(  # noqa: L001 only proofs read it
   +pl: Place,
   +more: List<&2, Parse.Frame>,
   +f: F,

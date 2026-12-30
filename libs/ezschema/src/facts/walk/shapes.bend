@@ -15,11 +15,12 @@ import ../defs/walked.bend as Walked
 
 # --- an object's members, as a list ---
 
-type Mem is Data:
+# Mem
+type Mem is Data:  # noqa: L001 only proofs read it
   Mem{key: String, val: Value.Json}
 
 # the pairs of an object with these members
-def chain(ms: List<&2, Mem>) -> Value.Json:
+def chain(ms: List<&2, Mem>) -> Value.Json:  # noqa: L001 only proofs read it
   match ms:
     case Nil{}:
       Value.JNil{}
@@ -27,7 +28,7 @@ def chain(ms: List<&2, Mem>) -> Value.Json:
       Value.JPair{key, val, chain(more)}
 
 # the reader's pairs once these members came after `pairs`, the last first
-def push(ms: List<&2, Mem>, pairs: Value.Json) -> Value.Json:
+def push(ms: List<&2, Mem>, pairs: Value.Json) -> Value.Json:  # noqa: L001 only proofs read it
   match ms:
     case Nil{}:
       pairs
@@ -35,7 +36,7 @@ def push(ms: List<&2, Mem>, pairs: Value.Json) -> Value.Json:
       push(more, Value.JPair{key, val, pairs})
 
 # the cells of an array with these items
-def cells(js: List<&2, Value.Json>) -> Value.Json:
+def cells(js: List<&2, Value.Json>) -> Value.Json:  # noqa: L001 only proofs read it
   match js:
     case Nil{}:
       Value.JNil{}
@@ -43,7 +44,7 @@ def cells(js: List<&2, Value.Json>) -> Value.Json:
       Value.JCons{j, cells(more)}
 
 # the reader's cells once these items came after `before`, the last first
-def stack(js: List<&2, Value.Json>, before: Value.Json) -> Value.Json:
+def stack(js: List<&2, Value.Json>, before: Value.Json) -> Value.Json:  # noqa: L001 only proofs read it
   match js:
     case Nil{}:
       before
@@ -55,7 +56,8 @@ def push_back(
   ms: List<&2, Mem>,
   +pairs: Value.Json,
   +after: Value.Json
-) -> {Value.reverse(push(ms, pairs), after) == Value.reverse(pairs, Value.reverse(push(ms, Value.JNil{}), after))
+) -> {Value.reverse(push(ms, pairs), after) == Value.reverse(pairs,
+  Value.reverse(push(ms, Value.JNil{}), after))
     : Value.Json}:
   match ms:
     case Nil{}:
@@ -72,7 +74,8 @@ def push_back(
       {==}
 
 # so from none they are these
-def push_chain(ms: List<&2, Mem>) -> {Value.reverse(push(ms, Value.JNil{}), Value.JNil{}) == chain(ms) : Value.Json}:
+def push_chain(ms: List<&2, Mem>) -> {Value.reverse(push(ms, Value.JNil{}), Value.JNil{})  # noqa: S003
+  == chain(ms) : Value.Json}:
   match ms:
     case Nil{}:
       {==}
@@ -91,7 +94,8 @@ def stack_back(
   js: List<&2, Value.Json>,
   +before: Value.Json,
   +after: Value.Json
-) -> {Value.reverse(stack(js, before), after) == Value.reverse(before, Value.reverse(stack(js, Value.JNil{}), after))
+) -> {Value.reverse(stack(js, before), after) == Value.reverse(before,
+  Value.reverse(stack(js, Value.JNil{}), after))
     : Value.Json}:
   match js:
     case Nil{}:
@@ -129,7 +133,8 @@ def stack_cells(
 def items_go(
   js: List<&2, Value.Json>,
   +acc: List<&2, Value.Json>
-) -> {Value.items.go(cells(js), acc) == List.reverse.go(&2, Value.Json, js, acc) : List<&2, Value.Json>}:
+) -> {Value.items.go(cells(js), acc) == List.reverse.go(&2, Value.Json, js, acc) : List<&2,
+  Value.Json>}:
   match js:
     case Nil{}:
       {==}
@@ -263,7 +268,8 @@ def not_one(
 
 # each member has one of the field names, or, where members are skipped, none
 # of the record's
-def keys(ms: List<&2, Mem>, +names: List<&2, String>, +record: List<&2, String>, +skips: Bool) -> Bool:
+def keys(ms: List<&2, Mem>, +names: List<&2, String>, +record: List<&2, String>, +skips: Bool) ->  # noqa: L001,S003
+  Bool:
   match ms:
     case Nil{}:
       True{}
@@ -272,7 +278,7 @@ def keys(ms: List<&2, Mem>, +names: List<&2, String>, +record: List<&2, String>,
         keys(more, names, record, skips))
 
 # no member has this name
-def free(ms: List<&2, Mem>, +name: String) -> Bool:
+def free(ms: List<&2, Mem>, +name: String) -> Bool:  # noqa: L001 only proofs read it
   match ms:
     case Nil{}:
       True{}
@@ -381,7 +387,8 @@ def drop.on(same: Bool, m: Mem, more: List<&2, Mem>, kept: List<&2, Mem>) -> Lis
     case False{}:
       m <> kept
 
-def drop(ms: List<&2, Mem>, +name: String) -> List<&2, Mem>:
+# drop
+def drop(ms: List<&2, Mem>, +name: String) -> List<&2, Mem>:  # noqa: L001 only proofs read it
   match ms:
     case Nil{}:
       Nil{}
@@ -479,7 +486,7 @@ def turn_free(
 # --- a value read by a shape ---
 
 # the reading in turn takes a value of this JSON value, whatever comes after
-def Reads(+shape: S.Shape, +json: Value.Json, +value: S.Of(shape)) -> Type:
+def Reads(+shape: S.Shape, +json: Value.Json, +value: S.Of(shape)) -> Type:  # noqa: L001 only proofs read it
   @+vs: List<&2, Value.Json> -> {Quick.read.turns(shape, json <> vs, shape)
     == Quick.cons(S.Of(shape), Some{value}, Quick.read.turns(shape, vs, shape))
     : Maybe<&2, List<&2, S.Of(shape)>>}
@@ -521,7 +528,8 @@ def turns_nil(
 def turns_str(
   vs: List<&2, Value.Json>,
   +record: S.Shape
-) -> {Quick.read.turns(S.Str{}, vs, record) == Quick.read(S.Str{}, vs) : Maybe<&2, List<&2, S.Of(S.Str{})>>}:
+) -> {Quick.read.turns(S.Str{}, vs, record) == Quick.read(S.Str{}, vs) : Maybe<&2, List<&2,
+  S.Of(S.Str{})>>}:
   match vs:
     case Nil{}:
       {==}
@@ -547,7 +555,8 @@ def turns_whole(
   +low: U32,
   +high: Maybe<&2, U32>,
   +record: S.Shape
-) -> {Quick.read.turns(S.Whole{low, high}, vs, record) == Quick.read(S.Whole{low, high}, vs) : Maybe<&2, List<&2,
+) -> {Quick.read.turns(S.Whole{low, high}, vs, record)
+  == Quick.read(S.Whole{low, high}, vs) : Maybe<&2, List<&2,
   S.Of(S.Whole{low, high})>>}:
   match vs:
     case Nil{}:
@@ -561,7 +570,8 @@ def turns_signed(
   +low: Maybe<&2, N.Int>,
   +high: Maybe<&2, N.Int>,
   +record: S.Shape
-) -> {Quick.read.turns(S.Signed{low, high}, vs, record) == Quick.read(S.Signed{low, high}, vs) : Maybe<&2, List<&2,
+) -> {Quick.read.turns(S.Signed{low, high}, vs, record)
+  == Quick.read(S.Signed{low, high}, vs) : Maybe<&2, List<&2,
   S.Of(S.Signed{low, high})>>}:
   match vs:
     case Nil{}:
@@ -573,7 +583,8 @@ def turns_signed(
 def turns_dec(
   vs: List<&2, Value.Json>,
   +record: S.Shape
-) -> {Quick.read.turns(S.Dec{}, vs, record) == Quick.read(S.Dec{}, vs) : Maybe<&2, List<&2, S.Of(S.Dec{})>>}:
+) -> {Quick.read.turns(S.Dec{}, vs, record) == Quick.read(S.Dec{}, vs) : Maybe<&2, List<&2,
+  S.Of(S.Dec{})>>}:
   match vs:
     case Nil{}:
       {==}
@@ -584,7 +595,8 @@ def turns_dec(
 def turns_flag(
   vs: List<&2, Value.Json>,
   +record: S.Shape
-) -> {Quick.read.turns(S.Flag{}, vs, record) == Quick.read(S.Flag{}, vs) : Maybe<&2, List<&2, S.Of(S.Flag{})>>}:
+) -> {Quick.read.turns(S.Flag{}, vs, record) == Quick.read(S.Flag{}, vs) : Maybe<&2, List<&2,
+  S.Of(S.Flag{})>>}:
   match vs:
     case Nil{}:
       {==}
@@ -592,7 +604,7 @@ def turns_flag(
       {==}
 
 # a text
-def reads_str(+txt: String) -> Reads(S.Str{}, Value.JStr{txt}, txt):
+def reads_str(+txt: String) -> Reads(S.Str{}, Value.JStr{txt}, txt):  # noqa: L001 only proofs read it
   +vs =>
     %Equal.sym(Maybe<&2, List<&2, S.Of(S.Str{})>>, Quick.read.turns(S.Str{}, vs, S.Str{}), Quick.read(S.Str{}, vs),
         turns_str(vs, S.Str{})) :
@@ -601,7 +613,7 @@ def reads_str(+txt: String) -> Reads(S.Str{}, Value.JStr{txt}, txt):
     {==}
 
 # one of some names
-def reads_one(
+def reads_one(  # noqa: L001 only proofs read it
   +names: List<&2, String>,
   +txt: String,
   +value: String,
@@ -620,7 +632,7 @@ def reads_one(
     {==}
 
 # a whole number
-def reads_whole(
+def reads_whole(  # noqa: L001 only proofs read it
   +low: U32,
   +high: Maybe<&2, U32>,
   +txt: String,
@@ -640,7 +652,7 @@ def reads_whole(
     {==}
 
 # a signed number
-def reads_signed(
+def reads_signed(  # noqa: L001 only proofs read it
   +low: Maybe<&2, N.Int>,
   +high: Maybe<&2, N.Int>,
   +txt: String,
@@ -660,7 +672,7 @@ def reads_signed(
     {==}
 
 # a decimal
-def reads_dec(
+def reads_dec(  # noqa: L001 only proofs read it
   +txt: String,
   +value: S.Decimal,
   e: {Quick.decimal(Some{txt}) == Some{value} : Maybe<&2, S.Decimal>}
@@ -676,7 +688,7 @@ def reads_dec(
     {==}
 
 # true or false
-def reads_flag(+value: Bool) -> Reads(S.Flag{}, Value.JBool{value}, value):
+def reads_flag(+value: Bool) -> Reads(S.Flag{}, Value.JBool{value}, value):  # noqa: L001 only proofs read it
   +vs =>
     %Equal.sym(Maybe<&2, List<&2, S.Of(S.Flag{})>>, Quick.read.turns(S.Flag{}, vs, S.Flag{}), Quick.read(S.Flag{}, vs),
         turns_flag(vs, S.Flag{})) :
@@ -685,7 +697,7 @@ def reads_flag(+value: Bool) -> Reads(S.Flag{}, Value.JBool{value}, value):
     {==}
 
 # null, where no value may stand
-def reads_null(+of: S.Shape) -> Reads(S.Opt{of}, Value.JNull{}, None{}):
+def reads_null(+of: S.Shape) -> Reads(S.Opt{of}, Value.JNull{}, None{}):  # noqa: L001 only proofs read it
   +vs =>
     %Equal.sym(Maybe<&2, List<&2, S.Of(of)>>, Quick.read.turns(of, [], of), Some{[]}, turns_nil(of, of)) :
       {Quick.cons(Maybe<&2, S.Of(of)>, Quick.perhaps(S.Of(of), _), Quick.read.turns(S.Opt{of}, vs, S.Opt{of}))
@@ -707,7 +719,7 @@ def reads_alone(
       turns_nil(shape, shape)))
 
 # a value that may be null and isn't
-def reads_some(
+def reads_some(  # noqa: L001 only proofs read it
   +of: S.Shape,
   +json: Value.Json,
   +value: S.Of(of),
@@ -729,7 +741,7 @@ def reads_some(
     {==}
 
 # a named value is read as what it names
-def reads_named(
+def reads_named(  # noqa: L001 only proofs read it
   +name: String,
   +of: S.Shape,
   +json: Value.Json,
@@ -765,7 +777,8 @@ def turned_twice(
   +acc: List<&2, Value.Json>,
   +tail: List<&2, Value.Json>
 ) -> {List.reverse.go(&2, Value.Json, List.reverse.go(&2, Value.Json, js, acc), tail)
-    == List.reverse.go(&2, Value.Json, acc, List.append(&2, Value.Json, js, tail)) : List<&2, Value.Json>}:
+    == List.reverse.go(&2, Value.Json, acc, List.append(&2, Value.Json, js, tail)) : List<&2,
+      Value.Json>}:
   match js:
     case Nil{}:
       {==}
@@ -773,7 +786,8 @@ def turned_twice(
       turned_twice(more, j <> acc, tail)
 
 # nothing more after a list
-def append_nil(js: List<&2, Value.Json>) -> {List.append(&2, Value.Json, js, []) == js : List<&2, Value.Json>}:
+def append_nil(js: List<&2, Value.Json>) -> {List.append(&2, Value.Json, js, []) == js : List<&2,  # noqa: S003
+  Value.Json>}:
   match js:
     case Nil{}:
       {==}
@@ -782,7 +796,8 @@ def append_nil(js: List<&2, Value.Json>) -> {List.append(&2, Value.Json, js, [])
         append_nil(more))
 
 # the items of an array of these
-def items_cells(+js: List<&2, Value.Json>) -> {Json.items(Value.JArr{cells(js)}) == js : List<&2, Value.Json>}:
+def items_cells(+js: List<&2, Value.Json>) -> {Json.items(Value.JArr{cells(js)}) == js : List<&2,  # noqa: S003
+  Value.Json>}:
   %Equal.sym(List<&2, Value.Json>, Value.items.go(cells(js), []), List.reverse.go(&2, Value.Json, js, []),
       items_go(js, [])) :
     {List.reverse(&2, Value.Json, _) == js : List<&2, Value.Json>}
@@ -791,7 +806,7 @@ def items_cells(+js: List<&2, Value.Json>) -> {Json.items(Value.JArr{cells(js)})
     List.append(&2, Value.Json, js, []), js, turned_twice(js, [], []), append_nil(js))
 
 # an array of values each read
-def reads_many(
+def reads_many(  # noqa: L001 only proofs read it
   +of: S.Shape,
   +js: List<&2, Value.Json>,
   +values: List<&2, S.Of(of)>,
@@ -811,7 +826,7 @@ def reads_many(
 # --- records ---
 
 # every name is among these
-def within(names: List<&2, String>, +record: List<&2, String>) -> Bool:
+def within(names: List<&2, String>, +record: List<&2, String>) -> Bool:  # noqa: L001 only proofs read it
   match names:
     case Nil{}:
       True{}
@@ -866,7 +881,8 @@ def untouched(
 def spent_chain(
   ms: List<&2, Mem>,
   +record: S.Shape
-) -> {Quick.spent(Value.JObj{chain(ms)}, record) == Quick.untouched(chain(ms), Declared.names(record)) : Bool}:
+) -> {Quick.spent(Value.JObj{chain(ms)}, record) == Quick.untouched(chain(ms),
+  Declared.names(record)) : Bool}:
   match ms:
     case Nil{}:
       {==}
@@ -881,7 +897,8 @@ def reads_end(
   ok: {keys(ms, [], Declared.names(record), skips) == True{} : Bool},
   +vs: List<&2, Value.Json>
 ) -> {Quick.read.turns(S.End{}, Value.JObj{chain(ms)} <> vs, record)
-    == Quick.cons(Unit, Some{Unit{}}, Quick.read.turns(S.End{}, vs, record)) : Maybe<&2, List<&2, Unit>>}:
+    == Quick.cons(Unit, Some{Unit{}}, Quick.read.turns(S.End{}, vs, record)) : Maybe<&2, List<&2,
+      Unit>>}:
   %Equal.sym(Bool, Quick.spent(Value.JObj{chain(ms)}, record), True{},
       Equal.trans(Bool, Quick.spent(Value.JObj{chain(ms)}, record),
         Quick.untouched(chain(ms), Declared.names(record)), True{}, spent_chain(ms, record),
@@ -904,7 +921,11 @@ def reads_row(
   +held: S.Held(presence, S.Of(of)),
   +after: S.Of(rest),
   turned: {Quick.turn(Value.JObj{members}, name) == (got, left) : Quick.Found()},
-  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, got), of)) == Some{held} : Maybe<&2,
+  holds: {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, got), of))  # noqa: S003
+    == Some{held} : Maybe<&2,
+
+
+
     S.Held(presence, S.Of(of))>},
   others: {Quick.read.turns(rest, [left], record) == Some{[after]} : Maybe<&2, List<&2, S.Of(rest)>>},
   +vs: List<&2, Value.Json>
@@ -950,7 +971,8 @@ def turn_next(
   +name: String,
   +val: Value.Json,
   +others: Value.Json
-) -> {Quick.turn(Value.JObj{Value.JPair{name, val, others}}, name) == (Some{val}, Value.JObj{others}) : Quick.Found()}:
+) -> {Quick.turn(Value.JObj{Value.JPair{name, val, others}}, name)
+  == (Some{val}, Value.JObj{others}) : Quick.Found()}:
   %Equal.sym(Bool, Value.find.eq(name, name), True{}, find_same(name)) :
     {Quick.turn.on(_, name, val, others, name) == (Some{val}, Value.JObj{others}) : Quick.Found()}
   {==}
@@ -965,7 +987,8 @@ def turn_past(
   +name: String,
   no: {Value.find.eq(key, name) == False{} : Bool}
 ) -> {Quick.turn(Value.JObj{Value.JPair{key, val, chain(ms)}}, name)
-    == (Check.member.in(chain(ms), name), Value.JObj{Value.JPair{key, val, chain(drop(ms, name))}}) : Quick.Found()}:
+    == (Check.member.in(chain(ms), name), Value.JObj{Value.JPair{key, val, chain(drop(ms, name))}}) :
+      Quick.Found()}:
   %Equal.sym(Quick.Found(), Quick.turn(Value.JObj{Value.JPair{key, val, chain(ms)}}, name),
       (Check.member.in(Value.JPair{key, val, chain(ms)}, name),
         Value.JObj{Turns.without(Value.JPair{key, val, chain(ms)}, name)}),
@@ -986,7 +1009,8 @@ def turn_past(
 def turn_of(
   +ms: List<&2, Mem>,
   +name: String
-) -> {Quick.turn(Value.JObj{chain(ms)}, name) == (Check.member.in(chain(ms), name), Value.JObj{chain(drop(ms, name))})
+) -> {Quick.turn(Value.JObj{chain(ms)}, name) == (Check.member.in(chain(ms), name),
+  Value.JObj{chain(drop(ms, name))})
     : Quick.Found()}:
   %Equal.sym(Quick.Found(), Quick.turn(Value.JObj{chain(ms)}, name),
       (Check.member.in(chain(ms), name), Value.JObj{Turns.without(chain(ms), name)}),
@@ -1002,18 +1026,27 @@ def record_of(
   +name: String,
   +of: S.Shape,
   +rest: S.Shape,
-  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
+  +proper: {Bool.and(Bool.and(Declared.is_record(rest),  # noqa: S003
+    Bool.not(Declared.has(name, Declared.names(rest)))),
+
+
+
     Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
 ) -> {Declared.is_record(rest) == True{} : Bool}:
   Bools.left(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest))),
     Bools.left(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
       Bool.and(Declared.proper(of), Declared.proper(rest)), proper))
 
+# later free
 def later_free(
   +name: String,
   +of: S.Shape,
   +rest: S.Shape,
-  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
+  +proper: {Bool.and(Bool.and(Declared.is_record(rest),  # noqa: S003
+    Bool.not(Declared.has(name, Declared.names(rest)))),
+
+
+
     Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
 ) -> {Declared.has(name, Declared.names(rest)) == False{} : Bool}:
   Bools.not_true(Declared.has(name, Declared.names(rest)),
@@ -1021,22 +1054,32 @@ def later_free(
       Bools.left(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
         Bool.and(Declared.proper(of), Declared.proper(rest)), proper)))
 
+# proper of
 def proper_of(
   +name: String,
   +of: S.Shape,
   +rest: S.Shape,
-  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
+  +proper: {Bool.and(Bool.and(Declared.is_record(rest),  # noqa: S003
+    Bool.not(Declared.has(name, Declared.names(rest)))),
+
+
+
     Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
 ) -> {Declared.proper(of) == True{} : Bool}:
   Bools.left(Declared.proper(of), Declared.proper(rest),
     Bools.right(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
       Bool.and(Declared.proper(of), Declared.proper(rest)), proper))
 
+# proper rest
 def proper_rest(
   +name: String,
   +of: S.Shape,
   +rest: S.Shape,
-  +proper: {Bool.and(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
+  +proper: {Bool.and(Bool.and(Declared.is_record(rest),  # noqa: S003
+    Bool.not(Declared.has(name, Declared.names(rest)))),
+
+
+
     Bool.and(Declared.proper(of), Declared.proper(rest))) == True{} : Bool}
 ) -> {Declared.proper(rest) == True{} : Bool}:
   Bools.right(Declared.proper(of), Declared.proper(rest),
@@ -1056,7 +1099,8 @@ def passed_by(
   +named: {within(Declared.names(shape), Declared.names(record)) == True{} : Bool},
   +unknown: {Declared.has(key, Declared.names(record)) == False{} : Bool}
 ) -> {Quick.read.turns(shape, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)
-    == Quick.read.turns(shape, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2, S.Of(shape)>>}:
+    == Quick.read.turns(shape, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2,
+      S.Of(shape)>>}:
   match shape:
     case S.End{}:
       %Equal.sym(Bool, Quick.spent(Value.JObj{chain(ms)}, record),

@@ -13,7 +13,7 @@ import ../../facts/bools.bend as Bools
 # --- the states of a reader inside a text ---
 
 # what of a text a reader can be inside of
-type Inner is Data:
+type Inner is Data:  # noqa: L001 only proofs read it
   IStr{}
   IEsc{}
   IUni{left: Nat, acc: U32}
@@ -38,13 +38,13 @@ def mode.of(m: Inner) -> Lex.Mode:
       Lex.Lo{left, acc, hi}
 
 # a text going on, refused, or over
-type St is Data:
+type St is Data:  # noqa: L001 only proofs read it
   In{m: Inner, buf: List<&2, Char>}
   Spoilt{}
   Said{txt: String}
 
 # whether the text is over
-def done(s: St) -> Bool:
+def done(s: St) -> Bool:  # noqa: L001 only proofs read it
   match s:
     case Said{_}:
       True{}
@@ -52,7 +52,7 @@ def done(s: St) -> Bool:
       False{}
 
 # the reader that was given the text alone
-def fresh(s: St) -> Read.Read:
+def fresh(s: St) -> Read.Read:  # noqa: L001 only proofs read it
   match s:
     case In{m, buf}:
       Read.Read{mode.of(m), buf, Read.Start{}, []}
@@ -62,7 +62,7 @@ def fresh(s: St) -> Read.Read:
       Read.idle(Read.Root{V.JStr{txt}}, [])
 
 # the reader with these open around the text
-def real(top: Read.Top, more: List<&2, Parse.Frame>, s: St) -> Read.Read:
+def real(top: Read.Top, more: List<&2, Parse.Frame>, s: St) -> Read.Read:  # noqa: L001 only proofs read it
   match s:
     case In{m, buf}:
       Read.Read{mode.of(m), buf, top, more}
@@ -74,15 +74,15 @@ def real(top: Read.Top, more: List<&2, Parse.Frame>, s: St) -> Read.Read:
 # --- one character ---
 
 # both readers come to the same state
-def Rel(+top: Read.Top, +more: List<&2, Parse.Frame>, +one: Read.Read, +two: Read.Read) -> Type:
+def Rel(+top: Read.Top, +more: List<&2, Parse.Frame>, +one: Read.Read, +two: Read.Read) -> Type:  # noqa: L001
   &s: St -> {one == fresh(s) : Read.Read} & {two == real(top, more, s) : Read.Read}
 
 # the same, of what a lexer's step gives
-def Lexed(+top: Read.Top, +more: List<&2, Parse.Frame>, +lx: Lex.Lex) -> Type:
+def Lexed(+top: Read.Top, +more: List<&2, Parse.Frame>, +lx: Lex.Lex) -> Type:  # noqa: L001 only proofs read it
   Rel(top, more, Read.in_esc(lx, Read.Start{}, []), Read.in_esc(lx, top, more))
 
 # an escape that stands for a character, or none
-def escape_put(
+def escape_put(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   mb: Maybe<&2, Char>,
@@ -95,7 +95,7 @@ def escape_put(
       (Spoilt{}, ({==}, {==}))
 
 # after a backslash, by whether a `u` came
-def escape_go(
+def escape_go(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +ch: Char,
@@ -109,7 +109,7 @@ def escape_go(
       escape_put(top, more, Lex.unescape(ch), buf)
 
 # a code point, by what it is
-def unicode_end(
+def unicode_end(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +cp: U32,
@@ -125,7 +125,7 @@ def unicode_end(
       (In{IStr{}, Lex.unicode.lone() <> buf}, ({==}, {==}))
 
 # a hex digit of an escape
-def unicode_put(
+def unicode_put(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   left: Nat,
@@ -140,7 +140,7 @@ def unicode_put(
       (In{IUni{p, (acc * 16 + dig : U32)}, buf}, ({==}, {==}))
 
 # by whether it is one
-def unicode_go(
+def unicode_go(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +left: Nat,
@@ -156,7 +156,7 @@ def unicode_go(
       (Spoilt{}, ({==}, {==}))
 
 # the second escape of a pair, by what its code point is
-def low_end(
+def low_end(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +lo: U32,
@@ -173,7 +173,7 @@ def low_end(
       unicode_end(top, more, lo, Lex.unicode.lone() <> buf, Lex.SHi{})
 
 # a hex digit of it
-def low_put(
+def low_put(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   left: Nat,
@@ -189,7 +189,7 @@ def low_put(
       (In{ILo{p, (acc * 16 + dig : U32), hi}, buf}, ({==}, {==}))
 
 # by whether it is one
-def low_go(
+def low_go(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +left: Nat,
@@ -206,7 +206,7 @@ def low_go(
       (Spoilt{}, ({==}, {==}))
 
 # a character of the text, by whether it is a control one
-def str_go(
+def str_go(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +ch: Char,
@@ -220,7 +220,7 @@ def str_go(
       (In{IStr{}, ch <> buf}, ({==}, {==}))
 
 # after a high surrogate and a backslash, by whether a `u` came
-def hiesc_go(
+def hiesc_go(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +ch: Char,
@@ -235,7 +235,7 @@ def hiesc_go(
       escape_put(top, more, Lex.unescape(ch), Lex.unicode.lone() <> buf)
 
 # a character of an escape
-def lex_esc(
+def lex_esc(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   cls: Lex.Class,
@@ -255,7 +255,7 @@ def lex_esc(
       escape_go(top, more, ch, buf, U32.is_eq(Char.to_u32(ch), 117))
 
 # a character of a \u escape
-def lex_uni(
+def lex_uni(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   cls: Lex.Class,
@@ -277,7 +277,7 @@ def lex_uni(
       unicode_go(top, more, left, acc, ch, buf, Lex.hex.ok(Char.to_u32(ch)))
 
 # a character after a high surrogate
-def lex_hi(
+def lex_hi(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   cls: Lex.Class,
@@ -298,7 +298,7 @@ def lex_hi(
       str_go(top, more, ch, Lex.unicode.lone() <> buf, U32.is_lt(Char.to_u32(ch), 32))
 
 # a character after a high surrogate and a backslash
-def lex_hiesc(
+def lex_hiesc(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   cls: Lex.Class,
@@ -319,7 +319,7 @@ def lex_hiesc(
       hiesc_go(top, more, ch, hi, buf, U32.is_eq(Char.to_u32(ch), 117))
 
 # a character of the second escape of a pair
-def lex_lo(
+def lex_lo(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   cls: Lex.Class,
@@ -342,7 +342,7 @@ def lex_lo(
       low_go(top, more, left, acc, hi, ch, buf, Lex.hex.ok(Char.to_u32(ch)))
 
 # a character of the text itself, by what it is
-def in_str(
+def in_str(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   quote: Bool,
@@ -380,7 +380,7 @@ def lex_bad(
       {==}
 
 # one character, to a text that isn't over
-def one(
+def one(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   s: St,
@@ -412,12 +412,12 @@ def one(
 # --- one octet ---
 
 # the U+FFFD of a sequence cut short never ends a text
-def Lost(+top: Read.Top, +more: List<&2, Parse.Frame>, +s: St) -> Type:
+def Lost(+top: Read.Top, +more: List<&2, Parse.Frame>, +s: St) -> Type:  # noqa: L001 only proofs read it
   &t: St -> {done(t) == False{} : Bool} & {Read.feed(Utf8.lost(), fresh(s)) == fresh(t) : Read.Read} &
     {Read.feed(Utf8.lost(), real(top, more, s)) == real(top, more, t) : Read.Read}
 
 # by where the text stands
-def lost(
+def lost(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   s: St,
@@ -442,7 +442,7 @@ def lost(
       Empty.absurd(Lost(top, more, Said{t}), Bools.impossible(Equal.sym(Bool, True{}, False{}, nd)))
 
 # a text is over only between characters
-def Between(ended: Bool, utf: Utf8.Utf) -> Type:
+def Between(ended: Bool, utf: Utf8.Utf) -> Type:  # noqa: L001 only proofs read it
   match ended:
     case True{}:
       {utf == Utf8.Whole{} : Utf8.Utf}
@@ -450,14 +450,14 @@ def Between(ended: Bool, utf: Utf8.Utf) -> Type:
       Unit
 
 # where both readers stand once a step's characters are in
-def Stepped(+top: Read.Top, +more: List<&2, Parse.Frame>, +s: St, step: Utf8.Step) -> Type:
+def Stepped(+top: Read.Top, +more: List<&2, Parse.Frame>, +s: St, step: Utf8.Step) -> Type:  # noqa: L001
   match step:
     case Utf8.Step{+chars, +utf}:
       &t: St -> {Octets.feed(chars, fresh(s)) == fresh(t) : Read.Read} &
         {Octets.feed(chars, real(top, more, s)) == real(top, more, t) : Read.Read} & Between(done(t), utf)
 
 # between characters, any state does
-def between_whole(ended: Bool) -> Between(ended, Utf8.Whole{}):
+def between_whole(ended: Bool) -> Between(ended, Utf8.Whole{}):  # noqa: L001 only proofs read it
   match ended:
     case True{}:
       {==}
@@ -465,7 +465,7 @@ def between_whole(ended: Bool) -> Between(ended, Utf8.Whole{}):
       Unit{}
 
 # a state that isn't over needs nothing of the decoder
-def between_open(ended: Bool, +utf: Utf8.Utf, nd: {ended == False{} : Bool}) -> Between(ended, utf):
+def between_open(ended: Bool, +utf: Utf8.Utf, nd: {ended == False{} : Bool}) -> Between(ended, utf):  # noqa: L001
   match ended:
     case True{}:
       Empty.absurd({utf == Utf8.Whole{} : Utf8.Utf}, Bools.impossible(Equal.sym(Bool, True{}, False{}, nd)))
@@ -573,7 +573,7 @@ def fed.both(
   fed.both.of(top, more, s, ch, lost(top, more, s, nd))
 
 # an octet between characters
-def step_lead(
+def step_lead(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +s: St,
@@ -590,7 +590,7 @@ def step_lead(
       fed.none(top, more, s, Utf8.Part{cp, left, lo, hi}, nd)
 
 # the same after a sequence cut short
-def step_cut(
+def step_cut(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +s: St,
@@ -607,7 +607,7 @@ def step_cut(
       fed.lost(top, more, s, Utf8.Part{cp, left, lo, hi}, nd)
 
 # an octet that goes on with a sequence
-def step_more(
+def step_more(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +s: St,
@@ -622,7 +622,7 @@ def step_more(
       fed.none(top, more, s, Utf8.Part{cp, n, 128, 191}, nd)
 
 # an octet in a sequence, by whether it fits
-def step_part(
+def step_part(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +s: St,
@@ -639,7 +639,7 @@ def step_part(
       step_cut(top, more, s, octet, Utf8.lead(octet), nd)
 
 # one octet, from wherever the decoding stands
-def octet(
+def octet(  # noqa: L001 only proofs read it
   +top: Read.Top,
   +more: List<&2, Parse.Frame>,
   +s: St,

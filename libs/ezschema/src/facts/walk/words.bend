@@ -17,7 +17,7 @@ import ./strings.bend as Str
 # --- the octets of a word ---
 
 # every octet is ASCII and a character of a word
-def Wordy(octets: List<&2, U32>) -> Type:
+def Wordy(octets: List<&2, U32>) -> Type:  # noqa: L001 only proofs read it
   match octets:
     case Nil{}:
       Unit
@@ -25,7 +25,7 @@ def Wordy(octets: List<&2, U32>) -> Type:
       {U32.is_lt(octet, 128) == True{} : Bool} & {Read.kind(octet) == Lex.COther{} : Lex.Class} & Wordy(rest)
 
 # what stands after a word: nothing, or an octet that is no part of one
-def Stops(octets: List<&2, U32>) -> Type:
+def Stops(octets: List<&2, U32>) -> Type:  # noqa: L001 only proofs read it
   match octets:
     case Nil{}:
       Unit
@@ -53,68 +53,68 @@ def unlike(
           so)))
 
 # what an octet is when none of the twelve characters the reader knows
-def other(
-  +o: U32,
-  e1: {U32.is_eq(o, 91) == False{} : Bool},
-  e2: {U32.is_eq(o, 93) == False{} : Bool},
-  e3: {U32.is_eq(o, 123) == False{} : Bool},
-  e4: {U32.is_eq(o, 125) == False{} : Bool},
-  e5: {U32.is_eq(o, 58) == False{} : Bool},
-  e6: {U32.is_eq(o, 44) == False{} : Bool},
-  e7: {U32.is_eq(o, 34) == False{} : Bool},
-  e8: {U32.is_eq(o, 92) == False{} : Bool}
-) -> @e9: {U32.is_eq(o, 32) == False{} : Bool} -> @e10: {U32.is_eq(o, 10) == False{} : Bool} ->
-    @e11: {U32.is_eq(o, 13) == False{} : Bool} -> @e12: {U32.is_eq(o, 9) == False{} : Bool} ->
-    {Read.kind(o) == Lex.COther{} : Lex.Class}:
+def other(  # noqa: L001,S009,S010 only proofs read it
+  +oc: U32,
+  e1: {U32.is_eq(oc, 91) == False{} : Bool},
+  e2: {U32.is_eq(oc, 93) == False{} : Bool},
+  e3: {U32.is_eq(oc, 123) == False{} : Bool},
+  e4: {U32.is_eq(oc, 125) == False{} : Bool},
+  e5: {U32.is_eq(oc, 58) == False{} : Bool},
+  e6: {U32.is_eq(oc, 44) == False{} : Bool},
+  e7: {U32.is_eq(oc, 34) == False{} : Bool},
+  e8: {U32.is_eq(oc, 92) == False{} : Bool}
+) -> @e9: {U32.is_eq(oc, 32) == False{} : Bool} -> @e10: {U32.is_eq(oc, 10) == False{} : Bool} ->
+    @e11: {U32.is_eq(oc, 13) == False{} : Bool} -> @e12: {U32.is_eq(oc, 9) == False{} : Bool} ->
+    {Read.kind(oc) == Lex.COther{} : Lex.Class}:
   e9 => e10 => e11 => e12 =>
-    %Equal.sym(Bool, U32.is_eq(o, 91), False{}, e1) :
-      {Read.kind.at(_, U32.is_eq(o, 93), U32.is_eq(o, 123), U32.is_eq(o, 125), U32.is_eq(o, 58), U32.is_eq(o, 44),
-        Read.kind.other(U32.is_eq(o, 34), U32.is_eq(o, 92), U32.is_eq(o, 32), U32.is_eq(o, 10), U32.is_eq(o, 13),
-          U32.is_eq(o, 9))) == Lex.COther{} : Lex.Class}
-    %Equal.sym(Bool, U32.is_eq(o, 93), False{}, e2) :
-      {Read.kind.at(False{}, _, U32.is_eq(o, 123), U32.is_eq(o, 125), U32.is_eq(o, 58), U32.is_eq(o, 44),
-        Read.kind.other(U32.is_eq(o, 34), U32.is_eq(o, 92), U32.is_eq(o, 32), U32.is_eq(o, 10), U32.is_eq(o, 13),
-          U32.is_eq(o, 9))) == Lex.COther{} : Lex.Class}
-    %Equal.sym(Bool, U32.is_eq(o, 123), False{}, e3) :
-      {Read.kind.at(False{}, False{}, _, U32.is_eq(o, 125), U32.is_eq(o, 58), U32.is_eq(o, 44),
-        Read.kind.other(U32.is_eq(o, 34), U32.is_eq(o, 92), U32.is_eq(o, 32), U32.is_eq(o, 10), U32.is_eq(o, 13),
-          U32.is_eq(o, 9))) == Lex.COther{} : Lex.Class}
-    %Equal.sym(Bool, U32.is_eq(o, 125), False{}, e4) :
-      {Read.kind.at(False{}, False{}, False{}, _, U32.is_eq(o, 58), U32.is_eq(o, 44),
-        Read.kind.other(U32.is_eq(o, 34), U32.is_eq(o, 92), U32.is_eq(o, 32), U32.is_eq(o, 10), U32.is_eq(o, 13),
-          U32.is_eq(o, 9))) == Lex.COther{} : Lex.Class}
-    %Equal.sym(Bool, U32.is_eq(o, 58), False{}, e5) :
-      {Read.kind.at(False{}, False{}, False{}, False{}, _, U32.is_eq(o, 44),
-        Read.kind.other(U32.is_eq(o, 34), U32.is_eq(o, 92), U32.is_eq(o, 32), U32.is_eq(o, 10), U32.is_eq(o, 13),
-          U32.is_eq(o, 9))) == Lex.COther{} : Lex.Class}
-    %Equal.sym(Bool, U32.is_eq(o, 44), False{}, e6) :
+    %Equal.sym(Bool, U32.is_eq(oc, 91), False{}, e1) :
+      {Read.kind.at(_, U32.is_eq(oc, 93), U32.is_eq(oc, 123), U32.is_eq(oc, 125), U32.is_eq(oc, 58), U32.is_eq(oc, 44),
+        Read.kind.other(U32.is_eq(oc, 34), U32.is_eq(oc, 92), U32.is_eq(oc, 32), U32.is_eq(oc, 10), U32.is_eq(oc, 13),
+          U32.is_eq(oc, 9))) == Lex.COther{} : Lex.Class}
+    %Equal.sym(Bool, U32.is_eq(oc, 93), False{}, e2) :
+      {Read.kind.at(False{}, _, U32.is_eq(oc, 123), U32.is_eq(oc, 125), U32.is_eq(oc, 58), U32.is_eq(oc, 44),
+        Read.kind.other(U32.is_eq(oc, 34), U32.is_eq(oc, 92), U32.is_eq(oc, 32), U32.is_eq(oc, 10), U32.is_eq(oc, 13),
+          U32.is_eq(oc, 9))) == Lex.COther{} : Lex.Class}
+    %Equal.sym(Bool, U32.is_eq(oc, 123), False{}, e3) :
+      {Read.kind.at(False{}, False{}, _, U32.is_eq(oc, 125), U32.is_eq(oc, 58), U32.is_eq(oc, 44),
+        Read.kind.other(U32.is_eq(oc, 34), U32.is_eq(oc, 92), U32.is_eq(oc, 32), U32.is_eq(oc, 10), U32.is_eq(oc, 13),
+          U32.is_eq(oc, 9))) == Lex.COther{} : Lex.Class}
+    %Equal.sym(Bool, U32.is_eq(oc, 125), False{}, e4) :
+      {Read.kind.at(False{}, False{}, False{}, _, U32.is_eq(oc, 58), U32.is_eq(oc, 44),
+        Read.kind.other(U32.is_eq(oc, 34), U32.is_eq(oc, 92), U32.is_eq(oc, 32), U32.is_eq(oc, 10), U32.is_eq(oc, 13),
+          U32.is_eq(oc, 9))) == Lex.COther{} : Lex.Class}
+    %Equal.sym(Bool, U32.is_eq(oc, 58), False{}, e5) :
+      {Read.kind.at(False{}, False{}, False{}, False{}, _, U32.is_eq(oc, 44),
+        Read.kind.other(U32.is_eq(oc, 34), U32.is_eq(oc, 92), U32.is_eq(oc, 32), U32.is_eq(oc, 10), U32.is_eq(oc, 13),
+          U32.is_eq(oc, 9))) == Lex.COther{} : Lex.Class}
+    %Equal.sym(Bool, U32.is_eq(oc, 44), False{}, e6) :
       {Read.kind.at(False{}, False{}, False{}, False{}, False{}, _,
-        Read.kind.other(U32.is_eq(o, 34), U32.is_eq(o, 92), U32.is_eq(o, 32), U32.is_eq(o, 10), U32.is_eq(o, 13),
-          U32.is_eq(o, 9))) == Lex.COther{} : Lex.Class}
-    %Equal.sym(Bool, U32.is_eq(o, 34), False{}, e7) :
-      {Read.kind.other(_, U32.is_eq(o, 92), U32.is_eq(o, 32), U32.is_eq(o, 10), U32.is_eq(o, 13),
-        U32.is_eq(o, 9)) == Lex.COther{} : Lex.Class}
-    %Equal.sym(Bool, U32.is_eq(o, 92), False{}, e8) :
-      {Read.kind.other(False{}, _, U32.is_eq(o, 32), U32.is_eq(o, 10), U32.is_eq(o, 13), U32.is_eq(o, 9))
+        Read.kind.other(U32.is_eq(oc, 34), U32.is_eq(oc, 92), U32.is_eq(oc, 32), U32.is_eq(oc, 10), U32.is_eq(oc, 13),
+          U32.is_eq(oc, 9))) == Lex.COther{} : Lex.Class}
+    %Equal.sym(Bool, U32.is_eq(oc, 34), False{}, e7) :
+      {Read.kind.other(_, U32.is_eq(oc, 92), U32.is_eq(oc, 32), U32.is_eq(oc, 10), U32.is_eq(oc, 13),
+        U32.is_eq(oc, 9)) == Lex.COther{} : Lex.Class}
+    %Equal.sym(Bool, U32.is_eq(oc, 92), False{}, e8) :
+      {Read.kind.other(False{}, _, U32.is_eq(oc, 32), U32.is_eq(oc, 10), U32.is_eq(oc, 13), U32.is_eq(oc, 9))
         == Lex.COther{} : Lex.Class}
-    %Equal.sym(Bool, U32.is_eq(o, 32), False{}, e9) :
-      {Read.kind.other(False{}, False{}, _, U32.is_eq(o, 10), U32.is_eq(o, 13), U32.is_eq(o, 9))
+    %Equal.sym(Bool, U32.is_eq(oc, 32), False{}, e9) :
+      {Read.kind.other(False{}, False{}, _, U32.is_eq(oc, 10), U32.is_eq(oc, 13), U32.is_eq(oc, 9))
         == Lex.COther{} : Lex.Class}
-    %Equal.sym(Bool, U32.is_eq(o, 10), False{}, e10) :
-      {Read.kind.other(False{}, False{}, False{}, _, U32.is_eq(o, 13), U32.is_eq(o, 9)) == Lex.COther{}
+    %Equal.sym(Bool, U32.is_eq(oc, 10), False{}, e10) :
+      {Read.kind.other(False{}, False{}, False{}, _, U32.is_eq(oc, 13), U32.is_eq(oc, 9)) == Lex.COther{}
         : Lex.Class}
-    %Equal.sym(Bool, U32.is_eq(o, 13), False{}, e11) :
-      {Read.kind.other(False{}, False{}, False{}, False{}, _, U32.is_eq(o, 9)) == Lex.COther{} : Lex.Class}
-    %Equal.sym(Bool, U32.is_eq(o, 9), False{}, e12) :
+    %Equal.sym(Bool, U32.is_eq(oc, 13), False{}, e11) :
+      {Read.kind.other(False{}, False{}, False{}, False{}, _, U32.is_eq(oc, 9)) == Lex.COther{} : Lex.Class}
+    %Equal.sym(Bool, U32.is_eq(oc, 9), False{}, e12) :
       {Read.kind.other(False{}, False{}, False{}, False{}, False{}, _) == Lex.COther{} : Lex.Class}
     {==}
 
 # an octet that something holds of, which none of the reader's characters does,
 # is a character of a word
-def wordy(
-  +o: U32,
+def wordy(  # noqa: L001,S009 only proofs read it
+  +oc: U32,
   -holds: U32 -> Bool,
-  +so: {holds(o) == True{} : Bool},
+  +so: {holds(oc) == True{} : Bool},
   n1: {holds(91) == False{} : Bool},
   n2: {holds(93) == False{} : Bool},
   n3: {holds(123) == False{} : Bool},
@@ -124,20 +124,20 @@ def wordy(
 ) -> @n7: {holds(34) == False{} : Bool} -> @n8: {holds(92) == False{} : Bool} ->
     @n9: {holds(32) == False{} : Bool} -> @n10: {holds(10) == False{} : Bool} ->
     @n11: {holds(13) == False{} : Bool} -> @n12: {holds(9) == False{} : Bool} ->
-    {Read.kind(o) == Lex.COther{} : Lex.Class}:
+    {Read.kind(oc) == Lex.COther{} : Lex.Class}:
   n7 => n8 => n9 => n10 => n11 => n12 =>
-    other(o, unlike(o, 91, holds, so, n1, U32.is_eq(o, 91), {==}),
-      unlike(o, 93, holds, so, n2, U32.is_eq(o, 93), {==}),
-      unlike(o, 123, holds, so, n3, U32.is_eq(o, 123), {==}),
-      unlike(o, 125, holds, so, n4, U32.is_eq(o, 125), {==}),
-      unlike(o, 58, holds, so, n5, U32.is_eq(o, 58), {==}),
-      unlike(o, 44, holds, so, n6, U32.is_eq(o, 44), {==}),
-      unlike(o, 34, holds, so, n7, U32.is_eq(o, 34), {==}),
-      unlike(o, 92, holds, so, n8, U32.is_eq(o, 92), {==}),
-      unlike(o, 32, holds, so, n9, U32.is_eq(o, 32), {==}),
-      unlike(o, 10, holds, so, n10, U32.is_eq(o, 10), {==}),
-      unlike(o, 13, holds, so, n11, U32.is_eq(o, 13), {==}),
-      unlike(o, 9, holds, so, n12, U32.is_eq(o, 9), {==}))
+    other(oc, unlike(oc, 91, holds, so, n1, U32.is_eq(oc, 91), {==}),
+      unlike(oc, 93, holds, so, n2, U32.is_eq(oc, 93), {==}),
+      unlike(oc, 123, holds, so, n3, U32.is_eq(oc, 123), {==}),
+      unlike(oc, 125, holds, so, n4, U32.is_eq(oc, 125), {==}),
+      unlike(oc, 58, holds, so, n5, U32.is_eq(oc, 58), {==}),
+      unlike(oc, 44, holds, so, n6, U32.is_eq(oc, 44), {==}),
+      unlike(oc, 34, holds, so, n7, U32.is_eq(oc, 34), {==}),
+      unlike(oc, 92, holds, so, n8, U32.is_eq(oc, 92), {==}),
+      unlike(oc, 32, holds, so, n9, U32.is_eq(oc, 32), {==}),
+      unlike(oc, 10, holds, so, n10, U32.is_eq(oc, 10), {==}),
+      unlike(oc, 13, holds, so, n11, U32.is_eq(oc, 13), {==}),
+      unlike(oc, 9, holds, so, n12, U32.is_eq(oc, 9), {==}))
 
 # --- the reader over a word ---
 
@@ -150,7 +150,8 @@ def word_run(
   +top: Read.Top,
   +more: List<&2, Parse.Frame>
 ) -> {R.over(Read.Read{Lex.Word{}, buf, top, more}, List.append(&2, U32, octets, rest)) ==
-  R.over(Read.Read{Lex.Word{}, Octets.onto(Utf8.text(octets), buf), top, more}, rest) : Maybe<&2, V.Json>}:
+  R.over(Read.Read{Lex.Word{}, Octets.onto(Utf8.text(octets), buf), top, more}, rest) : Maybe<&2,
+    V.Json>}:
   match octets:
     case Nil{}:
       {==}
@@ -182,7 +183,8 @@ def word_open(
   +top: Read.Top,
   +more: List<&2, Parse.Frame>
 ) -> {R.over(Read.idle(top, more), o <> List.append(&2, U32, others, rest)) ==
-  R.over(Read.Read{Lex.Word{}, Octets.onto(Utf8.text(o <> others), []), top, more}, rest) : Maybe<&2, V.Json>}:
+  R.over(Read.Read{Lex.Word{}, Octets.onto(Utf8.text(o <> others), []), top, more}, rest) : Maybe<&2,
+    V.Json>}:
   (+ascii, p1) = wordy
   (kind, wordy) = p1
   +next = List.append(&2, U32, others, rest)
@@ -202,7 +204,7 @@ def word_open(
 # --- the end of a word ---
 
 # a reader that a value was put into is between tokens, or has refused
-def Settled(rd: Read.Read) -> Type:
+def Settled(rd: Read.Read) -> Type:  # noqa: L001 only proofs read it
   {rd == Read.bad() : Read.Read} | (&top: Read.Top -> &more: List<&2, Parse.Frame> ->
     {rd == Read.idle(top, more) : Read.Read})
 
@@ -211,7 +213,11 @@ def settled.idle(+top: Read.Top, +more: List<&2, Parse.Frame>) -> Settled(Read.i
   Inr{(top, (more, {==}))}
 
 # by what the value is put into
-def settled(+val: V.Json, top: Read.Top, +more: List<&2, Parse.Frame>) -> Settled(Read.put(val, top, more)):
+def settled(  # noqa: L001 only proofs read it
+  +val: V.Json,
+  top: Read.Top,
+  +more: List<&2, Parse.Frame>
+) -> Settled(Read.put(val, top, more)):
   match top:
     case Read.Start{}:
       settled.idle(Read.Root{val}, [])

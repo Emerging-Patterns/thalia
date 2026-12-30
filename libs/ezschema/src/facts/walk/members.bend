@@ -24,7 +24,7 @@ import ./skip.bend as K
 # --- where the blanks end ---
 
 # whether a place was passed
-def passed_it(past: Walk.Past) -> Bool:
+def passed_it(past: Walk.Past) -> Bool:  # noqa: L001 only proofs read it
   match past:
     case Walk.Past{_, ok}:
       ok
@@ -44,7 +44,7 @@ def ok_on(
 
 # the octet after blanks, when it is punctuation, leaves no word going on before
 # them
-def stops.on(
+def stops.on(  # noqa: S009 a lemma's premises
   left: Nat,
   +tree: Held.Tree,
   +at: U32,
@@ -53,7 +53,8 @@ def stops.on(
   on: Bool,
   +e: {Walk.blank(Read.kind(Held.octet(tree, at))) == on : Bool},
   -seen: Walk.Seen,
-  stood: {seen == Walk.blanks.go(left, Walk.Mark{Held.held(tree), Held.octet(tree, at), on}, at) : Walk.Seen},
+  stood: {seen == Walk.blanks.go(left, Walk.Mark{Held.held(tree), Held.octet(tree, at), on},  # noqa: S003
+    at) : Walk.Seen},
   ok: {passed_it(Walk.token.on(seen, want)) == True{} : Bool}
 ) -> W.Stops(R.view(tree, left, at)):
   match left on:
@@ -73,7 +74,7 @@ def stops.on(
       R.punct_delim(Read.kind(o), want, same, some)
 
 # so what stands before a token that was passed ends a word
-def token_stops(
+def token_stops(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
@@ -90,7 +91,7 @@ def token_stops(
     ok)
 
 # the octet seen after blanks, at its own place, and no blank
-def Rested(+tree: Held.Tree, +left0: Nat, +at0: U32, seen: Walk.Seen) -> Type:
+def Rested(+tree: Held.Tree, +left0: Nat, +at0: U32, seen: Walk.Seen) -> Type:  # noqa: L001 only proofs read it
   match seen:
     case Walk.Seen{words, +l, +a, +octet}:
       {Walk.blank(Read.kind(R.seen.at(tree, l, a))) == False{} : Bool} &
@@ -107,7 +108,7 @@ def or_true(a: Bool) -> {Bool.or(a, True{}) == True{} : Bool}:
       {==}
 
 # a blank before them: the first octet was one
-def after_blank(
+def after_blank(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -120,7 +121,7 @@ def after_blank(
   match seen:
     case Walk.Seen{words, +l, +a, +octet}:
       (no, _) = got
-      (no, n => %Equal.sym(Bool, Walk.blank(Read.kind(Held.octet(tree, at0))), True{}, e) :
+      (no, _n => %Equal.sym(Bool, Walk.blank(Read.kind(Held.octet(tree, at0))), True{}, e) :
           {Bool.or(_, U32.is_eq(Held.octet(tree, at0), 110)) == True{} : Bool}
         {==})
 
@@ -131,7 +132,8 @@ def rest.on(
   +at: U32,
   on: Bool,
   +e: {Walk.blank(Read.kind(Held.octet(tree, at))) == on : Bool}
-) -> Rested(tree, left, at, Walk.blanks.go(left, Walk.Mark{Held.held(tree), Held.octet(tree, at), on}, at)):
+) -> Rested(tree, left, at, Walk.blanks.go(left, Walk.Mark{Held.held(tree), Held.octet(tree, at), on},
+  at)):
   match left on:
     case 0n _:
       ({==}, n => Empty.absurd({Bool.or(False{}, False{}) == True{} : Bool}, Bools.impossible(n)))
@@ -148,7 +150,7 @@ def rest.on(
         rest.on(left, tree, U32.add(at, 1), Walk.blank(Read.kind(Held.octet(tree, U32.add(at, 1)))), {==}))
 
 # where `next` stops
-def rested(
+def rested(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
   +at: U32
@@ -159,7 +161,7 @@ def rested(
 # --- a word's characters ---
 
 # the octets a text of ASCII characters is written with
-def codes(want: String) -> List<&2, U32>:
+def codes(want: String) -> List<&2, U32>:  # noqa: L001 only proofs read it
   match want:
     case SNil{}:
       []
@@ -175,7 +177,8 @@ def and_false(a: Bool) -> {Bool.and(a, False{}) == False{} : Bool}:
       {==}
 
 # once a character didn't stand there, the word was not passed
-def lit_lost(want: String, seen: Walk.Seen) -> {passed_it(Walk.lit.go(want, seen, False{})) == False{} : Bool}:
+def lit_lost(want: String, seen: Walk.Seen) -> {passed_it(Walk.lit.go(want, seen, False{}))  # noqa: S003
+  == False{} : Bool}:
   match want seen:
     case SNil{} Walk.Seen{_, _, _, _}:
       {==}
@@ -240,7 +243,7 @@ def plain4(
         & {True{} == True{} : Bool}, Bools.impossible(ok))
 
 # what the walk has passed when a word's characters stood at a place
-def Worded(+tree: Held.Tree, +left: Nat, +at: U32, +want: String, past: Walk.Past) -> Type:
+def Worded(+tree: Held.Tree, +left: Nat, +at: U32, +want: String, past: Walk.Past) -> Type:  # noqa: L001
   match past:
     case Walk.Past{Walk.Cur{words, +l, +a}, +ok}:
       {words == Held.held(tree) : Array<U32>} &
@@ -249,7 +252,7 @@ def Worded(+tree: Held.Tree, +left: Nat, +at: U32, +want: String, past: Walk.Pas
         Facts.Plain(codes(want)))
 
 # a run that was lost says nothing
-def lit_false(
+def lit_false(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
@@ -301,12 +304,18 @@ def lit.join(
   +l: Nat,
   +a: U32,
   here: {U32.is_eq(Held.octet(tree, at), code) == True{} : Bool},
-  got: {R.view(tree, left, U32.add(at, 1)) == List.append(&2, U32, codes(rest), R.view(tree, l, a)) : List<&2, U32>} &
+  got: {R.view(tree, left, U32.add(at, 1)) == List.append(&2, U32, codes(rest),  # noqa: S003
+    R.view(tree, l, a)) : List<&2, U32>} &
+
+
+
     Facts.Plain(codes(rest)),
   facts: {U32.is_eq(Held.octet(tree, at), 34) == False{} : Bool} &{U32.is_eq(Held.octet(tree, at), 92)
-    == False{} : Bool} &{U32.is_lt(Held.octet(tree, at), 32) == False{} : Bool} &{U32.is_lt(Held.octet(tree, at), 128)
+    == False{} : Bool} &{U32.is_lt(Held.octet(tree, at), 32)
+      == False{} : Bool} &{U32.is_lt(Held.octet(tree, at), 128)
     == True{} : Bool}
-) -> {R.view(tree, 1n+left, at) == List.append(&2, U32, code <> codes(rest), R.view(tree, l, a)) : List<&2, U32>} &
+) -> {R.view(tree, 1n+left, at) == List.append(&2, U32, code <> codes(rest),
+  R.view(tree, l, a)) : List<&2, U32>} &
     Facts.Plain(code <> codes(rest)):
   (view, plain) = got
   (quote, p1) = facts
@@ -325,7 +334,7 @@ def lit.join(
   )
 
 # one more character before those that stood there
-def lit.more(
+def lit.more(  # noqa: S009 a lemma's premises
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
@@ -344,7 +353,7 @@ def lit.more(
         plain4(U32.is_eq(o, 34), U32.is_eq(o, 92), U32.is_lt(o, 32), U32.is_lt(o, 128), so)))
 
 # by whether the octet is the character, and a plain one
-def lit.step(
+def lit.step(  # noqa: S009,S010 a lemma's premises
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
@@ -354,7 +363,7 @@ def lit.step(
   so: Bool,
   e1: {U32.is_eq(Held.octet(tree, at), code) == hit : Bool},
   e2: {Walk.plain(Held.octet(tree, at)) == so : Bool},
-  ih: Worded(tree, left, U32.add(at, 1), rest, Walk.lit.go(rest,
+  ih: Worded(tree, left, U32.add(at, 1), rest, Walk.lit.go(rest,  # noqa: S003
     Walk.Seen{Held.held(tree), left, U32.add(at, 1), R.seen.at(tree, left, U32.add(at, 1))}, True{}))
 ) -> Worded(tree, 1n+left, at, SCon{Chr{code}, rest},
     Walk.lit.go(rest, Walk.look(Walk.step(1n+left, Held.held(tree), at)), Bool.and(hit, so))):
@@ -394,10 +403,11 @@ def lit.one(
   +at: U32,
   +code: U32,
   +rest: String,
-  ih: @+l: Nat -> @+a: U32 -> Worded(tree, l, a, rest, Walk.lit.go(rest,
+  ih: @+l: Nat -> @+a: U32 -> Worded(tree, l, a, rest, Walk.lit.go(rest,  # noqa: S003
     Walk.Seen{Held.held(tree), l, a, R.seen.at(tree, l, a)}, True{}))
 ) -> Worded(tree, left, at, SCon{Chr{code}, rest},
-    Walk.lit.go(SCon{Chr{code}, rest}, Walk.Seen{Held.held(tree), left, at, R.seen.at(tree, left, at)}, True{})):
+    Walk.lit.go(SCon{Chr{code}, rest}, Walk.Seen{Held.held(tree), left, at,
+      R.seen.at(tree, left, at)}, True{})):
   match left:
     case 0n:
       %Equal.sym(Bool, Bool.and(U32.is_eq(0, code), Walk.plain(0)), False{}, and_false(U32.is_eq(0, code))) :
@@ -418,14 +428,14 @@ def lit.on(
     Walk.lit.go(want, Walk.Seen{Held.held(tree), left, at, R.seen.at(tree, left, at)}, True{})):
   match want:
     case SNil{}:
-      ({==}, n => ({==}, Unit{}))
+      ({==}, _n => ({==}, Unit{}))
     case SCon{Chr{+code}, +rest}:
       lit.one(tree, left, at, code, rest, l => a => lit.on(rest, tree, l, a))
 
 # --- where the reader is between the members of an object ---
 
 # the members read so far, as the reader keeps them: none before the first
-def base(first: Bool, pairs: V.Json) -> V.Json:
+def base(first: Bool, pairs: V.Json) -> V.Json:  # noqa: L001 only proofs read it
   match first:
     case True{}:
       V.JNil{}
@@ -433,7 +443,7 @@ def base(first: Bool, pairs: V.Json) -> V.Json:
       pairs
 
 # past a member, or in an object that was just opened
-def between_members(first: Bool, pairs: V.Json, more: List<&2, Parse.Frame>) -> Read.Read:
+def between_members(first: Bool, pairs: V.Json, more: List<&2, Parse.Frame>) -> Read.Read:  # noqa: L001
   match first:
     case True{}:
       Read.idle(Read.Open{Parse.FObj{V.JNil{}, "", Parse.SKey{}}}, more)
@@ -441,7 +451,7 @@ def between_members(first: Bool, pairs: V.Json, more: List<&2, Parse.Frame>) -> 
       Read.idle(Read.Open{Parse.FObj{pairs, "", Parse.SComma{}}}, more)
 
 # what is open there
-def obj_top(first: Bool, pairs: V.Json) -> Read.Top:
+def obj_top(first: Bool, pairs: V.Json) -> Read.Top:  # noqa: L001 only proofs read it
   match first:
     case True{}:
       Read.Open{Parse.FObj{V.JNil{}, "", Parse.SKey{}}}
@@ -449,11 +459,11 @@ def obj_top(first: Bool, pairs: V.Json) -> Read.Top:
       Read.Open{Parse.FObj{pairs, "", Parse.SComma{}}}
 
 # where a name has to stand
-def key_top(pairs: V.Json) -> Read.Top:
+def key_top(pairs: V.Json) -> Read.Top:  # noqa: L001 only proofs read it
   Read.Open{Parse.FObj{pairs, "", Parse.SKey{}}}
 
 # where the value of a member has to stand
-def value_state(pairs: V.Json, name: String, more: List<&2, Parse.Frame>) -> Read.Read:
+def value_state(pairs: V.Json, name: String, more: List<&2, Parse.Frame>) -> Read.Read:  # noqa: L001
   Read.idle(F.top.of(F.Member{pairs, name}), more)
 
 # --- a field's name ---
@@ -467,7 +477,8 @@ def both.more(
   ctrl: {U32.is_lt(code, 32) == False{} : Bool},
   +low: {U32.is_lt(code, 128) == True{} : Bool},
   got: Facts.Plain(codes(rest)) & {Utf8.text(codes(rest)) == rest : String}
-) -> Facts.Plain(code <> codes(rest)) & {Utf8.text(code <> codes(rest)) == SCon{Chr{code}, rest} : String}:
+) -> Facts.Plain(code <> codes(rest)) & {Utf8.text(code <> codes(rest))
+  == SCon{Chr{code}, rest} : String}:
   (others, named) = got
   (
     (quote, (back, (ctrl, (low, others)))),
@@ -478,7 +489,7 @@ def both.more(
   )
 
 # a plain word's text is the word
-def codes_text(
+def codes_text(  # noqa: L001 only proofs read it
   want: String,
   plain: Facts.Plain(codes(want))
 ) -> Facts.Plain(codes(want)) & {Utf8.text(codes(want)) == want : String}:
@@ -493,7 +504,7 @@ def codes_text(
       both.more(code, rest, quote, back, ctrl, low, codes_text(rest, others))
 
 # by whether the name was met
-def Met(
+def Met(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -513,7 +524,7 @@ def Met(
       {l == left0 : Nat} & {a == at0 : U32}
 
 # where the reading is after a try at a field's name
-def Tried(
+def Tried(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -528,7 +539,7 @@ def Tried(
       {words == Held.held(tree) : Array<U32>} & Met(tree, left0, at0, name, rd0, pairs, more, l, a, hit)
 
 # back where the member started
-def tried_back(
+def tried_back(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -540,11 +551,12 @@ def tried_back(
   +l: Nat,
   +a: U32,
   same: {words == Held.held(tree) : Array<U32>}
-) -> Tried(tree, left0, at0, name, rd0, pairs, more, Walk.try.back(False{}, Walk.Cur{words, l, a}, left0, at0)):
+) -> Tried(tree, left0, at0, name, rd0, pairs, more,
+  Walk.try.back(False{}, Walk.Cur{words, l, a}, left0, at0)):
   (same, ({==}, {==}))
 
 # the colon after the name
-def try_colon(
+def try_colon(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -554,8 +566,9 @@ def try_colon(
   +more: List<&2, Parse.Frame>,
   +l: Nat,
   +a: U32,
-  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(
-    Read.idle(Read.Open{Parse.FObj{pairs, name, Parse.SColon{}}}, more), R.view(tree, l, a)) : Maybe<&2, V.Json>},
+  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(  # noqa: S003
+    Read.idle(Read.Open{Parse.FObj{pairs, name, Parse.SColon{}}}, more),
+      R.view(tree, l, a)) : Maybe<&2, V.Json>},
   past: Walk.Past,
   tokened: R.Tokened(tree, l, a, Read.Open{Parse.FObj{pairs, name, Parse.SColon{}}}, more, 5, past)
 ) -> Tried(tree, left0, at0, name, rd0, pairs, more, Walk.try.colon(past, left0, at0)):
@@ -570,7 +583,7 @@ def try_colon(
       (same, ({==}, {==}))
 
 # the closing quote, once the name's characters stood there
-def try_quote(
+def try_quote(  # noqa: L001,S009,S010 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -579,14 +592,14 @@ def try_quote(
   +pairs: V.Json,
   +more: List<&2, Parse.Frame>,
   +l: Nat,
-  +a: U32,
-  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(T.opened(key_top(pairs), more),
-    List.append(&2, U32, codes(name), R.view(tree, l, a))) : Maybe<&2, V.Json>},
+  +ax: U32,
+  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(T.opened(key_top(pairs), more),  # noqa: S003
+    List.append(&2, U32, codes(name), R.view(tree, l, ax))) : Maybe<&2, V.Json>},
   quote: Bool,
-  +e: {U32.is_eq(R.seen.at(tree, l, a), 34) == quote : Bool},
+  +e: {U32.is_eq(R.seen.at(tree, l, ax), 34) == quote : Bool},
   both: Facts.Plain(codes(name)) & {Utf8.text(codes(name)) == name : String}
 ) -> Tried(tree, left0, at0, name, rd0, pairs, more,
-    Walk.try.quote(quote, Walk.step(l, Held.held(tree), a), left0, at0)):
+    Walk.try.quote(quote, Walk.step(l, Held.held(tree), ax), left0, at0)):
   match l quote:
     case 0n False{}:
       ({==}, ({==}, {==}))
@@ -594,13 +607,13 @@ def try_quote(
       ({==}, ({==}, {==}))
     case 0n True{}:
       Empty.absurd(Tried(tree, left0, at0, name, rd0, pairs, more,
-          Walk.try.quote(True{}, Walk.step(0n, Held.held(tree), a), left0, at0)),
+          Walk.try.quote(True{}, Walk.step(0n, Held.held(tree), ax), left0, at0)),
         Bools.impossible(e))
     case 1n+(+l3) True{}:
       (plain, spelt) = both
-      +o = Held.octet(tree, a)
-      +after = R.view(tree, l3, U32.add(a, 1))
-      +closed = {T.quoted(tree, key_top(pairs), more, codes(name), plain, l3, a, o,
+      +o = Held.octet(tree, ax)
+      +after = R.view(tree, l3, U32.add(ax, 1))
+      +closed = {T.quoted(tree, key_top(pairs), more, codes(name), plain, l3, ax, o,
           Equal.sym(Bool, U32.is_eq(o, 34), True{}, e))
         : {R.over(T.opened(key_top(pairs), more), List.append(&2, U32, codes(name), o <> after))
           == R.over(Read.put.str(Utf8.text(codes(name)), key_top(pairs), more), after) : Maybe<&2, V.Json>}}
@@ -614,12 +627,12 @@ def try_quote(
         : {R.over(rd0, R.view(tree, left0, at0))
           == R.over(Read.idle(Read.Open{Parse.FObj{pairs, name, Parse.SColon{}}}, more), after)
           : Maybe<&2, V.Json>}}
-      try_colon(tree, left0, at0, name, rd0, pairs, more, l3, U32.add(a, 1), named,
-        Walk.token(Walk.Cur{Held.held(tree), l3, U32.add(a, 1)}, 5),
-        R.token_ok(tree, l3, U32.add(a, 1), Read.Open{Parse.FObj{pairs, name, Parse.SColon{}}}, more, 5, {==}))
+      try_colon(tree, left0, at0, name, rd0, pairs, more, l3, U32.add(ax, 1), named,
+        Walk.token(Walk.Cur{Held.held(tree), l3, U32.add(ax, 1)}, 5),
+        R.token_ok(tree, l3, U32.add(ax, 1), Read.Open{Parse.FObj{pairs, name, Parse.SColon{}}}, more, 5, {==}))
 
 # no quote is looked at once the name wasn't there
-def try_quote_no(
+def try_quote_no(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -638,7 +651,7 @@ def try_quote_no(
       ({==}, ({==}, {==}))
 
 # the name was there
-def try_yes(
+def try_yes(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -648,14 +661,16 @@ def try_yes(
   +more: List<&2, Parse.Frame>,
   +from: Nat,
   +place: U32,
-  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(T.opened(key_top(pairs), more),
+  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(T.opened(key_top(pairs), more),  # noqa: S003
     R.view(tree, from, place)) : Maybe<&2, V.Json>},
   +l: Nat,
   +a: U32,
-  got: {R.view(tree, from, place) == List.append(&2, U32, codes(name), R.view(tree, l, a)) : List<&2, U32>} &
+  got: {R.view(tree, from, place) == List.append(&2, U32, codes(name), R.view(tree, l, a)) : List<&2,
+    U32>} &
     Facts.Plain(codes(name))
 ) -> Tried(tree, left0, at0, name, rd0, pairs, more,
-    Walk.try.quote(U32.is_eq(R.seen.at(tree, l, a), 34), Walk.step(l, Held.held(tree), a), left0, at0)):
+    Walk.try.quote(U32.is_eq(R.seen.at(tree, l, a), 34), Walk.step(l, Held.held(tree), a), left0,
+      at0)):
   (view, plain) = got
   +there = {Equal.trans(Maybe<&2, V.Json>, R.over(rd0, R.view(tree, left0, at0)),
       R.over(T.opened(key_top(pairs), more), R.view(tree, from, place)),
@@ -669,7 +684,7 @@ def try_yes(
     U32.is_eq(R.seen.at(tree, l, a), 34), {==}, codes_text(name, plain))
 
 # by whether they did
-def try_ok(
+def try_ok(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -679,15 +694,17 @@ def try_ok(
   +more: List<&2, Parse.Frame>,
   +from: Nat,
   +place: U32,
-  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(T.opened(key_top(pairs), more),
+  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(T.opened(key_top(pairs), more),  # noqa: S003
     R.view(tree, from, place)) : Maybe<&2, V.Json>},
   +l: Nat,
   +a: U32,
   ok: Bool,
   got: @n: {ok == True{} : Bool} ->{R.view(tree, from, place)
-    == List.append(&2, U32, codes(name), R.view(tree, l, a)) : List<&2, U32>} & Facts.Plain(codes(name))
+    == List.append(&2, U32, codes(name), R.view(tree, l, a)) : List<&2, U32>} &
+      Facts.Plain(codes(name))
 ) -> Tried(tree, left0, at0, name, rd0, pairs, more,
-    Walk.try.quote(Bool.and(ok, U32.is_eq(R.seen.at(tree, l, a), 34)), Walk.step(l, Held.held(tree), a), left0,
+    Walk.try.quote(Bool.and(ok, U32.is_eq(R.seen.at(tree, l, a), 34)),
+      Walk.step(l, Held.held(tree), a), left0,
       at0)):
   match ok:
     case False{}:
@@ -696,7 +713,7 @@ def try_ok(
       try_yes(tree, left0, at0, name, rd0, pairs, more, from, place, before, l, a, got({==}))
 
 # what follows the name, by whether its characters stood there
-def try_close(
+def try_close(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -706,7 +723,7 @@ def try_close(
   +more: List<&2, Parse.Frame>,
   +from: Nat,
   +place: U32,
-  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(T.opened(key_top(pairs), more),
+  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(T.opened(key_top(pairs), more),  # noqa: S003
     R.view(tree, from, place)) : Maybe<&2, V.Json>},
   past: Walk.Past,
   got: Worded(tree, from, place, name, past)
@@ -722,7 +739,7 @@ def try_close(
       try_ok(tree, left0, at0, name, rd0, pairs, more, from, place, before, l, a, ok, more_)
 
 # the name, after the member's quote
-def try_name(
+def try_name(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -732,7 +749,7 @@ def try_name(
   +more: List<&2, Parse.Frame>,
   +left: Nat,
   +at: U32,
-  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(Read.idle(key_top(pairs), more),
+  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(Read.idle(key_top(pairs), more),  # noqa: S003
     R.view(tree, left, at)) : Maybe<&2, V.Json>},
   past: Walk.Past,
   tokened: R.Tokened(tree, left, at, key_top(pairs), more, 7, past)
@@ -760,7 +777,7 @@ def try_name(
       (same, ({==}, {==}))
 
 # the first member's name, from where the object was opened
-def try_first(
+def try_first(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
@@ -773,7 +790,7 @@ def try_first(
     R.token_ok(tree, left, at, key_top(V.JNil{}), more, 7, {==}))
 
 # a later member's: its comma first
-def try_sep(
+def try_sep(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
@@ -798,7 +815,7 @@ def try_sep(
       (same, ({==}, {==}))
 
 # a try at a field's name, wherever the reading stands among the members
-def try_member(
+def try_member(  # noqa: L001 only proofs read it
   first: Bool,
   +tree: Held.Tree,
   +left: Nat,
@@ -818,7 +835,7 @@ def try_member(
 # --- a member no field names ---
 
 # by whether it was skipped
-def Took(
+def Took(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -840,7 +857,7 @@ def Took(
       {l == left0 : Nat} & {a == at0 : U32}
 
 # past a skipped member, or back where it started
-def Skipped(
+def Skipped(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -855,7 +872,7 @@ def Skipped(
       {words == Held.held(tree) : Array<U32>} & Took(tree, left0, at0, names, rd0, pairs, more, l, a, ok)
 
 # back where the member started
-def skip_back(
+def skip_back(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -867,11 +884,12 @@ def skip_back(
   +l: Nat,
   +a: U32,
   same: {words == Held.held(tree) : Array<U32>}
-) -> Skipped(tree, left0, at0, names, rd0, pairs, more, Walk.skip.back(Walk.Cur{words, l, a}, left0, at0)):
+) -> Skipped(tree, left0, at0, names, rd0, pairs, more,
+  Walk.skip.back(Walk.Cur{words, l, a}, left0, at0)):
   (same, ({==}, {==}))
 
 # after the value
-def skip_done(
+def skip_done(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -883,7 +901,7 @@ def skip_done(
   +unknown: {Declared.has(key, names) == False{} : Bool},
   +from: Nat,
   +place: U32,
-  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(value_state(pairs, key, more),
+  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(value_state(pairs, key, more),  # noqa: S003
     R.view(tree, from, place)) : Maybe<&2, V.Json>},
   past: Walk.Past,
   got: K.Skips(tree, F.Member{pairs, key}, more, F.Going{F.MIdle{}, [], F.Top{}},
@@ -902,7 +920,7 @@ def skip_done(
       (same, ({==}, {==}))
 
 # the value, after the colon
-def skip_colon(
+def skip_colon(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -914,10 +932,15 @@ def skip_colon(
   +unknown: {Declared.has(key, names) == False{} : Bool},
   +from: Nat,
   +place: U32,
-  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(Read.idle(Read.Open{Parse.FObj{pairs, key, Parse.SColon{}}},
+  +before: {R.over(rd0, R.view(tree, left0, at0))  # noqa: S003
+    == R.over(Read.idle(Read.Open{Parse.FObj{pairs, key, Parse.SColon{}}},
+
+
+
     more), R.view(tree, from, place)) : Maybe<&2, V.Json>},
   past: Walk.Past,
-  tokened: R.Tokened(tree, from, place, Read.Open{Parse.FObj{pairs, key, Parse.SColon{}}}, more, 5, past)
+  tokened: R.Tokened(tree, from, place, Read.Open{Parse.FObj{pairs, key, Parse.SColon{}}}, more, 5,
+    past)
 ) -> Skipped(tree, left0, at0, names, rd0, pairs, more, Walk.skip.colon(past, left0, at0)):
   match past:
     case Walk.Past{Walk.Cur{words, +l, +a}, True{}}:
@@ -936,7 +959,7 @@ def skip_colon(
       (same, ({==}, {==}))
 
 # a member of a field's name is not skipped
-def skip_known(
+def skip_known(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -947,7 +970,11 @@ def skip_known(
   +key: String,
   +from: Nat,
   +place: U32,
-  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(Read.idle(Read.Open{Parse.FObj{pairs, key, Parse.SColon{}}},
+  +before: {R.over(rd0, R.view(tree, left0, at0))  # noqa: S003
+    == R.over(Read.idle(Read.Open{Parse.FObj{pairs, key, Parse.SColon{}}},
+
+
+
     more), R.view(tree, from, place)) : Maybe<&2, V.Json>},
   known: Bool,
   +e: {Declared.has(key, names) == known : Bool}
@@ -962,7 +989,7 @@ def skip_known(
         R.token_ok(tree, from, place, Read.Open{Parse.FObj{pairs, key, Parse.SColon{}}}, more, 5, {==}))
 
 # after the name
-def skip_key(
+def skip_key(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -972,10 +999,11 @@ def skip_key(
   +more: List<&2, Parse.Frame>,
   +from: Nat,
   +place: U32,
-  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(Read.idle(key_top(pairs), more),
+  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(Read.idle(key_top(pairs), more),  # noqa: S003
     R.view(tree, from, place)) : Maybe<&2, V.Json>},
   out: Walk.Out<String>,
-  got: T.Texted(tree, key_top(pairs), more, R.over(Read.idle(key_top(pairs), more), R.view(tree, from, place)), out)
+  got: T.Texted(tree, key_top(pairs), more, R.over(Read.idle(key_top(pairs), more),
+    R.view(tree, from, place)), out)
 ) -> Skipped(tree, left0, at0, names, rd0, pairs, more, Walk.skip.key(out, names, left0, at0)):
   match out:
     case Walk.Out{Walk.Cur{words, +l, +a}, Some{+key}}:
@@ -993,7 +1021,7 @@ def skip_key(
       (same, ({==}, {==}))
 
 # the name, after the comma that a later member needs
-def skip_name(
+def skip_name(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
   +at0: U32,
@@ -1003,7 +1031,7 @@ def skip_name(
   +more: List<&2, Parse.Frame>,
   +from: Nat,
   +place: U32,
-  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(Read.idle(key_top(pairs), more),
+  +before: {R.over(rd0, R.view(tree, left0, at0)) == R.over(Read.idle(key_top(pairs), more),  # noqa: S003
     R.view(tree, from, place)) : Maybe<&2, V.Json>}
 ) -> Skipped(tree, left0, at0, names, rd0, pairs, more,
     Walk.skip.name(Walk.Past{Walk.Cur{Held.held(tree), from, place}, True{}}, names, left0, at0)):
@@ -1012,7 +1040,7 @@ def skip_name(
     T.text(tree, from, place, key_top(pairs), more, {==}))
 
 # a later member's comma
-def skip_comma(
+def skip_comma(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
@@ -1035,7 +1063,7 @@ def skip_comma(
       (same, ({==}, {==}))
 
 # past the next member, when no field of the record has its name
-def skip_member(
+def skip_member(  # noqa: L001 only proofs read it
   skips: Bool,
   first: Bool,
   +tree: Held.Tree,
@@ -1044,7 +1072,8 @@ def skip_member(
   +record: S.Shape,
   +pairs: V.Json,
   +more: List<&2, Parse.Frame>
-) -> Skipped(tree, left, at, Declared.names(record), between_members(first, pairs, more), base(first, pairs), more,
+) -> Skipped(tree, left, at, Declared.names(record), between_members(first, pairs, more),
+  base(first, pairs), more,
     Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})):
   match skips first:
     case False{} _:
@@ -1060,7 +1089,7 @@ def skip_member(
 # --- what ends a word, seen from before the blanks ---
 
 # what stands after a word, where an octet was seen
-def Ends(+tree: Held.Tree, seen: Walk.Seen) -> Type:
+def Ends(+tree: Held.Tree, seen: Walk.Seen) -> Type:  # noqa: L001 only proofs read it
   match seen:
     case Walk.Seen{words, +l, +a, octet}:
       W.Stops(R.view(tree, l, a))
@@ -1083,7 +1112,7 @@ def stops_back.on(
       ends
 
 # the same, of the octet as the words give it
-def stops_read(
+def stops_read(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
@@ -1098,7 +1127,7 @@ def stops_read(
     ends)
 
 # from where `next` stopped
-def stops_back(
+def stops_back(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
@@ -1109,7 +1138,7 @@ def stops_back(
 # --- whether a comma stood before a member ---
 
 # whether a name was met
-def met(got: Walk.Try) -> Bool:
+def met(got: Walk.Try) -> Bool:  # noqa: L001 only proofs read it
   match got:
     case Walk.Try{_, hit}:
       hit
@@ -1129,7 +1158,7 @@ def try_comma(
       Empty.absurd({False{} == True{} : Bool}, Bools.impossible(hit))
 
 # whether a member was skipped
-def went(got: Walk.Skipped) -> Bool:
+def went(got: Walk.Skipped) -> Bool:  # noqa: L001 only proofs read it
   match got:
     case Walk.Skipped{_, ok}:
       ok

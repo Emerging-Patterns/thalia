@@ -20,7 +20,7 @@ import ./texts.bend as T
 # --- what a skipped value comes to ---
 
 # a reader that hasn't refused
-def Live(f: F.F) -> Data:
+def Live(f: F.F) -> Data:  # noqa: L001 only proofs read it
   match f:
     case F.Spoil{}:
       Empty
@@ -28,7 +28,7 @@ def Live(f: F.F) -> Data:
       Unit
 
 # the reader has put some value where it was to stand, and is past its octets
-def Placed(
+def Placed(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
@@ -40,7 +40,7 @@ def Placed(
 
 # when the walk took the value: the reader hadn't refused, and has put the value
 # where it was to stand
-def Took(
+def Took(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
@@ -57,7 +57,7 @@ def Took(
       Live(f) & Placed(tree, pl, more, before, l, a)
 
 # the words are as they were, and what was taken is so
-def Skips(
+def Skips(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
@@ -70,7 +70,7 @@ def Skips(
       {words == Held.held(tree) : Array<U32>} & Took(tree, pl, more, f, before, l, a, ok)
 
 # the loop from a place, with a lone reader
-def Loop(
+def Loop(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
@@ -104,7 +104,7 @@ def fed_bad(txt: String) -> {Octets.feed(txt, Read.bad()) == Read.bad() : Read.R
       fed_bad(rest)
 
 # whether a reader has refused
-def refused(rd: Read.Read) -> Bool:
+def refused(rd: Read.Read) -> Bool:  # noqa: L001 only proofs read it
   match rd:
     case Read.Read{Lex.Bad{}, _, _, _}:
       True{}
@@ -112,36 +112,36 @@ def refused(rd: Read.Read) -> Bool:
       False{}
 
 # a lone reader that stands as a refused one has not stayed live
-def not_live(g: F.F, live: Live(g), e: {F.alone(g) == Read.bad() : Read.Read}) -> Empty:
+def not_live(g: F.F, live: Live(g), eqn: {F.alone(g) == Read.bad() : Read.Read}) -> Empty:  # noqa: L001
   match g:
     case F.Spoil{}:
       live
     case F.Full{val}:
-      Bools.impossible(Equal.cong(Read.Read, Bool, rd => refused(rd), F.alone(F.Full{val}), Read.bad(), e))
+      Bools.impossible(Equal.cong(Read.Read, Bool, rd => refused(rd), F.alone(F.Full{val}), Read.bad(), eqn))
     case F.Going{F.MIdle{}, buf, ft}:
       Bools.impossible(Equal.cong(Read.Read, Bool, rd => refused(rd), F.alone(F.Going{F.MIdle{}, buf, ft}),
-        Read.bad(), e))
+        Read.bad(), eqn))
     case F.Going{F.MWord{}, buf, ft}:
       Bools.impossible(Equal.cong(Read.Read, Bool, rd => refused(rd), F.alone(F.Going{F.MWord{}, buf, ft}),
-        Read.bad(), e))
+        Read.bad(), eqn))
     case F.Going{F.MIn{Str.IStr{}}, buf, ft}:
       Bools.impossible(Equal.cong(Read.Read, Bool, rd => refused(rd), F.alone(F.Going{F.MIn{Str.IStr{}}, buf, ft}),
-        Read.bad(), e))
+        Read.bad(), eqn))
     case F.Going{F.MIn{Str.IEsc{}}, buf, ft}:
       Bools.impossible(Equal.cong(Read.Read, Bool, rd => refused(rd), F.alone(F.Going{F.MIn{Str.IEsc{}}, buf, ft}),
-        Read.bad(), e))
+        Read.bad(), eqn))
     case F.Going{F.MIn{Str.IUni{x, y}}, buf, ft}:
       Bools.impossible(Equal.cong(Read.Read, Bool, rd => refused(rd),
-        F.alone(F.Going{F.MIn{Str.IUni{x, y}}, buf, ft}), Read.bad(), e))
+        F.alone(F.Going{F.MIn{Str.IUni{x, y}}, buf, ft}), Read.bad(), eqn))
     case F.Going{F.MIn{Str.IHi{x}}, buf, ft}:
       Bools.impossible(Equal.cong(Read.Read, Bool, rd => refused(rd), F.alone(F.Going{F.MIn{Str.IHi{x}}, buf, ft}),
-        Read.bad(), e))
+        Read.bad(), eqn))
     case F.Going{F.MIn{Str.IHiEsc{x}}, buf, ft}:
       Bools.impossible(Equal.cong(Read.Read, Bool, rd => refused(rd),
-        F.alone(F.Going{F.MIn{Str.IHiEsc{x}}, buf, ft}), Read.bad(), e))
+        F.alone(F.Going{F.MIn{Str.IHiEsc{x}}, buf, ft}), Read.bad(), eqn))
     case F.Going{F.MIn{Str.ILo{x, y, z}}, buf, ft}:
       Bools.impossible(Equal.cong(Read.Read, Bool, rd => refused(rd),
-        F.alone(F.Going{F.MIn{Str.ILo{x, y, z}}, buf, ft}), Read.bad(), e))
+        F.alone(F.Going{F.MIn{Str.ILo{x, y, z}}, buf, ft}), Read.bad(), eqn))
 
 # --- the end of a word, and of the text ---
 
@@ -182,7 +182,7 @@ def word_open(
       sub_open(v, frame, below)
 
 # a word nothing is around ends the value when it says one: the reader has it
-def word_value(
+def word_value(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
@@ -193,7 +193,8 @@ def word_value(
   stops: W.Stops(R.view(tree, l, a)),
   val: Maybe<&2, V.Json>,
   e: {Read.word(Lex.text(buf)) == val : Maybe<&2, V.Json>},
-  was: {before == R.over(Read.Read{Lex.Word{}, buf, F.top.of(pl), more}, R.view(tree, l, a)) : Maybe<&2, V.Json>}
+  was: {before == R.over(Read.Read{Lex.Word{}, buf, F.top.of(pl), more},  # noqa: S003
+    R.view(tree, l, a)) : Maybe<&2, V.Json>}
 ) -> Took(tree, pl, more, F.Going{F.MWord{}, buf, F.Top{}}, before, l, a,
   Walk.finishes(Read.finish(Read.put.word(val, Read.Start{}, [])))):
   match val:
@@ -207,7 +208,7 @@ def word_value(
 
 # whether the lone reader's value is whole when no more of it comes, by how it
 # stands
-def over_here(
+def over_here(  # noqa: L001,S010 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
@@ -258,7 +259,8 @@ def turned(
   +at: U32,
   +utf: Utf8.Utf,
   rd: Read.Read
-) -> {Walk.skip.turn(Octets.Here{words, left, at, utf, rd}) == Walk.Skip{words, at, utf, rd, Walk.stand(utf, rd)}
+) -> {Walk.skip.turn(Octets.Here{words, left, at, utf, rd})
+  == Walk.Skip{words, at, utf, rd, Walk.stand(utf, rd)}
     : Walk.Skip}:
   match rd:
     case Read.Read{_, _, _, _}:
@@ -282,7 +284,7 @@ def follow_live(
       follows
 
 # one that stays live after some characters was live before them
-def live_before(
+def live_before(  # noqa: L001 only proofs read it
   f: F.F,
   +g: F.F,
   +chars: String,
@@ -299,7 +301,7 @@ def live_before(
       Unit{}
 
 # what was taken after an octet was taken from before it
-def carry(
+def carry(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
@@ -325,7 +327,7 @@ def carry(
         R.over(Read.put(val, F.top.of(pl), more), R.view(tree, l, a)), same(live), eq)))
 
 # the same, of the whole of what came back
-def carried(
+def carried(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
@@ -345,55 +347,56 @@ def carried(
       (held, carry(tree, pl, more, f, g, chars, before, after, l, a, ok, same, lone, took))
 
 # one more octet, given what it does to both readers and the loop's claim after
-def fed(
+def fed(  # noqa: L001,S009,S010 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
   +left: Nat,
   +at: U32,
   +utf: Utf8.Utf,
-  +f: F.F,
+  +fn: F.F,
   step: Utf8.Step,
   e: {Utf8.step(utf, Held.octet(tree, at)) == step : Utf8.Step},
-  stepped: F.Stepped(pl, more, f, step),
-  ih: @g: F.F -> @u: Utf8.Utf -> Loop(tree, pl, more, left, U32.add(at, 1), u, g)
-) -> Skips(tree, pl, more, f, T.overu(F.placed(pl, more, f), utf, R.view(tree, 1n+left, at)),
-  Walk.skip.go(left, Walk.Going{Walk.skip.turn(Octets.one.fed(step, Held.held(tree), left, U32.add(at, 1),
-    F.alone(f)))})):
+  stepped: F.Stepped(pl, more, fn, step),
+  ih: @ggx: F.F -> @u: Utf8.Utf -> Loop(tree, pl, more, left, U32.add(at, 1), u, ggx)
+) -> Skips(tree, pl, more, fn, T.overu(F.placed(pl, more, fn), utf, R.view(tree, 1n+left, at)),
+  Walk.skip.go(left, Walk.Going{Walk.skip.turn(Octets.one.fed(step, Held.held(tree), left,
+    U32.add(at, 1),
+    F.alone(fn)))})):
   match step:
     case Utf8.Step{+chars, +next}:
-      (+g, p1) = stepped
+      (+ggx, p1) = stepped
       (+lone, follows) = p1
       +o = Held.octet(tree, at)
       +rest = R.view(tree, left, U32.add(at, 1))
-      +two = {Octets.feed(chars, F.placed(pl, more, f)) : Read.Read}
-      +before = {T.overu(F.placed(pl, more, f), utf, o <> rest) : Maybe<&2, V.Json>}
+      +two = {Octets.feed(chars, F.placed(pl, more, fn)) : Read.Read}
+      +before = {T.overu(F.placed(pl, more, fn), utf, o <> rest) : Maybe<&2, V.Json>}
       +fed_eq = {Equal.trans(Maybe<&2, V.Json>, before, Read.run(chars ++ Utf8.text.go(rest, next),
-          F.placed(pl, more, f)), T.overu(two, next, rest),
-        Equal.cong(String, Maybe<&2, V.Json>, x => Read.run(x, F.placed(pl, more, f)), Utf8.text.go(o <> rest, utf),
+          F.placed(pl, more, fn)), T.overu(two, next, rest),
+        Equal.cong(String, Maybe<&2, V.Json>, x => Read.run(x, F.placed(pl, more, fn)), Utf8.text.go(o <> rest, utf),
           chars ++ Utf8.text.go(rest, next), Facts.text_step(o, rest, utf, chars, next, e)),
-        Facts.run_append(chars, Utf8.text.go(rest, next), F.placed(pl, more, f)))
+        Facts.run_append(chars, Utf8.text.go(rest, next), F.placed(pl, more, fn)))
         : {before == T.overu(two, next, rest) : Maybe<&2, V.Json>}}
-      %Equal.sym(Read.Read, Octets.feed(chars, F.alone(f)), F.alone(g), lone) :
-        Skips(tree, pl, more, f, before,
+      %Equal.sym(Read.Read, Octets.feed(chars, F.alone(fn)), F.alone(ggx), lone) :
+        Skips(tree, pl, more, fn, before,
           Walk.skip.go(left, Walk.Going{Walk.skip.turn(Octets.Here{Held.held(tree), left, U32.add(at, 1), next, _})}))
       %Equal.sym(Walk.Skip,
-          Walk.skip.turn(Octets.Here{Held.held(tree), left, U32.add(at, 1), next, F.alone(g)}),
-          Walk.Skip{Held.held(tree), U32.add(at, 1), next, F.alone(g), Walk.stand(next, F.alone(g))},
-          turned(Held.held(tree), left, U32.add(at, 1), next, F.alone(g))) :
-        Skips(tree, pl, more, f, before, Walk.skip.go(left, Walk.Going{_}))
-      carried(tree, pl, more, f, g, chars, before, T.overu(F.placed(pl, more, g), next, rest),
+          Walk.skip.turn(Octets.Here{Held.held(tree), left, U32.add(at, 1), next, F.alone(ggx)}),
+          Walk.Skip{Held.held(tree), U32.add(at, 1), next, F.alone(ggx), Walk.stand(next, F.alone(ggx))},
+          turned(Held.held(tree), left, U32.add(at, 1), next, F.alone(ggx))) :
+        Skips(tree, pl, more, fn, before, Walk.skip.go(left, Walk.Going{_}))
+      carried(tree, pl, more, fn, ggx, chars, before, T.overu(F.placed(pl, more, ggx), next, rest),
         live => Equal.trans(Maybe<&2, V.Json>, before, T.overu(two, next, rest),
-          T.overu(F.placed(pl, more, g), next, rest), fed_eq,
-          Equal.cong(Read.Read, Maybe<&2, V.Json>, rd => T.overu(rd, next, rest), two, F.placed(pl, more, g),
-            follow_live(pl, more, two, g, live, follows))),
+          T.overu(F.placed(pl, more, ggx), next, rest), fed_eq,
+          Equal.cong(Read.Read, Maybe<&2, V.Json>, rd => T.overu(rd, next, rest), two, F.placed(pl, more, ggx),
+            follow_live(pl, more, two, ggx, live, follows))),
         lone,
-        Walk.skip.go(left, Walk.Going{Walk.Skip{Held.held(tree), U32.add(at, 1), next, F.alone(g),
-          Walk.stand(next, F.alone(g))}}),
-        ih(g, next))
+        Walk.skip.go(left, Walk.Going{Walk.Skip{Held.held(tree), U32.add(at, 1), next, F.alone(ggx),
+          Walk.stand(next, F.alone(ggx))}}),
+        ih(ggx, next))
 
 # an octet that the lone reader takes
-def taken(
+def taken(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
@@ -404,7 +407,8 @@ def taken(
   ready: F.Ready(utf, f, Held.octet(tree, at)),
   ih: @g: F.F -> @u: Utf8.Utf -> Loop(tree, pl, more, left, U32.add(at, 1), u, g)
 ) -> Skips(tree, pl, more, f, T.overu(F.placed(pl, more, f), utf, R.view(tree, 1n+left, at)),
-  Walk.skip.go(left, Walk.Going{Walk.skip.turn(Octets.one(Octets.peek(Held.held(tree), at), left, at, utf,
+  Walk.skip.go(left, Walk.Going{Walk.skip.turn(Octets.one(Octets.peek(Held.held(tree), at), left, at,
+    utf,
     F.alone(f)))})):
   +o = Held.octet(tree, at)
   %Held.peek_same(tree, at) :
@@ -413,7 +417,8 @@ def taken(
   fed(tree, pl, more, left, at, utf, f, Utf8.step(utf, o), {==}, F.octet(pl, more, f, utf, o, ready), ih)
 
 # a value that is over is what the loop gives, whatever is left
-def over_now(left: Nat, -past: Walk.Past) -> {Walk.skip.go(left, Walk.Ended{past}) == past : Walk.Past}:
+def over_now(left: Nat, -past: Walk.Past) -> {Walk.skip.go(left, Walk.Ended{past})  # noqa: S003
+  == past : Walk.Past}:
   match left:
     case 0n:
       {==}
@@ -421,7 +426,7 @@ def over_now(left: Nat, -past: Walk.Past) -> {Walk.skip.go(left, Walk.Ended{past
       {==}
 
 # the reader ends the word at this place
-def ended_here(
+def ended_here(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
@@ -430,7 +435,8 @@ def ended_here(
   +buf: List<&2, Char>,
   stops: W.Stops(R.view(tree, 1n+left, at))
 ) -> Skips(tree, pl, more, F.Going{F.MWord{}, buf, F.Top{}},
-  T.overu(F.placed(pl, more, F.Going{F.MWord{}, buf, F.Top{}}), Utf8.Whole{}, R.view(tree, 1n+left, at)),
+  T.overu(F.placed(pl, more, F.Going{F.MWord{}, buf, F.Top{}}), Utf8.Whole{},
+    R.view(tree, 1n+left, at)),
   Walk.skip.go(left, Walk.Ended{Walk.Past{Walk.Cur{Held.held(tree), 1n+left, at},
     Walk.finishes(Read.finish.word(F.alone(F.Going{F.MWord{}, buf, F.Top{}})))}})):
   %Equal.sym(Walk.Past,
@@ -445,7 +451,7 @@ def ended_here(
   ({==}, over_here(tree, pl, more, F.Going{F.MWord{}, buf, F.Top{}}, 1n+left, at, stops))
 
 # in a word nothing is around, by whether the octet is one of its characters
-def in_word(
+def in_word(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
@@ -453,36 +459,38 @@ def in_word(
   +at: U32,
   +buf: List<&2, Char>,
   cls: Lex.Class,
-  e: {Read.kind(Held.octet(tree, at)) == cls : Lex.Class},
+  eqn: {Read.kind(Held.octet(tree, at)) == cls : Lex.Class},
   ih: @g: F.F -> @u: Utf8.Utf -> Loop(tree, pl, more, left, U32.add(at, 1), u, g)
 ) -> Skips(tree, pl, more, F.Going{F.MWord{}, buf, F.Top{}},
-  T.overu(F.placed(pl, more, F.Going{F.MWord{}, buf, F.Top{}}), Utf8.Whole{}, R.view(tree, 1n+left, at)),
-  Walk.skip.go(left, Walk.skip.ending(Walk.Ending{Held.held(tree), Held.octet(tree, at), Walk.ends(Utf8.Whole{}, cls)},
+  T.overu(F.placed(pl, more, F.Going{F.MWord{}, buf, F.Top{}}), Utf8.Whole{},
+    R.view(tree, 1n+left, at)),
+  Walk.skip.go(left, Walk.skip.ending(Walk.Ending{Held.held(tree), Held.octet(tree, at),
+    Walk.ends(Utf8.Whole{}, cls)},
     left, at, Utf8.Whole{}, F.alone(F.Going{F.MWord{}, buf, F.Top{}})))):
   match cls:
     case Lex.COther{}:
       +o = Held.octet(tree, at)
       fed(tree, pl, more, left, at, Utf8.Whole{}, F.Going{F.MWord{}, buf, F.Top{}}, Utf8.step(Utf8.Whole{}, o), {==},
-        F.octet(pl, more, F.Going{F.MWord{}, buf, F.Top{}}, Utf8.Whole{}, o, e), ih)
+        F.octet(pl, more, F.Going{F.MWord{}, buf, F.Top{}}, Utf8.Whole{}, o, eqn), ih)
     case Lex.CPunct{t}:
       ended_here(tree, pl, more, left, at, buf,
-        %Equal.sym(Lex.Class, Read.kind(Held.octet(tree, at)), Lex.CPunct{t}, e) : {R.delim(_) == True{} : Bool}
+        %Equal.sym(Lex.Class, Read.kind(Held.octet(tree, at)), Lex.CPunct{t}, eqn) : {R.delim(_) == True{} : Bool}
         {==})
     case Lex.CQuote{}:
       ended_here(tree, pl, more, left, at, buf,
-        %Equal.sym(Lex.Class, Read.kind(Held.octet(tree, at)), Lex.CQuote{}, e) : {R.delim(_) == True{} : Bool}
+        %Equal.sym(Lex.Class, Read.kind(Held.octet(tree, at)), Lex.CQuote{}, eqn) : {R.delim(_) == True{} : Bool}
         {==})
     case Lex.CBack{}:
       ended_here(tree, pl, more, left, at, buf,
-        %Equal.sym(Lex.Class, Read.kind(Held.octet(tree, at)), Lex.CBack{}, e) : {R.delim(_) == True{} : Bool}
+        %Equal.sym(Lex.Class, Read.kind(Held.octet(tree, at)), Lex.CBack{}, eqn) : {R.delim(_) == True{} : Bool}
         {==})
     case Lex.CSpace{}:
       ended_here(tree, pl, more, left, at, buf,
-        %Equal.sym(Lex.Class, Read.kind(Held.octet(tree, at)), Lex.CSpace{}, e) : {R.delim(_) == True{} : Bool}
+        %Equal.sym(Lex.Class, Read.kind(Held.octet(tree, at)), Lex.CSpace{}, eqn) : {R.delim(_) == True{} : Bool}
         {==})
 
 # the loop from a place, by induction on what is left
-def loop(
+def loop(  # noqa: L001,S010 only proofs read it
   left: Nat,
   +tree: Held.Tree,
   +pl: F.Place,
@@ -598,13 +606,14 @@ def loop(
         t => u => loop(n, tree, pl, more, U32.add(at, 1), u, t))
 
 # a value skipped from a place is one the reader reads there
-def value(
+def value(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
   +more: List<&2, Parse.Frame>,
   +left: Nat,
   +at: U32
 ) -> Skips(tree, pl, more, F.Going{F.MIdle{}, [], F.Top{}},
-    T.overu(F.placed(pl, more, F.Going{F.MIdle{}, [], F.Top{}}), Utf8.Whole{}, R.view(tree, left, at)),
+    T.overu(F.placed(pl, more, F.Going{F.MIdle{}, [], F.Top{}}), Utf8.Whole{},
+      R.view(tree, left, at)),
     Walk.skip.value(Walk.Cur{Held.held(tree), left, at})):
   loop(left, tree, pl, more, at, Utf8.Whole{}, F.Going{F.MIdle{}, [], F.Top{}})

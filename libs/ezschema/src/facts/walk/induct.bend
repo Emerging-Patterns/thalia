@@ -19,7 +19,8 @@ import ./words.bend as W
 
 # --- what the modes called need ---
 
-def record_pre(
+# record pre
+def record_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
   proper: M.Proper(shape),
@@ -38,7 +39,8 @@ def record_pre(
       (same, _) = nil
       (same, (proper, record))
 
-def comma_pre(
+# comma pre
+def comma_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
   +acc: List<&2, S.Of(of)>,
@@ -56,7 +58,8 @@ def comma_pre(
       (same, _) = nil
       (same, proper)
 
-def shut_pre(
+# shut pre
+def shut_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
   +skips: Bool,
@@ -74,7 +77,8 @@ def shut_pre(
       (same, _) = nil
       same
 
-def open_pre(
+# open pre
+def open_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
   proper: M.Proper(of),
@@ -88,7 +92,8 @@ def open_pre(
       (same, _) = opened
       (same, proper)
 
-def after_pre(
+# after pre
+def after_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
   +acc: List<&2, S.Of(of)>,
@@ -102,7 +107,8 @@ def after_pre(
       (same, _) = done
       (same, proper)
 
-def then_pre(
+# then pre
+def then_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +presence: S.Presence,
   +of: S.Shape,
@@ -123,7 +129,7 @@ def then_pre(
       (same, (proper, (record_is, within)))
 
 # the other fields' names are among the record's too
-def within_rest(
+def within_rest(  # noqa: L001 only proofs read it
   +name: String,
   +rest: S.Shape,
   +record: S.Shape,
@@ -132,7 +138,8 @@ def within_rest(
   Bools.right(Declared.has(name, Declared.names(record)),
     Sh.within(Declared.names(rest), Declared.names(record)), within)
 
-def null_pre(
+# null pre
+def null_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
   proper: M.Proper(of),
@@ -151,7 +158,8 @@ def null_pre(
         %here : {U32.is_eq(_, 110) == U32.is_eq(octet, 110) : Bool}
         {==})))
 
-def opt_here(
+# opt here
+def opt_here(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
   +left: Nat,
@@ -161,9 +169,10 @@ def opt_here(
   -words: Array<U32>,
   +octet: U32,
   first: R.Blanked(tree, left, at, Read.Start{}, [], Walk.Seen{words, l, a, octet}),
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> ->
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> ->  # noqa: S003
     R.Blanked(tree, left, at, top, more, Walk.Seen{words, l, a, octet}),
-  turned: @n: {U32.is_eq(octet, 110) == True{} : Bool} ->{Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))),
+  turned: @n: {U32.is_eq(octet, 110) == True{} : Bool} ->{
+    Bool.or(Walk.blank(Read.kind(R.seen.at(tree, left, at))),
     U32.is_eq(R.seen.at(tree, left, at), 110)) == True{} : Bool},
   out: Walk.Out<Maybe<&2, S.Of(of)>>,
   done: M.Claim(tree, Walk.Null{of, Walk.Perhaps{Walk.Cur{words, l, a}, U32.is_eq(octet, 110)}}, out)
@@ -177,14 +186,16 @@ def opt_here(
       n),
     blanked, out, done)
 
-def opt_seen(
+# opt seen
+def opt_seen(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
   +left: Nat,
   +at: U32,
   seen: Walk.Seen,
   first: R.Blanked(tree, left, at, Read.Start{}, [], seen),
-  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> -> R.Blanked(tree, left, at, top, more, seen),
+  blanked: @+top: Read.Top -> @+more: List<&2, Parse.Frame> ->  # noqa: S003
+    R.Blanked(tree, left, at, top, more, seen),
   rested: Mem.Rested(tree, left, at, seen),
   out: Walk.Out<Maybe<&2, S.Of(of)>>,
   done: M.Claim(tree, Walk.Null{of, Walk.perhaps(seen)}, out)
@@ -194,7 +205,8 @@ def opt_seen(
       (_, turned) = rested
       opt_here(tree, of, left, at, l, a, words, octet, first, blanked, turned, out, done)
 
-def record_opened(
+# record opened
+def record_opened(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
   +skips: Bool,
@@ -206,9 +218,10 @@ def record_opened(
     {True{} == True{} : Bool} & M.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a)):
   M.done_map(S.Of(shape), tree, out, v => l => a => M.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a),
     v => l => a => {True{} == True{} : Bool} & M.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a),
-    v => l => a => spec => ({==}, spec), done)
+    _v => _l => _a => spec => ({==}, spec), done)
 
-def shutting_yes(
+# shutting yes
+def shutting_yes(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
   +skips: Bool,
@@ -217,17 +230,18 @@ def shutting_yes(
   out: Walk.Out<Unit>,
   done: M.Fielded(tree, S.End{}, record, skips, False{}, left, at, out)
 ) -> M.Done(Unit, tree, out, v => l => a =>
-    {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a)):
+    {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l,
+      a)):
   M.done_map(Unit, tree, out, v => l => a => M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a),
     v => l => a => {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a),
-    v => l => a => spec => ({==}, spec), done)
+    _v => _l => _a => spec => ({==}, spec), done)
 
 # a record mode whose shape is none is not met
-def no_record(-A: Type, no: {False{} == True{} : Bool}) -> A:
+def no_record(-A: Type, no: {False{} == True{} : Bool}) -> A:  # noqa: L001 only proofs read it
   Empty.absurd(A, Bools.impossible(no))
 
 # what the walk's try is, said as the claim on it
-def tried_claim(
+def tried_claim(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
   +says: String,
@@ -245,7 +259,8 @@ def tried_claim(
     case Walk.Try{Walk.Cur{words, +l, +a}, +hit}:
       claim
 
-def field_pre(
+# field pre
+def field_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
   +says: String,
@@ -267,7 +282,8 @@ def field_pre(
       (same, _) = nil
       (same, (proper, within))
 
-def miss_claim(
+# miss claim
+def miss_claim(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
   +says: String,
@@ -285,7 +301,8 @@ def miss_claim(
     case Walk.Skipped{Walk.Cur{words, +l, +a}, +ok}:
       claim
 
-def miss_pre(
+# miss pre
+def miss_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
   +says: String,
@@ -307,7 +324,8 @@ def miss_pre(
       (same, _) = nil
       (same, (proper, within))
 
-def shut_spec(
+# shut spec
+def shut_spec(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
   +skips: Bool,
@@ -316,12 +334,14 @@ def shut_spec(
   +value: Unit,
   +l: Nat,
   +a: U32,
-  spec: {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a)
+  spec: {True{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at,  # noqa: S003
+    value, l, a)
 ) -> M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a):
   (_, fields) = spec
   fields
 
-def shut_no(
+# shut no
+def shut_no(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
   +skips: Bool,
@@ -331,12 +351,14 @@ def shut_no(
   +value: Unit,
   +l: Nat,
   +a: U32,
-  spec: {False{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, value, l, a)
+  spec: {False{} == True{} : Bool} & M.FieldsSpec(tree, S.End{}, record, skips, False{}, left, at,  # noqa: S003
+    value, l, a)
 ) -> M.FieldsSpec(tree, S.End{}, record, skips, first, left, at, value, l, a):
   (no, _) = spec
   Empty.absurd(M.FieldsSpec(tree, S.End{}, record, skips, first, left, at, value, l, a), Bools.impossible(no))
 
-def shut_claim(
+# shut claim
+def shut_claim(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
   +skips: Bool,
@@ -359,7 +381,8 @@ def shut_claim(
         v => l2 => a2 => M.FieldsSpec(tree, S.End{}, record, skips, first, l, a, v, l2, a2),
         v => l2 => a2 => spec => shut_no(tree, record, skips, first, l, a, v, l2, a2, spec), claim)
 
-def shutting_pre(
+# shutting pre
+def shutting_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
   +skips: Bool,
@@ -375,14 +398,15 @@ def shutting_pre(
       same
 
 # a member skipped past the first had its comma
-def skip_stops(
+def skip_stops(  # noqa: L001 only proofs read it
   skips: Bool,
   +record: S.Shape,
   first: Bool,
   +tree: Held.Tree,
   +left: Nat,
   +at: U32,
-  went: {Mem.went(Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})) == True{} : Bool},
+  went: {Mem.went(Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}))  # noqa: S003
+    == True{} : Bool},
   later: {first == False{} : Bool}
 ) -> W.Stops(R.view(tree, left, at)):
   match skips first:
@@ -396,523 +420,530 @@ def skip_stops(
           went))
 
 # every mode's walk says what it should, whatever the fuel
-def follows(fuel: Nat, m: Walk.Mode, +tree: Held.Tree, pre: M.Pre(tree, m)) -> M.Claim(tree, m, Walk.walk(fuel, m)):
+def follows(  # noqa: L001,S010 only proofs read it
+  fuel: Nat,
+  m: Walk.Mode,
+  +tree: Held.Tree,
+  pre: M.Pre(tree, m)
+) -> M.Claim(tree, m, Walk.walk(fuel, m)):
   match fuel m:
     case 0n m:
       M.lost_claim(m, tree, pre)
-    case 1n+(+f) Walk.Top{S.Row{+name, +says, +presence, +of, +rest}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Top{S.Row{+name, +says, +presence, +of, +rest}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.Row{name, says, presence, of, rest}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.Row{name, says, presence, of, rest}, Walk.Cur{_, left, at}}))
+          Walk.walk(1n+fn, Walk.Top{S.Row{name, says, presence, of, rest}, Walk.Cur{_, left, at}}))
       M.record_top(tree, S.Row{name, says, presence, of, rest}, left, at, {==},
-        Walk.walk(f, Walk.Record{S.Row{name, says, presence, of, rest},
+        Walk.walk(fn, Walk.Record{S.Row{name, says, presence, of, rest},
         Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), False{}}),
-        follows(f, Walk.Record{S.Row{name, says, presence, of, rest},
+        follows(fn, Walk.Record{S.Row{name, says, presence, of, rest},
           Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), False{}}, tree,
           record_pre(tree, S.Row{name, says, presence, of, rest}, proper, {==}, False{}, left, at,
           Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), R.token_ok(tree, left, at, Read.Start{}, [], 3, {==}))))
-    case 1n+(+f) Walk.Top{S.End{}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Top{S.End{}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.End{}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.End{}, Walk.Cur{_, left, at}}))
-      M.record_top(tree, S.End{}, left, at, {==}, Walk.walk(f,
+          Walk.walk(1n+fn, Walk.Top{S.End{}, Walk.Cur{_, left, at}}))
+      M.record_top(tree, S.End{}, left, at, {==}, Walk.walk(fn,
         Walk.Record{S.End{}, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), False{}}),
-        follows(f, Walk.Record{S.End{}, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), False{}}, tree,
+        follows(fn, Walk.Record{S.End{}, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), False{}}, tree,
           record_pre(tree, S.End{}, proper, {==}, False{}, left, at,
           Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), R.token_ok(tree, left, at, Read.Start{}, [], 3, {==}))))
-    case 1n+(+f) Walk.Top{S.Str{}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Top{S.Str{}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.Str{}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.Str{}, Walk.Cur{_, left, at}}))
-      M.top_val(tree, S.Str{}, left, at, {==}, Walk.walk(f, Walk.Val{S.Str{}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{S.Str{}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Top{S.One{+names}, Walk.Cur{words, +left, +at}}:
+          Walk.walk(1n+fn, Walk.Top{S.Str{}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.Str{}, left, at, {==}, Walk.walk(fn, Walk.Val{S.Str{}, Walk.Cur{Held.held(tree), left, at}}),
+        follows(fn, Walk.Val{S.Str{}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Top{S.One{+names}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.One{names}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.One{names}, Walk.Cur{_, left, at}}))
-      M.top_val(tree, S.One{names}, left, at, {==}, Walk.walk(f,
+          Walk.walk(1n+fn, Walk.Top{S.One{names}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.One{names}, left, at, {==}, Walk.walk(fn,
         Walk.Val{S.One{names}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{S.One{names}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Top{S.Whole{+low, +high}, Walk.Cur{words, +left, +at}}:
+        follows(fn, Walk.Val{S.One{names}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Top{S.Whole{+low, +high}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.Whole{low, high}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.Whole{low, high}, Walk.Cur{_, left, at}}))
-      M.top_val(tree, S.Whole{low, high}, left, at, {==}, Walk.walk(f,
+          Walk.walk(1n+fn, Walk.Top{S.Whole{low, high}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.Whole{low, high}, left, at, {==}, Walk.walk(fn,
         Walk.Val{S.Whole{low, high}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{S.Whole{low, high}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Top{S.Signed{+low, +high}, Walk.Cur{words, +left, +at}}:
+        follows(fn, Walk.Val{S.Whole{low, high}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Top{S.Signed{+low, +high}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.Signed{low, high}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.Signed{low, high}, Walk.Cur{_, left, at}}))
-      M.top_val(tree, S.Signed{low, high}, left, at, {==}, Walk.walk(f,
+          Walk.walk(1n+fn, Walk.Top{S.Signed{low, high}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.Signed{low, high}, left, at, {==}, Walk.walk(fn,
         Walk.Val{S.Signed{low, high}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{S.Signed{low, high}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Top{S.Dec{}, Walk.Cur{words, +left, +at}}:
+        follows(fn, Walk.Val{S.Signed{low, high}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Top{S.Dec{}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.Dec{}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.Dec{}, Walk.Cur{_, left, at}}))
-      M.top_val(tree, S.Dec{}, left, at, {==}, Walk.walk(f, Walk.Val{S.Dec{}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{S.Dec{}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Top{S.Flag{}, Walk.Cur{words, +left, +at}}:
+          Walk.walk(1n+fn, Walk.Top{S.Dec{}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.Dec{}, left, at, {==}, Walk.walk(fn, Walk.Val{S.Dec{}, Walk.Cur{Held.held(tree), left, at}}),
+        follows(fn, Walk.Val{S.Dec{}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Top{S.Flag{}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.Flag{}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.Flag{}, Walk.Cur{_, left, at}}))
-      M.top_val(tree, S.Flag{}, left, at, {==}, Walk.walk(f, Walk.Val{S.Flag{}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{S.Flag{}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Top{S.Many{+of}, Walk.Cur{words, +left, +at}}:
+          Walk.walk(1n+fn, Walk.Top{S.Flag{}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.Flag{}, left, at, {==}, Walk.walk(fn, Walk.Val{S.Flag{}, Walk.Cur{Held.held(tree), left, at}}),
+        follows(fn, Walk.Val{S.Flag{}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Top{S.Many{+of}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.Many{of}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.Many{of}, Walk.Cur{_, left, at}}))
-      M.top_val(tree, S.Many{of}, left, at, {==}, Walk.walk(f,
+          Walk.walk(1n+fn, Walk.Top{S.Many{of}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.Many{of}, left, at, {==}, Walk.walk(fn,
         Walk.Val{S.Many{of}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{S.Many{of}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Top{S.Opt{+of}, Walk.Cur{words, +left, +at}}:
+        follows(fn, Walk.Val{S.Many{of}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Top{S.Opt{+of}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.Opt{of}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.Opt{of}, Walk.Cur{_, left, at}}))
-      M.top_val(tree, S.Opt{of}, left, at, {==}, Walk.walk(f, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Top{S.Named{+name, +of}, Walk.Cur{words, +left, +at}}:
+          Walk.walk(1n+fn, Walk.Top{S.Opt{of}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.Opt{of}, left, at, {==}, Walk.walk(fn,
+        Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
+        follows(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Top{S.Named{+name, +of}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.Named{name, of}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.Named{name, of}, Walk.Cur{_, left, at}}))
-      M.top_val(tree, S.Named{name, of}, left, at, {==}, Walk.walk(f,
+          Walk.walk(1n+fn, Walk.Top{S.Named{name, of}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.Named{name, of}, left, at, {==}, Walk.walk(fn,
         Walk.Val{S.Named{name, of}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{S.Named{name, of}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Top{S.Obj{}, Walk.Cur{words, +left, +at}}:
+        follows(fn, Walk.Val{S.Named{name, of}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Top{S.Obj{}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.Obj{}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.Obj{}, Walk.Cur{_, left, at}}))
-      M.top_val(tree, S.Obj{}, left, at, {==}, Walk.walk(f, Walk.Val{S.Obj{}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{S.Obj{}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Top{S.Any{}, Walk.Cur{words, +left, +at}}:
+          Walk.walk(1n+fn, Walk.Top{S.Obj{}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.Obj{}, left, at, {==}, Walk.walk(fn, Walk.Val{S.Obj{}, Walk.Cur{Held.held(tree), left, at}}),
+        follows(fn, Walk.Val{S.Obj{}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Top{S.Any{}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Top{S.Any{}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Top{S.Any{}, Walk.Cur{_, left, at}}))
-      M.top_val(tree, S.Any{}, left, at, {==}, Walk.walk(f, Walk.Val{S.Any{}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{S.Any{}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Val{S.Str{}, Walk.Cur{words, +left, +at}}:
+          Walk.walk(1n+fn, Walk.Top{S.Any{}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.Any{}, left, at, {==}, Walk.walk(fn, Walk.Val{S.Any{}, Walk.Cur{Held.held(tree), left, at}}),
+        follows(fn, Walk.Val{S.Any{}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Val{S.Str{}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Val{S.Str{}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Val{S.Str{}, Walk.Cur{_, left, at}}))
+          Walk.walk(1n+fn, Walk.Val{S.Str{}, Walk.Cur{_, left, at}}))
       M.str_claim(tree, left, at, Walk.text(Walk.Cur{Held.held(tree), left, at}),
         M.read_text(tree, left, at, F.Rooted{}, []),
         pl => more => M.read_text(tree, left, at, pl, more))
-    case 1n+(+f) Walk.Val{S.One{+names}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Val{S.One{+names}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Val{S.One{names}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Val{S.One{names}, Walk.Cur{_, left, at}}))
+          Walk.walk(1n+fn, Walk.Val{S.One{names}, Walk.Cur{_, left, at}}))
       M.one_claim(tree, left, at, names, Walk.text(Walk.Cur{Held.held(tree), left, at}),
         M.read_text(tree, left, at, F.Rooted{}, []),
         pl => more => M.read_text(tree, left, at, pl, more))
-    case 1n+(+f) Walk.Val{S.Whole{+low, +high}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Val{S.Whole{+low, +high}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Val{S.Whole{low, high}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Val{S.Whole{low, high}, Walk.Cur{_, left, at}}))
+          Walk.walk(1n+fn, Walk.Val{S.Whole{low, high}, Walk.Cur{_, left, at}}))
       M.whole_seen(tree, left, at, low, high, Walk.next(Walk.Cur{Held.held(tree), left, at}),
         R.next_blanked(tree, left, at, Read.Start{}, []), top => more => R.next_blanked(tree, left, at, top, more))
-    case 1n+(+f) Walk.Val{S.Signed{+low, +high}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Val{S.Signed{+low, +high}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Val{S.Signed{low, high}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Val{S.Signed{low, high}, Walk.Cur{_, left, at}}))
+          Walk.walk(1n+fn, Walk.Val{S.Signed{low, high}, Walk.Cur{_, left, at}}))
       M.signed_seen(tree, left, at, low, high, Walk.next(Walk.Cur{Held.held(tree), left, at}),
         R.next_blanked(tree, left, at, Read.Start{}, []), top => more => R.next_blanked(tree, left, at, top, more))
-    case 1n+(+f) Walk.Val{S.Dec{}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Val{S.Dec{}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Val{S.Dec{}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Val{S.Dec{}, Walk.Cur{_, left, at}}))
+          Walk.walk(1n+fn, Walk.Val{S.Dec{}, Walk.Cur{_, left, at}}))
       M.decimal_seen(tree, left, at, Walk.next(Walk.Cur{Held.held(tree), left, at}),
         R.next_blanked(tree, left, at, Read.Start{}, []), top => more => R.next_blanked(tree, left, at, top, more))
-    case 1n+(+f) Walk.Val{S.Flag{}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Val{S.Flag{}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Val{S.Flag{}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Val{S.Flag{}, Walk.Cur{_, left, at}}))
+          Walk.walk(1n+fn, Walk.Val{S.Flag{}, Walk.Cur{_, left, at}}))
       M.flag_seen(tree, left, at, Walk.next(Walk.Cur{Held.held(tree), left, at}),
         R.next_blanked(tree, left, at, Read.Start{}, []), top => more => R.next_blanked(tree, left, at, top, more))
-    case 1n+(+f) Walk.Val{S.Many{+of}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Val{S.Many{+of}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Val{S.Many{of}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Val{S.Many{of}, Walk.Cur{_, left, at}}))
+          Walk.walk(1n+fn, Walk.Val{S.Many{of}, Walk.Cur{_, left, at}}))
       M.many_done(tree, of, left, at, Walk.arr(Walk.token(Walk.Cur{Held.held(tree), left, at}, 1)),
         M.opened(tree, left, at),
-        Walk.walk(f, Walk.Open{of, Walk.arr(Walk.token(Walk.Cur{Held.held(tree), left, at}, 1))}),
-        follows(f, Walk.Open{of, Walk.arr(Walk.token(Walk.Cur{Held.held(tree), left, at}, 1))}, tree,
+        Walk.walk(fn, Walk.Open{of, Walk.arr(Walk.token(Walk.Cur{Held.held(tree), left, at}, 1))}),
+        follows(fn, Walk.Open{of, Walk.arr(Walk.token(Walk.Cur{Held.held(tree), left, at}, 1))}, tree,
           open_pre(tree, of, proper, left, at, Walk.arr(Walk.token(Walk.Cur{Held.held(tree), left, at}, 1)),
             M.opened(tree, left, at))))
-    case 1n+(+f) Walk.Val{S.Opt{+of}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Val{S.Opt{+of}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Val{S.Opt{of}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Val{S.Opt{of}, Walk.Cur{_, left, at}}))
+          Walk.walk(1n+fn, Walk.Val{S.Opt{of}, Walk.Cur{_, left, at}}))
       opt_seen(tree, of, left, at, Walk.next(Walk.Cur{Held.held(tree), left, at}),
         R.next_blanked(tree, left, at, Read.Start{}, []), top => more => R.next_blanked(tree, left, at, top, more),
-        Mem.rested(tree, left, at), Walk.walk(f, Walk.Null{of,
+        Mem.rested(tree, left, at), Walk.walk(fn, Walk.Null{of,
           Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}),
-        follows(f, Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}, tree,
+        follows(fn, Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}, tree,
           null_pre(tree, of, proper, left, at, Walk.next(Walk.Cur{Held.held(tree), left, at}),
             R.next_blanked(tree, left, at, Read.Start{}, []),
             Mem.rested(tree, left, at))))
-    case 1n+(+f) Walk.Val{S.Named{+name, +of}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Val{S.Named{+name, +of}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Val{S.Named{name, of}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Val{S.Named{name, of}, Walk.Cur{_, left, at}}))
-      M.named_done(tree, name, of, left, at, Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Val{S.Row{+name, +says, +presence, +of, +rest}, Walk.Cur{words, +left, +at}}:
+          Walk.walk(1n+fn, Walk.Val{S.Named{name, of}, Walk.Cur{_, left, at}}))
+      M.named_done(tree, name, of, left, at, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+        follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Val{S.Row{+name, +says, +presence, +of, +rest}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Val{S.Row{name, says, presence, of, rest}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Val{S.Row{name, says, presence, of, rest}, Walk.Cur{_, left, at}}))
+          Walk.walk(1n+fn, Walk.Val{S.Row{name, says, presence, of, rest}, Walk.Cur{_, left, at}}))
       M.record_val(tree, S.Row{name, says, presence, of, rest}, left, at,
-        Walk.walk(f, Walk.Record{S.Row{name, says, presence, of, rest},
+        Walk.walk(fn, Walk.Record{S.Row{name, says, presence, of, rest},
         Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), True{}}),
-        follows(f, Walk.Record{S.Row{name, says, presence, of, rest},
+        follows(fn, Walk.Record{S.Row{name, says, presence, of, rest},
           Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), True{}}, tree,
           record_pre(tree, S.Row{name, says, presence, of, rest}, proper, {==}, True{}, left, at,
           Walk.token(Walk.Cur{Held.held(tree), left, at}, 3),
           R.token_ok(tree, left, at, Read.Start{}, [], 3, {==}))))
-    case 1n+(+f) Walk.Val{S.End{}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Val{S.End{}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Val{S.End{}, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Val{S.End{}, Walk.Cur{_, left, at}}))
-      M.record_val(tree, S.End{}, left, at, Walk.walk(f, Walk.Record{S.End{},
+          Walk.walk(1n+fn, Walk.Val{S.End{}, Walk.Cur{_, left, at}}))
+      M.record_val(tree, S.End{}, left, at, Walk.walk(fn, Walk.Record{S.End{},
         Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), True{}}),
-        follows(f, Walk.Record{S.End{}, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), True{}}, tree,
+        follows(fn, Walk.Record{S.End{}, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), True{}}, tree,
           record_pre(tree, S.End{}, proper, {==}, True{}, left, at, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3),
           R.token_ok(tree, left, at, Read.Start{}, [], 3, {==}))))
-    case 1n+(+f) Walk.Val{S.Obj{}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Val{S.Obj{}, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Val{S.Obj{}, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Val{S.Any{}, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Val{S.Any{}, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Val{S.Any{}, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Open{+of, Walk.Arr{Walk.Cur{words, +left, +at}, True{}, False{}}}:
+    case 1n+(+fn) Walk.Open{+of, Walk.Arr{Walk.Cur{words, +left, +at}, True{}, False{}}}:
       (same, proper0) = pre
       +proper = {proper0 : {Declared.proper(of) == True{} : Bool}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Open{of, Walk.Arr{Walk.Cur{_, left, at}, True{}, False{}}},
-          Walk.walk(1n+f, Walk.Open{of, Walk.Arr{Walk.Cur{_, left, at}, True{}, False{}}}))
-      M.open_items(tree, of, left, at, Walk.walk(f, Walk.After{of,
-        Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}), []}),
-        M.items_claim(tree, of, left, at, [], Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
-          follows(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)),
-          Walk.walk(f, Walk.After{of, Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}), []}),
-          follows(f, Walk.After{of, Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}), []}, tree,
-            after_pre(tree, of, [], proper, Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+          Walk.walk(1n+fn, Walk.Open{of, Walk.Arr{Walk.Cur{_, left, at}, True{}, False{}}}))
+      M.open_items(tree, of, left, at, Walk.walk(fn, Walk.After{of,
+        Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}), []}),
+        M.items_claim(tree, of, left, at, [], Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+          follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)),
+          Walk.walk(fn, Walk.After{of, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}), []}),
+          follows(fn, Walk.After{of, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}), []}, tree,
+            after_pre(tree, of, [], proper, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
               v => l => a => @+pl: F.Place -> @+more: List<&2,
                 Parse.Frame> -> M.ValSpec(tree, pl, more, of, left, at, v, l, a),
-              follows(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper))))))
-    case 1n+(+f) Walk.Open{+of, Walk.Arr{Walk.Cur{words, +left, +at}, True{}, True{}}}:
+              follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper))))))
+    case 1n+(+fn) Walk.Open{+of, Walk.Arr{Walk.Cur{words, +left, +at}, True{}, True{}}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Open{of, Walk.Arr{Walk.Cur{_, left, at}, True{}, True{}}},
-          Walk.walk(1n+f, Walk.Open{of, Walk.Arr{Walk.Cur{_, left, at}, True{}, True{}}}))
+          Walk.walk(1n+fn, Walk.Open{of, Walk.Arr{Walk.Cur{_, left, at}, True{}, True{}}}))
       M.open_end(tree, of, left, at)
-    case 1n+(+f) Walk.Open{+of, Walk.Arr{Walk.Cur{words, +left, +at}, False{}, True{}}}:
+    case 1n+(+fn) Walk.Open{+of, Walk.Arr{Walk.Cur{words, +left, +at}, False{}, True{}}}:
       M.lost_claim(Walk.Open{of, Walk.Arr{Walk.Cur{words, left, at}, False{}, True{}}}, tree, pre)
-    case 1n+(+f) Walk.Open{+of, Walk.Arr{Walk.Cur{words, +left, +at}, False{}, False{}}}:
+    case 1n+(+fn) Walk.Open{+of, Walk.Arr{Walk.Cur{words, +left, +at}, False{}, False{}}}:
       M.lost_claim(Walk.Open{of, Walk.Arr{Walk.Cur{words, left, at}, False{}, False{}}}, tree, pre)
-    case 1n+(+f) Walk.After{+of, Walk.Out{Walk.Cur{words, +left, +at}, Some{+value}}, +acc}:
+    case 1n+(+fn) Walk.After{+of, Walk.Out{Walk.Cur{words, +left, +at}, Some{+value}}, +acc}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.After{of, Walk.Out{Walk.Cur{_, left, at}, Some{value}}, acc},
-          Walk.walk(1n+f, Walk.After{of, Walk.Out{Walk.Cur{_, left, at}, Some{value}}, acc}))
+          Walk.walk(1n+fn, Walk.After{of, Walk.Out{Walk.Cur{_, left, at}, Some{value}}, acc}))
       M.after_claim(tree, of, left, at, value, acc, Walk.token(Walk.Cur{Held.held(tree), left, at}, 6),
         R.token_ok(tree, left, at, Read.Start{}, [], 6, {==}),
         more => before => R.token_ok(tree, left, at, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more, 6, {==}),
         e => Mem.token_stops(tree, left, at, 6, {==}, e), M.back_token(tree, left, at, 6),
-        Walk.walk(f, Walk.Comma{of, Walk.token(Walk.Cur{Held.held(tree), left, at}, 6), value <> acc}),
-        follows(f, Walk.Comma{of, Walk.token(Walk.Cur{Held.held(tree), left, at}, 6), value <> acc}, tree,
+        Walk.walk(fn, Walk.Comma{of, Walk.token(Walk.Cur{Held.held(tree), left, at}, 6), value <> acc}),
+        follows(fn, Walk.Comma{of, Walk.token(Walk.Cur{Held.held(tree), left, at}, 6), value <> acc}, tree,
           comma_pre(tree, of, value <> acc, proper, left, at, Walk.token(Walk.Cur{Held.held(tree), left, at}, 6),
             R.token_ok(tree, left, at, Read.Start{}, [], 6, {==}))))
-    case 1n+(+f) Walk.After{+of, Walk.Out{Walk.Cur{words, +left, +at}, None{}}, +acc}:
+    case 1n+(+fn) Walk.After{+of, Walk.Out{Walk.Cur{words, +left, +at}, None{}}, +acc}:
       M.lost_claim(Walk.After{of, Walk.Out{Walk.Cur{words, left, at}, None{}}, acc}, tree, pre)
-    case 1n+(+f) Walk.Comma{+of, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +acc}:
+    case 1n+(+fn) Walk.Comma{+of, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +acc}:
       (same, proper0) = pre
       +proper = {proper0 : {Declared.proper(of) == True{} : Bool}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Comma{of, Walk.Past{Walk.Cur{_, left, at}, True{}}, acc},
-          Walk.walk(1n+f, Walk.Comma{of, Walk.Past{Walk.Cur{_, left, at}, True{}}, acc}))
-      M.items_claim(tree, of, left, at, acc, Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)),
-        Walk.walk(f, Walk.After{of, Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}), acc}),
-        follows(f, Walk.After{of, Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}), acc}, tree,
-          after_pre(tree, of, acc, proper, Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+          Walk.walk(1n+fn, Walk.Comma{of, Walk.Past{Walk.Cur{_, left, at}, True{}}, acc}))
+      M.items_claim(tree, of, left, at, acc, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+        follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)),
+        Walk.walk(fn, Walk.After{of, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}), acc}),
+        follows(fn, Walk.After{of, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}), acc}, tree,
+          after_pre(tree, of, acc, proper, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
             v => l => a => @+pl: F.Place -> @+more: List<&2,
               Parse.Frame> -> M.ValSpec(tree, pl, more, of, left, at, v, l, a),
-            follows(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))))
-    case 1n+(+f) Walk.Comma{+of, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +acc}:
+            follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))))
+    case 1n+(+fn) Walk.Comma{+of, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +acc}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Comma{of, Walk.Past{Walk.Cur{_, left, at}, False{}}, acc},
-          Walk.walk(1n+f, Walk.Comma{of, Walk.Past{Walk.Cur{_, left, at}, False{}}, acc}))
+          Walk.walk(1n+fn, Walk.Comma{of, Walk.Past{Walk.Cur{_, left, at}, False{}}, acc}))
       M.end_claim(tree, of, left, at, acc, Walk.token(Walk.Cur{Held.held(tree), left, at}, 2),
         R.token_ok(tree, left, at, Read.Start{}, [], 2, {==}),
         more => before => R.token_ok(tree, left, at, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more, 2, {==}),
         e => Mem.token_stops(tree, left, at, 2, {==}, e))
-    case 1n+(+f) Walk.Null{+of, Walk.Perhaps{Walk.Cur{words, +left, +at}, True{}}}:
+    case 1n+(+fn) Walk.Null{+of, Walk.Perhaps{Walk.Cur{words, +left, +at}, True{}}}:
       (same, _) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Null{of, Walk.Perhaps{Walk.Cur{_, left, at}, True{}}},
-          Walk.walk(1n+f, Walk.Null{of, Walk.Perhaps{Walk.Cur{_, left, at}, True{}}}))
+          Walk.walk(1n+fn, Walk.Null{of, Walk.Perhaps{Walk.Cur{_, left, at}, True{}}}))
       M.null_claim(tree, of, left, at)
-    case 1n+(+f) Walk.Null{+of, Walk.Perhaps{Walk.Cur{words, +left, +at}, False{}}}:
+    case 1n+(+fn) Walk.Null{+of, Walk.Perhaps{Walk.Cur{words, +left, +at}, False{}}}:
       (same, (proper, (blank, other))) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Null{of, Walk.Perhaps{Walk.Cur{_, left, at}, False{}}},
-          Walk.walk(1n+f, Walk.Null{of, Walk.Perhaps{Walk.Cur{_, left, at}, False{}}}))
-      M.just_claim(tree, of, left, at, blank, other, Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
-    case 1n+(+f) Walk.Record{S.Row{+name, +says, +presence, +of, +rest}, Walk.Past{Walk.Cur{words, +left, +at}, True{}},
+          Walk.walk(1n+fn, Walk.Null{of, Walk.Perhaps{Walk.Cur{_, left, at}, False{}}}))
+      M.just_claim(tree, of, left, at, blank, other, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+        follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Record{S.Row{+name, +says, +presence, +of, +rest},
+      Walk.Past{Walk.Cur{words, +left, +at}, True{}},
       +skips}:
       (same, (proper, record)) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Record{S.Row{name, says, presence, of, rest}, Walk.Past{Walk.Cur{_, left, at}, True{}},
-          skips}, Walk.walk(1n+f, Walk.Record{S.Row{name, says, presence, of, rest},
+          skips}, Walk.walk(1n+fn, Walk.Record{S.Row{name, says, presence, of, rest},
           Walk.Past{Walk.Cur{_, left, at}, True{}}, skips}))
       record_opened(tree, S.Row{name, says, presence, of, rest}, skips, left, at,
-        Walk.walk(f, Walk.Fields{S.Row{name, says, presence, of, rest}, S.Row{name, says, presence, of, rest}, skips,
+        Walk.walk(fn, Walk.Fields{S.Row{name, says, presence, of, rest}, S.Row{name, says, presence, of, rest}, skips,
         True{}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Fields{S.Row{name, says, presence, of, rest}, S.Row{name, says, presence, of, rest}, skips,
+        follows(fn, Walk.Fields{S.Row{name, says, presence, of, rest}, S.Row{name, says, presence, of, rest}, skips,
           True{}, Walk.Cur{Held.held(tree), left, at}}, tree,
           ({==}, (proper, (record, Sh.within_self(Declared.names(S.Row{name, says, presence, of, rest})))))))
-    case 1n+(+f) Walk.Record{S.Row{+name, +says, +presence, +of, +rest},
+    case 1n+(+fn) Walk.Record{S.Row{+name, +says, +presence, +of, +rest},
       Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.Row{name, says, presence, of, rest}, Walk.Past{Walk.Cur{words, left, at}, False{}},
         skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.End{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.End{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (same, (proper, record)) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Record{S.End{}, Walk.Past{Walk.Cur{_, left, at}, True{}}, skips},
-          Walk.walk(1n+f, Walk.Record{S.End{}, Walk.Past{Walk.Cur{_, left, at}, True{}}, skips}))
-      record_opened(tree, S.End{}, skips, left, at, Walk.walk(f,
+          Walk.walk(1n+fn, Walk.Record{S.End{}, Walk.Past{Walk.Cur{_, left, at}, True{}}, skips}))
+      record_opened(tree, S.End{}, skips, left, at, Walk.walk(fn,
         Walk.Fields{S.End{}, S.End{}, skips, True{}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Fields{S.End{}, S.End{}, skips, True{}, Walk.Cur{Held.held(tree), left, at}}, tree,
+        follows(fn, Walk.Fields{S.End{}, S.End{}, skips, True{}, Walk.Cur{Held.held(tree), left, at}}, tree,
           ({==}, (proper, (record, Sh.within_self(Declared.names(S.End{})))))))
-    case 1n+(+f) Walk.Record{S.End{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.End{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.End{}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.Str{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.Str{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.Str{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
-        Walk.walk(1n+f, Walk.Record{S.Str{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
-    case 1n+(+f) Walk.Record{S.Str{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+        Walk.walk(1n+fn, Walk.Record{S.Str{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.Str{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.Str{}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.One{+nameds}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.One{+nameds}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.One{nameds}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
-        Walk.walk(1n+f, Walk.Record{S.One{nameds}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
-    case 1n+(+f) Walk.Record{S.One{+nameds}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+        Walk.walk(1n+fn, Walk.Record{S.One{nameds}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.One{+nameds}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.One{nameds}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.Whole{+low, +high}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.Whole{+low, +high}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.Whole{low, high}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
-        Walk.walk(1n+f, Walk.Record{S.Whole{low, high}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
-    case 1n+(+f) Walk.Record{S.Whole{+low, +high}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+        Walk.walk(1n+fn, Walk.Record{S.Whole{low, high}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.Whole{+low, +high}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.Whole{low, high}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.Signed{+low, +high}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.Signed{+low, +high}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.Signed{low, high}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
-        Walk.walk(1n+f, Walk.Record{S.Signed{low, high}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
-    case 1n+(+f) Walk.Record{S.Signed{+low, +high}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+        Walk.walk(1n+fn, Walk.Record{S.Signed{low, high}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.Signed{+low, +high}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.Signed{low, high}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.Dec{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.Dec{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.Dec{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
-        Walk.walk(1n+f, Walk.Record{S.Dec{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
-    case 1n+(+f) Walk.Record{S.Dec{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+        Walk.walk(1n+fn, Walk.Record{S.Dec{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.Dec{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.Dec{}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.Flag{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.Flag{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.Flag{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
-        Walk.walk(1n+f, Walk.Record{S.Flag{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
-    case 1n+(+f) Walk.Record{S.Flag{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+        Walk.walk(1n+fn, Walk.Record{S.Flag{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.Flag{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.Flag{}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.Many{+of}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.Many{+of}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.Many{of}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
-        Walk.walk(1n+f, Walk.Record{S.Many{of}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
-    case 1n+(+f) Walk.Record{S.Many{+of}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+        Walk.walk(1n+fn, Walk.Record{S.Many{of}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.Many{+of}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.Many{of}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.Opt{+of}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.Opt{+of}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.Opt{of}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
-        Walk.walk(1n+f, Walk.Record{S.Opt{of}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
-    case 1n+(+f) Walk.Record{S.Opt{+of}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+        Walk.walk(1n+fn, Walk.Record{S.Opt{of}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.Opt{+of}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.Opt{of}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.Named{+named, +of}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.Named{+named, +of}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.Named{named, of}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
-        Walk.walk(1n+f, Walk.Record{S.Named{named, of}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
-    case 1n+(+f) Walk.Record{S.Named{+named, +of}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+        Walk.walk(1n+fn, Walk.Record{S.Named{named, of}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.Named{+named, +of}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.Named{named, of}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.Obj{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.Obj{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.Obj{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
-        Walk.walk(1n+f, Walk.Record{S.Obj{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
-    case 1n+(+f) Walk.Record{S.Obj{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+        Walk.walk(1n+fn, Walk.Record{S.Obj{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.Obj{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.Obj{}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Record{S.Any{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+    case 1n+(+fn) Walk.Record{S.Any{}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.Any{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
-        Walk.walk(1n+f, Walk.Record{S.Any{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
-    case 1n+(+f) Walk.Record{S.Any{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+        Walk.walk(1n+fn, Walk.Record{S.Any{}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.Any{}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.Any{}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
-    case 1n+(+f) Walk.Fields{S.End{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.End{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       (same, _) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Fields{S.End{}, record, skips, first, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Fields{S.End{}, record, skips, first, Walk.Cur{_, left, at}}))
+          Walk.walk(1n+fn, Walk.Fields{S.End{}, record, skips, first, Walk.Cur{_, left, at}}))
       M.fields_end(tree, record, skips, first, left, at, Walk.token(Walk.Cur{Held.held(tree), left, at}, 4),
         R.token_ok(tree, left, at, Read.Start{}, [], 4, {==}),
         more => pairs => R.token_ok(tree, left, at, Mem.obj_top(first, pairs), more, 4, {==}),
         e => Mem.token_stops(tree, left, at, 4, {==}, e), M.back_token(tree, left, at, 4),
-        Walk.walk(f, Walk.Shut{record, skips, first, Walk.token(Walk.Cur{Held.held(tree), left, at}, 4)}),
-        follows(f, Walk.Shut{record, skips, first, Walk.token(Walk.Cur{Held.held(tree), left, at}, 4)}, tree,
+        Walk.walk(fn, Walk.Shut{record, skips, first, Walk.token(Walk.Cur{Held.held(tree), left, at}, 4)}),
+        follows(fn, Walk.Shut{record, skips, first, Walk.token(Walk.Cur{Held.held(tree), left, at}, 4)}, tree,
           shut_pre(tree, record, skips, first, left, at, Walk.token(Walk.Cur{Held.held(tree), left, at}, 4),
             R.token_ok(tree, left, at, Read.Start{}, [], 4, {==}))))
-    case 1n+(+f) Walk.Fields{S.Row{+name, +says, +presence, +of, +rest}, +record, +skips, +first,
+    case 1n+(+fn) Walk.Fields{S.Row{+name, +says, +presence, +of, +rest}, +record, +skips, +first,
       Walk.Cur{words, +left, +at}}:
       (same, (proper, (_, within))) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Fields{S.Row{name, says, presence, of, rest}, record, skips, first, Walk.Cur{_, left, at}},
-          Walk.walk(1n+f, Walk.Fields{S.Row{name, says, presence, of, rest}, record, skips, first,
+          Walk.walk(1n+fn, Walk.Fields{S.Row{name, says, presence, of, rest}, record, skips, first,
           Walk.Cur{_, left, at}}))
       M.fields_row(tree, name, says, presence, of, rest, record, skips, first, left, at,
         Walk.try.member(first, name, Walk.Cur{Held.held(tree), left, at}),
         Mem.try_member(first, tree, left, at, name, V.JNil{}, []),
         more => pairs => Mem.try_member(first, tree, left, at, name, pairs, more),
         e => later => M.try_stops(first, tree, left, at, name, e, later),
-        Walk.walk(f, Walk.Field{name, says, presence, of, rest, record, skips, first,
+        Walk.walk(fn, Walk.Field{name, says, presence, of, rest, record, skips, first,
           Walk.try.member(first, name, Walk.Cur{Held.held(tree), left, at})}),
         tried_claim(tree, name, says, presence, of, rest, record, skips, first,
           Walk.try.member(first, name, Walk.Cur{Held.held(tree), left, at}),
-          Walk.walk(f, Walk.Field{name, says, presence, of, rest, record, skips, first,
+          Walk.walk(fn, Walk.Field{name, says, presence, of, rest, record, skips, first,
             Walk.try.member(first, name, Walk.Cur{Held.held(tree), left, at})}),
-          follows(f, Walk.Field{name, says, presence, of, rest, record, skips, first,
+          follows(fn, Walk.Field{name, says, presence, of, rest, record, skips, first,
             Walk.try.member(first, name, Walk.Cur{Held.held(tree), left, at})}, tree,
             field_pre(tree, name, says, presence, of, rest, record, skips, first, left, at, proper, within,
               Walk.try.member(first, name, Walk.Cur{Held.held(tree), left, at}),
               Mem.try_member(first, tree, left, at, name, V.JNil{}, [])))))
-    case 1n+(+f) Walk.Fields{S.Str{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.Str{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.Str{}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Fields{S.One{+nameds}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.One{+nameds}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.One{nameds}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Fields{S.Whole{+low, +high}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.Whole{+low, +high}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.Whole{low, high}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Fields{S.Signed{+low, +high}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.Signed{+low, +high}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.Signed{low, high}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Fields{S.Dec{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.Dec{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.Dec{}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Fields{S.Flag{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.Flag{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.Flag{}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Fields{S.Many{+of}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.Many{+of}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.Many{of}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Fields{S.Opt{+of}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.Opt{+of}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.Opt{of}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Fields{S.Named{+named, +of}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.Named{+named, +of}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.Named{named, of}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Fields{S.Obj{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.Obj{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.Obj{}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Fields{S.Any{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+    case 1n+(+fn) Walk.Fields{S.Any{}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.Any{}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
-    case 1n+(+f) Walk.Field{+name, +says, S.Needed{}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Field{+name, +says, S.Needed{}, +of, +rest, +record, +skips, +first,
       Walk.Try{Walk.Cur{words, +left, +at}, True{}}}:
       (same, (proper0, within)) = pre
       +proper = {proper0 : {Declared.proper(S.Row{name, says, S.Needed{}, of, rest}) == True{} : Bool}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Field{name, says, S.Needed{}, of, rest, record, skips, first,
-          Walk.Try{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+f,
+          Walk.Try{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+fn,
           Walk.Field{name, says, S.Needed{}, of, rest, record, skips, first, Walk.Try{Walk.Cur{_, left, at}, True{}}}))
       M.present_claim(tree, name, S.Needed{}, of, rest, record, skips, left, at,
-        Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
-        M.slots_needed(tree, name, of, left, at, Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
-          follows(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree,
+        Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+        M.slots_needed(tree, name, of, left, at, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+          follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree,
             ({==}, Sh.proper_of(name, of, rest, proper)))),
-        Walk.walk(f, Walk.Then{S.Needed{}, of, rest, record, skips, False{},
-          Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}})}),
-        follows(f, Walk.Then{S.Needed{}, of, rest, record, skips, False{},
-          Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}})}, tree,
+        Walk.walk(fn, Walk.Then{S.Needed{}, of, rest, record, skips, False{},
+          Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}})}),
+        follows(fn, Walk.Then{S.Needed{}, of, rest, record, skips, False{},
+          Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}})}, tree,
           then_pre(tree, S.Needed{}, of, rest, record, skips, False{},
-            Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+            Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
             v => l => a => @+pl: F.Place -> @+more: List<&2,
               Parse.Frame> -> M.ValSpec(tree, pl, more, of, left, at, v, l, a),
-            follows(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree,
+            follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree,
               ({==}, Sh.proper_of(name, of, rest, proper))),
             Sh.proper_rest(name, of, rest, proper), Sh.record_of(name, of, rest, proper),
             within_rest(name, rest, record, within))))
-    case 1n+(+f) Walk.Field{+name, +says, S.Optional{}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Field{+name, +says, S.Optional{}, +of, +rest, +record, +skips, +first,
       Walk.Try{Walk.Cur{words, +left, +at}, True{}}}:
       (same, (proper0, within)) = pre
       +proper = {proper0 : {Declared.proper(S.Row{name, says, S.Optional{}, of, rest}) == True{} : Bool}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Field{name, says, S.Optional{}, of, rest, record, skips, first,
-          Walk.Try{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+f,
+          Walk.Try{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+fn,
           Walk.Field{name, says, S.Optional{}, of, rest, record, skips, first,
           Walk.Try{Walk.Cur{_, left, at}, True{}}}))
       M.present_claim(tree, name, S.Optional{}, of, rest, record, skips, left, at,
-        Walk.walk(f, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
-        M.slots_optional(tree, name, of, left, at, Walk.walk(f,
+        Walk.walk(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
+        M.slots_optional(tree, name, of, left, at, Walk.walk(fn,
           Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
-          follows(f, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}, tree,
+          follows(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}, tree,
             ({==}, Sh.proper_of(name, of, rest, proper)))),
-        Walk.walk(f, Walk.Then{S.Optional{}, of, rest, record, skips, False{},
-          Walk.walk(f, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}})}),
-        follows(f, Walk.Then{S.Optional{}, of, rest, record, skips, False{},
-          Walk.walk(f, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}})}, tree,
+        Walk.walk(fn, Walk.Then{S.Optional{}, of, rest, record, skips, False{},
+          Walk.walk(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}})}),
+        follows(fn, Walk.Then{S.Optional{}, of, rest, record, skips, False{},
+          Walk.walk(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}})}, tree,
           then_pre(tree, S.Optional{}, of, rest, record, skips, False{},
-            Walk.walk(f, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
+            Walk.walk(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}),
             v => l => a => @+pl: F.Place -> @+more: List<&2,
               Parse.Frame> -> M.ValSpec(tree, pl, more, S.Opt{of}, left, at, v, l, a),
-            follows(f, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}, tree,
+            follows(fn, Walk.Val{S.Opt{of}, Walk.Cur{Held.held(tree), left, at}}, tree,
               ({==}, Sh.proper_of(name, of, rest, proper))),
             Sh.proper_rest(name, of, rest, proper), Sh.record_of(name, of, rest, proper),
             within_rest(name, rest, record, within))))
-    case 1n+(+f) Walk.Field{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Field{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
       Walk.Try{Walk.Cur{words, +left, +at}, True{}}}:
       (same, (proper0, within)) = pre
       +proper = {proper0 : {Declared.proper(S.Row{name, says, S.Or{value}, of, rest}) == True{} : Bool}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Field{name, says, S.Or{value}, of, rest, record, skips, first,
-          Walk.Try{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+f,
+          Walk.Try{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+fn,
           Walk.Field{name, says, S.Or{value}, of, rest, record, skips, first, Walk.Try{Walk.Cur{_, left, at}, True{}}}))
       M.present_claim(tree, name, S.Or{value}, of, rest, record, skips, left, at,
-        Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
-        M.slots_or(tree, name, value, of, left, at, Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
-          follows(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree,
+        Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+        M.slots_or(tree, name, value, of, left, at, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+          follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree,
             ({==}, Sh.proper_of(name, of, rest, proper)))),
-        Walk.walk(f, Walk.Then{S.Or{value}, of, rest, record, skips, False{},
-          Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}})}),
-        follows(f, Walk.Then{S.Or{value}, of, rest, record, skips, False{},
-          Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}})}, tree,
+        Walk.walk(fn, Walk.Then{S.Or{value}, of, rest, record, skips, False{},
+          Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}})}),
+        follows(fn, Walk.Then{S.Or{value}, of, rest, record, skips, False{},
+          Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}})}, tree,
           then_pre(tree, S.Or{value}, of, rest, record, skips, False{},
-            Walk.walk(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+            Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
             v => l => a => @+pl: F.Place -> @+more: List<&2,
               Parse.Frame> -> M.ValSpec(tree, pl, more, of, left, at, v, l, a),
-            follows(f, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree,
+            follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree,
               ({==}, Sh.proper_of(name, of, rest, proper))),
             Sh.proper_rest(name, of, rest, proper), Sh.record_of(name, of, rest, proper),
             within_rest(name, rest, record, within))))
-    case 1n+(+f) Walk.Field{+name, +says, S.Needed{}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Field{+name, +says, S.Needed{}, +of, +rest, +record, +skips, +first,
       Walk.Try{Walk.Cur{words, +left, +at}, False{}}}:
       (same, (proper0, within0)) = pre
       +proper = {proper0 : {Declared.proper(S.Row{name, says, S.Needed{}, of, rest}) == True{} : Bool}}
@@ -920,7 +951,7 @@ def follows(fuel: Nat, m: Walk.Mode, +tree: Held.Tree, pre: M.Pre(tree, m)) -> M
         == True{} : Bool}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Field{name, says, S.Needed{}, of, rest, record, skips, first,
-          Walk.Try{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+f,
+          Walk.Try{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+fn,
           Walk.Field{name, says, S.Needed{}, of, rest, record, skips, first, Walk.Try{Walk.Cur{_, left, at}, False{}}}))
       M.skipped_fields(tree, S.Row{name, says, S.Needed{}, of, rest}, record, skips, first, left, at,
         Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
@@ -928,18 +959,18 @@ def follows(fuel: Nat, m: Walk.Mode, +tree: Held.Tree, pre: M.Pre(tree, m)) -> M
         more => pairs => Mem.skip_member(skips, first, tree, left, at, record, pairs, more),
         e => later => skip_stops(skips, record, first, tree, left, at, e, later),
         e => M.went_skips(skips, record, first, left, at, Held.held(tree), e), {==}, proper, within,
-        Walk.walk(f, Walk.Miss{name, says, S.Needed{}, of, rest, record, skips, first,
+        Walk.walk(fn, Walk.Miss{name, says, S.Needed{}, of, rest, record, skips, first,
           Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}),
         miss_claim(tree, name, says, S.Needed{}, of, rest, record, skips, first,
           Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
-          Walk.walk(f, Walk.Miss{name, says, S.Needed{}, of, rest, record, skips, first,
+          Walk.walk(fn, Walk.Miss{name, says, S.Needed{}, of, rest, record, skips, first,
             Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}),
-          follows(f, Walk.Miss{name, says, S.Needed{}, of, rest, record, skips, first,
+          follows(fn, Walk.Miss{name, says, S.Needed{}, of, rest, record, skips, first,
             Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}, tree,
             miss_pre(tree, name, says, S.Needed{}, of, rest, record, skips, first, left, at, proper, within,
               Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
               Mem.skip_member(skips, first, tree, left, at, record, V.JNil{}, [])))))
-    case 1n+(+f) Walk.Field{+name, +says, S.Optional{}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Field{+name, +says, S.Optional{}, +of, +rest, +record, +skips, +first,
       Walk.Try{Walk.Cur{words, +left, +at}, False{}}}:
       (same, (proper0, within0)) = pre
       +proper = {proper0 : {Declared.proper(S.Row{name, says, S.Optional{}, of, rest}) == True{} : Bool}}
@@ -947,7 +978,7 @@ def follows(fuel: Nat, m: Walk.Mode, +tree: Held.Tree, pre: M.Pre(tree, m)) -> M
         == True{} : Bool}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Field{name, says, S.Optional{}, of, rest, record, skips, first,
-          Walk.Try{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+f,
+          Walk.Try{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+fn,
           Walk.Field{name, says, S.Optional{}, of, rest, record, skips, first,
           Walk.Try{Walk.Cur{_, left, at}, False{}}}))
       M.skipped_fields(tree, S.Row{name, says, S.Optional{}, of, rest}, record, skips, first, left, at,
@@ -956,18 +987,18 @@ def follows(fuel: Nat, m: Walk.Mode, +tree: Held.Tree, pre: M.Pre(tree, m)) -> M
         more => pairs => Mem.skip_member(skips, first, tree, left, at, record, pairs, more),
         e => later => skip_stops(skips, record, first, tree, left, at, e, later),
         e => M.went_skips(skips, record, first, left, at, Held.held(tree), e), {==}, proper, within,
-        Walk.walk(f, Walk.Miss{name, says, S.Optional{}, of, rest, record, skips, first,
+        Walk.walk(fn, Walk.Miss{name, says, S.Optional{}, of, rest, record, skips, first,
           Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}),
         miss_claim(tree, name, says, S.Optional{}, of, rest, record, skips, first,
           Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
-          Walk.walk(f, Walk.Miss{name, says, S.Optional{}, of, rest, record, skips, first,
+          Walk.walk(fn, Walk.Miss{name, says, S.Optional{}, of, rest, record, skips, first,
             Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}),
-          follows(f, Walk.Miss{name, says, S.Optional{}, of, rest, record, skips, first,
+          follows(fn, Walk.Miss{name, says, S.Optional{}, of, rest, record, skips, first,
             Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}, tree,
             miss_pre(tree, name, says, S.Optional{}, of, rest, record, skips, first, left, at, proper, within,
               Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
               Mem.skip_member(skips, first, tree, left, at, record, V.JNil{}, [])))))
-    case 1n+(+f) Walk.Field{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Field{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
       Walk.Try{Walk.Cur{words, +left, +at}, False{}}}:
       (same, (proper0, within0)) = pre
       +proper = {proper0 : {Declared.proper(S.Row{name, says, S.Or{value}, of, rest}) == True{} : Bool}}
@@ -975,7 +1006,7 @@ def follows(fuel: Nat, m: Walk.Mode, +tree: Held.Tree, pre: M.Pre(tree, m)) -> M
         == True{} : Bool}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Field{name, says, S.Or{value}, of, rest, record, skips, first,
-          Walk.Try{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+f,
+          Walk.Try{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+fn,
           Walk.Field{name, says, S.Or{value}, of, rest, record, skips, first,
           Walk.Try{Walk.Cur{_, left, at}, False{}}}))
       M.skipped_fields(tree, S.Row{name, says, S.Or{value}, of, rest}, record, skips, first, left, at,
@@ -984,48 +1015,48 @@ def follows(fuel: Nat, m: Walk.Mode, +tree: Held.Tree, pre: M.Pre(tree, m)) -> M
         more => pairs => Mem.skip_member(skips, first, tree, left, at, record, pairs, more),
         e => later => skip_stops(skips, record, first, tree, left, at, e, later),
         e => M.went_skips(skips, record, first, left, at, Held.held(tree), e), {==}, proper, within,
-        Walk.walk(f, Walk.Miss{name, says, S.Or{value}, of, rest, record, skips, first,
+        Walk.walk(fn, Walk.Miss{name, says, S.Or{value}, of, rest, record, skips, first,
           Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}),
         miss_claim(tree, name, says, S.Or{value}, of, rest, record, skips, first,
           Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
-          Walk.walk(f, Walk.Miss{name, says, S.Or{value}, of, rest, record, skips, first,
+          Walk.walk(fn, Walk.Miss{name, says, S.Or{value}, of, rest, record, skips, first,
             Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}),
-          follows(f, Walk.Miss{name, says, S.Or{value}, of, rest, record, skips, first,
+          follows(fn, Walk.Miss{name, says, S.Or{value}, of, rest, record, skips, first,
             Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}, tree,
             miss_pre(tree, name, says, S.Or{value}, of, rest, record, skips, first, left, at, proper, within,
               Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
               Mem.skip_member(skips, first, tree, left, at, record, V.JNil{}, [])))))
-    case 1n+(+f) Walk.Miss{+name, +says, S.Needed{}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Miss{+name, +says, S.Needed{}, +of, +rest, +record, +skips, +first,
       Walk.Skipped{Walk.Cur{words, +left, +at}, True{}}}:
       (same, (proper, within)) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Miss{name, says, S.Needed{}, of, rest, record, skips, first,
-          Walk.Skipped{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+f,
+          Walk.Skipped{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+fn,
           Walk.Miss{name, says, S.Needed{}, of, rest, record, skips, first,
           Walk.Skipped{Walk.Cur{_, left, at}, True{}}}))
-      follows(f, Walk.Fields{S.Row{name, says, S.Needed{}, of, rest}, record, skips, False{},
+      follows(fn, Walk.Fields{S.Row{name, says, S.Needed{}, of, rest}, record, skips, False{},
         Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, (proper, ({==}, within))))
-    case 1n+(+f) Walk.Miss{+name, +says, S.Optional{}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Miss{+name, +says, S.Optional{}, +of, +rest, +record, +skips, +first,
       Walk.Skipped{Walk.Cur{words, +left, +at}, True{}}}:
       (same, (proper, within)) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Miss{name, says, S.Optional{}, of, rest, record, skips, first,
-          Walk.Skipped{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+f,
+          Walk.Skipped{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+fn,
           Walk.Miss{name, says, S.Optional{}, of, rest, record, skips, first,
           Walk.Skipped{Walk.Cur{_, left, at}, True{}}}))
-      follows(f, Walk.Fields{S.Row{name, says, S.Optional{}, of, rest}, record, skips, False{},
+      follows(fn, Walk.Fields{S.Row{name, says, S.Optional{}, of, rest}, record, skips, False{},
         Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, (proper, ({==}, within))))
-    case 1n+(+f) Walk.Miss{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Miss{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
       Walk.Skipped{Walk.Cur{words, +left, +at}, True{}}}:
       (same, (proper, within)) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Miss{name, says, S.Or{value}, of, rest, record, skips, first,
-          Walk.Skipped{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+f,
+          Walk.Skipped{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+fn,
           Walk.Miss{name, says, S.Or{value}, of, rest, record, skips, first,
           Walk.Skipped{Walk.Cur{_, left, at}, True{}}}))
-      follows(f, Walk.Fields{S.Row{name, says, S.Or{value}, of, rest}, record, skips, False{},
+      follows(fn, Walk.Fields{S.Row{name, says, S.Or{value}, of, rest}, record, skips, False{},
         Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, (proper, ({==}, within))))
-    case 1n+(+f) Walk.Miss{+name, +says, S.Optional{}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Miss{+name, +says, S.Optional{}, +of, +rest, +record, +skips, +first,
       Walk.Skipped{Walk.Cur{words, +left, +at}, False{}}}:
       (same, (proper0, within0)) = pre
       +proper = {proper0 : {Declared.proper(S.Row{name, says, S.Optional{}, of, rest}) == True{} : Bool}}
@@ -1033,18 +1064,18 @@ def follows(fuel: Nat, m: Walk.Mode, +tree: Held.Tree, pre: M.Pre(tree, m)) -> M
         == True{} : Bool}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Miss{name, says, S.Optional{}, of, rest, record, skips, first,
-          Walk.Skipped{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+f,
+          Walk.Skipped{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+fn,
           Walk.Miss{name, says, S.Optional{}, of, rest, record, skips, first,
           Walk.Skipped{Walk.Cur{_, left, at}, False{}}}))
       M.absent_claim(tree, name, says, S.Optional{}, of, rest, record, skips, first, left, at, Some{None{}}, proper,
         within,
-        M.optional_holds(of), Walk.walk(f, Walk.Then{S.Optional{}, of, rest, record, skips, first,
+        M.optional_holds(of), Walk.walk(fn, Walk.Then{S.Optional{}, of, rest, record, skips, first,
           Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{None{}}}}),
-        follows(f, Walk.Then{S.Optional{}, of, rest, record, skips, first,
+        follows(fn, Walk.Then{S.Optional{}, of, rest, record, skips, first,
           Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{None{}}}}, tree,
           ({==}, (Sh.proper_rest(name, of, rest, proper), (Sh.record_of(name, of, rest, proper),
             within_rest(name, rest, record, within))))))
-    case 1n+(+f) Walk.Miss{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Miss{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
       Walk.Skipped{Walk.Cur{words, +left, +at}, False{}}}:
       (same, (proper0, within0)) = pre
       +proper = {proper0 : {Declared.proper(S.Row{name, says, S.Or{value}, of, rest}) == True{} : Bool}}
@@ -1052,68 +1083,68 @@ def follows(fuel: Nat, m: Walk.Mode, +tree: Held.Tree, pre: M.Pre(tree, m)) -> M
         == True{} : Bool}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Miss{name, says, S.Or{value}, of, rest, record, skips, first,
-          Walk.Skipped{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+f,
+          Walk.Skipped{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+fn,
           Walk.Miss{name, says, S.Or{value}, of, rest, record, skips, first,
           Walk.Skipped{Walk.Cur{_, left, at}, False{}}}))
       M.absent_claim(tree, name, says, S.Or{value}, of, rest, record, skips, first, left, at,
         Quick.first(S.Of(of), Quick.read.turns(of, [value], of)), proper, within,
-        {==}, Walk.walk(f, Walk.Then{S.Or{value}, of, rest, record, skips, first,
+        {==}, Walk.walk(fn, Walk.Then{S.Or{value}, of, rest, record, skips, first,
           Walk.Out{Walk.Cur{Held.held(tree), left, at}, Quick.first(S.Of(of), Quick.read.turns(of, [value], of))}}),
-        follows(f, Walk.Then{S.Or{value}, of, rest, record, skips, first,
+        follows(fn, Walk.Then{S.Or{value}, of, rest, record, skips, first,
           Walk.Out{Walk.Cur{Held.held(tree), left, at}, Quick.first(S.Of(of), Quick.read.turns(of, [value], of))}},
           tree,
           ({==}, (Sh.proper_rest(name, of, rest, proper), (Sh.record_of(name, of, rest, proper),
             within_rest(name, rest, record, within))))))
-    case 1n+(+f) Walk.Miss{+name, +says, S.Needed{}, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Miss{+name, +says, S.Needed{}, +of, +rest, +record, +skips, +first,
       Walk.Skipped{Walk.Cur{words, +left, +at}, False{}}}:
       M.lost_claim(Walk.Miss{name, says, S.Needed{}, of, rest, record, skips, first,
         Walk.Skipped{Walk.Cur{words, left, at}, False{}}}, tree, pre)
-    case 1n+(+f) Walk.Then{+presence, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Then{+presence, +of, +rest, +record, +skips, +first,
       Walk.Out{Walk.Cur{words, +left, +at}, Some{+value}}}:
       (same, (proper, (record_is, within))) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Then{presence, of, rest, record, skips, first, Walk.Out{Walk.Cur{_, left, at}, Some{value}}},
-          Walk.walk(1n+f, Walk.Then{presence, of, rest, record, skips, first,
+          Walk.walk(1n+fn, Walk.Then{presence, of, rest, record, skips, first,
           Walk.Out{Walk.Cur{_, left, at}, Some{value}}}))
       M.then_pair(tree, S.Held(presence, S.Of(of)), rest, record, skips, first, left, at, value,
-        Walk.walk(f, Walk.Fields{rest, record, skips, first, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Fields{rest, record, skips, first, Walk.Cur{Held.held(tree), left, at}}, tree,
+        Walk.walk(fn, Walk.Fields{rest, record, skips, first, Walk.Cur{Held.held(tree), left, at}}),
+        follows(fn, Walk.Fields{rest, record, skips, first, Walk.Cur{Held.held(tree), left, at}}, tree,
           ({==}, (proper, (record_is, within)))))
-    case 1n+(+f) Walk.Then{+presence, +of, +rest, +record, +skips, +first,
+    case 1n+(+fn) Walk.Then{+presence, +of, +rest, +record, +skips, +first,
       Walk.Out{Walk.Cur{words, +left, +at}, None{}}}:
       M.lost_claim(Walk.Then{presence, of, rest, record, skips, first, Walk.Out{Walk.Cur{words, left, at}, None{}}},
         tree, pre)
-    case 1n+(+f) Walk.Shut{+record, +skips, +first, Walk.Past{Walk.Cur{words, +left, +at}, True{}}}:
+    case 1n+(+fn) Walk.Shut{+record, +skips, +first, Walk.Past{Walk.Cur{words, +left, +at}, True{}}}:
       (pre, ({==}, {==}))
-    case 1n+(+f) Walk.Shut{+record, +skips, +first, Walk.Past{Walk.Cur{words, +left, +at}, False{}}}:
+    case 1n+(+fn) Walk.Shut{+record, +skips, +first, Walk.Past{Walk.Cur{words, +left, +at}, False{}}}:
       +same = {pre : {words == Held.held(tree) : Array<U32>}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Shut{record, skips, first, Walk.Past{Walk.Cur{_, left, at}, False{}}},
-          Walk.walk(1n+f, Walk.Shut{record, skips, first, Walk.Past{Walk.Cur{_, left, at}, False{}}}))
+          Walk.walk(1n+fn, Walk.Shut{record, skips, first, Walk.Past{Walk.Cur{_, left, at}, False{}}}))
       M.skipped_fields(tree, S.End{}, record, skips, first, left, at,
         Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
         Mem.skip_member(skips, first, tree, left, at, record, V.JNil{}, []),
         more => pairs => Mem.skip_member(skips, first, tree, left, at, record, pairs, more),
         e => later => skip_stops(skips, record, first, tree, left, at, e, later),
         e => M.went_skips(skips, record, first, left, at, Held.held(tree), e), {==}, {==}, {==},
-        Walk.walk(f, Walk.Shutting{record, skips, Walk.skip.member(skips, record, first,
+        Walk.walk(fn, Walk.Shutting{record, skips, Walk.skip.member(skips, record, first,
           Walk.Cur{Held.held(tree), left, at})}),
         shut_claim(tree, record, skips, first, Walk.skip.member(skips, record, first,
-          Walk.Cur{Held.held(tree), left, at}), Walk.walk(f,
+          Walk.Cur{Held.held(tree), left, at}), Walk.walk(fn,
           Walk.Shutting{record, skips, Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}),
-          follows(f, Walk.Shutting{record, skips, Walk.skip.member(skips, record, first,
+          follows(fn, Walk.Shutting{record, skips, Walk.skip.member(skips, record, first,
             Walk.Cur{Held.held(tree), left, at})}, tree,
             shutting_pre(tree, record, skips, first, left, at,
               Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
               Mem.skip_member(skips, first, tree, left, at, record, V.JNil{}, [])))))
-    case 1n+(+f) Walk.Shutting{+record, +skips, Walk.Skipped{Walk.Cur{words, +left, +at}, True{}}}:
+    case 1n+(+fn) Walk.Shutting{+record, +skips, Walk.Skipped{Walk.Cur{words, +left, +at}, True{}}}:
       +same = {pre : {words == Held.held(tree) : Array<U32>}}
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
         M.Claim(tree, Walk.Shutting{record, skips, Walk.Skipped{Walk.Cur{_, left, at}, True{}}},
-          Walk.walk(1n+f, Walk.Shutting{record, skips, Walk.Skipped{Walk.Cur{_, left, at}, True{}}}))
-      shutting_yes(tree, record, skips, left, at, Walk.walk(f,
+          Walk.walk(1n+fn, Walk.Shutting{record, skips, Walk.Skipped{Walk.Cur{_, left, at}, True{}}}))
+      shutting_yes(tree, record, skips, left, at, Walk.walk(fn,
         Walk.Fields{S.End{}, record, skips, False{}, Walk.Cur{Held.held(tree), left, at}}),
-        follows(f, Walk.Fields{S.End{}, record, skips, False{}, Walk.Cur{Held.held(tree), left, at}}, tree,
+        follows(fn, Walk.Fields{S.End{}, record, skips, False{}, Walk.Cur{Held.held(tree), left, at}}, tree,
           ({==}, ({==}, ({==}, {==})))))
-    case 1n+(+f) Walk.Shutting{+record, +skips, Walk.Skipped{Walk.Cur{words, +left, +at}, False{}}}:
+    case 1n+(+fn) Walk.Shutting{+record, +skips, Walk.Skipped{Walk.Cur{words, +left, +at}, False{}}}:
       M.lost_claim(Walk.Shutting{record, skips, Walk.Skipped{Walk.Cur{words, left, at}, False{}}}, tree, pre)
