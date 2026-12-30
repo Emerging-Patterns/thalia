@@ -100,6 +100,39 @@ POST /divide {"a":7,"a":9,"b":1}
 422 {"detail":[{"type":"duplicate_forbidden","loc":["body","a"],"msg":"Duplicate inputs are not permitted","input":9}]}
 ``` OpenAPI has tools ignore a header input named `Accept`, `Content-Type` or `Authorization`; the route is still given it.
 
+## Refusals in the document
+
+A handler may refuse with any status, and the document doesn't know which. A
+route says which in front of its declaration, each as a status and what is said
+of it:
+
+```
+T.refuses([(404, "No such note."), (409, "The note is closed.")],
+  T.patch("/notes/{id}", "change", "Changes a note.",
+    [T.path(T.field("id", T.whole())), T.body(T.field("text", T.text()))],
+    note(), change))
+```
+
+The document then has those statuses among the route's `responses`, each with
+its description and the schema of a refusal, `{"detail": string}`, which is
+under `components` as `HTTPRefusal`:
+
+```
+"404": {"description": "No such note.", "content": {"application/json":
+  {"schema": {"$ref": "#/components/schemas/HTTPRefusal"}}}}
+```
+
+Declaring is telling: the server answers as before, and a handler can still
+refuse with a status that isn't declared. A list that several routes share is a
+`def` of the type `List<&2, T.Refusal()>`. `T.refuses` around `T.refuses` adds
+to it.
+
+A status is 400 to 599, is not that of the route's own answer, and is declared
+once. 422 can be declared only on a route without inputs: with inputs the
+document already has it, with the errors' shape, and a handler's own 422 is not
+told of. Each status has to be one the compiler can work out. A description may
+be any text.
+
 ## What doesn't compile
 
 A record is filled by its fields' names. Two that are swapped, one left out or
@@ -117,7 +150,7 @@ So is a route:
 - at `/openapi.json`, where the document is
 - with a brace that is not around a whole `{name}`, or with an empty name
 - with a path input that has a `?`, `#`, `:`, `!` or `[` in its name, which the document can't have
-- with a shape named `ValidationError` or `HTTPValidationError`, as the document's own shapes of a 422 are
+- with a shape named `ValidationError`, `HTTPValidationError` or `HTTPRefusal`, as the document's own shapes are
 - with a shape whose name is empty or has more than letters, digits, `.`, `-` and `_`
 - with a status outside 200 to 599, or one the compiler can't work out
 - whose handler is of other types than its own:
@@ -125,6 +158,14 @@ So is a route:
 ```
 T.get("/echo/{words}", "echo", "", [T.path(T.field("text", T.text()))], echoed(), echo)
 - expected : RouteDeclaredWrong<"a {name} in the path has no path input">
+```
+
+And a route whose [refusals](#refusals-in-the-document) are declared wrong:
+
+```
+T.refuses([(200, "Fine.")], T.get("/notes", "list", "", [], T.list(note()), list))
+- expected : src/route.Route
+- observed : T.RefusalsDeclaredWrong<"a refusal's status is not 400 to 599">
 ```
 
 ## A handler of several steps
@@ -255,11 +296,13 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | **What compiles** | |
 | A record has each value in the field it was named for | [RecordsFilledByName](../libs/ezschema/laws/RecordsFilledByName.bend) |
 | A route's path, names, status and handler agree | [WrongRoutesDoNotCompile](../laws/WrongRoutesDoNotCompile.bend) |
+| A route's declared refusals are each an error's status, once | [RefusalsAreTold](../laws/RefusalsAreTold.bend) |
 | **The document** | |
 | It holds the routes OpenAPI has a place for, and no others | [DocumentHoldsTheRoutes](../laws/DocumentHoldsTheRoutes.bend) |
 | It has exactly a route's inputs, and says `required` of exactly those that are | [DocumentTellsTheInputs](../laws/DocumentTellsTheInputs.bend) |
 | No name is in an object twice | [NamesComeOnce](../libs/ezschema/laws/NamesComeOnce.bend) |
 | It has the status and the schema of every answer | [DocumentTellsTheAnswers](../laws/DocumentTellsTheAnswers.bend) |
+| It has each refusal a route declares, and is else the same | [RefusalsAreTold](../laws/RefusalsAreTold.bend) |
 | The schema of each shape, word for word | [SchemasSayTheShapes](../libs/ezschema/laws/SchemasSayTheShapes.bend) |
 
 Limits:
@@ -287,7 +330,9 @@ Limits:
   and `/users/{name}`, are one path in the document, under the names of the
   route declared first. A 422 of another such route still says its own name in
   `loc`.
-- A handler's own refusals, such as its 404, are not in the document.
+- A handler's own refusals, such as its 404, are in the document only when the
+  route [declares them](#refusals-in-the-document), and nothing checks that the
+  handler keeps to them.
 - An input in the query or the headers is a single value or a list of them. A
   body is a JSON object. There are no cookies, forms or streams.
 - Each header line is one value: one that holds several with commas between them

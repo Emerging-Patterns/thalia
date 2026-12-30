@@ -7,6 +7,8 @@ import 0x543a8e04acb15acf46b0628ce1e80576/src/object.bend as Object
 import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/defs/schemas.bend as Schemas
 import ../../src/input.bend as I
 import ../../src/document.bend as D
+import ../../src/declared.bend as Declared
+import 0x543a8e04acb15acf46b0628ce1e80576/src/number.bend as N
 
 # --- routes ---
 
@@ -22,10 +24,10 @@ def placed(docs: List<&2, D.Doc>) -> List<&2, D.Doc>:
   match docs:
     case Nil{}:
       Nil{}
-    case Con{D.Doc{+verb, +path, +id, +says, +inputs, +status, +answer}, +more}:
+    case Con{D.Doc{+verb, +path, +id, +says, +inputs, +status, +answer, +refused}, +more}:
       Bool.pick(List<&2, D.Doc>,
         Bool.and(String.starts_with(path, "/"), is_told(verb)),
-        D.Doc{verb, path, id, says, inputs, status, answer} <> placed(more),
+        D.Doc{verb, path, id, says, inputs, status, answer, refused} <> placed(more),
         placed(more))
 
 # a part of a path, a `{name}` being any name
@@ -52,7 +54,7 @@ def first_alike(docs: List<&2, D.Doc>, +path: String) -> Maybe<&2, String>:
   match docs:
     case Nil{}:
       None{}
-    case Con{D.Doc{_, +at, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, +at, _, _, _, _, _, _}, more}:
       Bool.pick(Maybe<&2, String>, alike(at, path), Some{at},
         first_alike(more, path))
 
@@ -73,7 +75,7 @@ def has_path(docs: List<&2, D.Doc>, +path: String) -> Bool:
   match docs:
     case Nil{}:
       False{}
-    case Con{D.Doc{_, at, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, at, _, _, _, _, _, _}, more}:
       Bool.or(String.eq(at, path), has_path(more, path))
 
 # what is told of the first route of a path alike and of this method, a method
@@ -86,11 +88,11 @@ def first_route(
   match docs:
     case Nil{}:
       None{}
-    case Con{D.Doc{+of, +at, id, says, inputs, status, answer}, more}:
+    case Con{D.Doc{+of, +at, id, says, inputs, status, answer, refused}, more}:
       Bool.pick(Maybe<&2, Value.Json>,
         Bool.and(alike(at, path), String.eq(String.to_lower(of), verb)),
         Some{D.operation(D.under(path,
-          D.Doc{of, at, id, says, inputs, status, answer}))},
+          D.Doc{of, at, id, says, inputs, status, answer, refused}))},
         first_route(more, path, verb))
 
 # --- inputs ---
@@ -152,6 +154,27 @@ def answer_of(says: String, schema: Value.Json) -> Value.Json:
     ("content", Json.obj([("application/json",
       Json.obj([("schema", schema)]))]))])
 
+# the answers to some declared refusals: each its status, what is said of it,
+# and a reference to the shape of a refusal
+def refusals(
+  refused: List<&2, Declared.Refusal()>
+) -> List<&2, Object.Member()>:
+  match refused:
+    case Nil{}:
+      Nil{}
+    case Con{(status, says), more}:
+      (N.digits(status), answer_of(says,
+        Json.obj([("$ref", Json.str("#/components/schemas/HTTPRefusal"))])))
+        <> refusals(more)
+
+# the name of that shape, when a route has a refusal
+def refusal_name(refused: List<&2, Declared.Refusal()>) -> List<&2, String>:
+  match refused:
+    case Nil{}:
+      Nil{}
+    case _:
+      ["HTTPRefusal"]
+
 # those of the shapes of some inputs
 def names_put_in(inputs: List<&2, I.Input>) -> List<&2, String>:
   match inputs:
@@ -165,6 +188,7 @@ def names_of(docs: List<&2, D.Doc>) -> List<&2, String>:
   match docs:
     case Nil{}:
       ["HTTPValidationError", "ValidationError"]
-    case Con{D.Doc{_, _, _, _, inputs, _, answer}, more}:
+    case Con{D.Doc{_, _, _, _, inputs, _, answer, refused}, more}:
       List.append(&2, String, Schemas.names_in(answer),
-        List.append(&2, String, names_put_in(inputs), names_of(more)))
+        List.append(&2, String, names_put_in(inputs),
+          List.append(&2, String, refusal_name(refused), names_of(more))))

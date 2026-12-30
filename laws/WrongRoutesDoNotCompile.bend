@@ -7,20 +7,20 @@
 # those around a whole part, `{name}`, with a name in them that is not empty and
 # has no brace: OpenAPI reads any other as an input too. No path input has a `?`,
 # `#`, `:`, `!` or `[` in its name: tools that read OpenAPI refuse a document
-# with such a one in a path. No shape in an input or in the answer, however deep,
-# is named ValidationError or HTTPValidationError: the document has its own
-# shapes of a 422 under those names. Each such name is made of letters, digits,
-# `.`, `-` and `_`, and is not empty: OpenAPI takes no other. Each path input has to be
-# there, without a default, and is of a shape one text can be read as; a query
-# or header input is of such a shape, or a list of one. No text is read as any
-# other shape, so such an input could never be given. For any other route a
-# handler would have to be of a type that nothing is of, RouteDeclaredWrong,
-# and the compiler shows it with the reason.
-# Its status is one a reply ends with, 200 to 599: after a 1xx a client waits
-# for another reply, and HTTP has no other statuses. `route` has to be given
-# one the compiler can work out.
-# So is a handler that takes other values than the route's inputs, or answers
-# another, no function of the type it should have.
+# with such a one in a path. No shape in an input or in the answer, however
+# deep, is named ValidationError, HTTPValidationError or HTTPRefusal: the
+# document has its own shapes of a 422 and of a declared refusal under those
+# names. Each such name is made of letters, digits, `.`, `-` and `_`, and is not
+# empty: OpenAPI takes no other. Each path input has to be there, without a
+# default, and is of a shape one text can be read as; a query or header input is
+# of such a shape, or a list of one. No text is read as any other shape, so such
+# an input could never be given. For any other route a handler would have to be
+# of a type that nothing is of, RouteDeclaredWrong, and the compiler shows it
+# with the reason. Its status is one a reply ends with, 200 to 599: after a 1xx
+# a client waits for another reply, and HTTP has no other statuses. `route` has
+# to be given one the compiler can work out. So is a handler that takes other
+# values than the route's inputs, or answers another, no function of the type it
+# should have.
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
@@ -174,13 +174,14 @@ law shape_names_free:
   {Declared.free(List.append(&2, String, Schemas.names_in(answer),
     Documents.names_put_in(inputs))) == True{} : Bool}
 
-# LAW: which are ValidationError and HTTPValidationError
+# LAW: which are ValidationError, HTTPValidationError and HTTPRefusal
 law free_names:
   for +name: String
   for +more: List<&2, String>
   {Declared.free(name <> more) == Bool.and(Bool.not(Bool.or(
       String.eq(name, "ValidationError"),
-      String.eq(name, "HTTPValidationError"))),
+      Bool.or(String.eq(name, "HTTPValidationError"),
+        String.eq(name, "HTTPRefusal")))),
     Declared.free(more)) : Bool}
 
 # LAW: each name of a shape in the answer or in an input is one OpenAPI takes

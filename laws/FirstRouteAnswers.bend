@@ -11,6 +11,7 @@ import 0x543a8e04acb15acf46b0628ce1e80576/src/shape.bend as S
 import ./defs/Finding.bend as Defs
 import ../src/input.bend as I
 import ../src/document.bend as D
+import ../src/declared.bend as Declared
 import ../src/route.bend as R
 
 # LAW: a route with this path and method is found when none before it has both,
@@ -24,6 +25,7 @@ law first_found:
   for inputs: List<&2, I.Input>
   for status: U32
   for answer: S.Shape
+  for +refused: List<&2, Declared.Refusal()>
   for run: R.Asked -> IO(R.Said)
   for after: List<&1, R.Route>
   for +parts: List<&2, String>
@@ -33,7 +35,7 @@ law first_found:
   for +has: {R.slots(String.split(path, '/'), parts) == Some{pairs}
     : Maybe<&2, List<&2, Qs.Kv()>>}
   {R.find(List.append(&1, R.Route, before,
-    R.Route{D.Doc{verb, path, id, says, inputs, status, answer}, run} <> after),
+    R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused}, run} <> after),
     verb, parts, seen) == R.Here{run, pairs} : R.Found}
 
 # LAW: when none has both, it is known which methods the routes of the path have

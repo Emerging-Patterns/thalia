@@ -139,9 +139,10 @@ def first_body(has, says, params, fields, responses):
     case False{} Con{_, _} Con{_, _}:
       {==}
 
-def Laws.parameters_told(verb, path, id, says, inputs, status, answer):
+def Laws.parameters_told(verb, path, id, says, inputs, status, answer, refused):
   +has = Bool.not(String.is_empty(says))
-  +responses = Object.object(D.answers(status, answer, inputs))
+  +responses = Object.object(List.append(&2, Object.Member(),
+    D.answers(status, answer, inputs), D.declared(refused)))
   +named = Bool.not(String.is_empty(id))
   +rest = Operations.members(has, says, D.parameters(inputs), D.bodies(inputs),
     responses)
@@ -163,9 +164,10 @@ def Laws.parameters_told(verb, path, id, says, inputs, status, answer):
         xx => Defs.unless_empty(xx), D.parameters(inputs), Defs.outside(inputs),
         outside_same(inputs))))
 
-def Laws.body_told(verb, path, id, says, inputs, status, answer):
+def Laws.body_told(verb, path, id, says, inputs, status, answer, refused):
   +has = Bool.not(String.is_empty(says))
-  +responses = Object.object(D.answers(status, answer, inputs))
+  +responses = Object.object(List.append(&2, Object.Member(),
+    D.answers(status, answer, inputs), D.declared(refused)))
   +named = Bool.not(String.is_empty(id))
   +rest = Operations.members(has, says, D.parameters(inputs), D.bodies(inputs),
     responses)

@@ -371,7 +371,7 @@ def route(
   +answer: S.Shape,
   handler: Handler(Declared.refused(status, path, inputs, answer), inputs, answer)
 ) -> R.Route:
-  R.Route{D.Doc{verb, path, id, says, inputs, status, answer},
+  R.Route{D.Doc{verb, path, id, says, inputs, status, answer, []},
     asked => does(Declared.refused(status, path, inputs, answer), inputs,
       status, answer, handler)(asked)}
 
@@ -429,6 +429,76 @@ def delete(
   handler: Handler(Declared.trouble(path, inputs, record([])), inputs, record([]))
 ) -> R.Route:
   route("DELETE", path, id, says, inputs, 204, record([]), handler)
+
+# --- a route's own refusals ---
+
+# a refusal a route says it has: its status and what the document says of it
+def Refusal() -> Data:
+  Declared.Refusal()
+
+# nothing a route can be: the compiler shows it, with the reason, for refusals
+# that are not declared right
+type RefusalsDeclaredWrong<-why: String> is Type:
+  RefusalsDeclaredWrong{}
+
+# a route, when there is no trouble with its refusals
+def Refusing(trouble: Maybe<&2, String>) -> Type:
+  match trouble:
+    case None{}:
+      R.Route
+    case Some{why}:
+      RefusalsDeclaredWrong<why>
+
+# what is wrong with these refusals beside those a route has already
+def wrongly(
+  refused: List<&2, Declared.Refusal()>,
+  doc: D.Doc
+) -> Maybe<&2, String>:
+  match doc:
+    case D.Doc{_, _, _, _, inputs, status, _, had}:
+      Declared.misrefused(List.append(&2, Declared.Refusal(), had, refused),
+        status, inputs)
+
+# what is told of a route, with these refusals after those it has
+def telling(doc: D.Doc, refused: List<&2, Declared.Refusal()>) -> D.Doc:
+  match doc:
+    case D.Doc{verb, path, id, says, inputs, status, answer, had}:
+      D.Doc{verb, path, id, says, inputs, status, answer,
+        List.append(&2, Declared.Refusal(), had, refused)}
+
+# a route that says these refusals too, when there is no trouble
+def declaring(
+  trouble: Maybe<&2, String>,
+  refused: List<&2, Declared.Refusal()>,
+  doc: D.Doc,
+  run: R.Asked -> IO(R.Said)
+) -> Refusing(trouble):
+  match trouble:
+    case None{}:
+      R.Route{telling(doc, refused), run}
+    case Some{_}:
+      RefusalsDeclaredWrong{}
+
+# the type of `refuses`: a route, unless its refusals are declared wrong
+def Refused(refused: List<&2, Declared.Refusal()>, route: R.Route) -> Type:
+  match route:
+    case R.Route{doc, _}:
+      Refusing(wrongly(refused, doc))
+    case R.Never{gone, _}:
+      match gone:
+
+# a route whose refusals of its own the document tells of, each a status and
+# what is said of it:
+# `T.refuses([(404, "No such note.")], T.get(..))`
+def refuses(
+  +refused: List<&2, Refusal()>,
+  route: R.Route
+) -> Refused(refused, route):
+  match route:
+    case R.Route{+doc, run}:
+      declaring(wrongly(refused, doc), refused, doc, run)
+    case R.Never{gone, _}:
+      match gone:
 
 # what these routes, and the document of them at /openapi.json, answer to a
 # request, whose body is the octets that arrived
