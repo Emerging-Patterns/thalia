@@ -2,8 +2,8 @@
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
 import ../laws/BodiesAreObjects.bend as Laws
-import ../src/check.bend as Check
 import ../src/input.bend as I
 
 # a body is read as what it is parsed as

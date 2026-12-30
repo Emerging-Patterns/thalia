@@ -2,14 +2,18 @@
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/cells.bend as Cells
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/objects.bend as Objects
+import 0xedda8ad76d1b79eddcccc14afc591055/src/object.bend as Object
+import 0xedda8ad76d1b79eddcccc14afc591055/src/json_schema.bend as J
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/defs/objects.bend as Members
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/defs/schemas.bend as Schemas
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/schemas.bend as SchemaFacts
 import ../laws/DocumentTellsTheInputs.bend as Laws
 import ../laws/defs/Documents.bend as Defs
-import ../src/shape.bend as S
-import ../src/check.bend as Check
 import ../src/input.bend as I
 import ../src/document.bend as D
-import ./lemmas/Cells.bend as Cells
-import ./lemmas/Objects.bend as Objects
 import ./lemmas/Operations.bend as Operations
 
 # --- which inputs ---
@@ -51,48 +55,11 @@ def inside_same(inputs):
       Equal.cong(List<&2, S.Field>, List<&2, S.Field>, xx => field <> xx,
         D.bodies(more), Defs.inside(more), inside_same(more))
 
-# --- records ---
-
-# one more field in the schema of a record
-law field_told:
-  for +presence: S.Presence
-  for +name: String
-  for +says: String
-  for +shape: S.Shape
-  for +more: List<&2, S.Field>
-  {D.with.field(name, D.is_needed(presence),
-    D.extend(D.shown(presence, D.schema(shape)), D.said(says)),
-    Defs.record_of(more, Value.JNil{}))
-    == Defs.record_of(S.Field{name, says, presence, shape} <> more,
-      Value.JNil{}) : Value.Json}
-
-def field_told(presence, name, says, shape, more):
-  match presence:
-    case S.Needed{}:
-      {==}
-    case S.Optional{}:
-      {==}
-    case S.Or{_}:
-      {==}
-
-def Laws.record_told(fields):
-  match fields:
-    case Nil{}:
-      {==}
-    case Con{S.Field{+name, +says, +presence, +shape}, +more}:
-      %Equal.sym(Value.Json, D.schema(S.record(more)),
-        Defs.record_of(more, Value.JNil{}), Laws.record_told(more)) :
-        {D.with.field(name, D.is_needed(presence),
-          D.extend(D.shown(presence, D.schema(shape)), D.said(says)), _)
-          == Defs.record_of(S.Field{name, says, presence, shape} <> more,
-            Value.JNil{}) : Value.Json}
-      field_told(presence, name, says, shape, more)
-
 # --- operations ---
 
 # what the first body there is says
-def said_body(members: List<&2, D.Member()>) -> Maybe<&2, Value.Json>:
-  Defs.first_of(members, "requestBody")
+def said_body(members: List<&2, Object.Member()>) -> Maybe<&2, Value.Json>:
+  Members.first_of(members, "requestBody")
 
 # the body, in the words of its fields
 law body_same:
@@ -104,10 +71,10 @@ def body_same(fields):
     case Nil{}:
       {==}
     case Con{+field, +more}:
-      %Equal.sym(Value.Json, D.schema(S.record(field <> more)),
-        Defs.record_of(field <> more, Value.JNil{}),
-        Laws.record_told(field <> more)) :
-        {Some{D.object([("required", Json.bool(True{})), D.content(D.extend(_,
+      %Equal.sym(Value.Json, J.json_schema(D.shapes(), S.record(field <> more)),
+        Schemas.record_of(D.shapes(), field <> more, Value.JNil{}),
+        SchemaFacts.record_told(D.shapes(), field <> more)) :
+        {Some{Object.object([("required", Json.bool(True{})), D.content(Object.extend(_,
           [("additionalProperties", Json.bool(False{}))]))])}
           == Defs.body_of(field <> more) : Maybe<&2, Value.Json>}
       {==}
@@ -120,7 +87,7 @@ law first_parameters:
   for +params: List<&2, Value.Json>
   for +fields: List<&2, S.Field>
   for +responses: Value.Json
-  {Defs.first_of(Operations.members(id, has, says, params, fields, responses),
+  {Members.first_of(Operations.members(id, has, says, params, fields, responses),
     "parameters") == Defs.unless_empty(params) : Maybe<&2, Value.Json>}
 
 def first_parameters(id, has, says, params, fields, responses):
@@ -146,7 +113,7 @@ law first_body:
   for +params: List<&2, Value.Json>
   for +fields: List<&2, S.Field>
   for +responses: Value.Json
-  {Defs.first_of(Operations.members(id, has, says, params, fields, responses),
+  {Members.first_of(Operations.members(id, has, says, params, fields, responses),
     "requestBody") == said_body(D.body(fields)) : Maybe<&2, Value.Json>}
 
 def first_body(id, has, says, params, fields, responses):
@@ -170,14 +137,14 @@ def first_body(id, has, says, params, fields, responses):
 
 def Laws.parameters_told(verb, path, id, says, inputs, status, answer):
   +has = Bool.not(String.is_empty(says))
-  +responses = D.object(D.answers(status, answer, inputs))
+  +responses = Object.object(D.answers(status, answer, inputs))
   +all = Operations.members(id, has, says, D.parameters(inputs), D.bodies(inputs),
     responses)
   Equal.trans(Maybe<&2, Value.Json>,
-    Cells.lookup(D.cells(all, Nil{}), "parameters"),
-    Defs.first_of(all, "parameters"), Defs.unless_empty(Defs.outside(inputs)),
+    Cells.lookup(Object.cells(all, Nil{}), "parameters"),
+    Members.first_of(all, "parameters"), Defs.unless_empty(Defs.outside(inputs)),
     Objects.object_first(all, "parameters"),
-    Equal.trans(Maybe<&2, Value.Json>, Defs.first_of(all, "parameters"),
+    Equal.trans(Maybe<&2, Value.Json>, Members.first_of(all, "parameters"),
       Defs.unless_empty(D.parameters(inputs)),
       Defs.unless_empty(Defs.outside(inputs)),
       first_parameters(id, has, says, D.parameters(inputs), D.bodies(inputs),
@@ -188,14 +155,14 @@ def Laws.parameters_told(verb, path, id, says, inputs, status, answer):
 
 def Laws.body_told(verb, path, id, says, inputs, status, answer):
   +has = Bool.not(String.is_empty(says))
-  +responses = D.object(D.answers(status, answer, inputs))
+  +responses = Object.object(D.answers(status, answer, inputs))
   +all = Operations.members(id, has, says, D.parameters(inputs), D.bodies(inputs),
     responses)
   Equal.trans(Maybe<&2, Value.Json>,
-    Cells.lookup(D.cells(all, Nil{}), "requestBody"),
-    Defs.first_of(all, "requestBody"), Defs.body_of(Defs.inside(inputs)),
+    Cells.lookup(Object.cells(all, Nil{}), "requestBody"),
+    Members.first_of(all, "requestBody"), Defs.body_of(Defs.inside(inputs)),
     Objects.object_first(all, "requestBody"),
-    Equal.trans(Maybe<&2, Value.Json>, Defs.first_of(all, "requestBody"),
+    Equal.trans(Maybe<&2, Value.Json>, Members.first_of(all, "requestBody"),
       said_body(D.body(D.bodies(inputs))), Defs.body_of(Defs.inside(inputs)),
       first_body(id, has, says, D.parameters(inputs), D.bodies(inputs),
         responses),
@@ -214,6 +181,3 @@ def Laws.parameter_in(_place, _name, _says, _presence, _shape):
 
 def Laws.parameter_required(_place, _name, _says, _presence, _shape):
   {==}
-
-def Laws.needed_is(_value):
-  ({==}, ({==}, {==}))

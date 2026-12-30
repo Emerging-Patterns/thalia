@@ -4,8 +4,8 @@ import Base
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import ./shape.bend as S
-import ./check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
 
 # where in a request an input is
 type Place is Data:
@@ -183,8 +183,7 @@ def body.at(
     case SNil{} _:
       Check.Wrong{[Check.missing(way, Json.null())]}
     case _ None{}:
-      Check.Wrong{[Check.wrong("json_invalid", way, "JSON decode error",
-        Json.obj(Nil{}), Nil{})]}
+      Check.Wrong{[Check.no_json(way)]}
     case _ Some{+value}:
       Check.after(Value.Json, Check.not.record(Check.At{way, value}),
         Check.Good{value})
@@ -243,6 +242,20 @@ def one(
         [Json.str(name), Json.str(place.name(place))],
         look(place, asked, shape, name), source(place, asked))
 
+# what was read, with the errors found after it
+def before(
+  -A: Data,
+  got: Check.Read<A>,
+  errors: List<&2, Value.Json>
+) -> Check.Read<A>:
+  match got errors:
+    case got Nil{}:
+      got
+    case Check.Good{_} errors:
+      Check.Wrong{errors}
+    case Check.Wrong{more} errors:
+      Check.Wrong{List.append(&2, Value.Json, more, errors)}
+
 # the values of the inputs, or all that is wrong with them
 def gather(
   inputs: List<&2, Input>,
@@ -269,7 +282,7 @@ def take(
       Check.after(Given(inputs), errors,
         gather(inputs, Asked{path, query, None{}}))
     case Check.Good{+body}:
-      Check.before(Given(inputs),
+      before(Given(inputs),
         gather(inputs, Asked{path, query, Some{body}}), strays(body, known))
 
 # the values of a route's inputs from the parts of a path, a query and a body

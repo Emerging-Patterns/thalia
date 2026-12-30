@@ -23,9 +23,10 @@ import Base
 import ezhttp@0.36.0.0/src/http.bend as Http
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import ./src/number.bend as N
-import ./src/shape.bend as S
-import ./src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/main.bend as E
+import 0xedda8ad76d1b79eddcccc14afc591055/src/number.bend as N
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
 import ./src/input.bend as I
 import ./src/declared.bend as Declared
 import ./src/document.bend as D
@@ -34,152 +35,143 @@ import ./src/route.bend as R
 # --- what a value may be ---
 
 # what a value may be
-def Shape() -> Data:  # noqa: L001 re-export of the type S.Shape
-  S.Shape
+def Shape() -> Data:  # noqa: L001 ezschema's
+  E.Shape()
 
 # the type of a shape's values: `T.Of(echoed())`
-def Of(shape: S.Shape) -> Data:  # noqa: L001 re-export of S.Of
-  S.Of(shape)
+def Of(shape: S.Shape) -> Data:  # noqa: L001 ezschema's
+  E.Of(shape)
 
 # a text
-def text() -> S.Shape:  # noqa: L001 the S.Str constructor
-  S.Str{}
+def text() -> S.Shape:  # noqa: L001 ezschema's
+  E.text()
 
 # one of these texts
-def one_of(names: List<&2, String>) -> S.Shape:  # noqa: L001 the S.One constructor
-  S.One{names}
+def one_of(names: List<&2, String>) -> S.Shape:  # noqa: L001 ezschema's
+  E.one_of(names)
 
 # a whole number, 0 to 4294967295
-def whole() -> S.Shape:  # noqa: L001 the S.Whole constructor
-  S.Whole{0, None{}}
+def whole() -> S.Shape:  # noqa: L001 ezschema's
+  E.whole()
 
 # a whole number from `low` to `high`
-def between(low: U32, high: U32) -> S.Shape:  # noqa: L001 the S.Whole constructor
-  S.Whole{low, Some{high}}
+def between(low: U32, high: U32) -> S.Shape:  # noqa: L001 ezschema's
+  E.between(low, high)
 
 # a whole number below 0 too: 4294967295 at most either side
-def integer() -> S.Shape:  # noqa: L001 the S.Signed constructor
-  S.Signed{None{}, None{}}
+def integer() -> S.Shape:  # noqa: L001 ezschema's
+  E.integer()
 
 # a whole number from `low` to `high`: `T.integer.between(T.minus(10), T.plus(10))`
 def integer.between(low: N.Int, high: N.Int) -> S.Shape:
-  S.Signed{Some{low}, Some{high}}
+  E.integer.between(low, high)
 
 # a number, by its decimal digits
-def decimal() -> S.Shape:  # noqa: L001 the S.Dec constructor
-  S.Dec{}
+def decimal() -> S.Shape:  # noqa: L001 ezschema's
+  E.decimal()
 
 # true or false
-def flag() -> S.Shape:  # noqa: L001 the S.Flag constructor
-  S.Flag{}
+def flag() -> S.Shape:  # noqa: L001 ezschema's
+  E.flag()
 
 # a list of these
-def list(of: S.Shape) -> S.Shape:  # noqa: L001 the S.Many constructor
-  S.Many{of}
+def list(of: S.Shape) -> S.Shape:  # noqa: L001 ezschema's
+  E.list(of)
 
 # one of these, or null
-def nullable(of: S.Shape) -> S.Shape:  # noqa: L001 the S.Opt constructor
-  S.Opt{of}
+def nullable(of: S.Shape) -> S.Shape:  # noqa: L001 ezschema's
+  E.nullable(of)
 
 # a shape the document describes once, by name
-def named(name: String, of: S.Shape) -> S.Shape:  # noqa: L001 the S.Named constructor
-  S.Named{name, of}
+def named(name: String, of: S.Shape) -> S.Shape:  # noqa: L001 ezschema's
+  E.named(name, of)
 
 # an object of any members
-def object() -> S.Shape:  # noqa: L001 the S.Obj constructor
-  S.Obj{}
+def object() -> S.Shape:  # noqa: L001 ezschema's
+  E.object()
 
 # any value at all
-def any() -> S.Shape:  # noqa: L001 the S.Any constructor
-  S.Any{}
+def any() -> S.Shape:  # noqa: L001 ezschema's
+  E.any()
 
 # an object with these fields
-def record(fields: List<&2, S.Field>) -> S.Shape:  # noqa: L001 re-export of S.record
-  S.record(fields)
+def record(fields: List<&2, S.Field>) -> S.Shape:  # noqa: L001 ezschema's
+  E.record(fields)
 
 # --- fields ---
 
 # a field of a record, or an input
-def Field() -> Data:  # noqa: L001 re-export of the type S.Field
-  S.Field
+def Field() -> Data:  # noqa: L001 ezschema's
+  E.Field()
 
 # a field that has to be there; `says` is what the document has of it
-def needed(name: String, says: String, shape: S.Shape) -> S.Field:  # noqa: L001 the S.Field constructor
-  S.Field{name, says, S.Needed{}, shape}
+def needed(name: String, says: String, shape: S.Shape) -> S.Field:  # noqa: L001 ezschema's
+  E.needed(name, says, shape)
 
 # a field whose name says it all
-def field(name: String, shape: S.Shape) -> S.Field:  # noqa: L001 the S.Field constructor
-  S.Field{name, "", S.Needed{}, shape}
+def field(name: String, shape: S.Shape) -> S.Field:  # noqa: L001 ezschema's
+  E.field(name, shape)
 
 # a field that may be missing or null, a Maybe
-def optional(name: String, says: String, shape: S.Shape) -> S.Field:  # noqa: L001 the S.Field constructor
-  S.Field{name, says, S.Optional{}, shape}
+def optional(name: String, says: String, shape: S.Shape) -> S.Field:  # noqa: L001 ezschema's
+  E.optional(name, says, shape)
 
 # a field that `value` stands in for when it is missing
-def or(  # noqa: L001 the S.Field constructor
+def or(  # noqa: L001 ezschema's
   name: String,
   says: String,
   +shape: S.Shape,
   value: S.Of(shape)
 ) -> S.Field:
-  S.Field{name, says, S.Or{S.json(shape, value)}, shape}
+  E.or(name, says, shape, value)
 
 # --- values ---
 
 # the value of a record, each field after its name and in the order they are
 # declared: `T.make(echoed())("text", "hi", "length", 2)`. Another name, one too
 # many or too few, or a value of another type doesn't compile
-def make(+shape: S.Shape) -> S.Makes(shape, S.Of(shape)):  # noqa: L001 re-export of S.make
-  S.make(shape)
+def make(+shape: S.Shape) -> S.Makes(shape, S.Of(shape)):  # noqa: L001 ezschema's
+  E.make(shape)
 
 # a value as JSON
-def json(+shape: S.Shape, value: S.Of(shape)) -> Value.Json:  # noqa: L001 re-export of S.json
-  S.json(shape, value)
+def json(+shape: S.Shape, value: S.Of(shape)) -> Value.Json:  # noqa: L001 ezschema's
+  E.json(shape, value)
 
 # a number by its decimal digits
-def Decimal() -> Data:  # noqa: L001 re-export of the type S.Decimal
-  S.Decimal
+def Decimal() -> Data:  # noqa: L001 ezschema's
+  E.Decimal()
 
 # the number with these digits: `T.digits("12.40")`
-def digits(txt: String) -> S.Decimal:  # noqa: L001 the S.Decimal constructor
-  S.Decimal{txt}
+def digits(txt: String) -> S.Decimal:  # noqa: L001 ezschema's
+  E.digits(txt)
 
 # a number's digits
 def digits.of(number: S.Decimal) -> String:
-  S.Decimal{txt} = number
-  txt
+  E.digits.of(number)
 
 # a whole number that may be below 0
-def Int() -> Data:  # noqa: L001 re-export of the type N.Int
-  N.Int
+def Int() -> Data:  # noqa: L001 ezschema's
+  E.Int()
 
 # this far above 0
-def plus(size: U32) -> N.Int:
-  N.Plus{size}
+def plus(size: U32) -> N.Int:  # noqa: L001 ezschema's
+  E.plus(size)
 
 # this far below 0
-def minus(size: U32) -> N.Int:
-  N.minus(size)
+def minus(size: U32) -> N.Int:  # noqa: L001 ezschema's
+  E.minus(size)
 
 # how far a whole number is from 0
-def size(number: N.Int) -> U32:
-  match number:
-    case N.Plus{size}:
-      size
-    case N.Minus{size}:
-      size
+def size(number: N.Int) -> U32:  # noqa: L001 ezschema's
+  E.size(number)
 
 # whether a whole number is below 0
-def is_below(number: N.Int) -> Bool:
-  match number:
-    case N.Plus{_}:
-      False{}
-    case N.Minus{_}:
-      True{}
+def is_below(number: N.Int) -> Bool:  # noqa: L001 ezschema's
+  E.is_below(number)
 
 # whether the first whole number is less than the second
-def is_less(one: N.Int, two: N.Int) -> Bool:  # noqa: L001 re-export of N.less
-  N.less(one, two)
+def is_less(one: N.Int, two: N.Int) -> Bool:  # noqa: L001 ezschema's
+  E.is_less(one, two)
 
 # --- inputs ---
 

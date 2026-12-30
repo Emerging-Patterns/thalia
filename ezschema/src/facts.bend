@@ -1,0 +1,186 @@
+# Laws of reading and writing with their proofs, for a proof outside this
+# package to import. Those here are guarantees, like the ones under laws/;
+# their lemmas are in facts/, and what they are said with in facts/defs/.
+import Base
+import ezjson@1.8.0.0/src/value.bend as Value
+import ./shape.bend as S
+import ./check.bend as Check
+import ./declared.bend as Declared
+import ./facts/defs/reads.bend as Reads
+import ./facts/defs/values.bend as Values
+import ./facts/bools.bend as Bools
+import ./facts/reads.bend as Reading
+import ./facts/round_trip.bend as RoundTrip
+import ./facts/sound_values.bend as Sound
+import ./facts/writes.bend as Writes
+import ./facts/objects.bend as _Objects
+import ./facts/schemas.bend as _Schemas
+
+# --- what is written ---
+
+# LAW: the JSON of a value is read as that value, wherever it is
+law value_back:
+  for +shape: S.Shape
+  for +value: S.Of(shape)
+  for +way: List<&2, Value.Json>
+  for +proper: {Declared.proper(shape) == True{} : Bool}
+  for +fit: {Values.fit(shape, [value]) == True{} : Bool}
+  for +plain: {Values.plain(shape, [value]) == True{} : Bool}
+  {Check.read(shape, [Check.At{way, S.json(shape, value)}])
+    == Check.Good{[value]} : Check.Read<List<&2, S.Of(shape)>>}
+
+# read off what is written of it
+def value_back(shape, value, way, proper, fit, plain):
+  +ats = {[Check.At{way, S.json(shape, value)}] : List<&2, Check.At>}
+  Reading.reads_good(shape, ats, [value], RoundTrip.written(shape, [value], ats,
+    proper, fit, plain, Equal.sym(List<&2, Value.Json>,
+      S.write(shape, [value]), [S.json(shape, value)],
+      Writes.write_one(shape, value))))
+
+# --- what is read ---
+
+# what is read fits, and is all there is
+law read_whole:
+  for +shape: S.Shape
+  for +ats: List<&2, Check.At>
+  for +values: List<&2, S.Of(shape)>
+  for +proper: {Declared.proper(shape) == True{} : Bool}
+  for +good: {Check.read(shape, ats) == Check.Good{values}
+    : Check.Read<List<&2, S.Of(shape)>>}
+  {Sound.all_fit(ats, shape, values) == True{} : Bool}
+
+# by what is so of whatever is read
+def read_whole(shape, ats, values, proper, good):
+  %good : {Reads.sound(List<&2, S.Of(shape)>,
+    xx => Sound.all_fit(ats, shape, xx), _) == True{} : Bool}
+  Sound.read_sound(shape, ats, proper)
+
+# LAW: what is read fits its shape
+law read_fits:
+  for +shape: S.Shape
+  for +ats: List<&2, Check.At>
+  for +values: List<&2, S.Of(shape)>
+  for +proper: {Declared.proper(shape) == True{} : Bool}
+  for +good: {Check.read(shape, ats) == Check.Good{values}
+    : Check.Read<List<&2, S.Of(shape)>>}
+  {Values.fit(shape, values) == True{} : Bool}
+
+# the second half of what is read
+def read_fits(shape, ats, values, proper, good):
+  Bools.right(Reads.as_many(S.Of(shape), ats, values),
+    Values.fit(shape, values), read_whole(shape, ats, values, proper, good))
+
+# LAW: there are as many values as there was JSON for them
+law read_all:
+  for +shape: S.Shape
+  for +ats: List<&2, Check.At>
+  for +values: List<&2, S.Of(shape)>
+  for +proper: {Declared.proper(shape) == True{} : Bool}
+  for +good: {Check.read(shape, ats) == Check.Good{values}
+    : Check.Read<List<&2, S.Of(shape)>>}
+  {Reads.as_many(S.Of(shape), ats, values) == True{} : Bool}
+
+# the first half of it
+def read_all(shape, ats, values, proper, good):
+  Bools.left(Reads.as_many(S.Of(shape), ats, values),
+    Values.fit(shape, values), read_whole(shape, ats, values, proper, good))
+
+# LAW: something is told of whatever is not read
+law wrong_told:
+  for +shape: S.Shape
+  for +ats: List<&2, Check.At>
+  for +errors: List<&2, Value.Json>
+  for +proper: {Declared.proper(shape) == True{} : Bool}
+  for +wrong: {Check.read(shape, ats) == Check.Wrong{errors}
+    : Check.Read<List<&2, S.Of(shape)>>}
+  {Reads.told(errors) == True{} : Bool}
+
+# by what is so of whatever is read
+def wrong_told(shape, ats, errors, proper, wrong):
+  %wrong : {Reads.sound(List<&2, S.Of(shape)>,
+    xx => Sound.all_fit(ats, shape, xx), _) == True{} : Bool}
+  Sound.read_sound(shape, ats, proper)
+
+# --- fields ---
+
+# a value that has to be there is read as it was written
+law value_there:
+  for +shape: S.Shape
+  for +value: S.Of(shape)
+  for +way: List<&2, Value.Json>
+  for +proper: {Declared.proper(shape) == True{} : Bool}
+  for +fit: {Values.fit(shape, [value]) == True{} : Bool}
+  for +plain: {Values.plain(shape, [value]) == True{} : Bool}
+  {Check.after(S.Of(shape), Nil{}, Check.first(S.Of(shape),
+    Check.read(shape, [Check.At{way, S.json(shape, value)}])))
+    == Check.Good{value} : Check.Read<S.Of(shape)>}
+
+# the first of what is read back
+def value_there(shape, value, way, proper, fit, plain):
+  Equal.cong(Check.Read<List<&2, S.Of(shape)>>, Check.Read<S.Of(shape)>,
+    xx => Check.after(S.Of(shape), Nil{}, Check.first(S.Of(shape), xx)),
+    Check.read(shape, [Check.At{way, S.json(shape, value)}]),
+    Check.Good{[value]}, value_back(shape, value, way, proper, fit, plain))
+
+# LAW: an optional field that is missing is None
+law missing_none:
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +input: Value.Json
+  {Check.field(S.Optional{}, shape, way, None{}, input) == Check.Good{None{}}
+    : Check.Read<Maybe<&2, S.Of(shape)>>}
+
+# nothing is read of it
+def missing_none(shape, _way, _input):
+  Equal.cong(Check.Read<List<&2, S.Of(shape)>>,
+    Check.Read<Maybe<&2, S.Of(shape)>>,
+    xx => Check.after(Maybe<&2, S.Of(shape)>, Nil{},
+      Check.perhaps(S.Of(shape), xx)),
+    Check.read(shape, Nil{}), Check.Good{Nil{}}, Reading.read_none(shape))
+
+# LAW: one with a default is that
+law missing_default:
+  for +shape: S.Shape
+  for +value: S.Of(shape)
+  for +way: List<&2, Value.Json>
+  for +input: Value.Json
+  for +proper: {Declared.proper(shape) == True{} : Bool}
+  for +fit: {Values.fit(shape, [value]) == True{} : Bool}
+  for +plain: {Values.plain(shape, [value]) == True{} : Bool}
+  {Check.field(S.Or{S.json(shape, value)}, shape, way, None{}, input)
+    == Check.Good{value} : Check.Read<S.Of(shape)>}
+
+# the default is read in its place
+def missing_default(shape, value, way, _input, proper, fit, plain):
+  value_there(shape, value, way, proper, fit, plain)
+
+# LAW: one that has to be there is told of, by the way to it
+law missing_told:
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +input: Value.Json
+  {Check.field(S.Needed{}, shape, way, None{}, input)
+    == Check.Wrong{[Check.missing(way, input)]} : Check.Read<S.Of(shape)>}
+
+# nothing is read of it, and it is told
+def missing_told(shape, way, input):
+  +wrong = {[Check.missing(way, input)] : List<&2, Value.Json>}
+  Equal.cong(Check.Read<List<&2, S.Of(shape)>>, Check.Read<S.Of(shape)>,
+    xx => Check.after(S.Of(shape), wrong, Check.first(S.Of(shape), xx)),
+    Check.read(shape, Nil{}), Check.Good{Nil{}}, Reading.read_none(shape))
+
+# LAW: one that is there is the value that was written
+law there_read:
+  for +shape: S.Shape
+  for +value: S.Of(shape)
+  for +way: List<&2, Value.Json>
+  for +input: Value.Json
+  for +proper: {Declared.proper(shape) == True{} : Bool}
+  for +fit: {Values.fit(shape, [value]) == True{} : Bool}
+  for +plain: {Values.plain(shape, [value]) == True{} : Bool}
+  {Check.field(S.Needed{}, shape, way, Some{S.json(shape, value)}, input)
+    == Check.Good{value} : Check.Read<S.Of(shape)>}
+
+# it is read as it was written
+def there_read(shape, value, way, _input, proper, fit, plain):
+  value_there(shape, value, way, proper, fit, plain)

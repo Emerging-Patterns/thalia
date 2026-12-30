@@ -3,11 +3,11 @@ import Base
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
 import ../laws/InputsComeFromTheirPlace.bend as Laws
 import ../laws/defs/Places.bend as Defs
-import ../src/check.bend as Check
 import ../src/input.bend as I
-import ../src/shape.bend as S
 import ./lemmas/SoundInputs.bend as SoundInputs
 
 # a text there may be is the same JSON

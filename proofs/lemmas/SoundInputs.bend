@@ -4,15 +4,17 @@ import Base
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import ../../laws/defs/Reads.bend as Defs
-import ../../src/shape.bend as S
-import ../../src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/bools.bend as Bools
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/sound.bend as Sound
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/sound_leaves.bend as Leaves
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/sound_values.bend as Values
+import 0xedda8ad76d1b79eddcccc14afc591055/src/declared.bend as Shapes
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/defs/reads.bend as Reads
+import ../../laws/defs/Fits.bend as Defs
 import ../../src/input.bend as I
 import ../../src/declared.bend as Declared
-import ./Bools.bend as Bools
-import ./Sound.bend as Sound
-import ./SoundLeaves.bend as Leaves
-import ./SoundValues.bend as Values
 
 # an input is a field, wherever it is, when the body is an object
 law one_field:
@@ -48,9 +50,9 @@ law one_sound:
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
   for +body: Value.Json
-  for +proper: {Declared.proper(shape) == True{} : Bool}
-  {Defs.sound(S.Held(presence, S.Of(shape)),
-    xx => Defs.fit.held(presence, shape, xx),
+  for +proper: {Shapes.proper(shape) == True{} : Bool}
+  {Reads.sound(S.Held(presence, S.Of(shape)),
+    xx => Reads.fit.held(presence, shape, xx),
     I.one(place, presence, shape, name, I.Asked{path, query, Some{body}}))
     == True{} : Bool}
 
@@ -60,8 +62,8 @@ def one_sound(place, presence, shape, name, path, query, body, proper):
     : List<&2, Value.Json>}
   +got = {I.look(place, asked, shape, name) : Maybe<&2, Value.Json>}
   %one_field(place, presence, shape, name, path, query, body) :
-    {Defs.sound(S.Held(presence, S.Of(shape)),
-      xx => Defs.fit.held(presence, shape, xx), _) == True{} : Bool}
+    {Reads.sound(S.Held(presence, S.Of(shape)),
+      xx => Reads.fit.held(presence, shape, xx), _) == True{} : Bool}
   Values.field_sound(presence, shape, way, got, I.source(place, asked),
     Values.read_sound(shape, Check.given(presence, way, got), proper))
 
@@ -72,7 +74,7 @@ law gather_sound:
   for +query: List<&2, Qs.Kv()>
   for +body: Value.Json
   for +proper: {Declared.proper.all(inputs) == True{} : Bool}
-  {Defs.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
+  {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
     I.gather(inputs, I.Asked{path, query, Some{body}})) == True{} : Bool}
 
 def gather_sound(inputs, path, query, body, proper):
@@ -81,27 +83,27 @@ def gather_sound(inputs, path, query, body, proper):
       {==}
     case Con{I.Input{+place, S.Field{+name, +says, +presence, +shape}}, +more}:
       Sound.both_sound(S.Held(presence, S.Of(shape)), I.Given(more),
-        xx => Defs.fit.held(presence, shape, xx),
+        xx => Reads.fit.held(presence, shape, xx),
         xx => Defs.fit.all(more, xx),
         xx => Defs.fit.all(
           I.Input{place, S.Field{name, says, presence, shape}} <> more, xx),
         I.one(place, presence, shape, name, I.Asked{path, query, Some{body}}),
         I.gather(more, I.Asked{path, query, Some{body}}),
         one_sound(place, presence, shape, name, path, query, body,
-          Bools.left(Declared.proper(shape), Declared.proper.all(more),
+          Bools.left(Shapes.proper(shape), Declared.proper.all(more),
             proper)),
         gather_sound(more, path, query, body,
-          Bools.right(Declared.proper(shape), Declared.proper.all(more),
+          Bools.right(Shapes.proper(shape), Declared.proper.all(more),
             proper)),
         xx => yy => e1 => e2 => Leaves.so_both(
-          Defs.fit.held(presence, shape, xx), Defs.fit.all(more, yy), e1, e2))
+          Reads.fit.held(presence, shape, xx), Defs.fit.all(more, yy), e1, e2))
 
 # a body is an object, or it is told that it isn't
 law body_at_sound:
   for +way: List<&2, Value.Json>
   for +txt: String
   for +got: Maybe<&2, Value.Json>
-  {Defs.sound(Value.Json, xx => Leaves.any(Value.Json, xx),
+  {Reads.sound(Value.Json, xx => Leaves.any(Value.Json, xx),
     I.body.at(way, txt, got)) == True{} : Bool}
 
 def body_at_sound(way, txt, got):
@@ -120,7 +122,7 @@ def body_at_sound(way, txt, got):
 law body_sound:
   for +names: List<&2, String>
   for +txt: String
-  {Defs.sound(Value.Json, xx => Leaves.any(Value.Json, xx),
+  {Reads.sound(Value.Json, xx => Leaves.any(Value.Json, xx),
     I.body.for(names, txt)) == True{} : Bool}
 
 def body_sound(names, txt):
@@ -130,6 +132,26 @@ def body_sound(names, txt):
     case Con{_, _}:
       body_at_sound([Json.str("body")], txt, Json.parse(txt))
 
+# a value with something wrong after it, or not
+law before_sound:
+  for -A: Data
+  for -pa: A -> Bool
+  for +got: Check.Read<A>
+  for +errors: List<&2, Value.Json>
+  for +hh: {Reads.sound(A, pa, got) == True{} : Bool}
+  {Reads.sound(A, pa, I.before(A, got, errors)) == True{} : Bool}
+
+def before_sound(A, pa, got, errors, hh):
+  match got errors:
+    case Check.Good{_} Nil{}:
+      hh
+    case Check.Wrong{_} Nil{}:
+      hh
+    case Check.Good{_} Con{_, _}:
+      {==}
+    case Check.Wrong{+had} Con{+error, +more}:
+      Sound.told_more(had, error <> more, hh)
+
 # the values of all inputs, whatever was read of the body
 law take_sound:
   for +inputs: List<&2, I.Input>
@@ -138,9 +160,9 @@ law take_sound:
   for +body: Check.Read<Value.Json>
   for +known: List<&2, String>
   for +proper: {Declared.proper.all(inputs) == True{} : Bool}
-  for +hh: {Defs.sound(Value.Json, xx => Leaves.any(Value.Json, xx), body)
+  for +hh: {Reads.sound(Value.Json, xx => Leaves.any(Value.Json, xx), body)
     == True{} : Bool}
-  {Defs.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
+  {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
     I.take(inputs, path, query, body, known)) == True{} : Bool}
 
 def take_sound(inputs, path, query, body, known, proper, hh):
@@ -149,7 +171,7 @@ def take_sound(inputs, path, query, body, known, proper, hh):
       Sound.after_told(I.Given(inputs), xx => Defs.fit.all(inputs, xx), errors,
         I.gather(inputs, I.Asked{path, query, None{}}), hh)
     case Check.Good{+body}:
-      Sound.before_sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
+      before_sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
         I.gather(inputs, I.Asked{path, query, Some{body}}),
         I.strays(body, known), gather_sound(inputs, path, query, body, proper))
 
@@ -160,7 +182,7 @@ law given_sound:
   for +query: List<&2, Qs.Kv()>
   for +txt: String
   for +proper: {Declared.proper.all(inputs) == True{} : Bool}
-  {Defs.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
+  {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
     I.given(inputs, path, query, txt)) == True{} : Bool}
 
 def given_sound(inputs, path, query, txt, proper):

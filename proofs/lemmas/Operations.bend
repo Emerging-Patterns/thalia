@@ -2,8 +2,10 @@
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/object.bend as Object
+import 0xedda8ad76d1b79eddcccc14afc591055/src/json_schema.bend as J
 import ../../src/document.bend as D
-import ../../src/shape.bend as S
 
 # the members of an operation, for texts and lists that are there or not
 def members(
@@ -13,7 +15,7 @@ def members(
   params: List<&2, Value.Json>,
   fields: List<&2, S.Field>,
   responses: Value.Json
-) -> List<&2, D.Member()>:
-  ("operationId", Json.str(id)) <> List.concat(&2, D.Member(),
-    [D.when(has, [("description", Json.str(says))]), D.given(params),
+) -> List<&2, Object.Member()>:
+  ("operationId", Json.str(id)) <> List.concat(&2, Object.Member(),
+    [J.when(has, [("description", Json.str(says))]), D.given(params),
       D.body(fields), [("responses", responses)]])

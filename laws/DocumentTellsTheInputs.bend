@@ -3,8 +3,9 @@
 # is, and every one in the body is one of the body's `properties`; nothing else
 # is. `required` is said of exactly those that a request can't do without: a
 # missing one is refused, any other is None or its default
-# (laws/MissingInputs.bend). A body says that it takes no other members, as is so
-# (laws/UnknownMembersRefused.bend).
+# (laws/MissingInputs.bend); which those are, and that a record's schema has its
+# fields, is ezschema's law (SchemasSayTheShapes). A body says that it takes no
+# other members, as is so (laws/UnknownMembersRefused.bend).
 #
 # Partly proven: that the schema of a single value, such as its `enum` or
 # `minimum`, says what is checked is in the words of the same shape, but not a
@@ -12,9 +13,10 @@
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/json_schema.bend as J
 import ./defs/Documents.bend as Defs
-import ../src/shape.bend as S
-import ../src/check.bend as Check
 import ../src/input.bend as I
 import ../src/document.bend as D
 
@@ -60,15 +62,8 @@ law parameter_required:
   for +presence: S.Presence
   for +shape: S.Shape
   {Check.member(D.parameter(place, S.Field{name, says, presence, shape}),
-    "required") == Some{Json.bool(D.is_needed(presence))}
+    "required") == Some{Json.bool(J.is_needed(presence))}
     : Maybe<&2, Value.Json>}
-
-# LAW: which one with a default is not, nor an optional
-law needed_is:
-  for value: Value.Json
-  ({D.is_needed(S.Needed{}) == True{} : Bool}
-    & ({D.is_needed(S.Optional{}) == False{} : Bool}
-      & {D.is_needed(S.Or{value}) == False{} : Bool}))
 
 # LAW: the body has the inputs in it as its properties, those that are needed as
 # required, and no others; without any there is no body
@@ -83,9 +78,3 @@ law body_told:
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
     answer}), "requestBody") == Defs.body_of(Defs.inside(inputs))
     : Maybe<&2, Value.Json>}
-
-# LAW: so has the schema of a record its fields
-law record_told:
-  for +fields: List<&2, S.Field>
-  {D.schema(S.record(fields)) == Defs.record_of(fields, Value.JNil{})
-    : Value.Json}

@@ -1,16 +1,17 @@
 # The document at /openapi.json holds the routes there are and no others: a path
 # is in it exactly when a route has that path, and under a path a method is
 # exactly when a route has both, with what is told of the first such route, the
-# one that answers (laws/FirstRouteAnswers.bend). No name is in an object twice.
-# What is told of a route is what it was declared with, and its inputs are those
-# its handler gets.
+# one that answers (laws/FirstRouteAnswers.bend). What is told of a route is what
+# it was declared with, and its inputs are those its handler gets. That no name
+# is in an object twice is ezschema's law (NamesComeOnce).
 import Base
 import ezhttp@0.36.0.0/src/http.bend as Http
 import ezjson@1.8.0.0/src/value.bend as Value
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/object.bend as Object
 import ./defs/Documents.bend as Defs
 import ../main.bend as T
-import ../src/shape.bend as S
-import ../src/check.bend as Check
 import ../src/input.bend as I
 import ../src/document.bend as D
 import ../src/route.bend as R
@@ -81,15 +82,16 @@ law paths_there:
   for version: String
   for +docs: List<&2, D.Doc>
   {Check.member(D.document(title, version, docs), "paths")
-    == Some{D.object(D.paths(docs, docs))} : Maybe<&2, Value.Json>}
+    == Some{Object.object(D.paths(docs, docs))} : Maybe<&2, Value.Json>}
 
 # LAW: a path is there exactly when a route has it
 law path_there:
   for +docs: List<&2, D.Doc>
   for +path: String
-  {Check.member(D.object(D.paths(docs, docs)), path)
+  {Check.member(Object.object(D.paths(docs, docs)), path)
     == Bool.pick(Maybe<&2, Value.Json>, Defs.has_path(docs, path),
-      Some{D.object(D.in.path(docs, path))}, None{}) : Maybe<&2, Value.Json>}
+      Some{Object.object(D.in.path(docs, path))}, None{})
+    : Maybe<&2, Value.Json>}
 
 # LAW: a method is under it exactly when a route has both, and says what is told
 # of the first
@@ -97,10 +99,5 @@ law method_there:
   for +docs: List<&2, D.Doc>
   for +path: String
   for +verb: String
-  {Check.member(D.object(D.in.path(docs, path)), verb)
+  {Check.member(Object.object(D.in.path(docs, path)), verb)
     == Defs.first_route(docs, path, verb) : Maybe<&2, Value.Json>}
-
-# LAW: no name is in an object twice
-law names_once:
-  for +members: List<&2, D.Member()>
-  {Declared.distinct(Defs.names(D.object(members))) == True{} : Bool}

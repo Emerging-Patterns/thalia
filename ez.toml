@@ -1,11 +1,15 @@
 [package]
 name = "thalia"
 entry = "main.bend"
+[workspace]
+members = ["ezschema"]
 [deps]
 [deps.ezhttp]
 hub = "ezhttp@0.36.0.0"
 [deps.ezjson]
 hub = "ezjson@1.8.0.0"
+[deps.ezschema]
+workspace = true
 [tools]
 [tools.bolt]
-hub = "bolt@1.90.0.0"
+hub = "bolt@1.93.0.0"

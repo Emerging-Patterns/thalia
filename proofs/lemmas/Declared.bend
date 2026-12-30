@@ -1,9 +1,10 @@
 # What is so of a route that is declared right.
 import Base
-import ../../src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/bools.bend as Bools
+import 0xedda8ad76d1b79eddcccc14afc591055/src/declared.bend as Shapes
 import ../../src/input.bend as I
 import ../../src/declared.bend as Declared
-import ./Bools.bend as Bools
 
 # whether the check at a place holds
 def holds(
@@ -65,7 +66,7 @@ law answer_proper:
   for +answer: S.Shape
   for +sound: {Declared.trouble(path, inputs, answer) == None{}
     : Maybe<&2, String>}
-  {Declared.proper(answer) == True{} : Bool}
+  {Shapes.proper(answer) == True{} : Bool}
 
 def answer_proper(path, inputs, answer, sound):
   all_hold(Declared.checks(path, inputs, answer), 7n, sound)
