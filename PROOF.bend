@@ -16,6 +16,7 @@ import ./proofs/InputsComeFromTheirPlace.bend as PInputsComeFromTheirPlace
 import ./proofs/MissingInputs.bend as PMissingInputs
 import ./proofs/PathInputsAreGiven.bend as PPathInputsAreGiven
 import ./proofs/PathsMatchPartByPart.bend as PPathsMatchPartByPart
+import ./proofs/PluginsGoAround.bend as PPluginsGoAround
 import ./proofs/StepsStopAtARefusal.bend as PStepsStopAtARefusal
 import ./proofs/UnknownMembersRefused.bend as PUnknownMembersRefused
 import ./proofs/WrongRoutesDoNotCompile.bend as PWrongRoutesDoNotCompile
