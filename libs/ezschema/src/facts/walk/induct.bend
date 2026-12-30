@@ -22,7 +22,7 @@ import ./words.bend as W
 
 # --- what the modes called need ---
 
-# record pre
+# a record's members can be walked once its `{` was passed
 def record_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -42,7 +42,7 @@ def record_pre(  # noqa: L001,S009 only proofs read it
       (same, _) = nil
       (same, (proper, record))
 
-# comma pre
+# a comma looked for leaves the tree's words
 def comma_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -61,7 +61,7 @@ def comma_pre(  # noqa: L001 only proofs read it
       (same, _) = nil
       (same, proper)
 
-# shut pre
+# so does a `}` looked for
 def shut_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
@@ -80,7 +80,7 @@ def shut_pre(  # noqa: L001 only proofs read it
       (same, _) = nil
       same
 
-# open pre
+# and a `[` with the `]` that may follow it
 def open_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -95,7 +95,7 @@ def open_pre(  # noqa: L001 only proofs read it
       (same, _) = opened
       (same, proper)
 
-# after pre
+# an item read leaves the words the next comma is looked for in
 def after_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -110,7 +110,7 @@ def after_pre(  # noqa: L001 only proofs read it
       (same, _) = done
       (same, proper)
 
-# then pre
+# a field's value read leaves what the fields after it need
 def then_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +presence: S.Presence,
@@ -141,7 +141,7 @@ def within_rest(  # noqa: L001 only proofs read it
   Bools.right(Declared.has(name, Declared.names(record)),
     Sh.within(Declared.names(rest), Declared.names(record)), within)
 
-# null pre
+# the octet seen says whether a `null` can stand there
 def null_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -161,7 +161,7 @@ def null_pre(  # noqa: L001 only proofs read it
         %here : {U32.is_eq(_, 110) == U32.is_eq(octet, 110) : Bool}
         {==})))
 
-# opt here
+# a value that may be, where no blank stands before it
 def opt_here(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -189,7 +189,7 @@ def opt_here(  # noqa: L001,S009 only proofs read it
       n),
     blanked, out, done)
 
-# opt seen
+# and where the blanks were passed first
 def opt_seen(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -208,7 +208,7 @@ def opt_seen(  # noqa: L001,S009 only proofs read it
       (_, turned) = rested
       opt_here(tree, of, left, at, l, a, words, octet, first, blanked, turned, out, done)
 
-# record opened
+# the fields' claim is the claim of the record whose `{` was passed
 def record_opened(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -223,7 +223,7 @@ def record_opened(  # noqa: L001 only proofs read it
     v => l => a => {True{} == True{} : Bool} & M.FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a),
     _v => _l => _a => spec => ({==}, spec), done)
 
-# shutting yes
+# a `}` after skipped members closes the record
 def shutting_yes(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
@@ -262,7 +262,7 @@ def tried_claim(  # noqa: L001,S009 only proofs read it
     case Walk.Try{Walk.Cur{words, +l, +a}, +hit}:
       claim
 
-# field pre
+# a field's name tried leaves what reading the field needs
 def field_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -285,7 +285,7 @@ def field_pre(  # noqa: L001,S009 only proofs read it
       (same, _) = nil
       (same, (proper, within))
 
-# miss claim
+# the claim after a skipped member, by whether it was skipped
 def miss_claim(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -304,7 +304,7 @@ def miss_claim(  # noqa: L001,S009 only proofs read it
     case Walk.Skipped{Walk.Cur{words, +l, +a}, +ok}:
       claim
 
-# miss pre
+# a skipped member leaves what the same fields need
 def miss_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -327,7 +327,7 @@ def miss_pre(  # noqa: L001,S009 only proofs read it
       (same, _) = nil
       (same, (proper, within))
 
-# shut spec
+# what was said past the last members is said of the fields' end
 def shut_spec(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
@@ -343,7 +343,7 @@ def shut_spec(  # noqa: L001,S009 only proofs read it
   (_, fields) = spec
   fields
 
-# shut no
+# a member that was not skipped leaves nothing to say
 def shut_no(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
@@ -360,7 +360,7 @@ def shut_no(  # noqa: L001,S009 only proofs read it
   (no, _) = spec
   Empty.absurd(M.FieldsSpec(tree, S.End{}, record, skips, first, left, at, value, l, a), Bools.impossible(no))
 
-# shut claim
+# the claim at the `}`, by whether one more member was skipped
 def shut_claim(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
@@ -384,7 +384,7 @@ def shut_claim(  # noqa: L001 only proofs read it
         v => l2 => a2 => M.FieldsSpec(tree, S.End{}, record, skips, first, l, a, v, l2, a2),
         v => l2 => a2 => spec => shut_no(tree, record, skips, first, l, a, v, l2, a2, spec), claim)
 
-# shutting pre
+# a skipped member leaves what looking for the `}` needs
 def shutting_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,

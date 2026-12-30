@@ -189,7 +189,7 @@ def closes_arr(
     case V.JBind{_, _, _, _}:
       {==}
 
-# closes later
+# a `}` after a comma's pairs closes the object those pairs make
 def closes_later(
   pairs: V.Json,
   +more: List<&2, Parse.Frame>
@@ -365,7 +365,7 @@ def arr_done(before: V.Json, js: List<&2, V.Json>, more: List<&2, Parse.Frame>) 
 
 # --- what each mode says ---
 
-# Got
+# what is claimed of a taken value, and nothing when there is none
 def Got(-A: Data, got: Maybe<&2, A>, +l: Nat, +a: U32, spec: A -> Nat -> U32 -> Type) -> Type:  # noqa: L001
   match got:
     case Some{+value}:
@@ -908,15 +908,15 @@ def Words(+tree: Held.Tree, words: Array<U32>) -> Type:  # noqa: L001 only proof
 def Within(shape: S.Shape, +record: S.Shape) -> Type:  # noqa: L001 only proofs read it
   {Sh.within(Declared.names(shape), Declared.names(record)) == True{} : Bool}
 
-# Proper
+# the shape is one the walk may be given
 def Proper(shape: S.Shape) -> Type:  # noqa: L001 only proofs read it
   {Declared.proper(shape) == True{} : Bool}
 
-# Record
+# the shape is a record's
 def Record(shape: S.Shape) -> Type:  # noqa: L001 only proofs read it
   {Declared.is_record(shape) == True{} : Bool}
 
-# Pre
+# what has to hold where a mode starts, for its claim to follow
 def Pre(+tree: Held.Tree, m: Walk.Mode) -> Type:  # noqa: L001 only proofs read it
   match m:
     case Walk.Top{+shape, Walk.Cur{words, _, _}}:
@@ -1125,7 +1125,7 @@ def one_spec(  # noqa: L001,S009 only proofs read it
       pl => more => (V.JStr{txt}, (Sh.reads_one(names, txt, value, e), (Unit{},
         _stops => text_eq(tree, pl, more, left0, at0, txt, words, l, a, got(pl, more)))))
 
-# one claim
+# a text the walk took from the listed names is what the reader reads there
 def one_claim(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
@@ -1318,7 +1318,7 @@ def signed_seen(  # noqa: L001 only proofs read it
         Walk.signed(low, high, Walk.Seen{Held.held(tree), l1, a1, R.seen.at(tree, l1, a1)}),
         Nums.signed(low, high, tree, l1, a1))
 
-# a decimal
+# a decimal, from the octet where it has to start
 def decimal_seen(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
@@ -1405,7 +1405,7 @@ def Back(+tree: Held.Tree, +left: Nat, +at: U32, past: Walk.Past) -> Type:  # no
     case Walk.Past{st, ok}:
       BackAt(tree, left, at, st, ok)
 
-# back on, by the cases
+# a reading that stops past the blanks stops from before them too
 def back_on(  # noqa: L001 only proofs read it
   same: Bool,
   +tree: Held.Tree,
@@ -1424,7 +1424,7 @@ def back_on(  # noqa: L001 only proofs read it
     case False{} _:
       back
 
-# back seen
+# the same, from the octet the blanks ended at
 def back_seen(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
@@ -1437,7 +1437,7 @@ def back_seen(  # noqa: L001 only proofs read it
     case Walk.Seen{words, +l, +a, +octet}:
       back_on(U32.is_eq(Walk.punct(Read.kind(octet)), want), tree, left, at, l, words, a, back)
 
-# back token
+# looking for a token loses no stop: past the blanks or at them
 def back_token(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
@@ -1567,7 +1567,7 @@ def split_of(
   (split, _) = both
   split
 
-# null done
+# a `null` the walk took is what the reader reads for no value
 def null_done(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -1634,7 +1634,7 @@ def says_false(+json: V.Json, no: {Check.is_null(json) == False{} : Bool}) -> Nu
     case V.JBind{_, _, _, _}:
       Unit{}
 
-# just spec
+# a value that is there is read as a value that may be
 def just_spec(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
@@ -1687,7 +1687,7 @@ def Opted(  # noqa: L001 only proofs read it
   Done(Maybe<&2, S.Of(of)>, tree, out, v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Opt{of}, left, at, v, l, a))
 
-# opt spec
+# what was said of a value that may be is said of its shape
 def opt_spec(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
@@ -1718,7 +1718,7 @@ def opt_spec(  # noqa: L001,S009 only proofs read it
     stops => past_blanks(tree, F.top.of(pl), more, left, at, l1, a1, words, octet,
       R.over(Read.put(json, F.top.of(pl), more), R.view(tree, l, a)), blanked, chain(stops)))))
 
-# opt done
+# the walk's result for a value that may be, said of its shape
 def opt_done(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -1750,7 +1750,7 @@ def opt_done(  # noqa: L001,S009 only proofs read it
 
 # --- a named shape ---
 
-# named spec
+# a shape's name changes nothing of what is read
 def named_spec(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
@@ -1768,7 +1768,7 @@ def named_spec(  # noqa: L001,S009 only proofs read it
   (reads, p2) = p
   (json, (Sh.reads_named(name, of, json, value, reads), p2))
 
-# named done
+# so the walk's result for the shape is one for the named shape
 def named_done(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -1833,7 +1833,7 @@ def flag_word(
         ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))), V.JBool{False{}},
         {==}, l, a, stops)
 
-# Flagged
+# where a `true` or a `false` leaves the reading
 def Flagged(+tree: Held.Tree, +left0: Nat, +at0: U32, out: Walk.Out<Bool>) -> Type:  # noqa: L001 only proofs read it
   Done(Bool, tree, out, v => l => a =>
     @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, S.Flag{}, left0, at0, v, l, a))
@@ -1865,7 +1865,7 @@ def flag_done(  # noqa: L001,S009 only proofs read it
           flag_word(tree, pl, more, value, l1, a1, l, a,
             split_of(tree, l1, a1, l, a, flag.text(value), p({==})), stops))))))
 
-# flag on, by the cases
+# the rest of a `true` or a `false`, after its first letter
 def flag_on(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
@@ -1960,7 +1960,7 @@ def words_of_token(  # noqa: L001,S009 only proofs read it
   (same, _) = both
   same
 
-# token eq
+# the reading a token says it leaves, without its words
 def token_eq(
   +tree: Held.Tree,
   +left0: Nat,
@@ -2033,7 +2033,7 @@ def opened_seen(  # noqa: L001,S009 only proofs read it
       opened_empty(tree, left0, at0, l1, a1, first,
         Walk.pass.on(U32.is_eq(Walk.punct(Read.kind(octet)), 2), l, words, a), nil, tokened)
 
-# open first
+# a `[` takes the reading to where the first item has to stand
 def open_first(
   +tree: Held.Tree,
   +left0: Nat,
@@ -2082,7 +2082,7 @@ def opened_past(  # noqa: L001 only proofs read it
         R.token_ok(tree, l1, a1, Read.Open{Parse.FArr{V.JNil{}, Parse.SValue{}}}, [], 2, {==}),
         more => R.token_ok(tree, l1, a1, Read.Open{Parse.FArr{V.JNil{}, Parse.SValue{}}}, more, 2, {==}))
 
-# opened
+# what looking for a `[` and then a `]` says
 def opened(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +left0: Nat,
@@ -2103,7 +2103,7 @@ def closed_items(
     {Read.put.closed(V.JArr{_}, F.under(pl, more)) == Read.put(V.JArr{Sh.cells(js)}, F.top.of(pl), more) : Read.Read}
   closed_here(pl, V.JArr{Sh.cells(js)}, more)
 
-# Many
+# what a list's walk says of the values it took
 def Many(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -2145,7 +2145,7 @@ def many_empty(  # noqa: L001,S009 only proofs read it
         Read.put.closed(V.JArr{V.JNil{}}, F.under(pl, more)), Read.put(V.JArr{V.JNil{}}, F.top.of(pl), more),
         closed_here(pl, V.JArr{V.JNil{}}, more))))))
 
-# many json
+# what was said of a list's items, said of the list
 def many_json(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -2202,7 +2202,7 @@ def many_items(  # noqa: L001,S009 only proofs read it
   pl => more => many_json(tree, of, left0, at0, pl, more, l1, a1, values, vs, l, a, same, first(pl, more),
     on(F.under(pl, more), V.JNil{}))
 
-# many at, by the cases
+# the same, by whether the list was empty
 def many_at(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -2262,7 +2262,7 @@ def Itemed(  # noqa: L001 only proofs read it
 ) -> Type:
   Done(List<&2, S.Of(of)>, tree, out, v => l => a => ItemsSpec(tree, of, left0, at0, acc, v, l, a))
 
-# Aftered
+# what a list's walk says once some items are behind it
 def Aftered(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -2273,7 +2273,7 @@ def Aftered(  # noqa: L001 only proofs read it
 ) -> Type:
   Done(List<&2, S.Of(of)>, tree, out, v => l => a => AfterSpec(tree, of, left0, at0, acc, v, l, a))
 
-# is some
+# an item that was read goes in front of those read before it
 def is_some(-A: Data, got: Maybe<&2, A>) -> Bool:  # noqa: L001 only proofs read it
   match got:
     case None{}:
@@ -2281,7 +2281,7 @@ def is_some(-A: Data, got: Maybe<&2, A>) -> Bool:  # noqa: L001 only proofs read
     case Some{_}:
       True{}
 
-# get or
+# and so does one read after a comma
 def get_or(-A: Data, got: Maybe<&2, A>, other: A) -> A:  # noqa: L001 only proofs read it
   match got:
     case None{}:
@@ -2427,7 +2427,7 @@ def after_claim(  # noqa: L001,S009 only proofs read it
             arr_at(before, Parse.SComma{}, more), tokened(more, before))))),
         done)
 
-# end chain
+# a `]` after an item ends the list the reader has
 def end_chain(
   +tree: Held.Tree,
   +left0: Nat,
@@ -2449,7 +2449,7 @@ def end_chain(
       R.passed(2, Read.Open{Parse.FArr{before, Parse.SComma{}}}, more), arr_done(before, [], more),
       closes_arr(before, more)))
 
-# open end
+# a list with no items is claimed from where it opened
 def open_end(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -2459,7 +2459,7 @@ def open_end(  # noqa: L001 only proofs read it
     Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{[]}}):
   ({==}, ({==}, ({==}, ({==}, {==}))))
 
-# open items
+# and one with items from what is said of them
 def open_items(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -2473,7 +2473,7 @@ def open_items(  # noqa: L001 only proofs read it
     v => l => a => {True{} == True{} : Bool} & OpenSpec(tree, False{}, of, left, at, v, l, a),
     _v => _l => _a => items => ({==}, items), done)
 
-# Fielded
+# what the walk of a record's fields says of its result
 def Fielded(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -2497,7 +2497,7 @@ def object_here(
     {Read.put.closed(V.JObj{_}, F.under(pl, more)) == Read.put(V.JObj{Sh.chain(ms)}, F.top.of(pl), more) : Read.Read}
   closed_here(pl, V.JObj{Sh.chain(ms)}, more)
 
-# closed record
+# members the fields all name leave a closed record satisfied
 def closed_record(
   shape: S.Shape,
   +ms: List<&2, Sh.Mem>,
@@ -2592,7 +2592,7 @@ def item_chain(
     R.over(arr_at(V.JCons{json, before}, Parse.SComma{}, more), R.view(tree, l1, a1)),
     R.over(arr_done(before, json <> js, more), R.view(tree, l, a)), item, rest)
 
-# item join
+# an item before the others is read before them
 def item_join(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -2618,7 +2618,7 @@ def item_join(  # noqa: L001,S009 only proofs read it
   (json <> js, (Sh.items_read(of, json, value, js, vs, reads, all),
     item_chain(tree, left0, at0, l1, a1, json, js, l, a, more, before, item, rest)))
 
-# item onward
+# the reading over an item and then over the items after it
 def item_onward(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +of: S.Shape,
@@ -2807,7 +2807,7 @@ def record_chain(
         Read.put.closed(V.JObj{V.reverse(Sh.push(ms, V.JNil{}), V.JNil{})}, F.under(pl, more)),
         Read.put(V.JObj{Sh.chain(ms)}, F.top.of(pl), more), object_here(pl, more, ms))))
 
-# record at, by the cases
+# the reading of an object is the record's, once its members are read
 def record_at(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +pl: F.Place,
@@ -2863,7 +2863,7 @@ def record_past(  # noqa: L001,S009 only proofs read it
           tokened(pl, more)),
         members(F.under(pl, more), V.JNil{}))
 
-# record done
+# the walk's record, from its `{` to the reading of its value
 def record_done(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -2906,7 +2906,7 @@ def recorded_val(  # noqa: L001,S009 only proofs read it
   (reads, chain) = p2
   (V.JObj{Sh.chain(ms)}, (reads, (Unit{}, _stops => chain)))
 
-# record val
+# a record that stands where a value does
 def record_val(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -2940,7 +2940,7 @@ def recorded_top(  # noqa: L001,S009 only proofs read it
   (reads, chain) = p2
   (V.JObj{Sh.chain(ms)}, (reads, (closed_record(shape, ms, record, closed({==})), _stops => chain)))
 
-# record top
+# a record that is the whole document
 def record_top(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -2973,7 +2973,7 @@ def top_spec(  # noqa: L001,S009 only proofs read it
   (_, chain) = p2
   (json, (reads, (closed_other(shape, json, other), chain)))
 
-# top val
+# a document that is one value of another shape
 def top_val(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -3061,7 +3061,7 @@ def end_members(  # noqa: L001,S009 only proofs read it
         Equal.cong(Read.Read, Maybe<&2, V.Json>, rd => R.over(rd, R.view(tree, l1, a1)),
           R.passed(4, M.obj_top(first, pairs), more), done, closes_obj(first, pairs, more))))))))
 
-# end fields
+# no field is left and the `}` is passed: the members end here
 def end_fields(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +record: S.Shape,
@@ -3093,7 +3093,7 @@ def end_fields(  # noqa: L001,S009 only proofs read it
       (later, more => pairs => end_members(tree, record, skips, first, left, at, l1, a1, more, pairs,
         closes(more, pairs)))
 
-# between same
+# two places that read a text alike read the members alike
 def between_same(
   +tree: Held.Tree,
   +first: Bool,
@@ -3225,7 +3225,7 @@ def SkippedDone(  # noqa: L001 only proofs read it
       Done(S.Of(shape), tree, out, v => l => a =>
         FieldsSpec(tree, shape, record, skips, next_first(ok, first), l1, a1, v, l, a))
 
-# took of
+# a member the walk skipped, as the reader took it
 def took_of(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +left: Nat,
@@ -3242,7 +3242,7 @@ def took_of(  # noqa: L001,S009 only proofs read it
   (_, took) = got
   took
 
-# skipped member
+# the members after a skipped one, with it in front
 def skipped_member(  # noqa: L001,S009,S010 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -3297,7 +3297,7 @@ def skipped_member(  # noqa: L001,S009,S010 only proofs read it
           R.over(Read.put.closed(V.JObj{V.reverse(Sh.push(Sh.Mem{key, val} <> ms, M.base(first, pairs)), V.JNil{})},
             more), R.view(tree, lt, ax)), step, chain)))))
 
-# skipped one
+# the same, once that member is known
 def skipped_one(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -3331,7 +3331,7 @@ def skipped_one(  # noqa: L001,S009 only proofs read it
   skipped_member(tree, shape, record, skips, first, left, at, l1, a1, value, l, a, more, pairs, yes, record_is,
     proper, within, key, val, unknown, step, inner(V.JPair{key, val, M.base(first, pairs)}))
 
-# skipped at, by the cases
+# the fields read, by whether the skip went on
 def skipped_at(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -3464,7 +3464,7 @@ def met_members(  # noqa: L001,S009,S010 only proofs read it
           R.over(Read.put.closed(V.JObj{V.reverse(Sh.push(Sh.Mem{name, json} <> ms, M.base(first, pairs)), V.JNil{})},
             more), R.view(tree, lt, ax)), step, chain)))))
 
-# met fields
+# a member that has the field's name, given to that field
 def met_fields(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3513,7 +3513,7 @@ def try_stops(  # noqa: L001 only proofs read it
       M.token_stops(tree, left, at, 6, {==},
         M.try_comma(Walk.token(Walk.Cur{Held.held(tree), left, at}, 6), name, left, at, met))
 
-# Trying
+# where trying a field's name at a member leaves the reading
 def Trying(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3526,7 +3526,7 @@ def Trying(  # noqa: L001 only proofs read it
 ) -> Type:
   M.Tried(tree, left, at, name, M.between_members(first, pairs, more), M.base(first, pairs), more, got)
 
-# tried step, by the cases
+# a name that was met leaves the reading where its value stands
 def tried_step(
   +tree: Held.Tree,
   +name: String,
@@ -3564,7 +3564,7 @@ def TryDone(  # noqa: L001,S009 only proofs read it
       Done(Pairs(presence, of, rest), tree, out, v => l => a =>
         TriedSpec(tree, hit, name, says, presence, of, rest, record, skips, first, l1, a1, v, l, a))
 
-# tried at, by the cases
+# the fields read, by whether the name was the field's
 def tried_at(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3605,7 +3605,7 @@ def tried_at(  # noqa: L001,S009 only proofs read it
         more => pairs => tried_step(tree, name, first, left, at, more, pairs, words, l1, a1, tried(more, pairs)),
         spec)
 
-# fields row
+# a row of fields, from what the try of its name says
 def fields_row(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3638,7 +3638,7 @@ def fields_row(  # noqa: L001,S009 only proofs read it
 
 # --- the value of a met field ---
 
-# Slots
+# what the walk of a field's value says, as that field takes it
 def Slots(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3661,7 +3661,7 @@ def only_one(-A: Data, got: Maybe<&2, A>) -> {Quick.first(A, Quick.cons(A, got, 
     case Some{_}:
       {==}
 
-# slot needed
+# a needed field takes the value read as it is
 def slot_needed(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3681,7 +3681,7 @@ def slot_needed(  # noqa: L001,S009 only proofs read it
   (json, (Equal.cong(Maybe<&2, List<&2, S.Of(of)>>, Maybe<&2, S.Of(of)>, g => Quick.first(S.Of(of), g),
     Quick.read.turns(of, [json], of), Some{[x]}, Sh.reads_alone(of, json, x, reads)), chain))
 
-# slot or
+# so does a field with a default whose member is there
 def slot_or(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3702,7 +3702,7 @@ def slot_or(  # noqa: L001,S009 only proofs read it
   (json, (Equal.cong(Maybe<&2, List<&2, S.Of(of)>>, Maybe<&2, S.Of(of)>, g => Quick.first(S.Of(of), g),
     Quick.read.turns(of, [json], of), Some{[x]}, Sh.reads_alone(of, json, x, reads)), chain))
 
-# slot optional
+# a field that may be missing takes `null` as missing
 def slot_optional(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3730,7 +3730,7 @@ def slot_optional(  # noqa: L001,S009 only proofs read it
       g => Quick.first(Maybe<&2, S.Of(of)>, g), Quick.read.turns(S.Opt{of}, [json], S.Opt{of}), Some{[x]},
       Sh.reads_alone(S.Opt{of}, json, x, reads))), chain))
 
-# slots needed
+# the walk's result for a needed field
 def slots_needed(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3749,7 +3749,7 @@ def slots_needed(  # noqa: L001 only proofs read it
       spec(F.Member{pairs, name}, more)),
     done)
 
-# slots or
+# the walk's result for a field with a default
 def slots_or(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3769,7 +3769,7 @@ def slots_or(  # noqa: L001 only proofs read it
       spec(F.Member{pairs, name}, more)),
     done)
 
-# slots optional
+# the walk's result for a field that may be missing
 def slots_optional(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3789,7 +3789,7 @@ def slots_optional(  # noqa: L001 only proofs read it
       spec(F.Member{pairs, name}, more)),
     done)
 
-# present rest
+# a field's member before the members read for the fields after it
 def present_rest(  # noqa: L001,S009,S010 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3860,7 +3860,7 @@ def present_value(  # noqa: L001,S009 only proofs read it
   present_rest(tree, name, presence, of, rest, record, skips, left0, at0, l2, a2, x, after, l, a, more, pairs, json,
     holds, chain(stops), inner(V.JPair{name, json, pairs}))
 
-# slot same
+# what a slot says of a value, it says of an equal one
 def slot_same(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3880,7 +3880,7 @@ def slot_same(  # noqa: L001,S009 only proofs read it
   %Equal.sym(S.Held(presence, S.Of(of)), h, x, e) : Slot(tree, name, presence, of, left0, at0, _, l, a, more, pairs)
   slot
 
-# present at, by the cases
+# a member that was there, in front of the record's others
 def present_at(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -3947,7 +3947,7 @@ def present_claim(  # noqa: L001,S009 only proofs read it
 
 # --- a value that is already known, then the fields after it ---
 
-# then pair
+# a field's value goes in front of the values of the fields after it
 def then_pair(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   -A: Data,
@@ -4022,7 +4022,7 @@ def absent_members(  # noqa: L001,S009,S010 only proofs read it
               Sh.turns_nil(rest, record))), vs),
         chain))))
 
-# absent at, by the cases
+# a field with no member: its value is what stands for none
 def absent_at(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +name: String,
@@ -4095,7 +4095,7 @@ def absent_claim(  # noqa: L001,S009 only proofs read it
       proper, within, holds, spec),
     done)
 
-# optional holds
+# a field that may be missing holds no value when it is
 def optional_holds(
   +of: S.Shape
 ) -> {Quick.held(S.Optional{}, S.Of(of), Quick.read.turns(of, Quick.given(S.Optional{}, None{}), of))

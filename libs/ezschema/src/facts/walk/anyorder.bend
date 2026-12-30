@@ -1368,7 +1368,7 @@ def token_words(
       (same, _) = tokened
       same
 
-# again pre
+# the mode that follows a first reading needs what that reading needed
 def again_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -1384,7 +1384,7 @@ def again_pre(  # noqa: L001,S009 only proofs read it
     case Walk.Out{Walk.Cur{_, _, _}, _}:
       (words, (proper, record))
 
-# pick pre
+# reading in any order needs the tree's words where the last token left them
 def pick_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -1400,7 +1400,7 @@ def pick_pre(  # noqa: L001,S009 only proofs read it
     case Walk.Past{Walk.Cur{_, _, _}, _}:
       (words, (proper, record))
 
-# put pre
+# a member can be put in a field from the tree's words and a proper shape
 def put_pre(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -1413,7 +1413,7 @@ def put_pre(  # noqa: L001 only proofs read it
     case Walk.Past{Walk.Cur{_, _, _}, _}:
       (words, proper)
 
-# picked pre
+# after a member was put, the words are still the tree's
 def picked_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -1431,7 +1431,7 @@ def picked_pre(  # noqa: L001,S009 only proofs read it
     case Walk.Out{Walk.Cur{_, _, _}, _}:
       (words, (proper, record))
 
-# passed pre
+# a skipped member leaves the words as they were
 def passed_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +shape: S.Shape,
@@ -1473,7 +1473,7 @@ def try_words(
       (same, _) = tried
       same
 
-# hit pre
+# a field whose name was tried needs the words that try left
 def hit_pre(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
   +presence: S.Presence,

@@ -15,7 +15,7 @@ import ../defs/walked.bend as Walked
 
 # --- an object's members, as a list ---
 
-# Mem
+# a member of an object: its name and its value
 type Mem is Data:  # noqa: L001 only proofs read it
   Mem{key: String, val: Value.Json}
 
@@ -387,7 +387,7 @@ def drop.on(same: Bool, m: Mem, more: List<&2, Mem>, kept: List<&2, Mem>) -> Lis
     case False{}:
       m <> kept
 
-# drop
+# the members without any that has the name
 def drop(ms: List<&2, Mem>, +name: String) -> List<&2, Mem>:  # noqa: L001 only proofs read it
   match ms:
     case Nil{}:
@@ -1037,7 +1037,7 @@ def record_of(
     Bools.left(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
       Bool.and(Declared.proper(of), Declared.proper(rest)), proper))
 
-# later free
+# a proper record's first name is none of the later ones
 def later_free(
   +name: String,
   +of: S.Shape,
@@ -1054,7 +1054,7 @@ def later_free(
       Bools.left(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
         Bool.and(Declared.proper(of), Declared.proper(rest)), proper)))
 
-# proper of
+# the first field of a proper record has a proper shape
 def proper_of(
   +name: String,
   +of: S.Shape,
@@ -1070,7 +1070,7 @@ def proper_of(
     Bools.right(Bool.and(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest)))),
       Bool.and(Declared.proper(of), Declared.proper(rest)), proper))
 
-# proper rest
+# and so have the fields after it
 def proper_rest(
   +name: String,
   +of: S.Shape,
