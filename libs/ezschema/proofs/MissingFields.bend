@@ -18,3 +18,12 @@ def Laws.missing_told(shape, way, input):
 
 def Laws.there_read(shape, value, way, input, proper, fit, plain):
   Facts.there_read(shape, value, way, input, proper, fit, plain)
+
+def Laws.null_there(shape, way, _input):
+  Facts.null_there(shape, way)
+
+def Laws.null_there_named(name, shape, way, _input):
+  Facts.null_there_named(name, shape, way)
+
+def Laws.null_unset(shape, way, _input, plain):
+  Facts.null_unset(shape, way, plain)

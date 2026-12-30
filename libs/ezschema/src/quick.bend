@@ -237,7 +237,7 @@ def read(
           Check.repeated(Nil{}, value, name),
           both(S.Held(presence, S.Of(of)), S.Of(rest),
             held(presence, S.Of(of),
-              read(of, given(presence, Check.member(value, name)))),
+              read(of, given(S.sent(presence, of), Check.member(value, name)))),
             first(S.Of(rest), read(rest, [value])))),
         read(S.Row{name, says, presence, of, rest}, more))
 
@@ -365,7 +365,7 @@ def read.turns(
         apart(Maybe<&2, Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>>,
           turn(value, name),
           got => left => both(S.Held(presence, S.Of(of)), S.Of(rest),
-            held(presence, S.Of(of), read.turns(of, given(presence, got), of)),
+            held(presence, S.Of(of), read.turns(of, given(S.sent(presence, of), got), of)),
             first(S.Of(rest), read.turns(rest, [left], record)))),
         read.turns(S.Row{name, says, presence, of, rest}, more, record))
     case S.End{} Con{value, more}:
@@ -408,7 +408,7 @@ def field(
 ) -> Check.Read<S.Held(presence, S.Of(shape))>:
   else(S.Held(presence, S.Of(shape)),
     held(presence, S.Of(shape),
-      read.by(Declared.proper(shape), shape, given(presence, got))),
+      read.by(Declared.proper(shape), shape, given(S.sent(presence, shape), got))),
     _u => Check.field(presence, shape, way, got, input))
 
 # one value, as check.bend's `read` reads it

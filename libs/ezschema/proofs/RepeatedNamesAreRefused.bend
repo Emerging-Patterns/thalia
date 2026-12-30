@@ -283,7 +283,7 @@ def fine_once(shape, way, members, name, declared, hh):
       +twice = {Check.repeated(to, Value.JObj{members}, next)
         : List<&2, Value.Json>}
       +own = {Check.own(S.Of(of), presence, to, got, at,
-        Check.read(of, Check.given(presence, to, got)))
+        Check.read(of, Check.given(S.sent(presence, of), to, got)))
         : Check.Read<S.Held(presence, S.Of(of))>}
       +one = {Check.after(S.Held(presence, S.Of(of)), twice, own)
         : Check.Read<S.Held(presence, S.Of(of))>}
@@ -531,7 +531,7 @@ def Laws.record_tells(shape, way, value, name, declared):
       +got = {Check.member(value, next) : Maybe<&2, Value.Json>}
       +twice = {Check.repeated(to, value, next) : List<&2, Value.Json>}
       +own = {Check.own(S.Of(of), presence, to, got, at,
-        Check.read(of, Check.given(presence, to, got)))
+        Check.read(of, Check.given(S.sent(presence, of), to, got)))
         : Check.Read<S.Held(presence, S.Of(of))>}
       +after = {Check.read(rest, [at]) : Check.Read<List<&2, S.Of(rest)>>}
       %Equal.sym(List<&2, Value.Json>,
@@ -630,7 +630,7 @@ def Laws.once_passes(name, says, presence, of, rest, way, value, once):
   +got = {Check.member(value, name) : Maybe<&2, Value.Json>}
   +twice = {Check.repeated(to, value, name) : List<&2, Value.Json>}
   +own = {Check.own(S.Of(of), presence, to, got, at,
-    Check.read(of, Check.given(presence, to, got)))
+    Check.read(of, Check.given(S.sent(presence, of), to, got)))
     : Check.Read<S.Held(presence, S.Of(of))>}
   +after = {Check.read(rest, [at]) : Check.Read<List<&2, S.Of(rest)>>}
   Equal.trans(List<&2, Value.Json>,

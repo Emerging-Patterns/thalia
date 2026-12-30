@@ -18,10 +18,7 @@ A field is `field(name, shape)`, or `needed(name, says, shape)` with a text for
 the document, `optional(name, says, shape)`, a `Maybe`, or
 `or(name, says, shape, value)` with the value that stands in for a missing one.
 
-A `null` in an `optional` or a `nullable` field reads as `None`, and so does a
-missing `optional`. So `optional("due", "", nullable(text()))` gives a `Maybe`
-of a `Maybe`, but never `Some{None}`: a handler can't tell `{}` from
-`{"due":null}`, and a PATCH can't clear a field that way.
+A missing `optional` is `None`. A `null` in one is `None` too, unless its shape is `nullable`: then it is `Some{None}`. So `optional("due", "", nullable(text()))` gives `None` for `{}`, `Some{None}` for `{"due":null}` and `Some{Some{..}}` for a text, and a PATCH can clear a field or leave it alone. An answer writes them back the same way: `None` is left out, `Some{None}` written as `null`. A query or a header has no `null`: there such a field is `None` or `Some{Some{..}}`.
 
 A record's value is a tuple of its fields' values in the order they are
 declared, with `Unit{}` at the end. A field is read by taking the tuple apart.

@@ -759,6 +759,22 @@ def unread(shape: S.Shape) -> Slots(shape):
     case S.End{}:
       Unit{}
 
+# what an optional field's member was read as: a null in one that may be null is
+# its none, not a missing field
+def cleared(of: S.Shape, value: Maybe<&2, S.Of(of)>) -> Maybe<&2, S.Of(of)>:
+  match value:
+    case Some{value}:
+      Some{value}
+    case None{}:
+      S.unsent(of)
+
+def cleared.out(of: S.Shape, out: Out<Maybe<&2, S.Of(of)>>) -> Out<Maybe<&2, S.Of(of)>>:
+  match out:
+    case Out{st, Some{value}}:
+      Out{st, Some{cleared(of, value)}}
+    case Out{st, None{}}:
+      Out{st, None{}}
+
 # a field that no member had
 def absent(presence: S.Presence, +of: S.Shape) -> Maybe<&2, S.Held(presence, S.Of(of))>:
   match presence:
@@ -1150,7 +1166,7 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
     case 1n+(+f) Field{_, _, S.Needed{}, +of, +rest, record, skips, _, Try{st, True{}}}:
       walk(f, Then{S.Needed{}, of, rest, record, skips, False{}, walk(f, Val{of, st})})
     case 1n+(+f) Field{_, _, S.Optional{}, +of, +rest, record, skips, _, Try{st, True{}}}:
-      walk(f, Then{S.Optional{}, of, rest, record, skips, False{}, walk(f, Val{S.Opt{of}, st})})
+      walk(f, Then{S.Optional{}, of, rest, record, skips, False{}, cleared.out(of, walk(f, Val{S.Opt{of}, st}))})
     case 1n+(+f) Field{_, _, S.Or{value}, +of, +rest, record, skips, _, Try{st, True{}}}:
       walk(f, Then{S.Or{value}, of, rest, record, skips, False{}, walk(f, Val{of, st})})
     case 1n+f Field{name, says, presence, of, rest, +record, +skips, +first, Try{st, False{}}}:
@@ -1182,7 +1198,7 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
     case 1n+(+f) Hit{S.Needed{}, +of, rest, others, Try{st, True{}}}:
       stored(S.Of(of), Slots(rest), walk(f, Val{of, st}), others)
     case 1n+(+f) Hit{S.Optional{}, +of, rest, others, Try{st, True{}}}:
-      stored(Maybe<&2, S.Of(of)>, Slots(rest), walk(f, Val{S.Opt{of}, st}), others)
+      stored(Maybe<&2, S.Of(of)>, Slots(rest), cleared.out(of, walk(f, Val{S.Opt{of}, st})), others)
     case 1n+(+f) Hit{S.Or{_}, +of, rest, others, Try{st, True{}}}:
       stored(S.Of(of), Slots(rest), walk(f, Val{of, st}), others)
     case 1n+f Hit{presence, of, rest, others, Try{st, False{}}}:

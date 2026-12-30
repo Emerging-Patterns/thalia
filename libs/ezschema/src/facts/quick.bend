@@ -720,7 +720,7 @@ def some_read(shape, json, more, hh):
           Check.repeated(Nil{}, json, name),
           Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
             Quick.held(presence, S.Of(of), Quick.read(of,
-              Quick.given(presence, Check.member(json, name)))),
+              Quick.given(S.sent(presence, of), Check.member(json, name)))),
             Quick.first(S.Of(rest), Quick.read(rest, [json])))),
         Quick.read(S.Row{name, says, presence, of, rest}, more), hh)
 
@@ -874,7 +874,7 @@ law not_lacking:
   for +input: Value.Json
   for +value: S.Held(presence, S.Of(shape))
   for +hh: {Quick.held(presence, S.Of(shape),
-    Quick.read(shape, Quick.given(presence, got))) == Some{value}
+    Quick.read(shape, Quick.given(S.sent(presence, shape), got))) == Some{value}
     : Maybe<&2, S.Held(presence, S.Of(shape))>}
   {Check.lacking(presence, way, got, input) == Nil{} : List<&2, Value.Json>}
 
@@ -940,21 +940,21 @@ law given_read:
   for +got: Maybe<&2, Value.Json>
   for +value: S.Held(presence, S.Of(shape))
   for +hh: {Quick.held(presence, S.Of(shape),
-    Quick.read(shape, Quick.given(presence, got))) == Some{value}
+    Quick.read(shape, Quick.given(S.sent(presence, shape), got))) == Some{value}
     : Maybe<&2, S.Held(presence, S.Of(shape))>}
-  {Quick.read(shape, RoundTrip.values.of(Check.given(presence, way, got)))
+  {Quick.read(shape, RoundTrip.values.of(Check.given(S.sent(presence, shape), way, got)))
     == Some{S.held(presence, S.Of(shape), value)}
     : Maybe<&2, List<&2, S.Of(shape)>>}
 
 # from given_same and held_back
 def given_read(presence, shape, way, got, value, hh):
   %Equal.sym(List<&2, Value.Json>,
-    RoundTrip.values.of(Check.given(presence, way, got)),
-    Quick.given(presence, got), given_same(presence, way, got)) :
+    RoundTrip.values.of(Check.given(S.sent(presence, shape), way, got)),
+    Quick.given(S.sent(presence, shape), got), given_same(S.sent(presence, shape), way, got)) :
     {Quick.read(shape, _) == Some{S.held(presence, S.Of(shape), value)}
       : Maybe<&2, List<&2, S.Of(shape)>>}
   held_back(presence, S.Of(shape),
-    Quick.read(shape, Quick.given(presence, got)), value, hh)
+    Quick.read(shape, Quick.given(S.sent(presence, shape), got)), value, hh)
 
 # JSON that is read quickly says what was read
 law quick_reads:
@@ -1141,7 +1141,7 @@ def quick_reads(shape, ats, values, hh):
       +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
       +pair = {Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
         Quick.held(presence, S.Of(of), Quick.read(of,
-          Quick.given(presence, Check.member(json, name)))),
+          Quick.given(S.sent(presence, of), Check.member(json, name)))),
         Quick.first(S.Of(rest), Quick.read(rest, [json])))
         : Maybe<&2, Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>>}
       +twice = {Check.repeated(Nil{}, json, name) : List<&2, Value.Json>}
@@ -1158,7 +1158,7 @@ def quick_reads(shape, ats, values, hh):
       +got = {Check.member(json, name) : Maybe<&2, Value.Json>}
       +deep = {Json.str(name) <> way : List<&2, Value.Json>}
       +field = {Quick.held(presence, S.Of(of), Quick.read(of,
-        Quick.given(presence, got))) : Maybe<&2, S.Held(presence, S.Of(of))>}
+        Quick.given(S.sent(presence, of), got))) : Maybe<&2, S.Held(presence, S.Of(of))>}
       +others_of = {Quick.first(S.Of(rest), Quick.read(rest, [json]))
         : Maybe<&2, S.Of(rest)>}
       +first = both_one(S.Held(presence, S.Of(of)), S.Of(rest), field, others_of,
@@ -1168,7 +1168,7 @@ def quick_reads(shape, ats, values, hh):
           pair, (value, others), was)),
         none_told(Json.is_obj(json), Check.lacking(presence, deep, got, json),
           not_lacking(presence, of, deep, got, json, value, first))),
-        (quick_reads(of, Check.given(presence, deep, got),
+        (quick_reads(of, Check.given(S.sent(presence, of), deep, got),
           S.held(presence, S.Of(of), value),
           given_read(presence, of, deep, got, value, first)),
           (quick_reads(rest, [Check.At{way, json}], [others],
@@ -1188,7 +1188,7 @@ law field_same.at:
   for +input: Value.Json
   for +quick: Maybe<&2, S.Held(presence, S.Of(shape))>
   for +hh: {Quick.held(presence, S.Of(shape),
-    Quick.read(shape, Quick.given(presence, got))) == quick
+    Quick.read(shape, Quick.given(S.sent(presence, shape), got))) == quick
     : Maybe<&2, S.Held(presence, S.Of(shape))>}
   {Quick.else(S.Held(presence, S.Of(shape)), quick,
     _u => Check.field(presence, shape, way, got, input))
@@ -1200,7 +1200,7 @@ def field_same.at(presence, shape, way, got, input, quick, hh):
     case None{}:
       {==}
     case Some{+value}:
-      +ats = {Check.given(presence, way, got) : List<&2, Check.At>}
+      +ats = {Check.given(S.sent(presence, shape), way, got) : List<&2, Check.At>}
       +held = {S.held(presence, S.Of(shape), value) : List<&2, S.Of(shape)>}
       Equal.sym(Check.Read<S.Held(presence, S.Of(shape))>,
         Check.field(presence, shape, way, got, input), Check.Good{value},
