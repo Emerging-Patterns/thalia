@@ -1,0 +1,175 @@
+# What the arrays and objects of ezjson hold, a cell at a time.
+import Base
+import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.8.0.0/src/lazy.bend as Lazy
+import ezjson@1.8.0.0/src/value.bend as Value
+import ../../src/check.bend as Check
+import ./Nat.bend as Nat
+import ./Text.bend as Text
+
+# --- arrays ---
+
+# a list as the cells of an array
+def cells(values: List<&2, Value.Json>) -> Value.Json:
+  match values:
+    case Nil{}:
+      Value.JNil{}
+    case Con{value, more}:
+      Value.JCons{value, cells(more)}
+
+# ezjson turns an array around twice (from ezjson)
+law turned:
+  for values: List<&2, Value.Json>
+  for acc: Value.Json
+  {Value.reverse(Value.arr.go(values, acc), Value.JNil{})
+    == Value.reverse(acc, cells(values)) : Value.Json}
+
+def turned(values, acc):
+  match values:
+    case Nil{}:
+      {==}
+    case Con{value, more}:
+      turned(more, Value.JCons{value, acc})
+
+# and once more to read it
+law read_turned:
+  for values: List<&2, Value.Json>
+  for acc: List<&2, Value.Json>
+  {List.reverse.go(&2, Value.Json, Value.items.go(cells(values), acc), [])
+    == List.reverse.go(&2, Value.Json, acc, values) : List<&2, Value.Json>}
+
+def read_turned(values, acc):
+  match values:
+    case Nil{}:
+      {==}
+    case Con{value, more}:
+      read_turned(more, value <> acc)
+
+# an array of a list has that list's items
+law items_of:
+  for +values: List<&2, Value.Json>
+  {Json.items(Json.arr(values)) == values : List<&2, Value.Json>}
+
+def items_of(values):
+  Equal.trans(List<&2, Value.Json>, Json.items(Json.arr(values)),
+    Json.items(Value.JArr{cells(values)}), values,
+    Equal.cong(Value.Json, List<&2, Value.Json>,
+      zz => Json.items(Value.JArr{zz}),
+      Value.reverse(Value.arr.go(values, Value.JNil{}), Value.JNil{}),
+      cells(values), turned(values, Value.JNil{})),
+    read_turned(values, []))
+
+# --- objects ---
+
+# what the members of an object have for a name
+def lookup(members: Value.Json, name: String) -> Maybe<&2, Value.Json>:
+  Check.member(Value.JObj{members}, name)
+
+# past a member of another name, the search is that of the rest
+law find_past:
+  for +more: Value.Json
+  for +name: String
+  for +value: Value.Json
+  {Value.find.at(more, name, False{}, value) == Value.find(more, name)
+    : Value.Json}
+
+def find_past(more, name, value):
+  match more:
+    case Value.JNull{}:
+      {==}
+    case Value.JBool{_}:
+      {==}
+    case Value.JNum{_}:
+      {==}
+    case Value.JStr{_}:
+      {==}
+    case Value.JArr{_}:
+      {==}
+    case Value.JObj{_}:
+      {==}
+    case Value.JNil{}:
+      {==}
+    case Value.JCons{_, _}:
+      {==}
+    case Value.JPair{_, _, _}:
+      {==}
+    case Value.JSpan{_, _}:
+      {==}
+    case Value.JBind{_, _, _, _}:
+      {==}
+
+# at a member of the name, the search is over
+law find_here:
+  for +more: Value.Json
+  for +name: String
+  for +value: Value.Json
+  {Value.find.at(more, name, True{}, value) == value : Value.Json}
+
+def find_here(more, name, value):
+  match more:
+    case Value.JNull{}:
+      {==}
+    case Value.JBool{_}:
+      {==}
+    case Value.JNum{_}:
+      {==}
+    case Value.JStr{_}:
+      {==}
+    case Value.JArr{_}:
+      {==}
+    case Value.JObj{_}:
+      {==}
+    case Value.JNil{}:
+      {==}
+    case Value.JCons{_, _}:
+      {==}
+    case Value.JPair{_, _, _}:
+      {==}
+    case Value.JSpan{_, _}:
+      {==}
+    case Value.JBind{_, _, _, _}:
+      {==}
+
+# a member is found by its name
+law member_here:
+  for +name: String
+  for +value: Value.Json
+  for +more: Value.Json
+  {lookup(Value.JPair{name, value, more}, name) == Some{value}
+    : Maybe<&2, Value.Json>}
+
+def member_here(name, value, more):
+  +same = Equal.trans(Bool, Value.find.eq(name, name), String.eq(name, name),
+    True{}, Text.find_as_text(name, name), Text.text_same(name))
+  %Equal.sym(Bool, Value.find.eq(name, name), True{}, same) :
+    {Bool.pick(Maybe<&2, Value.Json>,
+      Lazy.stop(Bool, _, True{}, _u => Value.has.go(more, name)),
+      Some{Value.find.at(more, name, _, value)}, None{}) == Some{value}
+      : Maybe<&2, Value.Json>}
+  Equal.cong(Value.Json, Maybe<&2, Value.Json>, xx => Some{xx},
+    Value.find.at(more, name, True{}, value), value,
+    find_here(more, name, value))
+
+# one of another name is passed by
+law member_past:
+  for +other: String
+  for +value: Value.Json
+  for +more: Value.Json
+  for +name: String
+  for +differ: {String.eq(other, name) == False{} : Bool}
+  {lookup(Value.JPair{other, value, more}, name) == lookup(more, name)
+    : Maybe<&2, Value.Json>}
+
+def member_past(other, value, more, name, differ):
+  +miss = Equal.trans(Bool, Value.find.eq(other, name), String.eq(other, name),
+    False{}, Text.find_as_text(other, name), differ)
+  %Equal.sym(Bool, Value.find.eq(other, name), False{}, miss) :
+    {Bool.pick(Maybe<&2, Value.Json>,
+      Lazy.stop(Bool, _, True{}, _u => Value.has.go(more, name)),
+      Some{Value.find.at(more, name, _, value)}, None{}) == lookup(more, name)
+      : Maybe<&2, Value.Json>}
+  Equal.cong(Value.Json, Maybe<&2, Value.Json>,
+    xx => Bool.pick(Maybe<&2, Value.Json>, Value.has.go(more, name), Some{xx},
+      None{}),
+    Value.find.at(more, name, False{}, value), Value.find(more, name),
+    find_past(more, name, value))
