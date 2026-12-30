@@ -10,7 +10,7 @@ def has(+name: String, names: List<&2, String>) -> Bool:
     case Nil{}:
       False{}
     case Con{other, more}:
-      Bool.or(String.eq(other, name), has(name, more))
+      Bool.or(String.eq(name, other), has(name, more))
 
 # whether no text of a list comes twice
 def distinct(names: List<&2, String>) -> Bool:

@@ -112,5 +112,5 @@ def plain(+shape: S.Shape, values: List<&2, S.Of(shape)>) -> Bool:
         told.in(presence, S.write(of, S.held(presence, S.Of(of), value))),
         plain(of, S.held(presence, S.Of(of), value))), plain(rest, [others])),
         plain(S.Row{name, says, presence, of, rest}, more))
-    case _ _:
-      True{}
+    case +shape Con{_, more}:
+      plain(shape, more)

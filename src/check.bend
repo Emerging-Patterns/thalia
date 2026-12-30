@@ -177,13 +177,15 @@ def count.num(count: N.Count, raw: String) -> N.Count:
     case count _:
       count
 
+def fraction(at: At) -> Read<N.Count>:
+  refuse(N.Count, "int_from_float",
+    "a valid integer, got a number with a fractional part", at)
+
 def count.on(num: Maybe<&2, String>, txt: Maybe<&2, String>, at: At)
   -> Read<N.Count>:
   match num txt:
     case Some{+raw} _:
-      count.told(count.num(N.count(raw), raw), _u => refuse(N.Count,
-        "int_from_float",
-        "a valid integer, got a number with a fractional part", at))
+      count.told(count.num(N.count(raw), raw), _u => fraction(at))
     case None{} Some{txt}:
       count.told(N.count(String.trim(txt)), _u => refuse(N.Count, "int_parsing",
         "a valid integer, unable to parse string as an integer", at))
@@ -347,10 +349,13 @@ def not.list(+at: At) -> List<&2, Value.Json>:
   Bool.pick(List<&2, Value.Json>, Json.is_arr(value.of(at)), Nil{},
     errors.of(Unit, refuse(Unit, "list_type", "a valid list", at)))
 
+def no.record(at: At) -> List<&2, Value.Json>:
+  errors.of(Unit, refuse(Unit, "model_attributes_type",
+    "a valid dictionary or object to extract fields from", at))
+
 def not.record(+at: At) -> List<&2, Value.Json>:
   Bool.pick(List<&2, Value.Json>, Json.is_obj(value.of(at)), Nil{},
-    errors.of(Unit, refuse(Unit, "model_attributes_type",
-      "a valid dictionary or object to extract fields from", at)))
+    no.record(at))
 
 def numbered(values: List<&2, Value.Json>, +way: List<&2, Value.Json>, +n: U32)
   -> List<&2, At>:
