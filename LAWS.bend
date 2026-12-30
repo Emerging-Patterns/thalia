@@ -19,16 +19,8 @@ import ./laws/HandlersGetOnlyWhatFits.bend as HandlersGetOnlyWhatFits
 import ./laws/HeadIsAnsweredAsGet.bend as HeadIsAnsweredAsGet
 import ./laws/InputsComeFromTheirPlace.bend as InputsComeFromTheirPlace
 import ./laws/MissingInputs.bend as MissingInputs
-import ./laws/NumbersBelowZero.bend as NumbersBelowZero
 import ./laws/PathInputsAreGiven.bend as PathInputsAreGiven
 import ./laws/PathsMatchPartByPart.bend as PathsMatchPartByPart
-import ./laws/ReadValuesFit.bend as ReadValuesFit
-import ./laws/RecordsFilledByName.bend as RecordsFilledByName
-import ./laws/SchemasSayTheShapes.bend as SchemasSayTheShapes
 import ./laws/StepsStopAtARefusal.bend as StepsStopAtARefusal
-import ./laws/TextsAreReadAsNumbers.bend as TextsAreReadAsNumbers
 import ./laws/UnknownMembersRefused.bend as UnknownMembersRefused
-import ./laws/ValuesAreWrittenAsJson.bend as ValuesAreWrittenAsJson
-import ./laws/WrittenValuesReadBack.bend as WrittenValuesReadBack
 import ./laws/WrongRoutesDoNotCompile.bend as WrongRoutesDoNotCompile
-import ./laws/WrongValuesAreTold.bend as WrongValuesAreTold

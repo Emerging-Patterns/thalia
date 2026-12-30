@@ -3,15 +3,11 @@ import Base
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts.bend as Facts
 import ../laws/MissingInputs.bend as Laws
-import ../laws/defs/Values.bend as Values
-import ../src/shape.bend as S
-import ../src/check.bend as Check
-import ../src/declared.bend as Declared
 import ../src/input.bend as I
-import ./WrittenValuesReadBack.bend as Written
-import ../laws/WrittenValuesReadBack.bend as WrittenLaws
-import ./lemmas/Reads.bend as Reads
 import ./lemmas/SoundInputs.bend as SoundInputs
 
 # an input is read as a field for which this was found
@@ -57,33 +53,11 @@ def one_found(
       == wants : Check.Read<S.Held(presence, S.Of(shape))>}
   hh
 
-# a value that has to be there is read as it was written
-law value_there:
-  for +shape: S.Shape
-  for +value: S.Of(shape)
-  for +way: List<&2, Value.Json>
-  for +proper: {Declared.proper(shape) == True{} : Bool}
-  for +fit: {Values.fit(shape, [value]) == True{} : Bool}
-  for +plain: {Values.plain(shape, [value]) == True{} : Bool}
-  {Check.after(S.Of(shape), Nil{}, Check.first(S.Of(shape),
-    Check.read(shape, [Check.At{way, S.json(shape, value)}])))
-    == Check.Good{value} : Check.Read<S.Of(shape)>}
-
-def value_there(shape, value, way, proper, fit, plain):
-  Equal.cong(Check.Read<List<&2, S.Of(shape)>>, Check.Read<S.Of(shape)>,
-    xx => Check.after(S.Of(shape), Nil{}, Check.first(S.Of(shape), xx)),
-    Check.read(shape, [Check.At{way, S.json(shape, value)}]),
-    Check.Good{[value]},
-    WrittenLaws.value_back(shape, value, way, proper, fit, plain))
-
 def Laws.missing_none(place, shape, name, path, query, body, missing):
   one_found(place, S.Optional{}, shape, name, path, query, body, None{},
     Check.Good{None{}}, missing,
-    Equal.cong(Check.Read<List<&2, S.Of(shape)>>,
-      Check.Read<Maybe<&2, S.Of(shape)>>,
-      xx => Check.after(Maybe<&2, S.Of(shape)>, Nil{},
-        Check.perhaps(S.Of(shape), xx)),
-      Check.read(shape, Nil{}), Check.Good{Nil{}}, Reads.read_none(shape)))
+    Facts.missing_none(shape, [Json.str(name), Json.str(I.place.name(place))],
+      I.source(place, I.Asked{path, query, Some{body}})))
 
 def Laws.missing_default(
   place,
@@ -100,20 +74,17 @@ def Laws.missing_default(
 ):
   one_found(place, S.Or{S.json(shape, value)}, shape, name, path, query, body,
     None{}, Check.Good{value}, missing,
-    value_there(shape, value, [Json.str(name), Json.str(I.place.name(place))],
-      proper, fit, plain))
+    Facts.missing_default(shape, value,
+      [Json.str(name), Json.str(I.place.name(place))],
+      I.source(place, I.Asked{path, query, Some{body}}), proper, fit, plain))
 
 def Laws.missing_told(place, shape, name, path, query, body, missing):
-  +asked = {I.Asked{path, query, Some{body}} : I.Asked}
   +way = {[Json.str(name), Json.str(I.place.name(place))]
     : List<&2, Value.Json>}
-  +wrong = {[Check.missing(way, I.source(place, asked))]
-    : List<&2, Value.Json>}
+  +input = {I.source(place, I.Asked{path, query, Some{body}}) : Value.Json}
   one_found(place, S.Needed{}, shape, name, path, query, body, None{},
-    Check.Wrong{wrong}, missing,
-    Equal.cong(Check.Read<List<&2, S.Of(shape)>>, Check.Read<S.Of(shape)>,
-      xx => Check.after(S.Of(shape), wrong, Check.first(S.Of(shape), xx)),
-      Check.read(shape, Nil{}), Check.Good{Nil{}}, Reads.read_none(shape)))
+    Check.Wrong{[Check.missing(way, input)]}, missing,
+    Facts.missing_told(shape, way, input))
 
 def Laws.there_sent(
   place,
@@ -130,5 +101,6 @@ def Laws.there_sent(
 ):
   one_found(place, S.Needed{}, shape, name, path, query, body,
     Some{S.json(shape, value)}, Check.Good{value}, sent,
-    value_there(shape, value, [Json.str(name), Json.str(I.place.name(place))],
-      proper, fit, plain))
+    Facts.there_read(shape, value,
+      [Json.str(name), Json.str(I.place.name(place))],
+      I.source(place, I.Asked{path, query, Some{body}}), proper, fit, plain))

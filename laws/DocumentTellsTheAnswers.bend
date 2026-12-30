@@ -8,13 +8,15 @@
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
+import 0xedda8ad76d1b79eddcccc14afc591055/src/number.bend as N
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/object.bend as Object
+import 0xedda8ad76d1b79eddcccc14afc591055/src/json_schema.bend as J
+import 0xedda8ad76d1b79eddcccc14afc591055/src/declared.bend as Shapes
 import ./defs/Documents.bend as Defs
-import ../src/number.bend as N
-import ../src/shape.bend as S
-import ../src/check.bend as Check
 import ../src/input.bend as I
 import ../src/document.bend as D
-import ../src/declared.bend as Declared
 
 # LAW: a route has its answers
 law responses_told:
@@ -26,7 +28,8 @@ law responses_told:
   for +status: U32
   for +answer: S.Shape
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
-    answer}), "responses") == Some{D.object(D.answers(status, answer, inputs))}
+    answer}), "responses")
+    == Some{Object.object(D.answers(status, answer, inputs))}
     : Maybe<&2, Value.Json>}
 
 # LAW: without inputs that is the one of its status
@@ -34,8 +37,8 @@ law status_told:
   for +status: U32
   for +answer: S.Shape
   {D.answers(status, answer, Nil{}) == [(N.digits(status),
-    Defs.answer_of("Successful Response", D.schema(answer)))]
-    : List<&2, D.Member()>}
+    Defs.answer_of("Successful Response", J.json_schema(D.shapes(), answer)))]
+    : List<&2, Object.Member()>}
 
 # LAW: with inputs, 422 too
 law refusal_told:
@@ -44,10 +47,10 @@ law refusal_told:
   for +input: I.Input
   for +more: List<&2, I.Input>
   {D.answers(status, answer, input <> more) == [(N.digits(status),
-      Defs.answer_of("Successful Response", D.schema(answer))),
+      Defs.answer_of("Successful Response", J.json_schema(D.shapes(), answer))),
     ("422", Defs.answer_of("Validation Error", Json.obj([("$ref",
       Json.str("#/components/schemas/HTTPValidationError"))])))]
-    : List<&2, D.Member()>}
+    : List<&2, Object.Member()>}
 
 # LAW: the document's components are the shapes by name
 law components_there:
@@ -55,13 +58,20 @@ law components_there:
   for version: String
   for +docs: List<&2, D.Doc>
   {Check.member(D.document(title, version, docs), "components")
-    == Some{Json.obj([("schemas", D.object(D.components(docs)))])}
+    == Some{Json.obj([("schemas", Object.object(D.components(docs)))])}
     : Maybe<&2, Value.Json>}
 
 # LAW: each that a route has is there
 law names_there:
   for +docs: List<&2, D.Doc>
   for +name: String
-  for +has: {Declared.has(name, Defs.names_of(docs)) == True{} : Bool}
+  for +has: {Shapes.has(name, Defs.names_of(docs)) == True{} : Bool}
   {Maybe.is_some(&2, Value.Json,
-    Check.member(D.object(D.components(docs)), name)) == True{} : Bool}
+    Check.member(Object.object(D.components(docs)), name)) == True{} : Bool}
+
+# LAW: which is where a shape by name says it is
+law named_told:
+  for +name: String
+  for +of: S.Shape
+  {J.json_schema(D.shapes(), S.Named{name, of}) == Json.obj([("$ref",
+    Json.str("#/components/schemas/" ++ name))]) : Value.Json}

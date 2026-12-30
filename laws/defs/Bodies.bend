@@ -1,7 +1,6 @@
 # The members of a body.
 import Base
 import ezjson@1.8.0.0/src/value.bend as Value
-import ../../src/declared.bend as Declared
 
 # whether every member of an object has one of these names
 def all_known(body: Value.Json, +known: List<&2, String>) -> Bool:

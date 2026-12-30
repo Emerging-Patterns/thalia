@@ -3,12 +3,12 @@ import Base
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/bools.bend as Bools
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/defs/reads.bend as Reads
 import ../laws/UnknownMembersRefused.bend as Laws
 import ../laws/defs/Bodies.bend as Defs
-import ../laws/defs/Reads.bend as Reads
-import ../src/check.bend as Check
 import ../src/input.bend as I
-import ./lemmas/Bools.bend as Bools
 
 def Laws.unknown_told(key, value, more, known, other):
   %Equal.sym(Bool, List.contains(~String, ~String.eq, known, key), False{},
@@ -86,7 +86,7 @@ law before_none:
   for -A: Data
   for +got: Check.Read<A>
   for +errors: List<&2, Value.Json>
-  for +good: {is_good(A, Check.before(A, got, errors)) == True{} : Bool}
+  for +good: {is_good(A, I.before(A, got, errors)) == True{} : Bool}
   {Reads.told(errors) == False{} : Bool}
 
 def before_none(A, got, errors, good):

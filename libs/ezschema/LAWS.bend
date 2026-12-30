@@ -1,0 +1,22 @@
+# ezschema's laws. Each guarantee is one file under laws/, its prose on top and
+# its quantified laws under it, proven by the file of the same name under
+# proofs/; LAWS.bend and PROOF.bend only import them. The gate: the first line
+# `bend PROOF.bend` prints is exactly `ALL PROOFS CHECK`. An example is never
+# evidence for a guarantee. A guarantee whose prose says "Partly proven" says
+# what the rest is.
+#
+# Trusted, not proved: that ezjson's parse and print are what JSON is, which its
+# own laws say.
+import Base
+import ./laws/ErrorsSayWhatIsWrong.bend as ErrorsSayWhatIsWrong
+import ./laws/MissingFields.bend as MissingFields
+import ./laws/NamesComeOnce.bend as NamesComeOnce
+import ./laws/NumbersBelowZero.bend as NumbersBelowZero
+import ./laws/ReadValuesFit.bend as ReadValuesFit
+import ./laws/RecordsFilledByName.bend as RecordsFilledByName
+import ./laws/SchemasSayTheShapes.bend as SchemasSayTheShapes
+import ./laws/TextsAreParsed.bend as TextsAreParsed
+import ./laws/TextsAreReadAsNumbers.bend as TextsAreReadAsNumbers
+import ./laws/ValuesAreWrittenAsJson.bend as ValuesAreWrittenAsJson
+import ./laws/WrittenValuesReadBack.bend as WrittenValuesReadBack
+import ./laws/WrongValuesAreTold.bend as WrongValuesAreTold

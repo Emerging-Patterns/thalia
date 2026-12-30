@@ -1,16 +1,12 @@
 # proofs of laws/AnswersFitTheirShape.bend
 import Base
 import ezjson@1.8.0.0/main.bend as Json
-import ezjson@1.8.0.0/src/value.bend as Value
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts.bend as Facts
 import ../laws/AnswersFitTheirShape.bend as Laws
-import ../laws/ReadValuesFit.bend as FitLaws
-import ../laws/WrittenValuesReadBack.bend as WrittenLaws
 import ../main.bend as T
-import ../src/shape.bend as S
-import ../src/check.bend as Check
 import ../src/route.bend as R
-import ./ReadValuesFit.bend as Fit
-import ./WrittenValuesReadBack.bend as Written
 
 # what is said follows from what was read
 law said_read:
@@ -32,7 +28,7 @@ def said_read(status, answer, value, read, same):
 
 def Laws.fitting_sent(status, answer, value, proper, fit, plain):
   said_read(status, answer, value, Check.Good{[value]},
-    WrittenLaws.value_back(answer, value, [Json.str("response")], proper, fit,
+    Facts.value_back(answer, value, [Json.str("response")], proper, fit,
       plain))
 
 def Laws.unfit_refused(status, answer, value, errors, wrong):
@@ -40,7 +36,7 @@ def Laws.unfit_refused(status, answer, value, errors, wrong):
 
 def Laws.sent_fits(status, answer, value, values, proper, good):
   (said_read(status, answer, value, Check.Good{values}, good),
-    FitLaws.read_fits(answer,
+    Facts.read_fits(answer,
       [Check.At{[Json.str("response")], S.json(answer, value)}], values, proper,
       good))
 

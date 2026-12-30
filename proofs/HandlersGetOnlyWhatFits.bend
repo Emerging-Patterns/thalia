@@ -1,7 +1,8 @@
 # proofs of laws/HandlersGetOnlyWhatFits.bend
 import Base
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/defs/reads.bend as Reads
 import ../laws/HandlersGetOnlyWhatFits.bend as Laws
-import ../laws/defs/Reads.bend as Defs
+import ../laws/defs/Fits.bend as Defs
 import ../src/input.bend as I
 import ./lemmas/Declared.bend as Declared
 import ./lemmas/SoundInputs.bend as SoundInputs
@@ -23,7 +24,7 @@ def Laws.given_fits(
   sound,
   good
 ):
-  %good : {Defs.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx), _)
+  %good : {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx), _)
     == True{} : Bool}
   SoundInputs.given_sound(inputs, path, query, body,
     Declared.inputs_proper(route, inputs, answer, sound))
@@ -39,7 +40,7 @@ def Laws.given_told(
   sound,
   wrong
 ):
-  %wrong : {Defs.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx), _)
+  %wrong : {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx), _)
     == True{} : Bool}
   SoundInputs.given_sound(inputs, path, query, body,
     Declared.inputs_proper(route, inputs, answer, sound))

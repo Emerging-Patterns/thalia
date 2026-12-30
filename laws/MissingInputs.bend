@@ -6,11 +6,11 @@ import Base
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import ./defs/Values.bend as Values
-import ../src/shape.bend as S
-import ../src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/defs/values.bend as Values
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/declared.bend as Shapes
 import ../src/input.bend as I
-import ../src/declared.bend as Declared
 
 # LAW: a missing optional is None
 law missing_none:
@@ -34,7 +34,7 @@ law missing_default:
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
   for +body: Value.Json
-  for +proper: {Declared.proper(shape) == True{} : Bool}
+  for +proper: {Shapes.proper(shape) == True{} : Bool}
   for +fit: {Values.fit(shape, [value]) == True{} : Bool}
   for +plain: {Values.plain(shape, [value]) == True{} : Bool}
   for +missing: {I.look(place, I.Asked{path, query, Some{body}}, shape, name)
@@ -68,7 +68,7 @@ law there_sent:
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
   for +body: Value.Json
-  for +proper: {Declared.proper(shape) == True{} : Bool}
+  for +proper: {Shapes.proper(shape) == True{} : Bool}
   for +fit: {Values.fit(shape, [value]) == True{} : Bool}
   for +plain: {Values.plain(shape, [value]) == True{} : Bool}
   for +sent: {I.look(place, I.Asked{path, query, Some{body}}, shape, name)

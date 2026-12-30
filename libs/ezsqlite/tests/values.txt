@@ -1,0 +1,24 @@
+new: open
+  added: 2
+  every: [{"name":"it's \"é😀\"\n:name \\ ?1","amount":0.1,"size":1735500000123456789,"below":-7,"yes":true,"tags":["x","","y'z"],"any":null},{"name":"","amount":null,"size":-9223372036854775808,"below":4294967295,"yes":false,"perhaps":true,"tags":[],"any":[12.50,{"k":false},"q"]}]
+  by name: {"size":1735500000123456789,"name":"it's \"é😀\"\n:name \\ ?1"}
+  no such name: null
+  aged: [{"size":-9223372036854775808,"name":""}]
+  with no any: {"things":1}
+  against a CHECK: refused a constraint, database: CHECK constraint failed: state IN ('new', 'old')
+  half a step: refused a constraint, database: NOT NULL constraint failed: notes.says
+  a step that regrets: refused its own, on second thought
+  a write in a step that reads: 1
+  a note on no thing: refused a constraint, database: FOREIGN KEY constraint failed
+  has: [{"things":2,"notes":1}]
+  misread: refused other, a row is not as declared: [{"type":"string_type","loc":["size"],"msg":"Input should be a text, not a number or a blob","input":null}]
+again: open
+  has: [{"things":2,"notes":1}]
+by an older program: refused other, the database had more upgrades than this program knows
+with an upgrade that fails: refused other, database: table notes already exists
+after it: open
+  has: [{"things":2,"notes":1}]
+with a query that reads no column: refused other, database: no such column: sise
+with a query that gives back no column: refused other, database: no such column: sise
+with a query that sets no column: refused other, database: table things has no column named sise
+in no folder: refused other, database: unable to open database file

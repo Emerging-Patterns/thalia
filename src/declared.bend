@@ -1,24 +1,9 @@
 # Whether a route is declared right. What is wrong shows in the error of the
 # compiler, so that a route there is has none of it.
 import Base
-import ./shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/declared.bend as Shapes
 import ./input.bend as I
-
-# whether a list has a text
-def has(+name: String, names: List<&2, String>) -> Bool:
-  match names:
-    case Nil{}:
-      False{}
-    case Con{other, more}:
-      Bool.or(String.eq(name, other), has(name, more))
-
-# whether no text of a list comes twice
-def distinct(names: List<&2, String>) -> Bool:
-  match names:
-    case Nil{}:
-      True{}
-    case Con{+name, +more}:
-      Bool.and(Bool.not(has(name, more)), distinct(more))
 
 # whether every text of one list is in the other
 def within(some: List<&2, String>, +all: List<&2, String>) -> Bool:
@@ -26,42 +11,9 @@ def within(some: List<&2, String>, +all: List<&2, String>) -> Bool:
     case Nil{}:
       True{}
     case Con{+name, more}:
-      Bool.and(has(name, all), within(more, all))
+      Bool.and(Shapes.has(name, all), within(more, all))
 
 # --- shapes ---
-
-# the names of a record's fields
-def names(shape: S.Shape) -> List<&2, String>:
-  match shape:
-    case S.Row{name, _, _, _, rest}:
-      name <> names(rest)
-    case _:
-      Nil{}
-
-# whether this is a record, as `record` makes one
-def is_record(shape: S.Shape) -> Bool:
-  match shape:
-    case S.End{}:
-      True{}
-    case S.Row{_, _, _, _, _}:
-      True{}
-    case _:
-      False{}
-
-# whether the fields of every record in a shape have different names
-def proper(shape: S.Shape) -> Bool:
-  match shape:
-    case S.Many{of}:
-      proper(of)
-    case S.Opt{of}:
-      proper(of)
-    case S.Named{_, of}:
-      proper(of)
-    case S.Row{+name, _, _, of, +rest}:
-      Bool.and(Bool.and(is_record(rest), Bool.not(has(name, names(rest)))),
-        Bool.and(proper(of), proper(rest)))
-    case _:
-      True{}
 
 # whether the shapes of these inputs are
 def proper.all(inputs: List<&2, I.Input>) -> Bool:
@@ -69,7 +21,7 @@ def proper.all(inputs: List<&2, I.Input>) -> Bool:
     case Nil{}:
       True{}
     case Con{I.Input{_, S.Field{_, _, _, shape}}, more}:
-      Bool.and(proper(shape), proper.all(more))
+      Bool.and(Shapes.proper(shape), proper.all(more))
 
 # --- a path ---
 
@@ -114,13 +66,14 @@ def checks(
   +named = I.names(I.Path{}, inputs)
   [(within(slots, named), "a {name} in the path has no path input"),
     (within(named, slots), "a path input has no {name} in the path"),
-    (distinct(slots), "a {name} comes twice in the path"),
-    (distinct(named), "two path inputs have the same name"),
-    (distinct(I.names(I.Query{}, inputs)),
+    (Shapes.distinct(slots), "a {name} comes twice in the path"),
+    (Shapes.distinct(named), "two path inputs have the same name"),
+    (Shapes.distinct(I.names(I.Query{}, inputs)),
       "two query inputs have the same name"),
-    (distinct(I.names(I.Body{}, inputs)), "two body inputs have the same name"),
+    (Shapes.distinct(I.names(I.Body{}, inputs)),
+      "two body inputs have the same name"),
     (proper.all(inputs), "a record in an input has two fields of one name"),
-    (proper(answer), "a record in the answer has two fields of one name")]
+    (Shapes.proper(answer), "a record in the answer has two fields of one name")]
 
 # what is wrong with such a route
 def trouble(

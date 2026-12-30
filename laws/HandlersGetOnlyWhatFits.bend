@@ -6,10 +6,11 @@ import Base
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import ./defs/Reads.bend as Defs
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/defs/reads.bend as Reads
+import ./defs/Fits.bend as Defs
 import ../main.bend as T
-import ../src/shape.bend as S
-import ../src/check.bend as Check
 import ../src/input.bend as I
 import ../src/route.bend as R
 import ../src/declared.bend as Declared
@@ -65,7 +66,7 @@ law given_told:
     : Maybe<&2, String>}
   for +wrong: {I.given(inputs, path, query, body) == Check.Wrong{errors}
     : Check.Read<I.Given(inputs)>}
-  {Defs.told(errors) == True{} : Bool}
+  {Reads.told(errors) == True{} : Bool}
 
 # LAW: on values that were read the handler runs, and its answer is said
 law good_runs:

@@ -7,19 +7,19 @@
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import ./defs/Values.bend as Values
+import 0xedda8ad76d1b79eddcccc14afc591055/src/facts/defs/values.bend as Values
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/check.bend as Check
+import 0xedda8ad76d1b79eddcccc14afc591055/src/declared.bend as Shapes
 import ../main.bend as T
-import ../src/shape.bend as S
-import ../src/check.bend as Check
 import ../src/route.bend as R
-import ../src/declared.bend as Declared
 
 # LAW: a value that fits is sent, with the status of the route
 law fitting_sent:
   for +status: U32
   for +answer: S.Shape
   for +value: S.Of(answer)
-  for +proper: {Declared.proper(answer) == True{} : Bool}
+  for +proper: {Shapes.proper(answer) == True{} : Bool}
   for +fit: {Values.fit(answer, [value]) == True{} : Bool}
   for +plain: {Values.plain(answer, [value]) == True{} : Bool}
   {T.said(status, answer, T.Ok{value}) == R.Said{status, S.json(answer, value)}
@@ -43,7 +43,7 @@ law sent_fits:
   for +answer: S.Shape
   for +value: S.Of(answer)
   for +values: List<&2, S.Of(answer)>
-  for +proper: {Declared.proper(answer) == True{} : Bool}
+  for +proper: {Shapes.proper(answer) == True{} : Bool}
   for +good: {Check.read(answer,
     [Check.At{[Json.str("response")], S.json(answer, value)}])
     == Check.Good{values} : Check.Read<List<&2, S.Of(answer)>>}

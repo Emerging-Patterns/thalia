@@ -3,8 +3,9 @@
 # doesn't compile, nor does one with a `{name}` that no input is for.
 import Base
 import ezhttp@0.36.0.0/src/qs.bend as Qs
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/declared.bend as Shapes
 import ./defs/Texts.bend as Texts
-import ../src/shape.bend as S
 import ../src/input.bend as I
 import ../src/declared.bend as Declared
 import ../src/route.bend as R
@@ -21,5 +22,5 @@ law path_given:
     : Maybe<&2, String>}
   for +found: {R.slots(String.split(path, '/'), parts) == Some{pairs}
     : Maybe<&2, List<&2, Qs.Kv()>>}
-  for +input: {Declared.has(name, I.names(I.Path{}, inputs)) == True{} : Bool}
+  for +input: {Shapes.has(name, I.names(I.Path{}, inputs)) == True{} : Bool}
   {Texts.some_text(Qs.get(pairs, name)) == True{} : Bool}

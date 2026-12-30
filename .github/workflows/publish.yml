@@ -1,8 +1,7 @@
 name: publish
 
-# Publish an existing release tag to the Bend hub as thalia@X.Y.Z.0 by hand,
-# e.g. to retry a release whose automatic publish failed. Releases are
-# published automatically by release-please.yml. dry-run runs every check
+# Publish an existing release tag of thalia, vX.Y.Z, to the Bend hub as
+# thalia@X.Y.Z.0 by hand. No release does so by itself. dry-run runs every check
 # (proof gate, LICENSE, the hub's name check) and stops before the upload.
 
 on:

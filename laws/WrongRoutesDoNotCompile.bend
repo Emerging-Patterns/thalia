@@ -6,8 +6,9 @@
 # So is a handler that takes other values than the route's inputs, or answers
 # another, no function of the type it should have.
 import Base
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
+import 0xedda8ad76d1b79eddcccc14afc591055/src/declared.bend as Shapes
 import ../main.bend as T
-import ../src/shape.bend as S
 import ../src/input.bend as I
 import ../src/declared.bend as Declared
 
@@ -51,10 +52,10 @@ law names_right:
   for +answer: S.Shape
   for +sound: {Declared.trouble(path, inputs, answer) == None{}
     : Maybe<&2, String>}
-  ({Declared.distinct(Declared.slots(String.split(path, '/'))) == True{} : Bool}
-    & ({Declared.distinct(I.names(I.Path{}, inputs)) == True{} : Bool}
-      & ({Declared.distinct(I.names(I.Query{}, inputs)) == True{} : Bool}
-        & {Declared.distinct(I.names(I.Body{}, inputs)) == True{} : Bool})))
+  ({Shapes.distinct(Declared.slots(String.split(path, '/'))) == True{} : Bool}
+    & ({Shapes.distinct(I.names(I.Path{}, inputs)) == True{} : Bool}
+      & ({Shapes.distinct(I.names(I.Query{}, inputs)) == True{} : Bool}
+        & {Shapes.distinct(I.names(I.Body{}, inputs)) == True{} : Bool})))
 
 # LAW: nor in a record
 law records_right:
@@ -64,4 +65,4 @@ law records_right:
   for +sound: {Declared.trouble(path, inputs, answer) == None{}
     : Maybe<&2, String>}
   ({Declared.proper.all(inputs) == True{} : Bool}
-    & {Declared.proper(answer) == True{} : Bool})
+    & {Shapes.proper(answer) == True{} : Bool})

@@ -6,8 +6,8 @@ import Base
 import ezhttp@0.36.0.0/src/http.bend as Http
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
+import 0xedda8ad76d1b79eddcccc14afc591055/src/shape.bend as S
 import ./defs/Finding.bend as Defs
-import ../src/shape.bend as S
 import ../src/input.bend as I
 import ../src/document.bend as D
 import ../src/route.bend as R
