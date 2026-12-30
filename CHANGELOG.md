@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/Emerging-Patterns/thalia/compare/v0.8.0...v0.9.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* /openapi.json says how far a whole number goes ([#41](https://github.com/Emerging-Patterns/thalia/issues/41)) ([341a9f8](https://github.com/Emerging-Patterns/thalia/commit/341a9f8511f3687d7a4e59c063a6747ef81ebddc))
+
 ## [0.8.0](https://github.com/Emerging-Patterns/thalia/compare/v0.7.0...v0.8.0) (2026-12-30)
 
 

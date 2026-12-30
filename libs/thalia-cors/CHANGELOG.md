@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.6.0...thalia-cors-v0.7.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* thalia-cors says Vary: Origin on the replies without its headers too ([#42](https://github.com/Emerging-Patterns/thalia/issues/42)) ([1988845](https://github.com/Emerging-Patterns/thalia/commit/1988845dfd92c95c7c78a8932b3f5d0c873c7de6))
+
 ## [0.6.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.5.0...thalia-cors-v0.6.0) (2026-12-30)
 
 
