@@ -141,6 +141,19 @@ def braced.all(parts: List<&2, String>) -> Bool:
 def rooted(+path: String) -> Bool:
   Bool.or(String.starts_with(path, "/"), String.eq(path, "*"))
 
+# whether the name of each input of a path is one the document can have in it:
+# `?` and `#` end a path in an address, and tools that read OpenAPI take `:`,
+# `!` and `[` for the start of something else
+def askable.all(names: List<&2, String>) -> Bool:
+  match names:
+    case Nil{}:
+      True{}
+    case Con{+name, more}:
+      Bool.and(Bool.not(Bool.or(String.contains(name, "?"),
+        Bool.or(String.contains(name, "#"), Bool.or(String.contains(name, ":"),
+          Bool.or(String.contains(name, "!"), String.contains(name, "[")))))),
+        askable.all(more))
+
 # --- a route ---
 
 # the first thing that is wrong, if one is
@@ -196,7 +209,9 @@ def checks(
     (Bool.not(String.eq(path, "/openapi.json")),
       "/openapi.json is where the document is, so a route there is not asked"),
     (braced.all(String.split(path, '/')),
-      "a brace in the path is not around the whole name of an input")]
+      "a brace in the path is not around the whole name of an input"),
+    (askable.all(named),
+      "a path input has a ?, #, :, ! or [ in its name, which the document can't have")]
 
 # what is wrong with such a route
 def trouble(

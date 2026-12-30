@@ -5,7 +5,9 @@
 # starts with "/", or is the "*" of `OPTIONS *`, and is not "/openapi.json",
 # where the document is answered in place of any route. The only braces in it are
 # those around a whole part, `{name}`, with a name in them that is not empty and
-# has no brace: OpenAPI reads any other as an input too. Each path input has to be
+# has no brace: OpenAPI reads any other as an input too. No path input has a `?`,
+# `#`, `:`, `!` or `[` in its name: tools that read OpenAPI refuse a document
+# with such a one in a path. Each path input has to be
 # there, without a default, and is of a shape one text can be read as; a query
 # or header input is of such a shape, or a list of one. No text is read as any
 # other shape, so such an input could never be given. For any other route a
@@ -122,6 +124,25 @@ law braced_parts:
       Bool.not(Bool.or(String.contains(part, "{"),
         String.contains(part, "}")))),
     Declared.braced.all(more)) : Bool}
+
+# LAW: the name of no path input has a character that a path of a document can't
+law path_names_askable:
+  for +path: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for +sound: {Declared.trouble(path, inputs, answer) == None{}
+    : Maybe<&2, String>}
+  {Declared.askable.all(I.names(I.Path{}, inputs)) == True{} : Bool}
+
+# LAW: which are `?`, `#`, `:`, `!` and `[`
+law askable_names:
+  for +name: String
+  for +more: List<&2, String>
+  {Declared.askable.all(name <> more) == Bool.and(Bool.not(Bool.or(
+      String.contains(name, "?"), Bool.or(String.contains(name, "#"),
+        Bool.or(String.contains(name, ":"), Bool.or(String.contains(name, "!"),
+          String.contains(name, "[")))))),
+    Declared.askable.all(more)) : Bool}
 
 # LAW: each path input has to be there, and each input outside the body is of a
 # shape that can be read where it is

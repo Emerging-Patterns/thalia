@@ -81,6 +81,12 @@ def one() -> T.Route():
   T.get("/{$name}", "echo", "", [T.path(T.field("$name", T.text()))], T.text(), back)
 EOF
 done
+for name in 'a?' 'a#' 'a:b' 'a!' 'a['; do
+  says "a path input has a ?, #, :, ! or [ in its name" <<EOF
+def one() -> T.Route():
+  T.get("/{$name}", "echo", "", [T.path(T.field("$name", T.text()))], T.text(), back)
+EOF
+done
 says 'a path input is optional or has a default' <<'EOF'
 def two(+given: Maybe<&2, String>) -> IO(T.Reply<String>):
   back("ran")

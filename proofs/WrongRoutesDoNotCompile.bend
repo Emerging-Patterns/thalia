@@ -47,6 +47,12 @@ def Laws.path_braced(path, inputs, answer, sound):
 def Laws.braced_parts(_part, _more):
   {==}
 
+def Laws.path_names_askable(path, inputs, answer, sound):
+  Sound.all_hold(Declared.checks(path, inputs, answer), 16n, sound)
+
+def Laws.askable_names(_name, _more):
+  {==}
+
 def Laws.inputs_readable(path, inputs, answer, sound):
   (Sound.all_hold(Declared.checks(path, inputs, answer), 10n, sound),
     (Sound.all_hold(Declared.checks(path, inputs, answer), 11n, sound),

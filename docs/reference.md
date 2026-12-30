@@ -44,7 +44,8 @@ T.make(echoed())("length", 2, "text", "hi")
 
 So is a route whose path and inputs don't agree, one at `/openapi.json`, where
 the document is, one with a brace that is not around a whole `{name}` or with an
-empty name, and a handler of other types than its route's:
+empty name, a path input with a `?`, `#`, `:`, `!` or `[` in its name, which the
+document can't have, and a handler of other types than its route's:
 
 ```
 T.get("/echo/{words}", "echo", "", [T.path(T.field("text", T.text()))], echoed(), echo)
