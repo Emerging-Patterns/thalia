@@ -14,22 +14,22 @@ import 0xa3bd90e7b67e3adaedd3d8710b548541/src/facts/defs/schemas.bend as Schemas
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/facts/schemas.bend as SchemaFacts
 import ../laws/DocumentTellsTheAnswers.bend as Laws
 import ../laws/defs/Documents.bend as Defs
+import ezjson@1.10.0.0/main.bend as Json
 import ../src/input.bend as I
 import ../src/document.bend as D
 import ./lemmas/Operations.bend as Operations
 
 # the answers are the last members of an operation
 law first_responses:
-  for +id: String
   for +has: Bool
   for +says: String
   for +params: List<&2, Value.Json>
   for +fields: List<&2, S.Field>
   for +responses: Value.Json
-  {Members.first_of(Operations.members(id, has, says, params, fields, responses),
+  {Members.first_of(Operations.members(has, says, params, fields, responses),
     "responses") == Some{responses} : Maybe<&2, Value.Json>}
 
-def first_responses(id, has, says, params, fields, responses):
+def first_responses(has, says, params, fields, responses):
   match has params fields:
     case True{} Nil{} Nil{}:
       {==}
@@ -51,13 +51,19 @@ def first_responses(id, has, says, params, fields, responses):
 def Laws.responses_told(_verb, _path, id, says, inputs, status, answer):
   +has = Bool.not(String.is_empty(says))
   +responses = Object.object(D.answers(status, answer, inputs))
-  +all = Operations.members(id, has, says, D.parameters(inputs),
+  +named = Bool.not(String.is_empty(id))
+  +rest = Operations.members(has, says, D.parameters(inputs),
     D.bodies(inputs), responses)
+  +all = List.append(&2, Object.Member(),
+    J.when(named, [("operationId", Json.str(id))]), rest)
   Equal.trans(Maybe<&2, Value.Json>, Check.member(Object.object(all), "responses"),
     Members.first_of(all, "responses"), Some{responses},
     Objects.object_first(all, "responses"),
-    first_responses(id, has, says, D.parameters(inputs), D.bodies(inputs),
-      responses))
+    Equal.trans(Maybe<&2, Value.Json>, Members.first_of(all, "responses"),
+        Members.first_of(rest, "responses"), Some{responses},
+        Operations.past_id(named, id, rest, "responses", {==}),
+        first_responses(has, says, D.parameters(inputs), D.bodies(inputs),
+      responses)))
 
 def Laws.status_told(_status, _answer):
   {==}

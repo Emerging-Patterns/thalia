@@ -2,7 +2,10 @@
 # input and each path input is in the path, no two of its path, query or body
 # inputs have the same name, nor two of its header inputs, whatever letters it
 # is in, nor have two fields of a record in an input or in the answer. Its path
-# starts with "/", or is the "*" of `OPTIONS *`. Each path input has to be
+# starts with "/", or is the "*" of `OPTIONS *`, and is not "/openapi.json",
+# where the document is answered in place of any route. The only braces in it are
+# those around a whole part, `{name}`, with a name in them that is not empty and
+# has no brace: OpenAPI reads any other as an input too. Each path input has to be
 # there, without a default, and is of a shape one text can be read as; a query
 # or header input is of such a shape, or a list of one. No text is read as any
 # other shape, so such an input could never be given. For any other route a
@@ -87,6 +90,38 @@ law path_rooted:
     : Maybe<&2, String>}
   {Bool.or(String.starts_with(path, "/"), String.eq(path, "*")) == True{}
     : Bool}
+
+# LAW: the path is not the document's
+law path_not_document:
+  for +path: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for +sound: {Declared.trouble(path, inputs, answer) == None{}
+    : Maybe<&2, String>}
+  {Bool.not(String.eq(path, "/openapi.json")) == True{} : Bool}
+
+# LAW: every part of the path is braced right
+law path_braced:
+  for +path: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for +sound: {Declared.trouble(path, inputs, answer) == None{}
+    : Maybe<&2, String>}
+  {Declared.braced.all(String.split(path, '/')) == True{} : Bool}
+
+# LAW: which is that the name in `{}` is not empty and has no brace, and any
+# other part has none
+law braced_parts:
+  for +part: String
+  for +more: List<&2, String>
+  {Declared.braced.all(part <> more) == Bool.and(Bool.pick(Bool,
+      Bool.and(String.starts_with(part, "{"), String.ends_with(part, "}")),
+      Bool.and(Bool.not(String.is_empty(Declared.slot(part))),
+        Bool.not(Bool.or(String.contains(Declared.slot(part), "{"),
+          String.contains(Declared.slot(part), "}")))),
+      Bool.not(Bool.or(String.contains(part, "{"),
+        String.contains(part, "}")))),
+    Declared.braced.all(more)) : Bool}
 
 # LAW: each path input has to be there, and each input outside the body is of a
 # shape that can be read where it is
