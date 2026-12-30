@@ -46,7 +46,7 @@ def routes() -> List<&1, T.Route()>:
 
 Answer a request with `T.serve("demo", "1.0", routes(), method, target, headers, body)`; see [examples/demo/main.bend](examples/demo/main.bend) for a whole server.
 
-[Plugins](docs/reference.md#plugins), such as [thalia-cors](libs/thalia-cors/) and [thalia-auth](libs/thalia-auth/), go around the routes with `T.serve_with`.
+[Plugins](docs/reference.md#plugins), such as [thalia-cors](libs/thalia-cors/), [thalia-auth](libs/thalia-auth/) and [thalia-log](libs/thalia-log/), go around the routes with `T.serve_with`.
 
 ```
 GET /echo/hi?times=2     200  {"text":"hihi","length":4}

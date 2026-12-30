@@ -30,6 +30,9 @@
     },
     "libs/thalia-cors": {
       "component": "thalia-cors"
+    },
+    "libs/thalia-log": {
+      "component": "thalia-log"
     }
   }
 }
