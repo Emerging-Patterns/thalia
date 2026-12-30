@@ -1,23 +1,6 @@
 # Sums, and what a division by ten leaves.
 import Base
-
-# True is not False
-law absurd:
-  for +h: {True{} == False{} : Bool}
-  Empty
-
-def absurd(h):
-  %h : Bool.pick(Type, _, Unit, Empty)
-  Unit{}
-
-# False is not True
-law impossible:
-  for hh: {False{} == True{} : Bool}
-  Empty
-
-def impossible(hh):
-  %hh : Bool.pick(Type, _, Empty, Unit)
-  Unit{}
+import ./Bools.bend as Bools
 
 # a number after one more is not none
 law absurd_zero:
@@ -26,7 +9,7 @@ law absurd_zero:
   Empty
 
 def absurd_zero(aa, h):
-  absurd(Equal.cong(Nat, Bool, nn => Nat.is_eq(nn, 0n), 0n, 1n+aa, h))
+  Bools.absurd(Equal.cong(Nat, Bool, nn => Nat.is_eq(nn, 0n), 0n, 1n+aa, h))
 
 # the number before
 def before(nn: Nat) -> Nat:

@@ -1,7 +1,7 @@
 # When two texts are the same.
 import Base
 import ezjson@1.8.0.0/src/value.bend as Value
-import ./Nat.bend as Nat
+import ./Bools.bend as Bools
 
 # a bit is itself
 law bit_same:
@@ -73,10 +73,10 @@ def word_equal.at(pp, at, bt, cc, ec, ih, ab, bb, ee):
   match cc:
     case LT{}:
       Empty.absurd({WCon{ab, at} == WCon{bb, bt} : Word.Con<pp>},
-        Nat.impossible(ee))
+        Bools.impossible(ee))
     case GT{}:
       Empty.absurd({WCon{ab, at} == WCon{bb, bt} : Word.Con<pp>},
-        Nat.impossible(ee))
+        Bools.impossible(ee))
     case EQ{}:
       match ab bb:
         case False{} False{}:
@@ -89,10 +89,10 @@ def word_equal.at(pp, at, bt, cc, ec, ih, ab, bb, ee):
               EQ{}, ec)))
         case False{} True{}:
           Empty.absurd({WCon{False{}, at} == WCon{True{}, bt} : Word.Con<pp>},
-            Nat.impossible(ee))
+            Bools.impossible(ee))
         case True{} False{}:
           Empty.absurd({WCon{True{}, at} == WCon{False{}, bt} : Word.Con<pp>},
-            Nat.impossible(ee))
+            Bools.impossible(ee))
 
 # words that compare the same are
 law word_equal:
@@ -139,7 +139,7 @@ law text_equal.at:
 def text_equal.at(ac, at, bc, bt, same, es, ih, ee):
   match same:
     case False{}:
-      Empty.absurd({SCon{ac, at} == SCon{bc, bt} : String}, Nat.impossible(ee))
+      Empty.absurd({SCon{ac, at} == SCon{bc, bt} : String}, Bools.impossible(ee))
     case True{}:
       Equal.trans(String, SCon{ac, at}, SCon{bc, at}, SCon{bc, bt},
         Equal.cong(Char, String, xx => SCon{xx, at}, ac, bc,
@@ -158,9 +158,9 @@ def text_equal(aa, bb, ee):
     case SNil{} SNil{}:
       {==}
     case SNil{} SCon{bc, bt}:
-      Empty.absurd({SNil{} == SCon{bc, bt} : String}, Nat.impossible(ee))
+      Empty.absurd({SNil{} == SCon{bc, bt} : String}, Bools.impossible(ee))
     case SCon{ac, at} SNil{}:
-      Empty.absurd({SCon{ac, at} == SNil{} : String}, Nat.impossible(ee))
+      Empty.absurd({SCon{ac, at} == SNil{} : String}, Bools.impossible(ee))
     case SCon{+ac, +at} SCon{+bc, +bt}:
       text_equal.at(ac, at, bc, bt, Char.is_eq(ac, bc), {==},
         xx => text_equal(at, bt, xx), ee)

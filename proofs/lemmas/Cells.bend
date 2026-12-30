@@ -4,7 +4,6 @@ import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/lazy.bend as Lazy
 import ezjson@1.8.0.0/src/value.bend as Value
 import ../../src/check.bend as Check
-import ./Nat.bend as Nat
 import ./Text.bend as Text
 
 # --- arrays ---

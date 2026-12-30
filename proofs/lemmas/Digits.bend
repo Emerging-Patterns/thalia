@@ -1,6 +1,7 @@
 # The digits of a number read as that number.
 import Base
 import ../../src/number.bend as N
+import ./Bools.bend as Bools
 import ./Nat.bend as Nat
 import ./Fits.bend as Fits
 
@@ -39,7 +40,7 @@ def at_most_next(aa, bb, hh):
       {==}
     case 1n+pp 0n:
       Empty.absurd({at_most(1n+pp, 1n) == True{} : Bool},
-        Nat.impossible(hh))
+        Bools.impossible(hh))
     case 1n+(+pp) 1n+(+qq):
       at_most_next(pp, qq, hh)
 
@@ -73,10 +74,10 @@ def at_most_then(aa, bb, cc, ab, bc):
       {==}
     case 1n+pp 0n cc:
       Empty.absurd({at_most(1n+pp, cc) == True{} : Bool},
-        Nat.impossible(ab))
+        Bools.impossible(ab))
     case 1n+pp 1n+qq 0n:
       Empty.absurd({at_most(1n+pp, 0n) == True{} : Bool},
-        Nat.impossible(bc))
+        Bools.impossible(bc))
     case 1n+(+pp) 1n+(+qq) 1n+(+rr):
       at_most_then(pp, qq, rr, ab, bc)
 
@@ -153,11 +154,11 @@ def digit_back(ones, hh):
       {==}
     case 10n:
       Empty.absurd({N.digit(Chr{U32.from_nat(58n)}) == Some{10n}
-        : Maybe<&2, Nat>}, Nat.impossible(hh))
+        : Maybe<&2, Nat>}, Bools.impossible(hh))
     case 11n+more:
       Empty.absurd({N.digit(Chr{U32.from_nat(Nat.add(59n, more))})
         == Some{11n+more} : Maybe<&2, Nat>},
-        Nat.impossible(hh))
+        Bools.impossible(hh))
 
 # a number a U32 holds is read as it
 law fit_holds:
@@ -350,7 +351,7 @@ def show_read(fuel, less, acc, enough, holds):
     case 0n:
       Empty.absurd({N.number(acc, N.Unread{})
         == N.number(acc, N.Size{U32.from_nat(1n+less)}) : N.Size},
-        Nat.impossible(enough))
+        Bools.impossible(enough))
     case 1n+(+fp):
       show_read.at(fp, 1n+less, acc,
         ll => rr => ee => hh => show_read(fp, ll, rr, ee, hh), enough, holds)

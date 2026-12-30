@@ -3,6 +3,7 @@ import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
 import ../../src/number.bend as N
+import ./Bools.bend as Bools
 import ./Nat.bend as Nat
 import ./Digits.bend as Digits
 
@@ -45,11 +46,11 @@ def after_digit(ones, small):
       {==}
     case 10n:
       Empty.absurd({Value.num.ok.step(Value.NDig{}, U32.from_nat(58n))
-        == Value.NDig{} : Value.Num}, Nat.impossible(small))
+        == Value.NDig{} : Value.Num}, Bools.impossible(small))
     case 11n+more:
       Empty.absurd({Value.num.ok.step(Value.NDig{},
         U32.from_nat(Nat.add(59n, more))) == Value.NDig{} : Value.Num},
-        Nat.impossible(small))
+        Bools.impossible(small))
 
 # a first digit that is no 0
 law first_digit:
@@ -99,11 +100,11 @@ def first_digit(below, ones, small):
       {==}
     case below 9n:
       Empty.absurd({Value.num.ok.step(start(below), U32.from_nat(58n))
-        == Value.NDig{} : Value.Num}, Nat.impossible(small))
+        == Value.NDig{} : Value.Num}, Bools.impossible(small))
     case below 10n+more:
       Empty.absurd({Value.num.ok.step(start(below),
         U32.from_nat(Nat.add(59n, more))) == Value.NDig{} : Value.Num},
-        Nat.impossible(small))
+        Bools.impossible(small))
 
 # the digits of a quotient and a remainder of ten, when those of a smaller
 # number are ones (`ih`)
@@ -127,7 +128,7 @@ def show_ok.fin(below, fuel, acc, parts, ih, small, enough, some):
     case (0n, 0n):
       Empty.absurd({Value.num.ok.go(SCon{Chr{U32.from_nat(48n)}, acc},
         start(below)) == Value.num.ok.go(acc, Value.NDig{}) : Bool},
-        Nat.absurd(some))
+        Bools.absurd(some))
     case (0n, 1n+(+ones)):
       Equal.cong(Value.Num, Bool, st => Value.num.ok.go(acc, st),
         Value.num.ok.step(start(below), U32.from_nat(Nat.add(49n, ones))),
@@ -186,7 +187,7 @@ def show_ok(below, fuel, less, acc, enough):
   match fuel:
     case 0n:
       Empty.absurd({Value.num.ok.go(acc, start(below))
-        == Value.num.ok.go(acc, Value.NDig{}) : Bool}, Nat.impossible(enough))
+        == Value.num.ok.go(acc, Value.NDig{}) : Bool}, Bools.impossible(enough))
     case 1n+(+fp):
       show_ok.at(below, fp, less, acc,
         ll => rr => ee => show_ok(below, fp, ll, rr, ee), enough)
