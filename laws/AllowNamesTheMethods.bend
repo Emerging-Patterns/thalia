@@ -28,8 +28,9 @@ law others_told:
   for +verb: String
   for +more: List<&2, String>
   for query: List<&2, Qs.Kv()>
+  for headers: List<&2, Http.Header>
   for body: Bytes.Bytes
-  {R.answer(R.Elsewhere{verb <> more}, query, body) == IO.pure(Http.Reply,
+  {R.answer(R.Elsewhere{verb <> more}, query, headers, body) == IO.pure(Http.Reply,
     Http.Reply{405,
       [Http.H{"allow", String.join(R.allowed(verb <> more), ", ")},
         Http.H{"content-type", "application/json"}],

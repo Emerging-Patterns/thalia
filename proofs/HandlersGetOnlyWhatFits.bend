@@ -10,7 +10,7 @@ import ./lemmas/SoundInputs.bend as SoundInputs
 def Laws.does_on(_inputs, _status, _answer, _handler, _asked):
   {==}
 
-def Laws.on_read(_inputs, _status, _answer, _handler, _path, _query, _body):
+def Laws.on_read(_inputs, _status, _answer, _handler, _path, _query, _headers, _body):
   {==}
 
 def Laws.given_fits(
@@ -19,6 +19,7 @@ def Laws.given_fits(
   answer,
   path,
   query,
+  headers,
   body,
   values,
   sound,
@@ -26,7 +27,7 @@ def Laws.given_fits(
 ):
   %good : {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx), _)
     == True{} : Bool}
-  SoundInputs.given_sound(inputs, path, query, body,
+  SoundInputs.given_sound(inputs, path, query, headers, body,
     Declared.inputs_proper(route, inputs, answer, sound))
 
 def Laws.given_told(
@@ -35,6 +36,7 @@ def Laws.given_told(
   answer,
   path,
   query,
+  headers,
   body,
   errors,
   sound,
@@ -42,7 +44,7 @@ def Laws.given_told(
 ):
   %wrong : {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx), _)
     == True{} : Bool}
-  SoundInputs.given_sound(inputs, path, query, body,
+  SoundInputs.given_sound(inputs, path, query, headers, body,
     Declared.inputs_proper(route, inputs, answer, sound))
 
 def Laws.good_runs(_inputs, _status, _answer, _handler, _values):

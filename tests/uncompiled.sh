@@ -40,3 +40,10 @@ says 'expected : @+value:U32' <<'EOF'
 def one() -> T.Route():
   T.get("/echo/{text}", "echo", "", [T.path(T.field("text", T.whole()))], T.text(), back)
 EOF
+says 'two header inputs have the same name' <<'EOF'
+def two(+one: String, +other: String) -> IO(T.Reply<String>):
+  back(String.append(one, other))
+def one() -> T.Route():
+  T.get("/", "echo", "", [T.header(T.field("X-Key", T.text())),
+    T.header(T.field("x-key", T.text()))], T.text(), two)
+EOF

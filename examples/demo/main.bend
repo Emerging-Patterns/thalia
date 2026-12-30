@@ -1,11 +1,12 @@
-# examples/demo: an API of four routes, with an input in each place a request
-# has one: the path, the query and the body.
+# examples/demo: an API of five routes, with an input in each place a request
+# has one: the path, the query, the headers and the body.
 #
 #   demo [PORT]    serve on 127.0.0.1:PORT, 8000 when it is absent
 #
 #   GET  /echo/{text}   the text back, as many times as asked
 #   GET  /count         the numbers from 1 on, or the even or odd ones
 #   GET  /less          whether one whole number is less than another
+#   GET  /language      the language that the client asks for
 #   POST /divide        one whole number by another, 400 when that is 0
 import Base
 import ezhttp@0.39.0.0/main.bend as Http
@@ -67,6 +68,12 @@ def count(
 def less(+a: T.Int(), +b: T.Int()) -> IO(T.Reply<Bool>):
   IO.pure(T.Reply<Bool>, T.Ok{T.is_less(a, b)})
 
+# --- language ---
+
+# the language that was asked for
+def language(+wanted: String) -> IO(T.Reply<String>):
+  IO.pure(T.Reply<String>, T.Ok{wanted})
+
 # --- divide ---
 
 # how often one number is in another, and what is left
@@ -104,15 +111,19 @@ def routes() -> List<&1, T.Route()>:
     T.get("/less", "less", "Whether a is less than b.",
       [T.query(T.field("a", T.integer())), T.query(T.field("b", T.integer()))],
       T.flag(), less),
+    T.get("/language", "language", "The language that is asked for.",
+      [T.header(T.or("Accept-Language", "", T.text(), "en"))], T.text(),
+      language),
     T.post("/divide", "divide", "a by b.",
       [T.body(T.field("a", T.whole())), T.body(T.field("b", T.whole()))],
       quotient(), divide)]
 
 # one request, by ezhttp's server
 def handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
-  Server.Raw{method, target, _headers, body} = req
+  Server.Raw{method, target, headers, body} = req
   IO.bind(Msg.Reply, Server.Answer,
-    T.serve("demo", "1.0.0", routes(), method, target, body), Server.server.text)
+    T.serve("demo", "1.0.0", routes(), method, target, headers, body),
+    Server.server.text)
 
 # the port to serve on, 8000 unless one is given
 def port(args: List<String>) -> U32:

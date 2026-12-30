@@ -21,8 +21,9 @@ def Laws.names_right(path, inputs, answer, sound):
   (Sound.all_hold(Declared.checks(path, inputs, answer), 2n, sound),
     (Sound.all_hold(Declared.checks(path, inputs, answer), 3n, sound),
       (Sound.all_hold(Declared.checks(path, inputs, answer), 4n, sound),
-        Sound.all_hold(Declared.checks(path, inputs, answer), 5n, sound))))
+        (Sound.all_hold(Declared.checks(path, inputs, answer), 5n, sound),
+          Sound.all_hold(Declared.checks(path, inputs, answer), 6n, sound)))))
 
 def Laws.records_right(path, inputs, answer, sound):
-  (Sound.all_hold(Declared.checks(path, inputs, answer), 6n, sound),
-    Sound.all_hold(Declared.checks(path, inputs, answer), 7n, sound))
+  (Sound.all_hold(Declared.checks(path, inputs, answer), 7n, sound),
+    Sound.all_hold(Declared.checks(path, inputs, answer), 8n, sound))

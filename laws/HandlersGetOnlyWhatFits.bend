@@ -4,6 +4,7 @@
 # a handler may take its inputs as they are: bounds, names and numbers hold.
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.39.0.0/src/http.bend as Http
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
@@ -34,10 +35,11 @@ law on_read:
   for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   for path: List<&2, Qs.Kv()>
   for query: List<&2, Qs.Kv()>
+  for headers: List<&2, Http.Header>
   for body: Bytes.Bytes
-  {T.on(inputs, status, answer, handler, R.Asked{path, query, body})
+  {T.on(inputs, status, answer, handler, R.Asked{path, query, headers, body})
     == T.run(inputs, status, answer, handler,
-      I.given(inputs, path, query, body)) : IO(R.Said)}
+      I.given(inputs, path, query, headers, body)) : IO(R.Said)}
 
 # LAW: values that were read of a request for a route that compiles all fit
 law given_fits:
@@ -46,11 +48,12 @@ law given_fits:
   for +answer: S.Shape
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for body: Bytes.Bytes
   for +values: I.Given(inputs)
   for +sound: {Declared.trouble(route, inputs, answer) == None{}
     : Maybe<&2, String>}
-  for +good: {I.given(inputs, path, query, body) == Check.Good{values}
+  for +good: {I.given(inputs, path, query, headers, body) == Check.Good{values}
     : Check.Read<I.Given(inputs)>}
   {Defs.fit.all(inputs, values) == True{} : Bool}
 
@@ -61,11 +64,12 @@ law given_told:
   for +answer: S.Shape
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for body: Bytes.Bytes
   for +errors: List<&2, Value.Json>
   for +sound: {Declared.trouble(route, inputs, answer) == None{}
     : Maybe<&2, String>}
-  for +wrong: {I.given(inputs, path, query, body) == Check.Wrong{errors}
+  for +wrong: {I.given(inputs, path, query, headers, body) == Check.Wrong{errors}
     : Check.Read<I.Given(inputs)>}
   {Reads.told(errors) == True{} : Bool}
 

@@ -20,6 +20,17 @@ the document, `optional(name, says, shape)`, a `Maybe`, or
 
 Errors have the form pydantic's have: under `detail` a list, each with its `type`, `loc`, `msg` and `input`.
 
+## Inputs
+
+| | Where a request has it |
+| :-- | :-- |
+| `path(field)` | `{name}` in the route's path |
+| `query(field)` | a name in the query |
+| `header(field)` | a header, its name in small letters or capitals |
+| `body(field)` | a member of the JSON object in the body |
+
+A name that comes twice in the query or the headers gives its last value, or all of them when the field is a `list`. OpenAPI has tools ignore a header input named `Accept`, `Content-Type` or `Authorization`; the route is still given it.
+
 ## What doesn't compile
 
 A record is filled by its fields' names. Two that are swapped, one left out or
@@ -50,7 +61,7 @@ T.then(A, B, first, a => second(a))
 
 ## Plugins
 
-What isn't primary to an API of routes goes around it as a plugin. `serve_with` is `serve` with a list of them, and it takes the request's headers too:
+What isn't primary to an API of routes goes around it as a plugin. `serve_with` is `serve` with a list of them:
 
 ```
 T.serve_with([first, second], "demo", "1.0", routes(), method, target, headers, body)
@@ -70,7 +81,7 @@ It answers in place of the routes, or asks for their reply, once, and hands it o
 
 ## Example
 
-[examples/demo](../examples/demo/main.bend) has an input in the path, the query and the body, behind ezhttp's server. `T.serve` takes a body as the octets that arrived, which is what `http.serve_octets` hands on:
+[examples/demo](../examples/demo/main.bend) has an input in the path, the query, the headers and the body, behind ezhttp's server. `T.serve` takes a body as the octets that arrived, which is what `http.serve_octets` hands on:
 
 ```bash
 bend examples/demo/main.bend -o demo
@@ -133,5 +144,7 @@ Limits:
   answer, not by the compiler.
 - Two different shapes with one name: the document has the first.
 - A handler's own refusals, such as its 404, are not in the document.
-- An input in the query is a single value or a list of them. A body is a JSON
-  object. There are no headers, cookies, forms or streams.
+- An input in the query or the headers is a single value or a list of them. A
+  body is a JSON object. There are no cookies, forms or streams.
+- Each header line is one value: one that holds several with commas between them
+  isn't split.

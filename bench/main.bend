@@ -166,12 +166,13 @@ def web.sent(now: Time.Instant, reply: Msg.Reply) -> Server.Answer:
 
 # one request
 def web.handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
-  Server.Raw{+method, +target, headers, body} = req
+  Server.Raw{+method, +target, +headers, body} = req
   do IO<Server.Answer>:
     reply : Msg.Reply <- web.route(
       method <> String.split(Http.target_path(target), '/'),
       Http.target_query(target), headers,
-      _u => T.serve("bench", "1.0", web.routes(), method, target, body))
+      _u => T.serve("bench", "1.0", web.routes(), method, target, headers,
+        body))
     now : Time.Instant <- Time.now()
     return web.sent(now, reply)
 

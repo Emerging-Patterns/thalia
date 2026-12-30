@@ -55,6 +55,14 @@ def first(
     case Con{(False{}, why), _}:
       Some{why}
 
+# these texts in small letters
+def small(texts: List<&2, String>) -> List<&2, String>:
+  match texts:
+    case Nil{}:
+      Nil{}
+    case Con{txt, more}:
+      String.to_lower(txt) <> small(more)
+
 # what has to be so of a route of this path, with these inputs and this
 # answer, and what is wrong when it isn't
 def checks(
@@ -72,6 +80,8 @@ def checks(
       "two query inputs have the same name"),
     (Shapes.distinct(I.names(I.Body{}, inputs)),
       "two body inputs have the same name"),
+    (Shapes.distinct(small(I.names(I.Header{}, inputs))),
+      "two header inputs have the same name"),
     (proper.all(inputs), "a record in an input has two fields of one name"),
     (Shapes.proper(answer), "a record in the answer has two fields of one name")]
 

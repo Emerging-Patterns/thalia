@@ -23,8 +23,9 @@ law document_served:
   for title: String
   for version: String
   for routes: List<&1, R.Route>
+  for headers: List<&2, Http.Header>
   for body: Bytes.Bytes
-  {R.serve(title, version, routes, "GET", "/openapi.json", body)
+  {R.serve(title, version, routes, "GET", "/openapi.json", headers, body)
     == IO.pure(Http.Reply, R.reply(R.Said{200,
       D.document(title, version, R.docs(routes))})) : IO(Http.Reply)}
 
@@ -34,9 +35,10 @@ law document_only_got:
   for version: String
   for routes: List<&1, R.Route>
   for +method: String
+  for headers: List<&2, Http.Header>
   for body: Bytes.Bytes
   for +other: {String.eq(R.verb(method), "GET") == False{} : Bool}
-  {R.serve(title, version, routes, method, "/openapi.json", body)
+  {R.serve(title, version, routes, method, "/openapi.json", headers, body)
     == IO.pure(Http.Reply, R.not_allowed(["GET"])) : IO(Http.Reply)}
 
 # LAW: what is told of a route is what it is declared with, and what it does is

@@ -14,7 +14,7 @@
 #         T.query(T.or("times", "how many times", T.between(1, 10), 1))],
 #       echoed(), +text => +times => ...)]    # IO(T.Reply<T.Of(echoed())>)
 #
-#   T.serve("demo", "1.0", routes(), method, target, body)
+#   T.serve("demo", "1.0", routes(), method, target, headers, body)
 #
 # A request that doesn't fit never gets to its handler, and a handler that
 # doesn't fit its route doesn't compile. This file is the whole public
@@ -190,6 +190,10 @@ def path(field: S.Field) -> I.Input:  # noqa: L001 the I.Input constructor
 def query(field: S.Field) -> I.Input:  # noqa: L001 the I.Input constructor
   I.Input{I.Query{}, field}
 
+# a header, its name in any letters
+def header(field: S.Field) -> I.Input:  # noqa: L001 the I.Input constructor
+  I.Input{I.Header{}, field}
+
 # a member of the JSON object the request has for a body
 def body(field: S.Field) -> I.Input:  # noqa: L001 the I.Input constructor
   I.Input{I.Body{}, field}
@@ -292,8 +296,9 @@ def on(
   handler: I.Takes(inputs, IO(Reply<S.Of(answer)>)),
   asked: R.Asked
 ) -> IO(R.Said):
-  R.Asked{path, query, body} = asked
-  run(inputs, status, answer, handler, I.given(inputs, path, query, body))
+  R.Asked{path, query, headers, body} = asked
+  run(inputs, status, answer, handler,
+    I.given(inputs, path, query, headers, body))
 
 # --- routes ---
 
@@ -383,9 +388,10 @@ def serve(  # noqa: L001 re-export of R.serve
   routes: List<&1, R.Route>,
   method: String,
   target: String,
+  headers: List<&2, Http.Header>,
   body: Bytes.Bytes
 ) -> IO(Http.Reply):
-  R.serve(title, version, routes, method, target, body)
+  R.serve(title, version, routes, method, target, headers, body)
 
 # --- plugins ---
 
@@ -402,8 +408,8 @@ def serve_with(
   routes: List<&1, R.Route>,
   +method: String,
   +target: String,
-  headers: List<&2, Http.Header>,
+  +headers: List<&2, Http.Header>,
   body: Bytes.Bytes
 ) -> IO(Http.Reply):
   P.around(plugins, Http.Request{method, target, headers, ""},
-    _u => R.serve(title, version, routes, method, target, body))
+    _u => R.serve(title, version, routes, method, target, headers, body))

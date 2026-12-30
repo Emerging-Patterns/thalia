@@ -1,5 +1,6 @@
 # proofs of laws/MissingInputs.bend
 import Base
+import ezhttp@0.39.0.0/src/http.bend as Http
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
@@ -18,16 +19,17 @@ law one_found:
   for +name: String
   for +path: List<&2, Qs.Kv()>
   for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
   for +body: Value.Json
   for +got: Maybe<&2, Value.Json>
   for +wants: Check.Read<S.Held(presence, S.Of(shape))>
-  for +found: {I.look(place, I.Asked{path, query, Some{body}}, shape, name)
+  for +found: {I.look(place, I.Asked{path, query, headers, Some{body}}, shape, name)
     == got : Maybe<&2, Value.Json>}
   for +hh: {Check.field(presence, shape,
     [Json.str(name), Json.str(I.place.name(place))], got,
-    I.source(place, I.Asked{path, query, Some{body}})) == wants
+    I.source(place, I.Asked{path, query, headers, Some{body}})) == wants
     : Check.Read<S.Held(presence, S.Of(shape))>}
-  {I.one(place, presence, shape, name, I.Asked{path, query, Some{body}})
+  {I.one(place, presence, shape, name, I.Asked{path, query, headers, Some{body}})
     == wants : Check.Read<S.Held(presence, S.Of(shape))>}
 
 def one_found(
@@ -37,6 +39,7 @@ def one_found(
   name,
   path,
   query,
+  headers,
   body,
   got,
   wants,
@@ -45,19 +48,19 @@ def one_found(
 ):
   +way = {[Json.str(name), Json.str(I.place.name(place))]
     : List<&2, Value.Json>}
-  +asked = {I.Asked{path, query, Some{body}} : I.Asked}
-  %SoundInputs.one_field(place, presence, shape, name, path, query, body) :
+  +asked = {I.Asked{path, query, headers, Some{body}} : I.Asked}
+  %SoundInputs.one_field(place, presence, shape, name, path, query, headers, body) :
     {_ == wants : Check.Read<S.Held(presence, S.Of(shape))>}
   %Equal.sym(Maybe<&2, Value.Json>, I.look(place, asked, shape, name), got,
     found) : {Check.field(presence, shape, way, _, I.source(place, asked))
       == wants : Check.Read<S.Held(presence, S.Of(shape))>}
   hh
 
-def Laws.missing_none(place, shape, name, path, query, body, missing):
-  one_found(place, S.Optional{}, shape, name, path, query, body, None{},
+def Laws.missing_none(place, shape, name, path, query, headers, body, missing):
+  one_found(place, S.Optional{}, shape, name, path, query, headers, body, None{},
     Check.Good{None{}}, missing,
     Facts.missing_none(shape, [Json.str(name), Json.str(I.place.name(place))],
-      I.source(place, I.Asked{path, query, Some{body}})))
+      I.source(place, I.Asked{path, query, headers, Some{body}})))
 
 def Laws.missing_default(
   place,
@@ -66,23 +69,24 @@ def Laws.missing_default(
   name,
   path,
   query,
+  headers,
   body,
   proper,
   fit,
   plain,
   missing
 ):
-  one_found(place, S.Or{S.json(shape, value)}, shape, name, path, query, body,
+  one_found(place, S.Or{S.json(shape, value)}, shape, name, path, query, headers, body,
     None{}, Check.Good{value}, missing,
     Facts.missing_default(shape, value,
       [Json.str(name), Json.str(I.place.name(place))],
-      I.source(place, I.Asked{path, query, Some{body}}), proper, fit, plain))
+      I.source(place, I.Asked{path, query, headers, Some{body}}), proper, fit, plain))
 
-def Laws.missing_told(place, shape, name, path, query, body, missing):
+def Laws.missing_told(place, shape, name, path, query, headers, body, missing):
   +way = {[Json.str(name), Json.str(I.place.name(place))]
     : List<&2, Value.Json>}
-  +input = {I.source(place, I.Asked{path, query, Some{body}}) : Value.Json}
-  one_found(place, S.Needed{}, shape, name, path, query, body, None{},
+  +input = {I.source(place, I.Asked{path, query, headers, Some{body}}) : Value.Json}
+  one_found(place, S.Needed{}, shape, name, path, query, headers, body, None{},
     Check.Wrong{[Check.missing(way, input)]}, missing,
     Facts.missing_told(shape, way, input))
 
@@ -93,14 +97,15 @@ def Laws.there_sent(
   name,
   path,
   query,
+  headers,
   body,
   proper,
   fit,
   plain,
   sent
 ):
-  one_found(place, S.Needed{}, shape, name, path, query, body,
+  one_found(place, S.Needed{}, shape, name, path, query, headers, body,
     Some{S.json(shape, value)}, Check.Good{value}, sent,
     Facts.there_read(shape, value,
       [Json.str(name), Json.str(I.place.name(place))],
-      I.source(place, I.Asked{path, query, Some{body}}), proper, fit, plain))
+      I.source(place, I.Asked{path, query, headers, Some{body}}), proper, fit, plain))
