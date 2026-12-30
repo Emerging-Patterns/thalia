@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.8.0...ezschema-v0.9.0) (2026-12-30)
+
+
+### Performance Improvements
+
+* on ezjson 1.14, an answer's text is written faster ([#57](https://github.com/Emerging-Patterns/thalia/issues/57)) ([650dc91](https://github.com/Emerging-Patterns/thalia/commit/650dc913094f48f4e40ffa26bd42c00c2cf8101e))
+
 ## [0.8.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.7.0...ezschema-v0.8.0) (2026-12-30)
 
 
