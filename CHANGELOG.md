@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/Emerging-Patterns/thalia/compare/v0.17.0...v0.18.0) (2026-12-30)
+
+
+### Performance Improvements
+
+* a JSON body's members are read in any order ([#65](https://github.com/Emerging-Patterns/thalia/issues/65)) ([a4bbe97](https://github.com/Emerging-Patterns/thalia/commit/a4bbe978c1eb2eb83806ff717d8f58abc67a80aa))
+
 ## [0.17.0](https://github.com/Emerging-Patterns/thalia/compare/v0.16.0...v0.17.0) (2026-12-30)
 
 
