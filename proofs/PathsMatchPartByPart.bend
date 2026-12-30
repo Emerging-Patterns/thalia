@@ -1,7 +1,7 @@
 # proofs of laws/PathsMatchPartByPart.bend
 import Base
 import ezhttp@0.48.0.0/src/qs.bend as Qs
-import 0xa5eaec504cd447176f851ca0655556f6/src/facts/text.bend as Text
+import 0x8251f5c9ac308ff142b1b7a93a0d70ef/src/facts/text.bend as Text
 import ../laws/PathsMatchPartByPart.bend as Laws
 import ../src/declared.bend as Declared
 import ../src/route.bend as R

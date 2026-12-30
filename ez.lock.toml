@@ -198,19 +198,12 @@ LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 "src/read.bend" = "380e06bc68fa6f5117503cdd46427babe76c25014687a2ffa12e807e17a302d1"
 "src/utf8.bend" = "32bb887cf18ebf83e94f0cdeeabb32da6671869e287f1ab979350a468d546d8f"
 "src/value.bend" = "b70ce82fad13fe939cc4838544d4d83f6c79944e51699a27b5db086105fbeb22"
-[packages.0x9bf2c4100bf9328348d215e7ae1657de]
-[packages.0x9bf2c4100bf9328348d215e7ae1657de.source]
-kind = "hub"
-[packages.0x9bf2c4100bf9328348d215e7ae1657de.files]
-"dns.bend" = "4f13455fc5cb6150a23f431e8a2cc09c56ab0aa8a4b2935f1d89e689b1ff7843"
-"effs/dns.c" = "5d216d6c8c86e78e49fb84939790c496e68500f3e6fa18bf2b8b96aea5ab71af"
-"effs/dns.js" = "3abdd6528b6c8b885639b81a2542fdfb2668af78e2a16c70b45b94dfc50d1010"
-[packages.0xa5eaec504cd447176f851ca0655556f6]
-[packages.0xa5eaec504cd447176f851ca0655556f6.source]
+[packages.0x8251f5c9ac308ff142b1b7a93a0d70ef]
+[packages.0x8251f5c9ac308ff142b1b7a93a0d70ef.source]
 kind = "member"
 path = "libs/ezschema"
 entry = "libs/ezschema/main.bend"
-[packages.0xa5eaec504cd447176f851ca0655556f6.files]
+[packages.0x8251f5c9ac308ff142b1b7a93a0d70ef.files]
 LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 "README.md" = "f18d7ec044034ad150599823261fab33e73e8a8bfbb452c11e64f7572d98b9bc"
 "main.bend" = "2a55359d0ea0e61c819206c10cd6875247f2bdde2d54e73b11387433924200c0"
@@ -248,7 +241,14 @@ LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 "src/quick.bend" = "86bfa44afd4b8bba20f7b75ac7a393d1f34faafdc76ed1b45a8192c2160fa012"
 "src/shape.bend" = "0659c054313ec96b7f1999266df2f4a3aa3911a6a45986917b3a69aff91a2ac5"
 "src/sure.bend" = "8c93dff53b45b70e37e012e7c99f20ab97d72be0e0924b06983eb3cdd05328b7"
-"src/walk.bend" = "898418332414fca1d38e3dbc299ee8ac0c003a7ae676c0331dda24175350f9a3"
+"src/walk.bend" = "e4d6609a3214751697c79e83b52dda5b1290ac6478b24967fca3d7b1ec6ff0b7"
+[packages.0x9bf2c4100bf9328348d215e7ae1657de]
+[packages.0x9bf2c4100bf9328348d215e7ae1657de.source]
+kind = "hub"
+[packages.0x9bf2c4100bf9328348d215e7ae1657de.files]
+"dns.bend" = "4f13455fc5cb6150a23f431e8a2cc09c56ab0aa8a4b2935f1d89e689b1ff7843"
+"effs/dns.c" = "5d216d6c8c86e78e49fb84939790c496e68500f3e6fa18bf2b8b96aea5ab71af"
+"effs/dns.js" = "3abdd6528b6c8b885639b81a2542fdfb2668af78e2a16c70b45b94dfc50d1010"
 [packages.0xb5c8145e53a6a127d611f45f602666ec]
 [packages.0xb5c8145e53a6a127d611f45f602666ec.source]
 kind = "hub"
