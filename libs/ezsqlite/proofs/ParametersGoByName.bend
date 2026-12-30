@@ -1,14 +1,14 @@
 # proofs of laws/ParametersGoByName.bend
 import Base
 import ezjson@1.13.0.0/src/value.bend as Value
-import 0x8c00037805e89daaefbdef662f8e859e/src/shape.bend as S
-import 0x8c00037805e89daaefbdef662f8e859e/src/check.bend as Check
-import 0x8c00037805e89daaefbdef662f8e859e/src/declared.bend as Declared
-import 0x8c00037805e89daaefbdef662f8e859e/src/facts/bools.bend as Bools
-import 0x8c00037805e89daaefbdef662f8e859e/src/facts/cells.bend as Cells
-import 0x8c00037805e89daaefbdef662f8e859e/src/facts/rows.bend as Rows
-import 0x8c00037805e89daaefbdef662f8e859e/src/facts/text.bend as Text
-import 0x8c00037805e89daaefbdef662f8e859e/src/facts/writes.bend as Writes
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/shape.bend as S
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/check.bend as Check
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/declared.bend as Declared
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/bools.bend as Bools
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/cells.bend as Cells
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/rows.bend as Rows
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/text.bend as Text
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/writes.bend as Writes
 import ../laws/defs/Given.bend as Given
 import ../laws/ParametersGoByName.bend as Laws
 

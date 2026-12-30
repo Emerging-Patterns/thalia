@@ -15,8 +15,8 @@
 import Base
 import ezjson@1.13.0.0/src/value.bend as Value
 import ../src/reply.bend as R
-import 0x8c00037805e89daaefbdef662f8e859e/src/shape.bend as S
-import 0x8c00037805e89daaefbdef662f8e859e/src/declared.bend as Declared
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/shape.bend as S
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/declared.bend as Declared
 import ../src/query.bend as Q
 import ../src/rows.bend as Rows
 import ./defs/Columns.bend as Columns

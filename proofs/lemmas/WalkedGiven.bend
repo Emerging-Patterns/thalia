@@ -11,16 +11,16 @@ import ezjson@1.13.0.0/src/utf8.bend as Utf8
 import ezjson@1.13.0.0/src/value.bend as Value
 import ezjson@1.13.0.0/src/facts/octets.bend as JsonFacts
 import ezjson@1.13.0.0/src/facts/octets/held.bend as Held
-import 0x8c00037805e89daaefbdef662f8e859e/src/shape.bend as S
-import 0x8c00037805e89daaefbdef662f8e859e/src/check.bend as Check
-import 0x8c00037805e89daaefbdef662f8e859e/src/quick.bend as Quick
-import 0x8c00037805e89daaefbdef662f8e859e/src/walk.bend as Walk
-import 0x8c00037805e89daaefbdef662f8e859e/src/facts.bend as Facts
-import 0x8c00037805e89daaefbdef662f8e859e/src/facts/bools.bend as Bools
-import 0x8c00037805e89daaefbdef662f8e859e/src/facts/text.bend as Text
-import 0x8c00037805e89daaefbdef662f8e859e/src/facts/walk.bend as Walks
-import 0x8c00037805e89daaefbdef662f8e859e/src/facts/defs/walked.bend as Walked
-import 0x8c00037805e89daaefbdef662f8e859e/src/declared.bend as Shapes
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/shape.bend as S
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/check.bend as Check
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/quick.bend as Quick
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/walk.bend as Walk
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts.bend as Facts
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/bools.bend as Bools
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/text.bend as Text
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/walk.bend as Walks
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/defs/walked.bend as Walked
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/declared.bend as Shapes
 import ../../src/input.bend as I
 
 # --- names ---

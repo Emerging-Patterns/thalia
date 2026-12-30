@@ -2,10 +2,10 @@
 import Base
 import ezjson@1.13.0.0/main.bend as Json
 import ezjson@1.13.0.0/src/value.bend as Value
-import 0x8c00037805e89daaefbdef662f8e859e/src/shape.bend as S
-import 0x8c00037805e89daaefbdef662f8e859e/src/object.bend as Object
-import 0x8c00037805e89daaefbdef662f8e859e/src/json_schema.bend as J
-import 0x8c00037805e89daaefbdef662f8e859e/src/facts/defs/objects.bend as Members
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/shape.bend as S
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/object.bend as Object
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/json_schema.bend as J
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/defs/objects.bend as Members
 import ../../src/document.bend as D
 
 # the members of an operation after its name for programs, for texts and lists
