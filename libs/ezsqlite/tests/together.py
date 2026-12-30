@@ -78,12 +78,34 @@ check(
     f"{len(refused)} refused {refused[:1]}",
 )
 
-# 2. killed at any moment: what was said to be kept is there, and no half of a pair
-where = place()
-lost = halves = steps = midway = 0
+# 2. killed while it makes the file: all of its upgrades are kept, or none
 random.seed(1)
+kept = []
+for _ in range(40):
+    where = place()
+    p = start(where, "pairs", "1000000")
+    time.sleep(random.random() * 0.06)
+    p.send_signal(signal.SIGKILL)
+    p.communicate()
+    kept.append(
+        (
+            value(where, "SELECT count(*) FROM sqlite_master WHERE type = 'table'"),
+            value(where, "PRAGMA user_version"),
+        )
+    )
+check(
+    "40 kills with -9 while the file is made",
+    set(kept) <= {(0, 0), (2, 2)},
+    f"{kept.count((0, 0))} had nothing, {kept.count((2, 2))} had both tables",
+)
+
+# killed at any moment after that: what was said to be kept is there, and no half
+# of a pair. "open" says that the tables are there to look at
+where = place()
+lost = halves = steps = midway = opened = 0
 for _ in range(60):
     p = start(where, "pairs", "1000000")
+    opened += p.stderr.readline() == "open\n"
     time.sleep(0.03 + random.random() * 0.1)
     p.send_signal(signal.SIGKILL)
     lines = [line for line in p.communicate()[1].split("\n")[:-1] if line.startswith("kept")]
@@ -101,8 +123,8 @@ for _ in range(60):
     )
 check(
     "60 kills with -9 at any moment",
-    steps > 0 and not lost and not halves and value(where, "PRAGMA integrity_check") == "ok",
-    f"{steps} steps kept, {lost} lost, {halves} half, {midway} kept but not said yet",
+    opened == 60 and steps > 0 and not lost and not halves and value(where, "PRAGMA integrity_check") == "ok",
+    f"{opened} opened, {steps} steps kept, {lost} lost, {halves} half, {midway} kept but not said yet",
 )
 
 # killed between the two writes of a step: the first is gone, and the lock too
