@@ -18,7 +18,63 @@ A field is `field(name, shape)`, or `needed(name, says, shape)` with a text for
 the document, `optional(name, says, shape)`, a `Maybe`, or
 `or(name, says, shape, value)` with the value that stands in for a missing one.
 
+A `null` in an `optional` or a `nullable` field reads as `None`, and so does a
+missing `optional`. So `optional("due", "", nullable(text()))` gives a `Maybe`
+of a `Maybe`, but never `Some{None}`: a handler can't tell `{}` from
+`{"due":null}`, and a PATCH can't clear a field that way.
+
+A record's value is a tuple of its fields' values in the order they are
+declared, with `Unit{}` at the end. A field is read by taking the tuple apart.
+For a record of a `title` and its `pages`:
+
+```
+(title, (pages, _)) = book
+```
+
+[ezsqlite](../libs/ezsqlite/) also reads one by its name:
+`Db.at(shape, "pages", book)`.
+
 Errors have the form pydantic's have: under `detail` a list, each with its `type`, `loc`, `msg` and `input`.
+
+## Routes
+
+`T.serve` and `T.serve_with` take a list of routes. Each is declared by one call:
+
+| Call | Method | Status of an answer |
+| :-- | :-- | :-- |
+| `T.get(path, id, says, inputs, answer, handler)` | GET | 200 |
+| `T.post(path, id, says, inputs, answer, handler)` | POST | 200 |
+| `T.put(path, id, says, inputs, answer, handler)` | PUT | 200 |
+| `T.patch(path, id, says, inputs, answer, handler)` | PATCH | 200 |
+| `T.delete(path, id, says, inputs, handler)` | DELETE | 204 |
+| `T.route(method, path, id, says, inputs, status, answer, handler)` | the one given | the one given |
+
+| Argument | |
+| :-- | :-- |
+| `method` | the method, in capitals |
+| `path` | starts with `/`; `{name}` is the path input `name` |
+| `id` | the route's name for programs: its `operationId` in the document |
+| `says` | the route's `description` in the document |
+| `inputs` | [what it takes](#inputs), in the handler's order |
+| `status` | the status of an answer, such as 201 |
+| `answer` | the [shape](#shapes-and-fields) of an answer |
+| `handler` | a function of the inputs that gives `IO(T.Reply<T.Of(answer)>)` |
+
+The handler takes one argument for each input, of the input's type, and each is
+written with a `+`, such as `+name: String`. Without it the route doesn't
+compile. A route with no inputs takes the answer itself, such as `health()`.
+It answers `T.Ok{value}`, or refuses with `T.No{status, why}`.
+
+`T.delete` takes no shape, as a 204 has no body: its handler gives
+`IO(T.Reply<Unit>)` and answers `T.Ok{Unit{}}`. For a DELETE that answers
+something, use `T.route`:
+
+```
+T.route("POST", "/notes", "add", "A new note.", [T.body(T.field("text", T.text()))],
+  201, note(), add)
+T.delete("/notes/{id}", "drop", "Takes a note away.",
+  [T.path(T.field("id", T.whole()))], drop)
+```
 
 ## Statuses
 
@@ -80,6 +136,35 @@ does so with a last step that needs no IO.
 T.then(A, B, first, a => second(a))
 ```
 
+## A database for the handlers
+
+A handler is a function of its inputs only, so what else it needs is given to
+it where the route is declared. `routes(db)` takes the open database, and a
+route names its handler as `list(db)`: `def list(+db: Db.Db)` is a handler of no
+inputs.
+
+The server hands it to each request: `Http.http.serve_forever_octets` takes its
+type and a value of it, and calls `handle` with that value.
+
+```
+def handle(state: Db.Db, req: Server.Raw) -> IO(Server.Answer):
+  Server.Raw{method, target, headers, body} = req
+  +db = state
+  ...
+
+Http.http.serve_forever_octets(~Db.Db, ~handle, db, "127.0.0.1", 8000, 0, 60000)
+```
+
+`handle` takes the state without a `+`. A copy is made inside, after the request
+is taken apart. [ezsqlite's examples/api](../libs/ezsqlite/examples/api/main.bend)
+is a whole program of this kind. A server that keeps nothing gives `~Unit` and
+`Unit{}`.
+
+## One thread
+
+The server runs on one thread. A handler that computes for long, or a query that
+runs for long, holds up every other request until it is done.
+
 ## Plugins
 
 What isn't primary to an API of routes goes around it as a plugin. `serve_with` is `serve` with a list of them:
@@ -118,7 +203,14 @@ ezhttp refuses a request whose head is over 64 KiB with 431. A body may be of an
 Http.http.serve_forever_octets_within(~Unit, ~handle, Unit{}, "127.0.0.1", 8000, 0, 60000, 16777216)
 ```
 
-A program that names ezhttp or ezjson too takes the versions in [ez.toml](../ez.toml), so that the types agree. Shapes, fields and values are [ezschema](../libs/ezschema/)'s: what is declared with it, or for [ezsqlite](../libs/ezsqlite/), is taken here as it is, when all of them come from one tag.
+A program that names ezhttp or ezjson too takes the versions in [ez.toml](../ez.toml), so that the types agree: `ez add ezhttp@<version>`.
+
+Shapes, fields and values are [ezschema](../libs/ezschema/)'s: what is declared with it, or for [ezsqlite](../libs/ezsqlite/), is taken here as it is, when all of them hold the same ezschema. Each package of this repository has tags of its own, and `ez add` takes each at its newest, which may not be of one commit. To have them from one, give each the same tag of thalia:
+
+```bash
+ez add Emerging-Patterns/thalia vX.Y.Z
+ez add Emerging-Patterns/thalia vX.Y.Z --package ezsqlite
+```
 
 ## Benchmark
 

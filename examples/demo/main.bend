@@ -1,4 +1,4 @@
-# examples/demo: an API of five routes, with an input in each place a request
+# examples/demo: an API of eight routes, with an input in each place a request
 # has one: the path, the query, the headers and the body.
 #
 #   demo [PORT]    serve on 127.0.0.1:PORT, 8000 when it is absent
@@ -8,6 +8,8 @@
 #   GET  /less          whether one whole number is less than another
 #   GET  /language      the language that the client asks for
 #   POST /divide        one whole number by another, 400 when that is 0
+#   PUT, PATCH and DELETE /greeting/{name}
+#                       a greeting of a name said, changed and taken back
 import Base
 import ezhttp@0.48.0.0/main.bend as Http
 import ezhttp@0.48.0.0/src/http.bend as Msg
@@ -94,6 +96,27 @@ def divided(+a: U32, +b: U32, none: Bool) -> T.Reply<T.Of(quotient())>:
 def divide(+a: U32, +b: U32) -> IO(T.Reply<T.Of(quotient())>):
   IO.pure(T.Reply<T.Of(quotient())>, divided(a, b, U32.is_zero(b)))
 
+# --- greeting ---
+
+# a greeting of this name
+def greeted(+name: String, +word: String) -> IO(T.Reply<String>):
+  IO.pure(T.Reply<String>, T.Ok{word ++ " " ++ name})
+
+# one with another word, when one is given
+def regreeted(
+  +name: String,
+  +word: Maybe<&2, String>
+) -> IO(T.Reply<String>):
+  greeted(name, Maybe.default(&2, String, word, "hello"))
+
+# none any more, which is answered 204
+def ungreeted(+_name: String) -> IO(T.Reply<Unit>):
+  IO.pure(T.Reply<Unit>, T.Ok{Unit{}})
+
+# the path input of the greeting's routes
+def name() -> T.Input():
+  T.path(T.field("name", T.text()))
+
 # --- the API ---
 
 # every route: its path, its name for programs, what it says to people, its
@@ -116,7 +139,14 @@ def routes() -> List<&1, T.Route()>:
       language),
     T.post("/divide", "divide", "a by b.",
       [T.body(T.field("a", T.whole())), T.body(T.field("b", T.whole()))],
-      quotient(), divide)]
+      quotient(), divide),
+    T.put("/greeting/{name}", "greet", "A greeting of a name.",
+      [name(), T.body(T.field("word", T.text()))], T.text(), greeted),
+    T.patch("/greeting/{name}", "regreet", "Another word for it.",
+      [name(), T.body(T.optional("word", "hello when missing", T.text()))],
+      T.text(), regreeted),
+    T.delete("/greeting/{name}", "ungreet", "No greeting any more.", [name()],
+      ungreeted)]
 
 # one request, by ezhttp's server
 def handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):

@@ -8,9 +8,9 @@ import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xb06a19d9062fe92fc63425765ec216e8/src/shape.bend as S
-import 0xb06a19d9062fe92fc63425765ec216e8/src/check.bend as Check
-import 0xb06a19d9062fe92fc63425765ec216e8/src/facts/defs/reads.bend as Reads
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/shape.bend as S
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/check.bend as Check
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/facts/defs/reads.bend as Reads
 import ./defs/Fits.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I

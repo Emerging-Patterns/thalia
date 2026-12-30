@@ -19,10 +19,10 @@ import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xb06a19d9062fe92fc63425765ec216e8/src/shape.bend as S
-import 0xb06a19d9062fe92fc63425765ec216e8/src/check.bend as Check
-import 0xb06a19d9062fe92fc63425765ec216e8/src/object.bend as Object
-import 0xb06a19d9062fe92fc63425765ec216e8/src/declared.bend as Shapes
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/shape.bend as S
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/check.bend as Check
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/object.bend as Object
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/declared.bend as Shapes
 import ezjson@1.14.0.0/main.bend as Json
 import ./defs/Documents.bend as Defs
 import ../main.bend as T
@@ -92,6 +92,41 @@ law post_told:
   for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
   {T.post(path, id, says, inputs, answer, handler)
     == T.route("POST", path, id, says, inputs, 200, answer, handler) : R.Route}
+
+# LAW: `put` one of PUT
+law put_told:
+  for +path: String
+  for id: String
+  for says: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  {T.put(path, id, says, inputs, answer, handler)
+    == T.route("PUT", path, id, says, inputs, 200, answer, handler) : R.Route}
+
+# LAW: `patch` one of PATCH
+law patch_told:
+  for +path: String
+  for id: String
+  for says: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  {T.patch(path, id, says, inputs, answer, handler)
+    == T.route("PATCH", path, id, says, inputs, 200, answer, handler) : R.Route}
+
+# LAW: and `delete` one of DELETE that answers 204, with a record of no fields
+# for the answer, which a 204 doesn't send
+law delete_told:
+  for +path: String
+  for id: String
+  for says: String
+  for +inputs: List<&2, I.Input>
+  for handler: T.Handler(Declared.trouble(path, inputs, T.record([])), inputs,
+    T.record([]))
+  {T.delete(path, id, says, inputs, handler)
+    == T.route("DELETE", path, id, says, inputs, 204, T.record([]), handler)
+    : R.Route}
 
 # LAW: the routes that are told of are those that have a place, in their order
 law listed_exactly:

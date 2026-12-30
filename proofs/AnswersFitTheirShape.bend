@@ -1,10 +1,10 @@
 # proofs of laws/AnswersFitTheirShape.bend
 import Base
 import ezjson@1.14.0.0/main.bend as Json
-import 0xb06a19d9062fe92fc63425765ec216e8/src/shape.bend as S
-import 0xb06a19d9062fe92fc63425765ec216e8/src/check.bend as Check
-import 0xb06a19d9062fe92fc63425765ec216e8/src/facts.bend as Facts
-import 0xb06a19d9062fe92fc63425765ec216e8/src/sure.bend as Sure
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/shape.bend as S
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/check.bend as Check
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/facts.bend as Facts
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/sure.bend as Sure
 import ../laws/AnswersFitTheirShape.bend as Laws
 import ../main.bend as T
 import ../src/route.bend as R

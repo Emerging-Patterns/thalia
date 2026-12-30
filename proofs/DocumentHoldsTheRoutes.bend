@@ -2,21 +2,21 @@
 import Base
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xb06a19d9062fe92fc63425765ec216e8/src/check.bend as Check
-import 0xb06a19d9062fe92fc63425765ec216e8/src/facts/bools.bend as Bools
-import 0xb06a19d9062fe92fc63425765ec216e8/src/facts/objects.bend as Objects
-import 0xb06a19d9062fe92fc63425765ec216e8/src/facts/text.bend as Text
-import 0xb06a19d9062fe92fc63425765ec216e8/src/object.bend as Object
-import 0xb06a19d9062fe92fc63425765ec216e8/src/facts/defs/objects.bend as Members
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/check.bend as Check
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/facts/bools.bend as Bools
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/facts/objects.bend as Objects
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/facts/text.bend as Text
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/object.bend as Object
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/facts/defs/objects.bend as Members
 import ../laws/DocumentHoldsTheRoutes.bend as Laws
 import ../laws/defs/Documents.bend as Defs
-import 0xb06a19d9062fe92fc63425765ec216e8/src/json_schema.bend as J
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/json_schema.bend as J
 import ../src/input.bend as I
 import ../src/declared.bend as Declared
 import ./lemmas/Paths.bend as Paths
 import ./lemmas/Operations.bend as Operations
 import ezjson@1.14.0.0/main.bend as Json
-import 0xb06a19d9062fe92fc63425765ec216e8/src/shape.bend as S
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/shape.bend as S
 import ../src/document.bend as D
 import ../src/route.bend as R
 
@@ -47,6 +47,15 @@ def Laws.get_told(_path, _id, _says, _inputs, _answer, _handler):
   {==}
 
 def Laws.post_told(_path, _id, _says, _inputs, _answer, _handler):
+  {==}
+
+def Laws.put_told(_path, _id, _says, _inputs, _answer, _handler):
+  {==}
+
+def Laws.patch_told(_path, _id, _says, _inputs, _answer, _handler):
+  {==}
+
+def Laws.delete_told(_path, _id, _says, _inputs, _handler):
   {==}
 
 # a route before others that are the same, told of or not

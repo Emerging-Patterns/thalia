@@ -24,11 +24,11 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xb06a19d9062fe92fc63425765ec216e8/main.bend as E
-import 0xb06a19d9062fe92fc63425765ec216e8/src/number.bend as N
-import 0xb06a19d9062fe92fc63425765ec216e8/src/shape.bend as S
-import 0xb06a19d9062fe92fc63425765ec216e8/src/check.bend as Check
-import 0xb06a19d9062fe92fc63425765ec216e8/src/sure.bend as Sure
+import 0xf2813cbf79f23bf6d1714f467a8da20b/main.bend as E
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/number.bend as N
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/shape.bend as S
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/check.bend as Check
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/sure.bend as Sure
 import ./src/input.bend as I
 import ./src/declared.bend as Declared
 import ./src/document.bend as D
@@ -99,7 +99,7 @@ def any() -> S.Shape:  # noqa: L001 ezschema's
   E.any()
 
 # an object with these fields
-def record(fields: List<&2, S.Field>) -> S.Shape:  # noqa: L001 ezschema's
+def record(fields: List<&2, S.Field>) -> S.Shape:
   E.record(fields)
 
 # --- fields ---
@@ -357,7 +357,7 @@ def does(
     case Some{+why}:
       never(R.Asked -> IO(R.Said), why, handler)
 
-# a route. `id` is its name for programs, `says` is its summary for people and
+# a route. `id` is its operationId, `says` is its description in the document and
 # `status` is that of an answer. The compiler has seen that it is declared
 # right, so that is only gone through again for the route that is asked: a
 # server makes all its routes for every request
@@ -396,6 +396,39 @@ def post(
   handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
 ) -> R.Route:
   route("POST", path, id, says, inputs, 200, answer, handler)
+
+# a PUT that answers 200
+def put(
+  +path: String,
+  id: String,
+  says: String,
+  +inputs: List<&2, I.Input>,
+  +answer: S.Shape,
+  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+) -> R.Route:
+  route("PUT", path, id, says, inputs, 200, answer, handler)
+
+# a PATCH that answers 200
+def patch(
+  +path: String,
+  id: String,
+  says: String,
+  +inputs: List<&2, I.Input>,
+  +answer: S.Shape,
+  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+) -> R.Route:
+  route("PATCH", path, id, says, inputs, 200, answer, handler)
+
+# a DELETE that answers 204, which has no body: so it takes no shape, and its
+# handler answers `T.Ok{Unit{}}`
+def delete(
+  +path: String,
+  id: String,
+  says: String,
+  +inputs: List<&2, I.Input>,
+  handler: Handler(Declared.trouble(path, inputs, record([])), inputs, record([]))
+) -> R.Route:
+  route("DELETE", path, id, says, inputs, 204, record([]), handler)
 
 # what these routes, and the document of them at /openapi.json, answer to a
 # request, whose body is the octets that arrived

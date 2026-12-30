@@ -5,7 +5,7 @@
 # ezschema.
 import Base
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xb06a19d9062fe92fc63425765ec216e8/src/shape.bend as S
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/shape.bend as S
 
 # where a value stands: by itself, in the chain of an array's items, or in that
 # of an object's members

@@ -12,17 +12,24 @@ Under construction.
 
 ### With ez
 
-Easily install with [`ez`](https://github.com/Emerging-Patterns/ez):
+Start a project with [`ez`](https://github.com/Emerging-Patterns/ez), and add ezschema:
 
 ```bash
+git init myapp && cd myapp
+ez init myapp
+git add -A
 ez add Emerging-Patterns/thalia --package ezschema
 ```
 
+For each package `ez add` prints the line that imports it, `import 0x<hash>/main.bend as Main`. The hash is that of the version you added, so there is no name that stays the same: copy the line, and give it your own name after `as`. `ez lock --upgrade` rewrites these lines when you move to a newer version.
+
 ## Usage
+
+Put this in `main.bend`, with the lines `ez add` printed in place of those with `0x...`:
 
 ```bend
 import Base
-import ./ezschema/main.bend as E
+import 0x.../main.bend as E  # the line ez add printed for ezschema
 
 # a book on a shelf
 def book() -> E.Shape():
@@ -49,6 +56,15 @@ def main() -> IO(Unit):
     _b : Unit <- IO.print(told(E.parse(book(), "{\"title\":\"Emma\",\"pages\":474}")))
     IO.print(told(E.parse(book(), "{\"title\":\"Emma\",\"pages\":0}")))
 ```
+
+```bash
+git add -A
+ez lock
+ez build
+./bin/myapp.out
+```
+
+It prints:
 
 ```
 {"title":"Dune","pages":412,"lent":true}
