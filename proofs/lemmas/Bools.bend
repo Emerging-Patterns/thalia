@@ -22,61 +22,57 @@ def impossible(hh):
 # the first of two that both hold
 law left:
   for aa: Bool
-  for bb: Bool
+  for -bb: Bool
   for hh: {Bool.and(aa, bb) == True{} : Bool}
   {aa == True{} : Bool}
 
 def left(aa, bb, hh):
-  match aa bb:
-    case True{} _:
+  match aa:
+    case True{}:
       {==}
-    case False{} _:
+    case False{}:
       Empty.absurd({False{} == True{} : Bool}, impossible(hh))
 
 # the second of two that both hold
 law right:
   for aa: Bool
-  for bb: Bool
+  for -bb: Bool
   for hh: {Bool.and(aa, bb) == True{} : Bool}
   {bb == True{} : Bool}
 
 def right(aa, bb, hh):
-  match aa bb:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      Empty.absurd({False{} == True{} : Bool}, impossible(hh))
-    case False{} bb:
+  match aa:
+    case True{}:
+      hh
+    case False{}:
       Empty.absurd({bb == True{} : Bool}, impossible(hh))
 
 # the first of two of which neither holds
 law neither_left:
   for aa: Bool
-  for bb: Bool
+  for -bb: Bool
   for hh: {Bool.or(aa, bb) == False{} : Bool}
   {aa == False{} : Bool}
 
 def neither_left(aa, bb, hh):
-  match aa bb:
-    case False{} _:
+  match aa:
+    case False{}:
       {==}
-    case True{} _:
+    case True{}:
       Empty.absurd({True{} == False{} : Bool}, absurd(hh))
 
 # the second of two of which neither holds
 law neither_right:
   for aa: Bool
-  for bb: Bool
+  for -bb: Bool
   for hh: {Bool.or(aa, bb) == False{} : Bool}
   {bb == False{} : Bool}
 
 def neither_right(aa, bb, hh):
-  match aa bb:
-    case False{} False{}:
-      {==}
-    case False{} True{}:
-      Empty.absurd({True{} == False{} : Bool}, absurd(hh))
-    case True{} bb:
+  match aa:
+    case False{}:
+      hh
+    case True{}:
       Empty.absurd({bb == False{} : Bool}, absurd(hh))
 
 # what doesn't hold when its opposite does
