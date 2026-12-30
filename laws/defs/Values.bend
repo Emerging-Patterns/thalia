@@ -114,3 +114,11 @@ def plain(+shape: S.Shape, values: List<&2, S.Of(shape)>) -> Bool:
         plain(S.Row{name, says, presence, of, rest}, more))
     case +shape Con{_, more}:
       plain(shape, more)
+
+# each value of a list as JSON
+def each_json(+of: S.Shape, values: List<&2, S.Of(of)>) -> List<&2, Value.Json>:
+  match values:
+    case Nil{}:
+      Nil{}
+    case Con{value, more}:
+      S.json(of, value) <> each_json(of, more)
