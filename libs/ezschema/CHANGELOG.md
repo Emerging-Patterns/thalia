@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.7.0...ezschema-v0.8.0) (2026-12-30)
+
+
+### Performance Improvements
+
+* a JSON body is read straight from its octets ([#55](https://github.com/Emerging-Patterns/thalia/issues/55)) ([554aa65](https://github.com/Emerging-Patterns/thalia/commit/554aa65d991d43d2ae876003f363b326ebec56ff))
+
 ## [0.7.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.6.0...ezschema-v0.7.0) (2026-12-30)
 
 
