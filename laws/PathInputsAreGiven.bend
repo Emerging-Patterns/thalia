@@ -3,8 +3,8 @@
 # doesn't compile, nor does one with a `{name}` that no input is for.
 import Base
 import ezhttp@0.48.0.0/src/qs.bend as Qs
-import 0xb06a19d9062fe92fc63425765ec216e8/src/shape.bend as S
-import 0xb06a19d9062fe92fc63425765ec216e8/src/declared.bend as Shapes
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/shape.bend as S
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/declared.bend as Shapes
 import ./defs/Texts.bend as Texts
 import ../src/input.bend as I
 import ../src/declared.bend as Declared

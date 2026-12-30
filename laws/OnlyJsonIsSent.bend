@@ -13,7 +13,7 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xb06a19d9062fe92fc63425765ec216e8/src/shape.bend as S
+import 0xf2813cbf79f23bf6d1714f467a8da20b/src/shape.bend as S
 import ../main.bend as T
 import ../src/route.bend as R
 import ../src/input.bend as I
