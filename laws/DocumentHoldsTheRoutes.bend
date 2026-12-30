@@ -17,7 +17,7 @@
 # is in an object twice is ezschema's law (NamesComeOnce).
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezhttp@0.45.0.0/src/http.bend as Http
+import ezhttp@0.46.0.0/src/http.bend as Http
 import ezjson@1.10.0.0/src/value.bend as Value
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/shape.bend as S
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/check.bend as Check
