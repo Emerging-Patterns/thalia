@@ -5,6 +5,7 @@ import 0x543a8e04acb15acf46b0628ce1e80576/src/facts/text.bend as Text
 import ../../laws/defs/Documents.bend as Defs
 import ../../src/input.bend as I
 import ../../src/document.bend as D
+import ../../src/declared.bend as Declared
 import 0x543a8e04acb15acf46b0628ce1e80576/src/object.bend as Object
 import 0x543a8e04acb15acf46b0628ce1e80576/src/shape.bend as S
 
@@ -65,9 +66,9 @@ def first_same(docs, path):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
       %alike_same(at, path) :
-        {D.first_alike(D.Doc{of, at, id, says, inputs, status, answer} <> more,
+        {D.first_alike(D.Doc{of, at, id, says, inputs, status, answer, refused} <> more,
           path) == Bool.pick(Maybe<&2, String>, _, Some{at},
             Defs.first_alike(more, path)) : Maybe<&2, String>}
       either(D.alike(at, path), Some{at}, D.first_alike(more, path),
@@ -93,7 +94,7 @@ def first_of_alike(docs, one, two, same):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
       %same :
         {D.or_else(Maybe<&2, String>, D.alike(at, one), Some{at},
           _u => D.first_alike(more, one))
@@ -143,7 +144,7 @@ def found_alike(docs, path, found, got):
       Empty.absurd({D.alike(found, path) == True{} : Bool},
         Bools.impossible(Equal.cong(Maybe<&2, String>, Bool,
           xx => Maybe.is_some(&2, String, xx), None{}, Some{found}, got)))
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
       found_alike.at(D.alike(at, path), at, path, D.first_alike(more, path),
         found, {==}, ee => found_alike(more, path, found, ee), got)
 
@@ -172,7 +173,7 @@ def keyed(
   match docs:
     case Nil{}:
       False{}
-    case Con{D.Doc{_, at, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, at, _, _, _, _, _, _}, more}:
       Bool.or(String.eq(D.told_as(all, at), path), keyed(more, all, path))
 
 # whether every route's path has a first one that is alike
@@ -180,7 +181,7 @@ def found(docs: List<&2, D.Doc>, +all: List<&2, D.Doc>) -> Bool:
   match docs:
     case Nil{}:
       True{}
-    case Con{D.Doc{_, at, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, at, _, _, _, _, _, _}, more}:
       Bool.and(Maybe.is_some(&2, String, D.first_alike(all, at)),
         found(more, all))
 
@@ -212,16 +213,16 @@ def found_more(docs, doc, all, had):
   match docs doc:
     case Nil{} _:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}
-        D.Doc{+o2, +a2, +i2, +s2, +n2, +t2, +w2}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}
+        D.Doc{+o2, +a2, +i2, +s2, +n2, +t2, +w2, +f2}:
       Bools.both(
         Maybe.is_some(&2, String,
-          D.first_alike(D.Doc{o2, a2, i2, s2, n2, t2, w2} <> all, at)),
-        found(more, D.Doc{o2, a2, i2, s2, n2, t2, w2} <> all),
+          D.first_alike(D.Doc{o2, a2, i2, s2, n2, t2, w2, f2} <> all, at)),
+        found(more, D.Doc{o2, a2, i2, s2, n2, t2, w2, f2} <> all),
         some_more(D.alike(a2, at), a2, D.first_alike(all, at),
           Bools.left(Maybe.is_some(&2, String, D.first_alike(all, at)),
             found(more, all), had)),
-        found_more(more, D.Doc{o2, a2, i2, s2, n2, t2, w2}, all,
+        found_more(more, D.Doc{o2, a2, i2, s2, n2, t2, w2, f2}, all,
           Bools.right(Maybe.is_some(&2, String, D.first_alike(all, at)),
             found(more, all), had)))
 
@@ -251,14 +252,14 @@ def found_all(docs):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
       Bools.both(
         Maybe.is_some(&2, String,
-          D.first_alike(D.Doc{of, at, id, says, inputs, status, answer} <> more,
+          D.first_alike(D.Doc{of, at, id, says, inputs, status, answer, refused} <> more,
             at)),
-        found(more, D.Doc{of, at, id, says, inputs, status, answer} <> more),
+        found(more, D.Doc{of, at, id, says, inputs, status, answer, refused} <> more),
         some_own(D.alike(at, at), at, D.first_alike(more, at), alike_own(at)),
-        found_more(more, D.Doc{of, at, id, says, inputs, status, answer}, more,
+        found_more(more, D.Doc{of, at, id, says, inputs, status, answer, refused}, more,
           found_all(more)))
 
 # the path a route is told of under is there, when it has a first one
@@ -321,7 +322,7 @@ def keyed_is_there(docs, all, path, had, got):
     case Nil{}:
       Empty.absurd({Defs.is_there(all, path) == True{} : Bool},
         Bools.impossible(got))
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
       keyed_one(String.eq(D.told_as(all, at), path), keyed(more, all, path),
         all, at, path, {==},
         Bools.left(Maybe.is_some(&2, String, D.first_alike(all, at)),
@@ -377,7 +378,7 @@ def there_is_keyed(docs, all, path, own, got):
       Empty.absurd({False{} == True{} : Bool},
         Bools.impossible(Equal.cong(Maybe<&2, String>, Bool,
           xx => Maybe.is_some(&2, String, xx), None{}, Some{path}, got)))
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
       there_one(D.alike(at, path), all, at, path, D.first_alike(more, path),
         keyed(more, all, path), own, {==},
         ee => there_is_keyed(more, all, path, own, ee), got)
@@ -482,7 +483,7 @@ def path_found(docs, path, has):
     case Nil{}:
       Empty.absurd({Maybe.is_some(&2, String, None{}) == True{} : Bool},
         Bools.impossible(has))
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
       path_found.at(String.eq(at, path), at, path, more, {==}, has,
         ee => path_found(more, path, ee))
 
@@ -606,7 +607,7 @@ def keyed_first(docs, path):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
       Equal.cong(Maybe<&2, String>, Maybe<&2, String>,
         xx => D.or_else(Maybe<&2, String>, D.alike(at, path), Some{at},
           _u => xx),
@@ -624,14 +625,15 @@ law keyed_one_more:
   for +inputs: List<&2, I.Input>
   for +status: U32
   for +answer: S.Shape
+  for +refused: List<&2, Declared.Refusal()>
   for +rest: List<&2, Object.Member()>
   for +other: List<&2, Object.Member()>
   for +same: {rest == other : List<&2, Object.Member()>}
-  {D.keyed.one(hit, path, D.Doc{verb, at, id, says, inputs, status, answer},
+  {D.keyed.one(hit, path, D.Doc{verb, at, id, says, inputs, status, answer, refused},
       rest)
     == I.with(Object.Member(), hit, (String.to_lower(verb),
       D.operation(D.under(path,
-        D.Doc{verb, at, id, says, inputs, status, answer}))), other)
+        D.Doc{verb, at, id, says, inputs, status, answer, refused}))), other)
     : List<&2, Object.Member()>}
 
 def keyed_one_more(
@@ -644,6 +646,7 @@ def keyed_one_more(
   inputs,
   status,
   answer,
+  refused,
   rest,
   other,
   same
@@ -652,7 +655,7 @@ def keyed_one_more(
     case True{}:
       Equal.cong(List<&2, Object.Member()>, List<&2, Object.Member()>,
         xx => (String.to_lower(verb), D.operation(D.under(path,
-          D.Doc{verb, at, id, says, inputs, status, answer}))) <> xx,
+          D.Doc{verb, at, id, says, inputs, status, answer, refused}))) <> xx,
         rest, other, same)
     case False{}:
       same
@@ -668,9 +671,9 @@ def keyed_in(docs, path):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
       keyed_one_more(D.alike(at, path), path, of, at, id, says, inputs, status,
-        answer, D.keyed.in(D.keyed(more), D.unnamed(path), path),
+        answer, refused, D.keyed.in(D.keyed(more), D.unnamed(path), path),
         D.in.path(more, path), keyed_in(more, path))
 
 # a path with its operations, as it is written
@@ -704,20 +707,20 @@ def keyed_paths(docs, all):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
       %keyed_first(all, at) :
-        {D.keyed.paths(D.keyed(D.Doc{of, at, id, says, inputs, status, answer}
+        {D.keyed.paths(D.keyed(D.Doc{of, at, id, says, inputs, status, answer, refused}
             <> more), D.keyed(all))
           == entry(all, Maybe.default(&2, String, _, at))
             <> D.paths(more, all)
           : List<&2, Object.Member()>}
       %entry_same(all, Maybe.default(&2, String,
           D.keyed.first(D.keyed(all), D.unnamed(at)), at)) :
-        {D.keyed.paths(D.keyed(D.Doc{of, at, id, says, inputs, status, answer}
+        {D.keyed.paths(D.keyed(D.Doc{of, at, id, says, inputs, status, answer, refused}
             <> more), D.keyed(all))
           == _ <> D.paths(more, all) : List<&2, Object.Member()>}
       %keyed_paths(more, all) :
-        {D.keyed.paths(D.keyed(D.Doc{of, at, id, says, inputs, status, answer}
+        {D.keyed.paths(D.keyed(D.Doc{of, at, id, says, inputs, status, answer, refused}
             <> more), D.keyed(all))
           == entry.keyed(all, Maybe.default(&2, String,
               D.keyed.first(D.keyed(all), D.unnamed(at)), at)) <> _

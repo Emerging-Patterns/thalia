@@ -15,6 +15,13 @@ python3 -I tests/document.py "$dir/demo.json" "$dir/rich.json" "$dir/auth.json"
 jq -e '.paths | has("/divide")' "$dir/demo.json" > "$dir/found"
 jq -e '.paths | has("/search/{id}")' "$dir/rich.json" > "$dir/found"
 jq -e '.components.securitySchemes.HTTPBearer' "$dir/auth.json" > "$dir/found"
+# a route's declared refusals, beside thalia-auth's 401, and their one shape
+jq -e '.paths["/told/{id}"].get.responses | keys == ["200", "401", "404", "409", "422"]
+  and .["404"].content["application/json"].schema["$ref"] == "#/components/schemas/HTTPRefusal"' \
+  "$dir/auth.json" > "$dir/found"
+# thalia-auth's 401 has the schema thalia gives a refusal
+jq -e '.paths["/told/{id}"].get.responses["401"].content["application/json"].schema
+  == .components.schemas.HTTPRefusal' "$dir/auth.json" > "$dir/found"
 # a route's own 422 or 401 is told of once: with the errors', and as its own
 jq -e '.paths["/taken/{id}"].get.responses | keys == ["422"]
   and (.["422"].content["application/json"].schema.anyOf | length) == 2' \

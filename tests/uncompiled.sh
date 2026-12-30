@@ -89,7 +89,7 @@ def one() -> T.Route():
   T.get("/{$name}", "echo", "", [T.path(T.field("$name", T.text()))], T.text(), back)
 EOF
 done
-for name in ValidationError HTTPValidationError; do
+for name in ValidationError HTTPValidationError HTTPRefusal; do
   says "are the document's own shapes" <<EOF
 def one() -> T.Route():
   T.get("/", "echo", "", [], T.list(T.named("$name", T.text())), back("ran"))
@@ -176,3 +176,29 @@ def deep() -> T.Shape():
 def one() -> T.Route():
   T.get("/", "echo", "", [], deep(), IO.pure(T.Reply<T.Of(deep())>, T.Ok{T.make(deep())("x", [])}))
 EOF2
+# a route's refusals of its own, declared right and wrong
+says 'ALL PROOFS CHECK' <<'EOF'
+def two(+n: U32) -> T.Route():
+  T.refuses([(404, "No such one."), (422, "Not so.")], T.get("/a", "a", "", [], T.text(), back("ran")))
+def all() -> List<&1, T.Route()>:
+  [T.refuses([(409, "Taken.")], T.refuses([(404, "No such one.")], T.post("/{t}", "b", "", [T.path(T.field("t", T.text()))], T.text(), back))),
+    T.refuses([], two(1))]
+EOF
+for status in 200 399 600; do
+  says "a refusal's status is not 400 to 599" <<EOF
+def one() -> T.Route():
+  T.refuses([($status, "x")], T.get("/", "echo", "", [], T.text(), back("ran")))
+EOF
+done
+says "a refusal has the status of the route's own answer" <<'EOF'
+def one() -> T.Route():
+  T.refuses([(503, "x")], T.route("GET", "/", "echo", "", [], 503, T.text(), back("ran")))
+EOF
+says "a refusal's status is declared twice" <<'EOF'
+def one() -> List<&1, T.Route()>:
+  [T.refuses([(404, "x")], T.refuses([(404, "y")], T.get("/", "echo", "", [], T.text(), back("ran"))))]
+EOF
+says '422 is the answer to a request' <<'EOF'
+def one() -> T.Route():
+  T.refuses([(422, "x")], T.get("/{t}", "echo", "", [T.path(T.field("t", T.text()))], T.text(), back))
+EOF

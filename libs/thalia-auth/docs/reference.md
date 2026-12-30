@@ -33,7 +33,7 @@ With [thalia-cors](../../thalia-cors/), list that first: a browser sends a prefl
 With `documented`, the document gets:
 
 - `components.securitySchemes.HTTPBearer`, `{"type":"http","scheme":"bearer"}`;
-- on every operation that isn't open, `"security":[{"HTTPBearer":[]}]`, and a 401 among its `responses` unless it has one.
+- on every operation that isn't open, `"security":[{"HTTPBearer":[]}]`, and a 401 among its `responses` unless it has one: its description is `Not authenticated` and its schema that of a refusal, an object with a text as its `detail`, written in place.
 
 The document and `bearer` judge an entry by one rule, operation by operation: with `"GET /items"`, the `get` of `/items` asks for no token and its `post` does.
 

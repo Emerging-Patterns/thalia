@@ -8,9 +8,8 @@
 # under `components`, so that no `$ref` leads nowhere.
 #
 # Two different shapes of one name are not told apart: the document has the
-# first. A refusal of a handler's own, such as its 404, is not in the document:
-# one with 422 has a text as its `detail`, which is not what the document says
-# of a 422.
+# first. A refusal of a handler's own, such as its 404, is in the document only
+# when the route declares it (RefusalsAreTold).
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
@@ -25,8 +24,9 @@ import ./defs/Documents.bend as Defs
 import ./defs/Statuses.bend as Statuses
 import ../src/input.bend as I
 import ../src/document.bend as D
+import ../src/declared.bend as Declared
 
-# LAW: a route has its answers
+# LAW: a route has its answers, and after them those of the refusals it declares
 law responses_told:
   for +verb: String
   for +path: String
@@ -35,9 +35,11 @@ law responses_told:
   for +inputs: List<&2, I.Input>
   for +status: U32
   for +answer: S.Shape
+  for +refused: List<&2, Declared.Refusal()>
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
-    answer}), "responses")
-    == Some{Object.object(D.answers(status, answer, inputs))}
+    answer, refused}), "responses")
+    == Some{Object.object(List.append(&2, Object.Member(),
+      D.answers(status, answer, inputs), Defs.refusals(refused)))}
     : Maybe<&2, Value.Json>}
 
 # LAW: without inputs that is the one of its status

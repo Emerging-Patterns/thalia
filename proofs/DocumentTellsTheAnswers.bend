@@ -21,6 +21,7 @@ import ../src/document.bend as D
 import ../src/declared.bend as Declared
 import 0x543a8e04acb15acf46b0628ce1e80576/src/number.bend as N
 import ./lemmas/Operations.bend as Operations
+import ./lemmas/Statuses.bend as Numbers
 
 # the number a text said
 def size.of(said: N.Size) -> U32:
@@ -59,14 +60,34 @@ def first_responses(has, says, params, fields, responses):
     case False{} Con{_, _} Con{_, _}:
       {==}
 
-def Laws.responses_told(_verb, _path, id, says, inputs, status, answer):
+# the refusals in a document are those of the statement
+law declared_same:
+  for +refused: List<&2, Declared.Refusal()>
+  {D.declared(refused) == Defs.refusals(refused) : List<&2, Object.Member()>}
+
+def declared_same(refused):
+  match refused:
+    case Nil{}:
+      {==}
+    case Con{(+status, +says), +more}:
+      Equal.cong(List<&2, Object.Member()>, List<&2, Object.Member()>,
+        xx => (N.digits(status), Defs.answer_of(says, Json.obj([("$ref",
+          Json.str("#/components/schemas/HTTPRefusal"))]))) <> xx,
+        D.declared(more), Defs.refusals(more), declared_same(more))
+
+def Laws.responses_told(_verb, _path, id, says, inputs, status, answer, refused):
   +has = Bool.not(String.is_empty(says))
-  +responses = Object.object(D.answers(status, answer, inputs))
+  +responses = Object.object(List.append(&2, Object.Member(),
+    D.answers(status, answer, inputs), D.declared(refused)))
   +named = Bool.not(String.is_empty(id))
   +rest = Operations.members(has, says, D.parameters(inputs),
     D.bodies(inputs), responses)
   +all = List.append(&2, Object.Member(),
     J.when(named, [("operationId", Json.str(id))]), rest)
+  %declared_same(refused) :
+    {Check.member(Object.object(all), "responses")
+      == Some{Object.object(List.append(&2, Object.Member(),
+        D.answers(status, answer, inputs), _))} : Maybe<&2, Value.Json>}
   Equal.trans(Maybe<&2, Value.Json>, Check.member(Object.object(all), "responses"),
     Members.first_of(all, "responses"), Some{responses},
     Objects.object_first(all, "responses"),
@@ -302,20 +323,18 @@ def inputs_keys(inputs):
         Schemas.names_in(shape), Defs.names_put_in(more),
         SchemaFacts.named_keys(D.shapes(), shape), inputs_keys(more))
 
-# nothing after a list leaves it
-law append_none:
-  for +members: List<&2, Object.Member()>
-  {List.append(&2, Object.Member(), members, Nil{}) == members
-    : List<&2, Object.Member()>}
+# and that of the refusals a route declares
+law refused_keys:
+  for +refused: List<&2, Declared.Refusal()>
+  {Members.keys(D.refused.named(refused)) == Defs.refusal_name(refused)
+    : List<&2, String>}
 
-def append_none(members):
-  match members:
+def refused_keys(refused):
+  match refused:
     case Nil{}:
       {==}
-    case Con{+member, +more}:
-      Equal.cong(List<&2, Object.Member()>, List<&2, Object.Member()>,
-        xx => member <> xx, List.append(&2, Object.Member(), more, Nil{}), more,
-        append_none(more))
+    case Con{_, _}:
+      {==}
 
 # and those of some routes
 law components_keys:
@@ -326,22 +345,35 @@ def components_keys(docs):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{_, _, _, _, +inputs, _, +answer}, +more}:
+    case Con{D.Doc{_, _, _, _, +inputs, _, +answer, +refused}, +more}:
+      +shapes = J.named(D.shapes(), answer)
+      +put = D.inputs.named(inputs)
+      +told = D.refused.named(refused)
+      +after = D.components(more)
       %Equal.sym(List<&2, Object.Member()>,
-        List.append(&2, Object.Member(), D.components(more), Nil{}),
-        D.components(more), append_none(D.components(more))) :
-        {Members.keys(List.append(&2, Object.Member(), J.named(D.shapes(), answer),
-          List.append(&2, Object.Member(), D.inputs.named(inputs), _)))
-          == Defs.names_of(D.Doc{"", "", "", "", inputs, 0, answer} <> more)
-          : List<&2, String>}
-      SchemaFacts.keys_both(J.named(D.shapes(), answer),
-        List.append(&2, Object.Member(), D.inputs.named(inputs), D.components(more)),
+        List.append(&2, Object.Member(), after, Nil{}), after,
+        Numbers.append_none(after)) :
+        {Members.keys(List.append(&2, Object.Member(), shapes,
+          List.append(&2, Object.Member(), put,
+            List.append(&2, Object.Member(), told, _))))
+          == Defs.names_of(D.Doc{"", "", "", "", inputs, 0, answer, refused}
+            <> more) : List<&2, String>}
+      SchemaFacts.keys_both(shapes,
+        List.append(&2, Object.Member(), put,
+          List.append(&2, Object.Member(), told, after)),
         Schemas.names_in(answer),
-        List.append(&2, String, Defs.names_put_in(inputs), Defs.names_of(more)),
+        List.append(&2, String, Defs.names_put_in(inputs),
+          List.append(&2, String, Defs.refusal_name(refused),
+            Defs.names_of(more))),
         SchemaFacts.named_keys(D.shapes(), answer),
-        SchemaFacts.keys_both(D.inputs.named(inputs), D.components(more),
-          Defs.names_put_in(inputs), Defs.names_of(more), inputs_keys(inputs),
-          components_keys(more)))
+        SchemaFacts.keys_both(put,
+          List.append(&2, Object.Member(), told, after),
+          Defs.names_put_in(inputs),
+          List.append(&2, String, Defs.refusal_name(refused),
+            Defs.names_of(more)),
+          inputs_keys(inputs),
+          SchemaFacts.keys_both(told, after, Defs.refusal_name(refused),
+            Defs.names_of(more), refused_keys(refused), components_keys(more))))
 
 # a member before others, once it is named whether it is the one
 law one_there:

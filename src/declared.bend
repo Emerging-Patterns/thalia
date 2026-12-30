@@ -34,14 +34,15 @@ def titles(inputs: List<&2, I.Input>) -> List<&2, String>:
       List.append(&2, String, Names.names_in(shape), titles(more))
 
 # whether no shape has a name that the document's own have, those of what a
-# 422 answers with
+# 422 and a declared refusal answer with
 def free(names: List<&2, String>) -> Bool:
   match names:
     case Nil{}:
       True{}
     case Con{+name, more}:
       Bool.and(Bool.not(Bool.or(String.eq(name, "ValidationError"),
-        String.eq(name, "HTTPValidationError"))), free(more))
+        Bool.or(String.eq(name, "HTTPValidationError"),
+          String.eq(name, "HTTPRefusal")))), free(more))
 
 # whether these are all letters, digits, `.`, `-` or `_`
 def lettered(chars: List<&2, Char>) -> Bool:
@@ -289,7 +290,7 @@ def checks(
     (askable.all(named),
       "a path input has a ?, #, :, ! or [ in its name, which the document can't have"),
     (free(List.append(&2, String, Names.names_in(answer), titles(inputs))),
-      "ValidationError and HTTPValidationError are the document's own shapes, of a 422"),
+      "ValidationError, HTTPValidationError and HTTPRefusal are the document's own shapes"),
     (writable(List.append(&2, String, Names.names_in(answer), titles(inputs))),
       "a shape's name is empty or has more than letters, digits, ., - and _"),
     (written.all(inputs), "a default of an input is no JSON value"),
@@ -472,6 +473,82 @@ def trouble(
   +answer: S.Shape
 ) -> Maybe<&2, String>:
   trouble.on(fine(path, inputs, answer), path, inputs, answer)
+
+# --- refusals of a route's own ---
+
+# a refusal a route says it has: its status and what the document says of it
+def Refusal() -> Data:
+  Sigma<&2, &2, U32, _ => String>
+
+# the statuses of some refusals
+def codes(refused: List<&2, Refusal()>) -> List<&2, U32>:
+  match refused:
+    case Nil{}:
+      Nil{}
+    case Con{(status, _), more}:
+      status <> codes(more)
+
+# whether each is that of a client's error or a server's, 400 to 599
+def refusing(statuses: List<&2, U32>) -> Bool:
+  match statuses:
+    case Nil{}:
+      True{}
+    case Con{+status, more}:
+      Bool.and(Bool.and(U32.is_ge(status, 400), U32.is_lt(status, 600)),
+        refusing(more))
+
+# whether a status is one of these
+def among(+status: U32, statuses: List<&2, U32>) -> Bool:
+  match statuses:
+    case Nil{}:
+      False{}
+    case Con{one, more}:
+      Bool.or(U32.is_eq(one, status), among(status, more))
+
+# whether none of these comes twice
+def single(statuses: List<&2, U32>) -> Bool:
+  match statuses:
+    case Nil{}:
+      True{}
+    case Con{+status, +more}:
+      Bool.and(Bool.not(among(status, more)), single(more))
+
+# whether a route has no inputs, and so no 422 of its own in the document
+def unasked(inputs: List<&2, I.Input>) -> Bool:
+  match inputs:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+# the reason of the first of these that doesn't hold. Only its own is made
+def misrefused.on(
+  errors: Bool,
+  other: Bool,
+  unclaimed: Bool,
+  once: Bool
+) -> Maybe<&2, String>:
+  match errors other unclaimed once:
+    case False{} _ _ _:
+      Some{"a refusal's status is not 400 to 599"}
+    case True{} False{} _ _:
+      Some{"a refusal has the status of the route's own answer"}
+    case True{} True{} False{} _:
+      Some{"422 is the answer to a request that doesn't fit, so a route with inputs can't declare it"}
+    case True{} True{} True{} False{}:
+      Some{"a refusal's status is declared twice"}
+    case True{} True{} True{} True{}:
+      None{}
+
+# what is wrong with the refusals of a route of this status and these inputs
+def misrefused(
+  refused: List<&2, Refusal()>,
+  +status: U32,
+  inputs: List<&2, I.Input>
+) -> Maybe<&2, String>:
+  +statuses = codes(refused)
+  misrefused.on(refusing(statuses), Bool.not(among(status, statuses)),
+    Bool.or(unasked(inputs), Bool.not(among(422, statuses))), single(statuses))
 
 # --- a status ---
 

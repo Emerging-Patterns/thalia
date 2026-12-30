@@ -18,6 +18,7 @@ import ./proofs/OnlyJsonIsSent.bend as POnlyJsonIsSent
 import ./proofs/PathInputsAreGiven.bend as PPathInputsAreGiven
 import ./proofs/PathsMatchPartByPart.bend as PPathsMatchPartByPart
 import ./proofs/PluginsGoAround.bend as PPluginsGoAround
+import ./proofs/RefusalsAreTold.bend as PRefusalsAreTold
 import ./proofs/RepeatedNamesRefused.bend as PRepeatedNamesRefused
 import ./proofs/RepliesFitTheirStatus.bend as PRepliesFitTheirStatus
 import ./proofs/StepsStopAtARefusal.bend as PStepsStopAtARefusal

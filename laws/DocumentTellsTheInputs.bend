@@ -19,6 +19,7 @@ import 0x543a8e04acb15acf46b0628ce1e80576/src/json_schema.bend as J
 import ./defs/Documents.bend as Defs
 import ../src/input.bend as I
 import ../src/document.bend as D
+import ../src/declared.bend as Declared
 
 # LAW: the parameters are the inputs outside the body, in their order; without
 # any there is no such member
@@ -30,8 +31,9 @@ law parameters_told:
   for +inputs: List<&2, I.Input>
   for +status: U32
   for +answer: S.Shape
+  for +refused: List<&2, Declared.Refusal()>
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
-    answer}), "parameters") == Defs.unless_empty(Defs.outside(inputs))
+    answer, refused}), "parameters") == Defs.unless_empty(Defs.outside(inputs))
     : Maybe<&2, Value.Json>}
 
 # LAW: a parameter has its name
@@ -75,6 +77,7 @@ law body_told:
   for +inputs: List<&2, I.Input>
   for +status: U32
   for +answer: S.Shape
+  for +refused: List<&2, Declared.Refusal()>
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
-    answer}), "requestBody") == Defs.body_of(Defs.inside(inputs))
+    answer, refused}), "requestBody") == Defs.body_of(Defs.inside(inputs))
     : Maybe<&2, Value.Json>}

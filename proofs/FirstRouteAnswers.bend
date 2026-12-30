@@ -66,7 +66,7 @@ def Laws.none_found(routes, verb, parts, seen, none):
   match routes:
     case Nil{}:
       {==}
-    case Con{R.Route{D.Doc{+of, +path, _, _, _, _, _}, run}, more}:
+    case Con{R.Route{D.Doc{+of, +path, _, _, _, _, _, _}, run}, more}:
       +slots = R.slots(String.split(path, '/'), parts)
       +this = {Bool.and(Defs.known(path, parts), String.eq(of, verb)) : Bool}
       %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(path, parts),
@@ -94,6 +94,7 @@ def Laws.first_found(
   inputs,
   status,
   answer,
+  refused,
   run,
   after,
   parts,
@@ -119,22 +120,24 @@ def Laws.first_found(
         {R.found(Some{pairs}, _, verb, run, saw => R.find(after, verb, parts, saw),
           seen) == R.Here{run, pairs} : R.Found}
       {==}
-    case Con{R.Route{D.Doc{+of, +at, _, _, _, _, _}, other}, more}:
+    case Con{R.Route{D.Doc{+of, +at, _, _, _, _, _, _}, other}, more}:
       +this = {Bool.and(Defs.known(at, parts), String.eq(of, verb)) : Bool}
       %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(at, parts),
         R.slots(String.split(at, '/'), parts), Near.matched_slots(at, parts)) :
         {R.found(_, String.eq(of, verb), of, other,
           saw => R.find(List.append(&1, R.Route, more, R.Route{D.Doc{verb, path,
-            id, says, inputs, status, answer}, run} <> after), verb, parts, saw),
+            id, says, inputs, status, answer, refused}, run} <> after), verb,
+            parts, saw),
           seen) == R.Here{run, pairs} : R.Found}
       passed_first(R.slots(String.split(at, '/'), parts), String.eq(of, verb),
         of, other,
         saw => R.find(List.append(&1, R.Route, more, R.Route{D.Doc{verb, path,
-          id, says, inputs, status, answer}, run} <> after), verb, parts, saw),
+          id, says, inputs, status, answer, refused}, run} <> after), verb, parts,
+          saw),
         seen, R.Here{run, pairs},
         Bools.neither_left(this, Defs.any_answers(more, verb, parts), none),
         saw => Laws.first_found(more, verb, path, id, says, inputs, status,
-          answer, run, after, parts, pairs, saw,
+          answer, refused, run, after, parts, pairs, saw,
           Bools.neither_right(this, Defs.any_answers(more, verb, parts), none),
           has))
     case Con{R.Never{gone, _}, _}:

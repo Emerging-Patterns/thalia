@@ -24,6 +24,7 @@ import ./laws/OnlyJsonIsSent.bend as OnlyJsonIsSent
 import ./laws/PathInputsAreGiven.bend as PathInputsAreGiven
 import ./laws/PathsMatchPartByPart.bend as PathsMatchPartByPart
 import ./laws/PluginsGoAround.bend as PluginsGoAround
+import ./laws/RefusalsAreTold.bend as RefusalsAreTold
 import ./laws/RepeatedNamesRefused.bend as RepeatedNamesRefused
 import ./laws/RepliesFitTheirStatus.bend as RepliesFitTheirStatus
 import ./laws/StepsStopAtARefusal.bend as StepsStopAtARefusal

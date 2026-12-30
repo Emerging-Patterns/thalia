@@ -181,7 +181,7 @@ def find(
   match routes:
     case Nil{}:
       Elsewhere{seen}
-    case Con{Route{D.Doc{+of, path, _, _, _, _, _}, run}, more}:
+    case Con{Route{D.Doc{+of, path, _, _, _, _, _, _}, run}, more}:
       found(matched(path, parts), String.eq(of, verb), of, run,
         seen => find(more, verb, parts, seen), seen)
     case Con{Never{gone, _}, _}:

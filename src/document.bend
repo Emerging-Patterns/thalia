@@ -13,7 +13,8 @@ import ./declared.bend as Declared
 # a route as it is told of
 type Doc is Data:
   Doc{verb: String, path: String, id: String, says: String,
-    inputs: List<&2, I.Input>, status: U32, answer: S.Shape}
+    inputs: List<&2, I.Input>, status: U32, answer: S.Shape,
+    refused: List<&2, Declared.Refusal()>}
 
 # where the shapes by name are
 def shapes() -> String:
@@ -31,6 +32,11 @@ def refusal() -> S.Shape:
       S.Field{"msg", "", S.Needed{}, S.Str{}},
       S.Field{"input", "", S.Needed{}, S.Any{}},
       S.Field{"ctx", "", S.Optional{}, S.Obj{}}])}}}])}
+
+# why a route refused, in the answer to it
+def refused.shape() -> S.Shape:
+  S.Named{"HTTPRefusal",
+    S.record([S.Field{"detail", "", S.Needed{}, S.Str{}}])}
 
 # something in JSON of this schema
 def content(schema: Value.Json) -> Object.Member():
@@ -135,6 +141,26 @@ def answers(
     case _:
       refusable(U32.is_eq(status, 422), status, answer)
 
+# the answers to the refusals a route says it has
+def declared(
+  refused: List<&2, Declared.Refusal()>
+) -> List<&2, Object.Member()>:
+  match refused:
+    case Nil{}:
+      Nil{}
+    case Con{(status, says), more}:
+      answered(N.digits(status), says, refused.shape()) <> declared(more)
+
+# the shape of those answers by name, when there is one
+def refused.named(
+  refused: List<&2, Declared.Refusal()>
+) -> List<&2, Object.Member()>:
+  match refused:
+    case Nil{}:
+      Nil{}
+    case _:
+      J.named(shapes(), refused.shape())
+
 # the name of a route for programs, unless it has none
 def identified(+id: String) -> List<&2, Object.Member()>:
   J.when(Bool.not(String.is_empty(id)), [("operationId", Json.str(id))])
@@ -142,11 +168,13 @@ def identified(+id: String) -> List<&2, Object.Member()>:
 # all that is said of a route
 def operation(doc: Doc) -> Value.Json:
   match doc:
-    case Doc{_, _, id, says, +inputs, status, answer}:
+    case Doc{_, _, id, says, +inputs, status, answer, refused}:
       Object.object(List.concat(&2,
         Object.Member(), [identified(id), J.said(says),
           given(parameters(inputs)),
-          body(bodies(inputs)), [("responses", Object.object(answers(status, answer, inputs)))]]))
+          body(bodies(inputs)), [("responses", Object.object(List.append(&2,
+          Object.Member(), answers(status, answer, inputs),
+          declared(refused))))]]))
 
 # --- paths ---
 
@@ -185,7 +213,7 @@ def first_alike(docs: List<&2, Doc>, +path: String) -> Maybe<&2, String>:
   match docs:
     case Nil{}:
       None{}
-    case Con{Doc{_, +at, _, _, _, _, _}, more}:
+    case Con{Doc{_, +at, _, _, _, _, _, _}, more}:
       or_else(Maybe<&2, String>, alike(at, path), Some{at},
         _u => first_alike(more, path))
 
@@ -238,10 +266,10 @@ def renaming(
 # names that are in that path
 def under(path: String, doc: Doc) -> Doc:
   match doc:
-    case Doc{verb, +at, id, says, inputs, status, answer}:
+    case Doc{verb, +at, id, says, inputs, status, answer, refused}:
       Doc{verb, at, id, says,
         renaming(Declared.slots(String.split(at, '/')),
-          Declared.slots(String.split(path, '/')), inputs), status, answer}
+          Declared.slots(String.split(path, '/')), inputs), status, answer, refused}
 
 # --- the document ---
 
@@ -250,9 +278,9 @@ def in.path(docs: List<&2, Doc>, +path: String) -> List<&2, Object.Member()>:
   match docs:
     case Nil{}:
       Nil{}
-    case Con{Doc{+verb, +at, +id, +says, +inputs, +status, +answer}, more}:
+    case Con{Doc{+verb, +at, +id, +says, +inputs, +status, +answer, +refused}, more}:
       I.with(Object.Member(), alike(at, path), (String.to_lower(verb),
-        operation(under(path, Doc{verb, at, id, says, inputs, status, answer}))),
+        operation(under(path, Doc{verb, at, id, says, inputs, status, answer, refused}))),
         in.path(more, path))
 
 # every path with its operations: paths that are alike are one, the first of
@@ -261,7 +289,7 @@ def paths(docs: List<&2, Doc>, +all: List<&2, Doc>) -> List<&2, Object.Member()>
   match docs:
     case Nil{}:
       Nil{}
-    case Con{Doc{_, path, _, _, _, _, _}, more}:
+    case Con{Doc{_, path, _, _, _, _, _, _}, more}:
       +key = told_as(all, path)
       (key, Object.object(in.path(all, key))) <> paths(more, all)
 
@@ -277,8 +305,8 @@ def keyed(docs: List<&2, Doc>) -> List<&2, Keyed()>:
   match docs:
     case Nil{}:
       Nil{}
-    case Con{Doc{verb, +path, id, says, inputs, status, answer}, more}:
-      (unnamed(path), Doc{verb, path, id, says, inputs, status, answer})
+    case Con{Doc{verb, +path, id, says, inputs, status, answer, refused}, more}:
+      (unnamed(path), Doc{verb, path, id, says, inputs, status, answer, refused})
         <> keyed(more)
 
 # `first_alike`, of the path that is this one without names
@@ -286,7 +314,7 @@ def keyed.first(routes: List<&2, Keyed()>, +bare: String) -> Maybe<&2, String>:
   match routes:
     case Nil{}:
       None{}
-    case Con{(was, Doc{_, at, _, _, _, _, _}), more}:
+    case Con{(was, Doc{_, at, _, _, _, _, _, _}), more}:
       or_else(Maybe<&2, String>, String.eq(was, bare), Some{at},
         _u => keyed.first(more, bare))
 
@@ -299,9 +327,9 @@ def keyed.one(
   rest: List<&2, Object.Member()>
 ) -> List<&2, Object.Member()>:
   match hit doc:
-    case True{} Doc{+verb, at, id, says, inputs, status, answer}:
+    case True{} Doc{+verb, at, id, says, inputs, status, answer, refused}:
       (String.to_lower(verb), operation(under(path,
-        Doc{verb, at, id, says, inputs, status, answer}))) <> rest
+        Doc{verb, at, id, says, inputs, status, answer, refused}))) <> rest
     case False{} _:
       rest
 
@@ -325,7 +353,7 @@ def keyed.paths(
   match routes:
     case Nil{}:
       Nil{}
-    case Con{(was, Doc{_, path, _, _, _, _, _}), more}:
+    case Con{(was, Doc{_, path, _, _, _, _, _, _}), more}:
       +key = Maybe.default(&2, String, keyed.first(all, was), path)
       (key, Object.object(keyed.in(all, unnamed(key), key)))
         <> keyed.paths(more, all)
@@ -344,9 +372,9 @@ def components(docs: List<&2, Doc>) -> List<&2, Object.Member()>:
   match docs:
     case Nil{}:
       J.named(shapes(), refusal())
-    case Con{Doc{_, _, _, _, inputs, _, answer}, more}:
+    case Con{Doc{_, _, _, _, inputs, _, answer, refused}, more}:
       List.concat(&2, Object.Member(), [J.named(shapes(), answer),
-        inputs.named(inputs), components(more)])
+        inputs.named(inputs), refused.named(refused), components(more)])
 
 # --- what is told of ---
 
@@ -359,7 +387,7 @@ def methods() -> List<&2, String>:
 # the `*` of `OPTIONS *` is not, and its method is one of those
 def placed(doc: Doc) -> Bool:
   match doc:
-    case Doc{verb, path, _, _, _, _, _}:
+    case Doc{verb, path, _, _, _, _, _, _}:
       Bool.and(String.starts_with(path, "/"), Shapes.has(verb, methods()))
 
 # the routes that are told of
@@ -376,10 +404,10 @@ def once_ids(docs: List<&2, Doc>, seen: List<&2, String>) -> List<&2, Doc>:
   match docs:
     case Nil{}:
       Nil{}
-    case Con{Doc{verb, path, +id, says, inputs, status, answer}, more}:
+    case Con{Doc{verb, path, +id, says, inputs, status, answer, refused}, more}:
       +had = seen
       Doc{verb, path, Bool.pick(String, Shapes.has(id, had), "", id), says,
-        inputs, status, answer} <> once_ids(more, id <> had)
+        inputs, status, answer, refused} <> once_ids(more, id <> had)
 
 # the document of these routes
 def document(

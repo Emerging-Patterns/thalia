@@ -144,9 +144,18 @@ def scheme() -> Value.Json:
 def requirement() -> Value.Json:
   Json.arr([Json.obj([(scheme_name(), Json.arr([]))])])
 
+# the shape of a refusal, an object with a text as its `detail`: written where
+# it is used, so that it takes no name among the API's own shapes
+def refusal() -> Value.Json:
+  Json.obj([("type", Json.str("object")),
+    ("properties", Json.obj([("detail",
+      Json.obj([("type", Json.str("string"))]))])),
+    ("required", Json.arr([Json.str("detail")]))])
+
 # the answer such an operation has beside its own
 def unauthorized() -> Value.Json:
-  Json.obj([("description", Json.str("Not authenticated"))])
+  Json.obj([("description", Json.str("Not authenticated")),
+    ("content", Json.obj([("application/json", Json.obj([("schema", refusal())]))]))])
 
 # --- objects, as their members in order ---
 
