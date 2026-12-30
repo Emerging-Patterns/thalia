@@ -44,17 +44,17 @@ def both(
     case Wrong{xs} Wrong{ys}:
       Wrong{List.append(&2, Value.Json, xs, ys)}
 
-def cons.on(
-  -A: Data,
-  pair: Sigma<&2, &2, A, _ => List<&2, A>>
-) -> Read<List<&2, A>>:
-  (x, xs) = pair
-  Good{x <> xs}
-
 # a value before others, or what is wrong with either
 def cons(-A: Data, one: Read<A>, more: Read<List<&2, A>>) -> Read<List<&2, A>>:
-  then(Sigma<&2, &2, A, _ => List<&2, A>>, List<&2, A>,
-    both(A, List<&2, A>, one, more), pair => cons.on(A, pair))
+  match one more:
+    case Good{x} Good{xs}:
+      Good{x <> xs}
+    case Wrong{xs} Good{_}:
+      Wrong{xs}
+    case Good{_} Wrong{ys}:
+      Wrong{ys}
+    case Wrong{xs} Wrong{ys}:
+      Wrong{List.append(&2, Value.Json, xs, ys)}
 
 # what was read, with the errors found on the way to it
 def after(-A: Data, errors: List<&2, Value.Json>, got: Read<A>) -> Read<A>:
@@ -407,17 +407,24 @@ def errors.of(-A: Data, got: Read<A>) -> List<&2, Value.Json>:
     case Wrong{errors}:
       errors
 
+# no errors when it is right, else those there are
+def none.if(right: Bool, why: Unit -> List<&2, Value.Json>) -> List<&2, Value.Json>:
+  match right:
+    case True{}:
+      Nil{}
+    case False{}:
+      why(Unit{})
+
 def not.list(+at: At) -> List<&2, Value.Json>:
-  Bool.pick(List<&2, Value.Json>, Json.is_arr(value.of(at)), Nil{},
-    errors.of(Unit, refuse(Unit, "list_type", "a valid list", at)))
+  none.if(Json.is_arr(value.of(at)),
+    _u => errors.of(Unit, refuse(Unit, "list_type", "a valid list", at)))
 
 def no.record(at: At) -> List<&2, Value.Json>:
   errors.of(Unit, refuse(Unit, "model_attributes_type",
     "a valid dictionary or object to extract fields from", at))
 
 def not.record(+at: At) -> List<&2, Value.Json>:
-  Bool.pick(List<&2, Value.Json>, Json.is_obj(value.of(at)), Nil{},
-    no.record(at))
+  none.if(Json.is_obj(value.of(at)), _u => no.record(at))
 
 # the values of a list, each at its place in it
 def numbered(
@@ -507,29 +514,55 @@ def held(
     case S.Or{_}:
       first(A, got)
 
+# a member's value when it has the name looked for, else what the others have
+def member.on(
+  same: Bool,
+  value: Value.Json,
+  others: Unit -> Maybe<&2, Value.Json>
+) -> Maybe<&2, Value.Json>:
+  match same:
+    case True{}:
+      Some{value}
+    case False{}:
+      others(Unit{})
+
+# what some members have for a name
+def member.in(members: Value.Json, +name: String) -> Maybe<&2, Value.Json>:
+  match members:
+    case Value.JPair{key, value, others}:
+      member.on(Value.find.eq(key, name), value, _u => member.in(others, name))
+    case Value.JBind{txt, size, value, others}:
+      member.on(Value.span.eq(txt, size, name), value,
+        _u => member.in(others, name))
+    case _:
+      None{}
+
 # an object's value of a name, when it has one
-def member(+value: Value.Json, +name: String) -> Maybe<&2, Value.Json>:
-  Bool.pick(Maybe<&2, Value.Json>, Json.has(value, name),
-    Some{Json.get(value, name)}, None{})
+def member(value: Value.Json, name: String) -> Maybe<&2, Value.Json>:
+  match value:
+    case Value.JObj{members}:
+      member.in(members, name)
+    case _:
+      None{}
 
 def way.of(at: At) -> List<&2, Value.Json>:
   At{way, _value} = at
   way
 
-# the errors a record's own field has; one that is no record has none of its
-# own, its end says so
-def lacking.in(
+# a field of a record, given the values read of it; a value that is no record
+# lacks none of its own, its end says so
+def own(
+  -A: Data,
   +presence: S.Presence,
-  +name: String,
-  +at: At
-) -> List<&2, Value.Json>:
+  way: List<&2, Value.Json>,
+  got: Maybe<&2, Value.Json>,
+  at: At,
+  one: Read<List<&2, A>>
+) -> Read<S.Held(presence, A)>:
   +value = value.of(at)
-  Bool.pick(List<&2, Value.Json>, Json.is_obj(value),
-    lacking(presence, Json.str(name) <> way.of(at), member(value, name), value),
-    Nil{})
-
-def given.in(+presence: S.Presence, +name: String, +at: At) -> List<&2, At>:
-  given(presence, Json.str(name) <> way.of(at), member(value.of(at), name))
+  after(S.Held(presence, A),
+    Bool.pick(List<&2, Value.Json>, Json.is_obj(value),
+      lacking(presence, way, got, value), Nil{}), held(presence, A, one))
 
 # --- a value ---
 
@@ -567,10 +600,11 @@ def read(+shape: S.Shape, ats: List<&2, At>) -> Read<List<&2, S.Of(shape)>>:
     case S.End{} Con{at, more}:
       cons(Unit, after(Unit, not.record(at), Good{Unit{}}), read(S.End{}, more))
     case S.Row{+name, +says, +presence, +of, +rest} Con{+at, more}:
+      +way = {Json.str(name) <> way.of(at) : List<&2, Value.Json>}
+      +got = member(value.of(at), name)
       cons(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
         both(S.Held(presence, S.Of(of)), S.Of(rest),
-          after(S.Held(presence, S.Of(of)), lacking.in(presence, name, at),
-            held(presence, S.Of(of), read(of, given.in(presence, name, at)))),
+          own(S.Of(of), presence, way, got, at, read(of, given(presence, way, got))),
           first(S.Of(rest), read(rest, [at]))),
         read(S.Row{name, says, presence, of, rest}, more))
 

@@ -4,6 +4,7 @@ import ezjson@1.8.0.0/src/value.bend as Value
 import ../number.bend as N
 import ../shape.bend as S
 import ../check.bend as Check
+import ./defs/reads.bend as Defs
 
 # what has to be read of the values of a list, for these to be the ones read
 def Reads(  # noqa: L001,S010 only proofs read it; a case for each shape
@@ -55,9 +56,9 @@ def Reads(  # noqa: L001,S010 only proofs read it; a case for each shape
         & Reads(S.End{}, more, ats)
     case S.Row{+name, +says, +presence, +of, +rest} Con{(value, others), more}
       Con{+at, ats}:
-      {Check.lacking.in(presence, name, at) == Nil{} : List<&2, Value.Json>}
+      {Defs.lacking.in(presence, name, at) == Nil{} : List<&2, Value.Json>}
         & Reads(of, S.held(presence, S.Of(of), value),
-          Check.given.in(presence, name, at))
+          Defs.given.in(presence, name, at))
         & Reads(rest, [others], [at])
         & Reads(S.Row{name, says, presence, of, rest}, more, ats)
 
@@ -379,25 +380,25 @@ def reads_good(shape, ats, values, hold):
       cons_good(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
         Check.both(S.Held(presence, S.Of(of)), S.Of(rest),
           Check.after(S.Held(presence, S.Of(of)),
-            Check.lacking.in(presence, name, at),
+            Defs.lacking.in(presence, name, at),
             Check.held(presence, S.Of(of),
-              Check.read(of, Check.given.in(presence, name, at)))),
+              Check.read(of, Defs.given.in(presence, name, at)))),
           Check.first(S.Of(rest), Check.read(rest, [at]))),
         Check.read(S.Row{name, says, presence, of, rest}, ats),
         (value, others), more,
         both_good(S.Held(presence, S.Of(of)), S.Of(rest),
           Check.after(S.Held(presence, S.Of(of)),
-            Check.lacking.in(presence, name, at),
+            Defs.lacking.in(presence, name, at),
             Check.held(presence, S.Of(of),
-              Check.read(of, Check.given.in(presence, name, at)))),
+              Check.read(of, Defs.given.in(presence, name, at)))),
           Check.first(S.Of(rest), Check.read(rest, [at])), value, others,
           after_good(S.Held(presence, S.Of(of)),
-            Check.lacking.in(presence, name, at),
+            Defs.lacking.in(presence, name, at),
             Check.held(presence, S.Of(of),
-              Check.read(of, Check.given.in(presence, name, at))), value, none,
+              Check.read(of, Defs.given.in(presence, name, at))), value, none,
             held_good(presence, S.Of(of), value,
-              Check.read(of, Check.given.in(presence, name, at)),
-              reads_good(of, Check.given.in(presence, name, at),
+              Check.read(of, Defs.given.in(presence, name, at)),
+              reads_good(of, Defs.given.in(presence, name, at),
                 S.held(presence, S.Of(of), value), one))),
           Equal.cong(Check.Read<List<&2, S.Of(rest)>>, Check.Read<S.Of(rest)>,
             xx => Check.first(S.Of(rest), xx), Check.read(rest, [at]),

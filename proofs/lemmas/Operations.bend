@@ -2,9 +2,9 @@
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import 0xc259229dd9d8f2f10981fa3924ee5729/src/shape.bend as S
-import 0xc259229dd9d8f2f10981fa3924ee5729/src/object.bend as Object
-import 0xc259229dd9d8f2f10981fa3924ee5729/src/json_schema.bend as J
+import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
+import 0xec459f228e20818849802d79858226b3/src/object.bend as Object
+import 0xec459f228e20818849802d79858226b3/src/json_schema.bend as J
 import ../../src/document.bend as D
 
 # the members of an operation, for texts and lists that are there or not

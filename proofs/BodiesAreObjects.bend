@@ -2,7 +2,7 @@
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import 0xc259229dd9d8f2f10981fa3924ee5729/src/check.bend as Check
+import 0xec459f228e20818849802d79858226b3/src/check.bend as Check
 import ../laws/BodiesAreObjects.bend as Laws
 import ../src/input.bend as I
 
@@ -34,8 +34,8 @@ def Laws.no_object(_name, _names, first, rest, value, parsed, other):
     body_parsed(SCon{first, rest}, Some{value}, parsed)) :
     {_ == Check.Wrong{Check.no.record(at)} : Check.Read<Value.Json>}
   %Equal.sym(Bool, Json.is_obj(value), False{}, other) :
-    {Check.after(Value.Json, Bool.pick(List<&2, Value.Json>, _, Nil{},
-      Check.no.record(at)), Check.Good{value})
+    {Check.after(Value.Json, Check.none.if(_, _u => Check.no.record(at)),
+      Check.Good{value})
       == Check.Wrong{Check.no.record(at)} : Check.Read<Value.Json>}
   {==}
 

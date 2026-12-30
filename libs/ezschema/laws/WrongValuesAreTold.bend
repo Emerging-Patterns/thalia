@@ -1,7 +1,8 @@
 # When JSON is not read as a value, it is told what is wrong with it; and
 # nothing is told of what was read. What is wrong in two places is told of
-# both.
+# both. What is no list is not read as one.
 import Base
+import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
 import ../src/facts/defs/reads.bend as Defs
 import ../src/shape.bend as S
@@ -27,3 +28,13 @@ law both_told:
   {Check.both(A, B, Check.Wrong{one}, Check.Wrong{two})
     == Check.Wrong{List.append(&2, Value.Json, one, two)}
     : Check.Read<Sigma<&2, &2, A, _ => B>>}
+
+# LAW: where a list should be, no value is read of what is none, and something
+# is told
+law no_list_told:
+  for +of: S.Shape
+  for +way: List<&2, Value.Json>
+  for +value: Value.Json
+  for +other: {Json.is_arr(value) == False{} : Bool}
+  {Defs.sound(List<&2, List<&2, S.Of(of)>>, _values => False{},
+    Check.read(S.Many{of}, [Check.At{way, value}])) == True{} : Bool}
