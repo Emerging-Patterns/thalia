@@ -7,7 +7,9 @@
 # those around a whole part, `{name}`, with a name in them that is not empty and
 # has no brace: OpenAPI reads any other as an input too. No path input has a `?`,
 # `#`, `:`, `!` or `[` in its name: tools that read OpenAPI refuse a document
-# with such a one in a path. Each path input has to be
+# with such a one in a path. No shape in an input or in the answer, however deep,
+# is named ValidationError or HTTPValidationError: the document has its own
+# shapes of a 422 under those names. Each path input has to be
 # there, without a default, and is of a shape one text can be read as; a query
 # or header input is of such a shape, or a list of one. No text is read as any
 # other shape, so such an input could never be given. For any other route a
@@ -21,6 +23,8 @@ import ezjson@1.10.0.0/src/value.bend as Value
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/shape.bend as S
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/declared.bend as Shapes
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/check.bend as Check
+import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/defs/schemas.bend as Schemas
+import ./defs/Documents.bend as Documents
 import ./defs/Refused.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I
@@ -143,6 +147,25 @@ law askable_names:
         Bool.or(String.contains(name, ":"), Bool.or(String.contains(name, "!"),
           String.contains(name, "[")))))),
     Declared.askable.all(more)) : Bool}
+
+# LAW: no shape in the answer or in an input has a name of the document's own
+law shape_names_free:
+  for +path: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for +sound: {Declared.trouble(path, inputs, answer) == None{}
+    : Maybe<&2, String>}
+  {Declared.free(List.append(&2, String, Schemas.names_in(answer),
+    Documents.names_put_in(inputs))) == True{} : Bool}
+
+# LAW: which are ValidationError and HTTPValidationError
+law free_names:
+  for +name: String
+  for +more: List<&2, String>
+  {Declared.free(name <> more) == Bool.and(Bool.not(Bool.or(
+      String.eq(name, "ValidationError"),
+      String.eq(name, "HTTPValidationError"))),
+    Declared.free(more)) : Bool}
 
 # LAW: each path input has to be there, and each input outside the body is of a
 # shape that can be read where it is

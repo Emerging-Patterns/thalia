@@ -87,6 +87,16 @@ def one() -> T.Route():
   T.get("/{$name}", "echo", "", [T.path(T.field("$name", T.text()))], T.text(), back)
 EOF
 done
+for name in ValidationError HTTPValidationError; do
+  says "are the document's own shapes" <<EOF
+def one() -> T.Route():
+  T.get("/", "echo", "", [], T.list(T.named("$name", T.text())), back("ran"))
+EOF
+done
+says "are the document's own shapes" <<'EOF'
+def one() -> T.Route():
+  T.get("/", "echo", "", [T.query(T.field("t", T.named("ValidationError", T.text())))], T.text(), back)
+EOF
 says 'a path input is optional or has a default' <<'EOF'
 def two(+given: Maybe<&2, String>) -> IO(T.Reply<String>):
   back("ran")

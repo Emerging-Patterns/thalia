@@ -3,6 +3,7 @@
 import Base
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/shape.bend as S
 import 0x9000fd9d37549081c57d5c41e5f2a061/src/declared.bend as Shapes
+import 0x9000fd9d37549081c57d5c41e5f2a061/src/facts/defs/schemas.bend as Names
 import ./input.bend as I
 
 # whether every text of one list is in the other
@@ -22,6 +23,24 @@ def proper.all(inputs: List<&2, I.Input>) -> Bool:
       True{}
     case Con{I.Input{_, S.Field{_, _, _, shape}}, more}:
       Bool.and(Shapes.proper(shape), proper.all(more))
+
+# the names of the shapes in these inputs
+def titles(inputs: List<&2, I.Input>) -> List<&2, String>:
+  match inputs:
+    case Nil{}:
+      Nil{}
+    case Con{I.Input{_, S.Field{_, _, _, shape}}, more}:
+      List.append(&2, String, Names.names_in(shape), titles(more))
+
+# whether no shape has a name that the document's own have, those of what a
+# 422 answers with
+def free(names: List<&2, String>) -> Bool:
+  match names:
+    case Nil{}:
+      True{}
+    case Con{+name, more}:
+      Bool.and(Bool.not(Bool.or(String.eq(name, "ValidationError"),
+        String.eq(name, "HTTPValidationError"))), free(more))
 
 # --- what can be read ---
 
@@ -181,7 +200,7 @@ def small(texts: List<&2, String>) -> List<&2, String>:
 def checks(
   +path: String,
   +inputs: List<&2, I.Input>,
-  answer: S.Shape
+  +answer: S.Shape
 ) -> List<&2, Sigma<&2, &2, Bool, _ => String>>:
   +slots = slots(String.split(path, '/'))
   +named = I.names(I.Path{}, inputs)
@@ -211,7 +230,9 @@ def checks(
     (braced.all(String.split(path, '/')),
       "a brace in the path is not around the whole name of an input"),
     (askable.all(named),
-      "a path input has a ?, #, :, ! or [ in its name, which the document can't have")]
+      "a path input has a ?, #, :, ! or [ in its name, which the document can't have"),
+    (free(List.append(&2, String, Names.names_in(answer), titles(inputs))),
+      "ValidationError and HTTPValidationError are the document's own shapes, of a 422")]
 
 # what is wrong with such a route
 def trouble(
