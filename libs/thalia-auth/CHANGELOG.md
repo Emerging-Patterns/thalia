@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.9.0...thalia-auth-v0.10.0) (2026-12-30)
+
+
+### Performance Improvements
+
+* on ezhttp 0.49, a request's head is read faster ([#67](https://github.com/Emerging-Patterns/thalia/issues/67)) ([5acae3b](https://github.com/Emerging-Patterns/thalia/commit/5acae3b75dff1633161bf65873d408ef56a1e017))
+
 ## [0.9.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.8.0...thalia-auth-v0.9.0) (2026-12-30)
 
 
