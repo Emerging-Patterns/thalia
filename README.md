@@ -8,17 +8,7 @@ See [docs/reference.md](docs/reference.md) for shapes, FastAPI/Elysia comparison
 
 ### Bend (without ez)
 
-Import directly from the Bend hub (`bend` fetches it on first run):
-
-<!-- x-release-please-start-version -->
-```bend
-import thalia@0.0.0.0/main.bend as T
-```
-<!-- x-release-please-end -->
-
-<!-- x-release-please-start-version -->
-Or pin by content hash using <https://hub.bend-lang.com/name/thalia@0.0.0.0>.
-<!-- x-release-please-end -->
+Under construction.
 
 ### With ez
 
@@ -30,10 +20,8 @@ ez add Emerging-Patterns/thalia
 
 ## Usage
 
-<!-- x-release-please-start-version -->
 ```bend
-import thalia@0.0.0.0/main.bend as T
-# x-release-please-end
+import ./thalia/main.bend as T
 
 def model() -> T.Shape():
   T.named("Model", T.record([
