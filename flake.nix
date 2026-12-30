@@ -1,5 +1,5 @@
 {
-  description = "thalia, ezschema and ezsqlite: JSON APIs, records and SQLite for Bend 2, declared once";
+  description = "thalia: HTTP APIs in JSON for Bend 2, declared once";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   # bendlang/bend's flake at the commit that packages 2.0.41 (the v2.0.41 tag
