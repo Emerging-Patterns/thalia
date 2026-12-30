@@ -205,18 +205,24 @@ kind = "hub"
 "dns.bend" = "4f13455fc5cb6150a23f431e8a2cc09c56ab0aa8a4b2935f1d89e689b1ff7843"
 "effs/dns.c" = "5d216d6c8c86e78e49fb84939790c496e68500f3e6fa18bf2b8b96aea5ab71af"
 "effs/dns.js" = "3abdd6528b6c8b885639b81a2542fdfb2668af78e2a16c70b45b94dfc50d1010"
-[packages.0xb47e1897812b9b77e9549ab9c7276b88]
-[packages.0xb47e1897812b9b77e9549ab9c7276b88.source]
+[packages.0xb5c8145e53a6a127d611f45f602666ec]
+[packages.0xb5c8145e53a6a127d611f45f602666ec.source]
+kind = "hub"
+[packages.0xb5c8145e53a6a127d611f45f602666ec.files]
+LICENSE = "c07ec7f05f7fb37a6ffd4a817420b5734ddc5b6f2a457cd0bdb52520ffb5a817"
+"list.bend" = "ba51f526ec07829b070f9bd77ec9fc2337eef3b56fc1e05b3e55a402ea397787"
+[packages.0xbb8941e8be1e8ac1c86d6581d97b5d51]
+[packages.0xbb8941e8be1e8ac1c86d6581d97b5d51.source]
 kind = "member"
 path = "libs/ezschema"
 entry = "libs/ezschema/main.bend"
-[packages.0xb47e1897812b9b77e9549ab9c7276b88.files]
+[packages.0xbb8941e8be1e8ac1c86d6581d97b5d51.files]
 LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 "README.md" = "f18d7ec044034ad150599823261fab33e73e8a8bfbb452c11e64f7572d98b9bc"
-"main.bend" = "c2fc0d1fa436803e3b3aca7f58573faace37b1825c182829c61479c876e5ddf1"
+"main.bend" = "b7f33cc5496b01b557cf82a0ebfb13177a2182be27fb7b1212a74c3815a614cd"
 "src/check.bend" = "57ebf8913263fd6026c3b2ff05cad50988444f5e4381c642684733fe66b11ead"
 "src/declared.bend" = "a74aee88bd543a5e4501c89365973e7f19d29887432fe7e02fcd79b7e89bf553"
-"src/facts.bend" = "0744f1134266f5a990cf432e8956f8decadd2b10c18eef9b1c4dcb5594957bfa"
+"src/facts.bend" = "c6f300b725bb2a972de31f8fc1bcfbc3f1a0b8f3a0a67f637722c74d11c55d96"
 "src/facts/bools.bend" = "138e7d3af76d6fcfd9de154f38098ecc7de4fd18e995e287da23f1fb22d673b0"
 "src/facts/cells.bend" = "c7189353892f67dbdc3e2ef5e5cf45ab37915da62137be435b1fd58da5129e85"
 "src/facts/defs/objects.bend" = "9b043e5dfcd959dbc84db2fdbf89534d372b45e7192f2584c9d978a010fdcfd8"
@@ -229,6 +235,7 @@ LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 "src/facts/leaves.bend" = "538d3653c110e90af1ad62f211841ad02e2ca36bdf7ddbe5d97ca40b5305e5bb"
 "src/facts/nat.bend" = "e455d1aeacb890545e26a76d9ac84f43df1567f0e267e7274337ec3edc52f2f0"
 "src/facts/objects.bend" = "56eb70cea830fa9bb0e674f4ecf9aa9ec605e2f8847077575abdb19eceeebb35"
+"src/facts/quick.bend" = "3a367ad89bb0821d23c29c2d50e6a02cfc56e448af98bb2596000983331da7ec"
 "src/facts/reads.bend" = "5520bb7115d22960a23ca7022001591cd3cb5333f34d1192f229d62b3202bc83"
 "src/facts/round_trip.bend" = "8439f920215c802b7c4f11d123ec4a523eeecc488ce054e5df8de0bfaa2e02cf"
 "src/facts/rows.bend" = "89b2cf6b2bd94ebfa2798b1ece179d964f9af6ac7c46dea0d92b6f3724b8be60"
@@ -242,14 +249,9 @@ LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 "src/json_schema.bend" = "ed932e29a8288552f3e84827b291c6297ff10502adc5394a72519fb59f01bc56"
 "src/number.bend" = "b9c6c2ea7d5bde274cc3c296aaa8a6f980a41f95608c8d5d9e674a512fc8f24a"
 "src/object.bend" = "1d6fca1cc05350c9dd8db99d6672f9b5a758771d19409e7a2c7addacf5da6929"
+"src/quick.bend" = "c325be303c956b7d08267b425ce8ed703f81953af3fc1240373d4589f58e1434"
 "src/shape.bend" = "0659c054313ec96b7f1999266df2f4a3aa3911a6a45986917b3a69aff91a2ac5"
 "src/sure.bend" = "8c93dff53b45b70e37e012e7c99f20ab97d72be0e0924b06983eb3cdd05328b7"
-[packages.0xb5c8145e53a6a127d611f45f602666ec]
-[packages.0xb5c8145e53a6a127d611f45f602666ec.source]
-kind = "hub"
-[packages.0xb5c8145e53a6a127d611f45f602666ec.files]
-LICENSE = "c07ec7f05f7fb37a6ffd4a817420b5734ddc5b6f2a457cd0bdb52520ffb5a817"
-"list.bend" = "ba51f526ec07829b070f9bd77ec9fc2337eef3b56fc1e05b3e55a402ea397787"
 [packages.0xc1fb34aef5cf0595c94f35a289f8ab70]
 [packages.0xc1fb34aef5cf0595c94f35a289f8ab70.source]
 kind = "hub"

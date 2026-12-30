@@ -6,10 +6,12 @@ import ezjson@1.10.0.0/src/value.bend as Value
 import ./shape.bend as S
 import ./check.bend as Check
 import ./declared.bend as Declared
+import ./quick.bend as Quick
 import ./sure.bend as Sure
 import ./facts/defs/reads.bend as Reads
 import ./facts/defs/values.bend as Values
 import ./facts/bools.bend as Bools
+import ./facts/quick.bend as QuickFacts
 import ./facts/reads.bend as Reading
 import ./facts/round_trip.bend as RoundTrip
 import ./facts/sound_values.bend as Sound
@@ -55,6 +57,39 @@ def sure_back(shape, value, way, sure):
     Bools.left(Declared.proper(shape), Sure.free(shape), sure),
     SureFacts.free_fits(shape, [value], free),
     SureFacts.free_plain(shape, [value], free))
+
+# --- what is read quickly ---
+
+# a field read quickly is the field that is read
+law quick_field:
+  for +presence: S.Presence
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  for +input: Value.Json
+  {Quick.field(presence, shape, way, got, input)
+    == Check.field(presence, shape, way, got, input)
+    : Check.Read<S.Held(presence, S.Of(shape))>}
+
+# by whether it was read quickly
+def quick_field(presence, shape, way, got, input):
+  QuickFacts.field_same.at(presence, shape, way, got, input,
+    Quick.held(presence, S.Of(shape),
+      Quick.read(shape, Quick.given(presence, got))), {==})
+
+# and so is a value
+law quick_value:
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +json: Value.Json
+  {Quick.value(shape, way, json)
+    == Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}]))
+    : Check.Read<S.Of(shape)>}
+
+# by whether it was read quickly
+def quick_value(shape, way, json):
+  QuickFacts.value_same.at(shape, way, json,
+    Quick.first(S.Of(shape), Quick.read(shape, [json])), {==})
 
 # --- what is read ---
 

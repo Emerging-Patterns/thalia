@@ -1,0 +1,1127 @@
+# What is read quickly is what is read.
+import Base
+import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.10.0.0/src/value.bend as Value
+import ./defs/values.bend as Values
+import ../check.bend as Check
+import ../number.bend as N
+import ../quick.bend as Quick
+import ../shape.bend as S
+import ./bools.bend as Bools
+import ./leaves.bend as Leaves
+import ./reads.bend as Reads
+import ./round_trip.bend as RoundTrip
+
+# --- what was read, taken apart ---
+
+# there is not nothing
+law not_none:
+  for -A: Data
+  for +value: A
+  for +hh: {None{} == Some{value} : Maybe<&2, A>}
+  Empty
+
+# by whether there is something
+def not_none(A, value, hh):
+  Bools.impossible(Equal.cong(Maybe<&2, A>, Bool, xx => Maybe.is_some(&2, A, xx),
+    None{}, Some{value}, hh))
+
+# the same something is of the same
+law some_same:
+  for -A: Data
+  for +one: A
+  for +two: A
+  for +hh: {Some{one} == Some{two} : Maybe<&2, A>}
+  {one == two : A}
+
+# by what it is of
+def some_same(A, one, two, hh):
+  Equal.cong(Maybe<&2, A>, A, xx => Maybe.default(&2, A, xx, one), Some{one},
+    Some{two}, hh)
+
+# what was read when it was so, was so
+law when_so:
+  for -A: Data
+  for +holds: Bool
+  for +got: Maybe<&2, A>
+  for +value: A
+  for +hh: {Quick.when(A, holds, got) == Some{value} : Maybe<&2, A>}
+  {holds == True{} : Bool}
+
+# by the cases of holds
+def when_so(A, holds, got, value, hh):
+  match holds:
+    case True{}:
+      {==}
+    case False{}:
+      Empty.absurd({False{} == True{} : Bool}, not_none(A, value, hh))
+
+# and was read
+law when_got:
+  for -A: Data
+  for +holds: Bool
+  for +got: Maybe<&2, A>
+  for +value: A
+  for +hh: {Quick.when(A, holds, got) == Some{value} : Maybe<&2, A>}
+  {got == Some{value} : Maybe<&2, A>}
+
+# by the cases of holds
+def when_got(A, holds, got, value, hh):
+  match holds:
+    case True{}:
+      hh
+    case False{}:
+      Empty.absurd({got == Some{value} : Maybe<&2, A>}, not_none(A, value, hh))
+
+# the first of a list there may be, else this
+def head_of(-A: Data, got: Maybe<&2, List<&2, A>>, other: A) -> A:  # noqa: L001 only proofs read it
+  match got:
+    case Some{Con{one, _}}:
+      one
+    case _:
+      other
+
+# those after it
+def tail_of(-A: Data, got: Maybe<&2, List<&2, A>>) -> List<&2, A>:  # noqa: L001 only proofs read it
+  match got:
+    case Some{Con{_, more}}:
+      more
+    case _:
+      Nil{}
+
+# whether there is one
+def has_one(-A: Data, got: Maybe<&2, List<&2, A>>) -> Bool:  # noqa: L001 only proofs read it
+  match got:
+    case Some{Con{_, _}}:
+      True{}
+    case _:
+      False{}
+
+# a value was read when it was with others
+law cons_one:
+  for -A: Data
+  for +one: Maybe<&2, A>
+  for +more: Maybe<&2, List<&2, A>>
+  for +value: A
+  for +values: List<&2, A>
+  for +hh: {Quick.cons(A, one, more) == Some{value <> values}
+    : Maybe<&2, List<&2, A>>}
+  {one == Some{value} : Maybe<&2, A>}
+
+# by the cases of one and more
+def cons_one(A, one, more, value, values, hh):
+  match one more:
+    case Some{+xx} Some{+xs}:
+      Equal.cong(Maybe<&2, List<&2, A>>, Maybe<&2, A>,
+        zz => Some{head_of(A, zz, xx)}, Some{xx <> xs}, Some{value <> values},
+        hh)
+    case None{} _:
+      Empty.absurd({None{} == Some{value} : Maybe<&2, A>},
+        not_none(List<&2, A>, value <> values, hh))
+    case Some{+xx} None{}:
+      Empty.absurd({Some{xx} == Some{value} : Maybe<&2, A>},
+        not_none(List<&2, A>, value <> values, hh))
+
+# and so were the others
+law cons_more:
+  for -A: Data
+  for +one: Maybe<&2, A>
+  for +more: Maybe<&2, List<&2, A>>
+  for +value: A
+  for +values: List<&2, A>
+  for +hh: {Quick.cons(A, one, more) == Some{value <> values}
+    : Maybe<&2, List<&2, A>>}
+  {more == Some{values} : Maybe<&2, List<&2, A>>}
+
+# by the cases of one and more
+def cons_more(A, one, more, value, values, hh):
+  match one more:
+    case Some{+xx} Some{+xs}:
+      Equal.cong(Maybe<&2, List<&2, A>>, Maybe<&2, List<&2, A>>,
+        zz => Some{tail_of(A, zz)}, Some{xx <> xs}, Some{value <> values}, hh)
+    case None{} +more:
+      Empty.absurd({more == Some{values} : Maybe<&2, List<&2, A>>},
+        not_none(List<&2, A>, value <> values, hh))
+    case Some{_} None{}:
+      Empty.absurd({None{} == Some{values} : Maybe<&2, List<&2, A>>},
+        not_none(List<&2, A>, value <> values, hh))
+
+# and they are not none
+law cons_some:
+  for -A: Data
+  for +one: Maybe<&2, A>
+  for +more: Maybe<&2, List<&2, A>>
+  for +hh: {Quick.cons(A, one, more) == Some{Nil{}} : Maybe<&2, List<&2, A>>}
+  Empty
+
+# by the cases of one and more
+def cons_some(A, one, more, hh):
+  match one more:
+    case Some{+xx} Some{+xs}:
+      Bools.absurd(Equal.cong(Maybe<&2, List<&2, A>>, Bool, zz => has_one(A, zz),
+        Some{xx <> xs}, Some{Nil{}}, hh))
+    case None{} _:
+      not_none(List<&2, A>, Nil{}, hh)
+    case Some{_} None{}:
+      not_none(List<&2, A>, Nil{}, hh)
+
+# the first of two there may be, else this
+def left_of(  # noqa: L001 only proofs read it
+  -A: Data,
+  -B: Data,
+  got: Maybe<&2, Sigma<&2, &2, A, _ => B>>,
+  other: A
+) -> A:
+  match got:
+    case Some{(one, _)}:
+      one
+    case None{}:
+      other
+
+# the second
+def right_of(  # noqa: L001 only proofs read it
+  -A: Data,
+  -B: Data,
+  got: Maybe<&2, Sigma<&2, &2, A, _ => B>>,
+  other: B
+) -> B:
+  match got:
+    case Some{(_, two)}:
+      two
+    case None{}:
+      other
+
+# the first of two was read when both were
+law both_one:
+  for -A: Data
+  for -B: Data
+  for +one: Maybe<&2, A>
+  for +two: Maybe<&2, B>
+  for +xx: A
+  for +yy: B
+  for +hh: {Quick.both(A, B, one, two) == Some{(xx, yy)}
+    : Maybe<&2, Sigma<&2, &2, A, _ => B>>}
+  {one == Some{xx} : Maybe<&2, A>}
+
+# by the cases of one and two
+def both_one(A, B, one, two, xx, yy, hh):
+  match one two:
+    case Some{+aa} Some{+bb}:
+      Equal.cong(Maybe<&2, Sigma<&2, &2, A, _ => B>>, Maybe<&2, A>,
+        zz => Some{left_of(A, B, zz, aa)}, Some{(aa, bb)}, Some{(xx, yy)}, hh)
+    case None{} _:
+      Empty.absurd({None{} == Some{xx} : Maybe<&2, A>},
+        not_none(Sigma<&2, &2, A, _ => B>, (xx, yy), hh))
+    case Some{+aa} None{}:
+      Empty.absurd({Some{aa} == Some{xx} : Maybe<&2, A>},
+        not_none(Sigma<&2, &2, A, _ => B>, (xx, yy), hh))
+
+# and so was the second
+law both_two:
+  for -A: Data
+  for -B: Data
+  for +one: Maybe<&2, A>
+  for +two: Maybe<&2, B>
+  for +xx: A
+  for +yy: B
+  for +hh: {Quick.both(A, B, one, two) == Some{(xx, yy)}
+    : Maybe<&2, Sigma<&2, &2, A, _ => B>>}
+  {two == Some{yy} : Maybe<&2, B>}
+
+# by the cases of one and two
+def both_two(A, B, one, two, xx, yy, hh):
+  match one two:
+    case Some{+aa} Some{+bb}:
+      Equal.cong(Maybe<&2, Sigma<&2, &2, A, _ => B>>, Maybe<&2, B>,
+        zz => Some{right_of(A, B, zz, bb)}, Some{(aa, bb)}, Some{(xx, yy)}, hh)
+    case None{} +two:
+      Empty.absurd({two == Some{yy} : Maybe<&2, B>},
+        not_none(Sigma<&2, &2, A, _ => B>, (xx, yy), hh))
+    case Some{_} None{}:
+      Empty.absurd({None{} == Some{yy} : Maybe<&2, B>},
+        not_none(Sigma<&2, &2, A, _ => B>, (xx, yy), hh))
+
+# the one value was the only one
+law first_back:
+  for -A: Data
+  for +got: Maybe<&2, List<&2, A>>
+  for +value: A
+  for +hh: {Quick.first(A, got) == Some{value} : Maybe<&2, A>}
+  {got == Some{[value]} : Maybe<&2, List<&2, A>>}
+
+# by the cases of got
+def first_back(A, got, value, hh):
+  match got:
+    case None{}:
+      Empty.absurd({None{} == Some{[value]} : Maybe<&2, List<&2, A>>},
+        not_none(A, value, hh))
+    case Some{Nil{}}:
+      Empty.absurd({Some{Nil{}} == Some{[value]} : Maybe<&2, List<&2, A>>},
+        not_none(A, value, hh))
+    case Some{Con{+one, Nil{}}}:
+      Equal.cong(A, Maybe<&2, List<&2, A>>, zz => Some{[zz]}, one, value,
+        some_same(A, one, value, hh))
+    case Some{Con{+one, Con{+two, +more}}}:
+      Empty.absurd({Some{one <> two <> more} == Some{[value]}
+        : Maybe<&2, List<&2, A>>}, not_none(A, value, hh))
+
+# a value there may be was the only one, or there was none
+law perhaps_back:
+  for -A: Data
+  for +got: Maybe<&2, List<&2, A>>
+  for +value: Maybe<&2, A>
+  for +hh: {Quick.perhaps(A, got) == Some{value} : Maybe<&2, Maybe<&2, A>>}
+  {got == Some{S.some(A, value)} : Maybe<&2, List<&2, A>>}
+
+# by the cases of got
+def perhaps_back(A, got, value, hh):
+  match got:
+    case None{}:
+      Empty.absurd({None{} == Some{S.some(A, value)} : Maybe<&2, List<&2, A>>},
+        not_none(Maybe<&2, A>, value, hh))
+    case Some{Nil{}}:
+      Equal.cong(Maybe<&2, A>, Maybe<&2, List<&2, A>>, zz => Some{S.some(A, zz)},
+        None{}, value, some_same(Maybe<&2, A>, None{}, value, hh))
+    case Some{Con{+one, Nil{}}}:
+      Equal.cong(Maybe<&2, A>, Maybe<&2, List<&2, A>>, zz => Some{S.some(A, zz)},
+        Some{one}, value, some_same(Maybe<&2, A>, Some{one}, value, hh))
+    case Some{Con{+one, Con{+two, +more}}}:
+      Empty.absurd({Some{one <> two <> more} == Some{S.some(A, value)}
+        : Maybe<&2, List<&2, A>>}, not_none(Maybe<&2, A>, value, hh))
+
+# a field's value was what there was to read
+law held_back:
+  for +presence: S.Presence
+  for -A: Data
+  for +got: Maybe<&2, List<&2, A>>
+  for +value: S.Held(presence, A)
+  for +hh: {Quick.held(presence, A, got) == Some{value}
+    : Maybe<&2, S.Held(presence, A)>}
+  {got == Some{S.held(presence, A, value)} : Maybe<&2, List<&2, A>>}
+
+# by the cases of presence
+def held_back(presence, A, got, value, hh):
+  match presence:
+    case S.Optional{}:
+      perhaps_back(A, got, value, hh)
+    case S.Needed{}:
+      first_back(A, got, value, hh)
+    case S.Or{_}:
+      first_back(A, got, value, hh)
+
+# --- single values ---
+
+# a text
+law text_reads:
+  for +json: Value.Json
+  for +way: List<&2, Value.Json>
+  for +value: String
+  for +hh: {Json.as_str(json) == Some{value} : Maybe<&2, String>}
+  {Check.text(Check.At{way, json}) == Check.Good{value} : Check.Read<String>}
+
+# by rewriting one side into the other
+def text_reads(json, way, value, hh):
+  Equal.cong(Maybe<&2, String>, Check.Read<String>,
+    xx => Check.text.of(xx, Check.At{way, json}), Json.as_str(json),
+    Some{value}, hh)
+
+# a name, once it is known what text there is
+law one_reads.of:
+  for +names: List<&2, String>
+  for +txt: Maybe<&2, String>
+  for +at: Check.At
+  for +value: String
+  for +hh: {Quick.one(names, txt) == Some{value} : Maybe<&2, String>}
+  {Check.one.on(names, txt, at) == Check.Good{value} : Check.Read<String>}
+
+def one_reads.of(names, txt, at, value, hh):
+  match txt:
+    case None{}:
+      Empty.absurd({Check.one.on(names, None{}, at) == Check.Good{value}
+        : Check.Read<String>}, not_none(String, value, hh))
+    case Some{+txt}:
+      +there = {List.contains(~String, ~String.eq, names, txt) : Bool}
+      %Equal.sym(Bool, there, True{},
+        when_so(String, there, Some{txt}, value, hh)) : {Check.unless(String, Bool.not(_),
+          _u => Check.none.of(Check.listed(names), at), Check.Good{txt})
+          == Check.Good{value} : Check.Read<String>}
+      Equal.cong(String, Check.Read<String>, xx => Check.Good{xx}, txt, value,
+        some_same(String, txt, value,
+          when_got(String, there, Some{txt}, value, hh)))
+
+# a number that is counted is
+law counted:
+  for +raw: String
+  for +txt: Maybe<&2, String>
+  for +at: Check.At
+  for +value: N.Int
+  for +hh: {N.count(raw) == N.Is{value} : N.Count}
+  {Check.count.on(Some{raw}, txt, at) == Check.Good{N.Is{value}}
+    : Check.Read<N.Count>}
+
+# by rewriting one side into the other
+def counted(raw, txt, at, value, hh):
+  %Equal.sym(N.Count, N.count(raw), N.Is{value}, hh) :
+    {Check.count.told(Check.count.num(_, raw), _u => Check.fraction(at))
+      == Check.Good{N.Is{value}} : Check.Read<N.Count>}
+  {==}
+
+# a whole number from 0 up is what was counted, and within its bounds
+law whole_reads.of:
+  for +low: U32
+  for +high: Maybe<&2, U32>
+  for +count: N.Count
+  for +raw: String
+  for +way: List<&2, Value.Json>
+  for +value: U32
+  for +same: {N.count(raw) == count : N.Count}
+  for +hh: {Quick.whole.of(low, high, count) == Some{value} : Maybe<&2, U32>}
+  {Check.whole(low, high, Check.At{way, Value.JNum{raw}}) == Check.Good{value}
+    : Check.Read<U32>}
+
+def whole_reads.of(low, high, count, raw, way, value, same, hh):
+  match count:
+    case N.Is{N.Plus{+size}}:
+      +fits = {Bool.and(Bool.not(U32.is_lt(size, low)), Values.under(size, high))
+        : Bool}
+      +at = {Check.At{way, Value.JNum{raw}} : Check.At}
+      %some_same(U32, size, value, when_got(U32, fits, Some{size}, value, hh)) :
+        {Check.whole(low, high, at) == Check.Good{_} : Check.Read<U32>}
+      Leaves.whole_counted(low, high, size, at,
+        counted(raw, None{}, at, N.Plus{size}, same),
+        when_so(U32, fits, Some{size}, value, hh))
+    case N.Is{N.Minus{_}}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JNum{raw}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+    case N.Far{_}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JNum{raw}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+    case N.Odd{}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JNum{raw}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+
+# so is one below 0 too
+law signed_reads.of:
+  for +low: Maybe<&2, N.Int>
+  for +high: Maybe<&2, N.Int>
+  for +count: N.Count
+  for +raw: String
+  for +way: List<&2, Value.Json>
+  for +value: N.Int
+  for +same: {N.count(raw) == count : N.Count}
+  for +hh: {Quick.signed.of(low, high, count) == Some{value} : Maybe<&2, N.Int>}
+  {Check.signed(low, high, Check.At{way, Value.JNum{raw}}) == Check.Good{value}
+    : Check.Read<N.Int>}
+
+def signed_reads.of(low, high, count, raw, way, value, same, hh):
+  match count:
+    case N.Is{+size}:
+      +fits = {Bool.and(Values.int.over(size, low), Values.int.under(size, high))
+        : Bool}
+      +at = {Check.At{way, Value.JNum{raw}} : Check.At}
+      %some_same(N.Int, size, value,
+        when_got(N.Int, fits, Some{size}, value, hh)) :
+        {Check.signed(low, high, at) == Check.Good{_} : Check.Read<N.Int>}
+      Leaves.signed_counted(low, high, size, at,
+        counted(raw, None{}, at, size, same),
+        when_so(N.Int, fits, Some{size}, value, hh))
+    case N.Far{_}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JNum{raw}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+    case N.Odd{}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JNum{raw}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+
+# a number by its digits, once it is known what they are
+law decimal_reads.of:
+  for +digits: Maybe<&2, String>
+  for +txt: Maybe<&2, String>
+  for +at: Check.At
+  for +value: S.Decimal
+  for +hh: {Quick.decimal.of(digits) == Some{value} : Maybe<&2, S.Decimal>}
+  {Check.decimal.on(digits, txt, at) == Check.Good{value}
+    : Check.Read<S.Decimal>}
+
+def decimal_reads.of(digits, txt, at, value, hh):
+  match digits:
+    case None{}:
+      Empty.absurd({Check.decimal.on(None{}, txt, at) == Check.Good{value}
+        : Check.Read<S.Decimal>}, not_none(S.Decimal, value, hh))
+    case Some{+digits}:
+      Equal.cong(S.Decimal, Check.Read<S.Decimal>, xx => Check.Good{xx},
+        S.Decimal{digits}, value,
+        some_same(S.Decimal, S.Decimal{digits}, value, hh))
+
+# a whole number from 0 up
+law whole_reads:
+  for +low: U32
+  for +high: Maybe<&2, U32>
+  for +json: Value.Json
+  for +way: List<&2, Value.Json>
+  for +value: U32
+  for +hh: {Quick.whole(low, high, Json.as_num(json)) == Some{value} : Maybe<&2, U32>}
+  {Check.whole(low, high, Check.At{way, json}) == Check.Good{value}
+    : Check.Read<U32>}
+
+# by the cases of json
+def whole_reads(low, high, json, way, value, hh):
+  match json:
+    case Value.JNum{+raw}:
+      whole_reads.of(low, high, N.count(raw), raw, way, value, {==}, hh)
+    case Value.JNull{}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JNull{}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+    case Value.JBool{+aa}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JBool{aa}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+    case Value.JStr{+aa}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JStr{aa}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+    case Value.JArr{+aa}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JArr{aa}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+    case Value.JObj{+aa}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JObj{aa}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+    case Value.JNil{}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JNil{}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+    case Value.JCons{+aa, +bb}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JCons{aa, bb}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+    case Value.JPair{+aa, +bb, +cc}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JPair{aa, bb, cc}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+    case Value.JSpan{+aa, +bb}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JSpan{aa, bb}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+    case Value.JBind{+aa, +bb, +cc, +dd}:
+      Empty.absurd({Check.whole(low, high, Check.At{way, Value.JBind{aa, bb, cc, dd}})
+        == Check.Good{value} : Check.Read<U32>}, not_none(U32, value, hh))
+
+# a whole number
+law signed_reads:
+  for +low: Maybe<&2, N.Int>
+  for +high: Maybe<&2, N.Int>
+  for +json: Value.Json
+  for +way: List<&2, Value.Json>
+  for +value: N.Int
+  for +hh: {Quick.signed(low, high, Json.as_num(json)) == Some{value} : Maybe<&2, N.Int>}
+  {Check.signed(low, high, Check.At{way, json}) == Check.Good{value}
+    : Check.Read<N.Int>}
+
+# by the cases of json
+def signed_reads(low, high, json, way, value, hh):
+  match json:
+    case Value.JNum{+raw}:
+      signed_reads.of(low, high, N.count(raw), raw, way, value, {==}, hh)
+    case Value.JNull{}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JNull{}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+    case Value.JBool{+aa}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JBool{aa}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+    case Value.JStr{+aa}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JStr{aa}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+    case Value.JArr{+aa}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JArr{aa}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+    case Value.JObj{+aa}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JObj{aa}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+    case Value.JNil{}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JNil{}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+    case Value.JCons{+aa, +bb}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JCons{aa, bb}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+    case Value.JPair{+aa, +bb, +cc}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JPair{aa, bb, cc}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+    case Value.JSpan{+aa, +bb}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JSpan{aa, bb}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+    case Value.JBind{+aa, +bb, +cc, +dd}:
+      Empty.absurd({Check.signed(low, high, Check.At{way, Value.JBind{aa, bb, cc, dd}})
+        == Check.Good{value} : Check.Read<N.Int>}, not_none(N.Int, value, hh))
+
+# a number by its digits
+law decimal_reads:
+  for +json: Value.Json
+  for +way: List<&2, Value.Json>
+  for +value: S.Decimal
+  for +hh: {Quick.decimal(Json.as_num(json)) == Some{value} : Maybe<&2, S.Decimal>}
+  {Check.decimal(Check.At{way, json}) == Check.Good{value}
+    : Check.Read<S.Decimal>}
+
+# by the cases of json
+def decimal_reads(json, way, value, hh):
+  match json:
+    case Value.JNum{+raw}:
+      decimal_reads.of(Json.as_num(Json.num(raw)), None{},
+        Check.At{way, Value.JNum{raw}}, value, hh)
+    case Value.JNull{}:
+      Empty.absurd({Check.decimal(Check.At{way, Value.JNull{}})
+        == Check.Good{value} : Check.Read<S.Decimal>}, not_none(S.Decimal, value, hh))
+    case Value.JBool{+aa}:
+      Empty.absurd({Check.decimal(Check.At{way, Value.JBool{aa}})
+        == Check.Good{value} : Check.Read<S.Decimal>}, not_none(S.Decimal, value, hh))
+    case Value.JStr{+aa}:
+      Empty.absurd({Check.decimal(Check.At{way, Value.JStr{aa}})
+        == Check.Good{value} : Check.Read<S.Decimal>}, not_none(S.Decimal, value, hh))
+    case Value.JArr{+aa}:
+      Empty.absurd({Check.decimal(Check.At{way, Value.JArr{aa}})
+        == Check.Good{value} : Check.Read<S.Decimal>}, not_none(S.Decimal, value, hh))
+    case Value.JObj{+aa}:
+      Empty.absurd({Check.decimal(Check.At{way, Value.JObj{aa}})
+        == Check.Good{value} : Check.Read<S.Decimal>}, not_none(S.Decimal, value, hh))
+    case Value.JNil{}:
+      Empty.absurd({Check.decimal(Check.At{way, Value.JNil{}})
+        == Check.Good{value} : Check.Read<S.Decimal>}, not_none(S.Decimal, value, hh))
+    case Value.JCons{+aa, +bb}:
+      Empty.absurd({Check.decimal(Check.At{way, Value.JCons{aa, bb}})
+        == Check.Good{value} : Check.Read<S.Decimal>}, not_none(S.Decimal, value, hh))
+    case Value.JPair{+aa, +bb, +cc}:
+      Empty.absurd({Check.decimal(Check.At{way, Value.JPair{aa, bb, cc}})
+        == Check.Good{value} : Check.Read<S.Decimal>}, not_none(S.Decimal, value, hh))
+    case Value.JSpan{+aa, +bb}:
+      Empty.absurd({Check.decimal(Check.At{way, Value.JSpan{aa, bb}})
+        == Check.Good{value} : Check.Read<S.Decimal>}, not_none(S.Decimal, value, hh))
+    case Value.JBind{+aa, +bb, +cc, +dd}:
+      Empty.absurd({Check.decimal(Check.At{way, Value.JBind{aa, bb, cc, dd}})
+        == Check.Good{value} : Check.Read<S.Decimal>}, not_none(S.Decimal, value, hh))
+
+# true or false
+law flag_reads:
+  for +json: Value.Json
+  for +way: List<&2, Value.Json>
+  for +value: Bool
+  for +hh: {Json.as_bool(json) == Some{value} : Maybe<&2, Bool>}
+  {Check.flag(Check.At{way, json}) == Check.Good{value} : Check.Read<Bool>}
+
+# by rewriting one side into the other
+def flag_reads(json, way, value, hh):
+  %Equal.sym(Maybe<&2, Bool>, Json.as_bool(json), Some{value}, hh) :
+    {Check.flag.on(_, Json.as_str(json), Check.At{way, json})
+      == Check.Good{value} : Check.Read<Bool>}
+  {==}
+
+# an object
+law object_reads:
+  for +json: Value.Json
+  for +way: List<&2, Value.Json>
+  for +value: Value.Json
+  for +hh: {Quick.when(Value.Json, Json.is_obj(json), Some{json}) == Some{value}
+    : Maybe<&2, Value.Json>}
+  {Check.object(Check.At{way, json}) == Check.Good{value}
+    : Check.Read<Value.Json>}
+
+# from Leaves.object_good
+def object_reads(json, way, value, hh):
+  %some_same(Value.Json, json, value,
+    when_got(Value.Json, Json.is_obj(json), Some{json}, value, hh)) :
+    {Check.object(Check.At{way, json}) == Check.Good{_}
+      : Check.Read<Value.Json>}
+  Leaves.object_good(json, way,
+    when_so(Value.Json, Json.is_obj(json), Some{json}, value, hh))
+
+# --- values ---
+
+# of nothing nothing is read
+law none_read:
+  for +shape: S.Shape
+  {Quick.read(shape, Nil{}) == Some{Nil{}}
+    : Maybe<&2, List<&2, S.Of(shape)>>}
+
+# by the cases of shape
+def none_read(shape):
+  match shape:
+    case S.Str{}:
+      {==}
+    case S.One{_}:
+      {==}
+    case S.Whole{_, _}:
+      {==}
+    case S.Signed{_, _}:
+      {==}
+    case S.Dec{}:
+      {==}
+    case S.Flag{}:
+      {==}
+    case S.Obj{}:
+      {==}
+    case S.Any{}:
+      {==}
+    case S.Many{_}:
+      {==}
+    case S.Opt{_}:
+      {==}
+    case S.Named{_, _}:
+      {==}
+    case S.End{}:
+      {==}
+    case S.Row{_, _, _, _, _}:
+      {==}
+
+# of something nothing isn't
+law some_read:
+  for +shape: S.Shape
+  for +json: Value.Json
+  for +more: List<&2, Value.Json>
+  for +hh: {Quick.read(shape, json <> more) == Some{Nil{}}
+    : Maybe<&2, List<&2, S.Of(shape)>>}
+  Empty
+
+# by the cases of shape, with cons_some
+def some_read(shape, json, more, hh):
+  match shape:
+    case S.Str{}:
+      cons_some(String, Json.as_str(json),
+        Quick.read(S.Str{}, more), hh)
+    case S.One{+names}:
+      cons_some(String, Quick.one(names, Json.as_str(json)),
+        Quick.read(S.One{names}, more), hh)
+    case S.Whole{+low, +high}:
+      cons_some(U32, Quick.whole(low, high, Json.as_num(json)),
+        Quick.read(S.Whole{low, high}, more), hh)
+    case S.Signed{+low, +high}:
+      cons_some(N.Int, Quick.signed(low, high, Json.as_num(json)),
+        Quick.read(S.Signed{low, high}, more), hh)
+    case S.Dec{}:
+      cons_some(S.Decimal, Quick.decimal(Json.as_num(json)),
+        Quick.read(S.Dec{}, more), hh)
+    case S.Flag{}:
+      cons_some(Bool, Json.as_bool(json),
+        Quick.read(S.Flag{}, more), hh)
+    case S.Obj{}:
+      cons_some(Value.Json, Quick.when(Value.Json, Json.is_obj(json), Some{json}),
+        Quick.read(S.Obj{}, more), hh)
+    case S.Any{}:
+      cons_some(Value.Json, Some{json},
+        Quick.read(S.Any{}, more), hh)
+    case S.Many{+of}:
+      cons_some(List<&2, S.Of(of)>, Quick.when(List<&2, S.Of(of)>, Json.is_arr(json),
+        Quick.read(of, Json.items(json))),
+        Quick.read(S.Many{of}, more), hh)
+    case S.Opt{+of}:
+      cons_some(Maybe<&2, S.Of(of)>, Quick.perhaps(S.Of(of), Quick.read(of, Quick.unless.null(json))),
+        Quick.read(S.Opt{of}, more), hh)
+    case S.Named{+name, +of}:
+      cons_some(S.Of(of), Quick.first(S.Of(of), Quick.read(of, [json])),
+        Quick.read(S.Named{name, of}, more), hh)
+    case S.End{}:
+      cons_some(Unit, Quick.when(Unit, Json.is_obj(json), Some{Unit{}}),
+        Quick.read(S.End{}, more), hh)
+    case S.Row{+name, +says, +presence, +of, +rest}:
+      cons_some(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+        Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
+        Quick.held(presence, S.Of(of), Quick.read(of,
+          Quick.given(presence, Check.member(json, name)))),
+        Quick.first(S.Of(rest), Quick.read(rest, [json]))),
+        Quick.read(S.Row{name, says, presence, of, rest}, more), hh)
+
+# what there is of a value that may be null is the same
+law pick_same:
+  for +null: Bool
+  for +way: List<&2, Value.Json>
+  for +json: Value.Json
+  {RoundTrip.values.of(Bool.pick(List<&2, Check.At>, null, Nil{},
+    [Check.At{way, json}])) == Bool.pick(List<&2, Value.Json>, null, Nil{},
+      [json]) : List<&2, Value.Json>}
+
+# by the cases of null
+def pick_same(null, _way, _json):
+  match null:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# so is what there is of a field
+law given_same:
+  for +presence: S.Presence
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  {RoundTrip.values.of(Check.given(presence, way, got))
+    == Quick.given(presence, got) : List<&2, Value.Json>}
+
+# by the cases of presence and got, with pick_same
+def given_same(presence, way, got):
+  match presence got:
+    case S.Optional{} Some{+json}:
+      pick_same(Check.is_null(json), way, json)
+    case S.Needed{} Some{_}:
+      {==}
+    case S.Or{_} Some{_}:
+      {==}
+    case S.Or{_} None{}:
+      {==}
+    case S.Optional{} None{}:
+      {==}
+    case S.Needed{} None{}:
+      {==}
+
+# a field that was read was not missing
+law not_lacking:
+  for +presence: S.Presence
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  for +input: Value.Json
+  for +value: S.Held(presence, S.Of(shape))
+  for +hh: {Quick.held(presence, S.Of(shape),
+    Quick.read(shape, Quick.given(presence, got))) == Some{value}
+    : Maybe<&2, S.Held(presence, S.Of(shape))>}
+  {Check.lacking(presence, way, got, input) == Nil{} : List<&2, Value.Json>}
+
+# by the cases of presence and got, with none_read
+def not_lacking(presence, shape, way, got, input, value, hh):
+  match presence got:
+    case S.Optional{} Some{_}:
+      {==}
+    case S.Needed{} Some{_}:
+      {==}
+    case S.Or{_} Some{_}:
+      {==}
+    case S.Or{_} None{}:
+      {==}
+    case S.Optional{} None{}:
+      {==}
+    case S.Needed{} None{}:
+      Empty.absurd({[Check.missing(way, input)] == Nil{}
+        : List<&2, Value.Json>}, not_none(S.Of(shape), value,
+          Equal.trans(Maybe<&2, S.Of(shape)>, None{},
+            Quick.first(S.Of(shape), Quick.read(shape, Nil{})), Some{value},
+            Equal.cong(Maybe<&2, List<&2, S.Of(shape)>>, Maybe<&2, S.Of(shape)>,
+              xx => Quick.first(S.Of(shape), xx), Some{Nil{}},
+              Quick.read(shape, Nil{}),
+              Equal.sym(Maybe<&2, List<&2, S.Of(shape)>>,
+                Quick.read(shape, Nil{}), Some{Nil{}}, none_read(shape))), hh)))
+
+# nor is it told of, whatever it is in
+law none_told:
+  for +is_obj: Bool
+  for +errors: List<&2, Value.Json>
+  for +none: {errors == Nil{} : List<&2, Value.Json>}
+  {Bool.pick(List<&2, Value.Json>, is_obj, errors, Nil{}) == Nil{}
+    : List<&2, Value.Json>}
+
+# by the cases of is_obj
+def none_told(is_obj, errors, none):
+  match is_obj:
+    case True{}:
+      none
+    case False{}:
+      {==}
+
+# a list is not told of as none
+law list_told:
+  for +json: Value.Json
+  for +way: List<&2, Value.Json>
+  for +hh: {Json.is_arr(json) == True{} : Bool}
+  {Check.not.list(Check.At{way, json}) == Nil{} : List<&2, Value.Json>}
+
+# by rewriting one side into the other
+def list_told(json, way, hh):
+  %Equal.sym(Bool, Json.is_arr(json), True{}, hh) :
+    {Check.none.if(_, _u => Check.errors.of(Unit, Check.refuse(Unit, "list_type",
+      "a valid list", Check.At{way, json}))) == Nil{} : List<&2, Value.Json>}
+  {==}
+
+# what was read of a field is what there was to read of it
+law given_read:
+  for +presence: S.Presence
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  for +value: S.Held(presence, S.Of(shape))
+  for +hh: {Quick.held(presence, S.Of(shape),
+    Quick.read(shape, Quick.given(presence, got))) == Some{value}
+    : Maybe<&2, S.Held(presence, S.Of(shape))>}
+  {Quick.read(shape, RoundTrip.values.of(Check.given(presence, way, got)))
+    == Some{S.held(presence, S.Of(shape), value)}
+    : Maybe<&2, List<&2, S.Of(shape)>>}
+
+# from given_same and held_back
+def given_read(presence, shape, way, got, value, hh):
+  %Equal.sym(List<&2, Value.Json>,
+    RoundTrip.values.of(Check.given(presence, way, got)),
+    Quick.given(presence, got), given_same(presence, way, got)) :
+    {Quick.read(shape, _) == Some{S.held(presence, S.Of(shape), value)}
+      : Maybe<&2, List<&2, S.Of(shape)>>}
+  held_back(presence, S.Of(shape),
+    Quick.read(shape, Quick.given(presence, got)), value, hh)
+
+# JSON that is read quickly says what was read
+law quick_reads:
+  for +shape: S.Shape
+  for +ats: List<&2, Check.At>
+  for +values: List<&2, S.Of(shape)>
+  for +hh: {Quick.read(shape, RoundTrip.values.of(ats)) == Some{values}
+    : Maybe<&2, List<&2, S.Of(shape)>>}
+  Reads.Reads(shape, values, ats)
+
+# by induction on shape, ats and values
+def quick_reads(shape, ats, values, hh):
+  match shape ats values:
+    case shape Nil{} Nil{}:
+      RoundTrip.reads_nothing(shape)
+    case shape Nil{} Con{+value, +more}:
+      Empty.absurd(Reads.Reads(shape, value <> more, Nil{}),
+        Bools.impossible(Equal.trans(Bool, False{},
+          has_one(S.Of(shape), Quick.read(shape, Nil{})), True{},
+          Equal.cong(Maybe<&2, List<&2, S.Of(shape)>>, Bool,
+            xx => has_one(S.Of(shape), xx), Some{Nil{}},
+            Quick.read(shape, Nil{}),
+            Equal.sym(Maybe<&2, List<&2, S.Of(shape)>>,
+              Quick.read(shape, Nil{}), Some{Nil{}}, none_read(shape))),
+          Equal.cong(Maybe<&2, List<&2, S.Of(shape)>>, Bool,
+            xx => has_one(S.Of(shape), xx), Quick.read(shape, Nil{}),
+            Some{value <> more}, hh))))
+    case shape Con{Check.At{+way, +json}, +ats} Nil{}:
+      Empty.absurd(Reads.Reads(shape, Nil{}, Check.At{way, json} <> ats),
+        some_read(shape, json, RoundTrip.values.of(ats), hh))
+    case S.Str{} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Json.as_str(json)
+        : Maybe<&2, String>}
+      +rest_of = {Quick.read(S.Str{}, left)
+        : Maybe<&2, List<&2, String>>}
+      +one = cons_one(String, this, rest_of, value, more, hh)
+      (text_reads(json, way, value, one), quick_reads(S.Str{}, ats, more,
+        cons_more(String, this, rest_of, value, more, hh)))
+    case S.One{+names} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Quick.one(names, Json.as_str(json))
+        : Maybe<&2, String>}
+      +rest_of = {Quick.read(S.One{names}, left)
+        : Maybe<&2, List<&2, String>>}
+      +one = cons_one(String, this, rest_of, value, more, hh)
+      (one_reads.of(names, Json.as_str(json), Check.At{way, json}, value, one), quick_reads(S.One{names}, ats, more,
+        cons_more(String, this, rest_of, value, more, hh)))
+    case S.Whole{+low, +high} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Quick.whole(low, high, Json.as_num(json))
+        : Maybe<&2, U32>}
+      +rest_of = {Quick.read(S.Whole{low, high}, left)
+        : Maybe<&2, List<&2, U32>>}
+      +one = cons_one(U32, this, rest_of, value, more, hh)
+      (whole_reads(low, high, json, way, value, one), quick_reads(S.Whole{low, high}, ats, more,
+        cons_more(U32, this, rest_of, value, more, hh)))
+    case S.Signed{+low, +high} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Quick.signed(low, high, Json.as_num(json))
+        : Maybe<&2, N.Int>}
+      +rest_of = {Quick.read(S.Signed{low, high}, left)
+        : Maybe<&2, List<&2, N.Int>>}
+      +one = cons_one(N.Int, this, rest_of, value, more, hh)
+      (signed_reads(low, high, json, way, value, one), quick_reads(S.Signed{low, high}, ats, more,
+        cons_more(N.Int, this, rest_of, value, more, hh)))
+    case S.Dec{} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Quick.decimal(Json.as_num(json))
+        : Maybe<&2, S.Decimal>}
+      +rest_of = {Quick.read(S.Dec{}, left)
+        : Maybe<&2, List<&2, S.Decimal>>}
+      +one = cons_one(S.Decimal, this, rest_of, value, more, hh)
+      (decimal_reads(json, way, value, one), quick_reads(S.Dec{}, ats, more,
+        cons_more(S.Decimal, this, rest_of, value, more, hh)))
+    case S.Flag{} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Json.as_bool(json)
+        : Maybe<&2, Bool>}
+      +rest_of = {Quick.read(S.Flag{}, left)
+        : Maybe<&2, List<&2, Bool>>}
+      +one = cons_one(Bool, this, rest_of, value, more, hh)
+      (flag_reads(json, way, value, one), quick_reads(S.Flag{}, ats, more,
+        cons_more(Bool, this, rest_of, value, more, hh)))
+    case S.Obj{} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Quick.when(Value.Json, Json.is_obj(json), Some{json})
+        : Maybe<&2, Value.Json>}
+      +rest_of = {Quick.read(S.Obj{}, left)
+        : Maybe<&2, List<&2, Value.Json>>}
+      +one = cons_one(Value.Json, this, rest_of, value, more, hh)
+      (object_reads(json, way, value, one), quick_reads(S.Obj{}, ats, more,
+        cons_more(Value.Json, this, rest_of, value, more, hh)))
+    case S.Any{} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Some{json}
+        : Maybe<&2, Value.Json>}
+      +rest_of = {Quick.read(S.Any{}, left)
+        : Maybe<&2, List<&2, Value.Json>>}
+      +one = cons_one(Value.Json, this, rest_of, value, more, hh)
+      (some_same(Value.Json, json, value, one), quick_reads(S.Any{}, ats, more,
+        cons_more(Value.Json, this, rest_of, value, more, hh)))
+    case S.Many{+of} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Quick.when(List<&2, S.Of(of)>, Json.is_arr(json),
+        Quick.read(of, Json.items(json)))
+        : Maybe<&2, List<&2, S.Of(of)>>}
+      +rest_of = {Quick.read(S.Many{of}, left)
+        : Maybe<&2, List<&2, List<&2, S.Of(of)>>>}
+      +one = cons_one(List<&2, S.Of(of)>, this, rest_of, value, more, hh)
+      (list_told(json, way, when_so(List<&2, S.Of(of)>, Json.is_arr(json),
+        Quick.read(of, Json.items(json)), value, one)),
+        (quick_reads(of, Check.numbered(Json.items(json), way, 0), value,
+          Equal.trans(Maybe<&2, List<&2, S.Of(of)>>, Quick.read(of,
+            RoundTrip.values.of(Check.numbered(Json.items(json), way, 0))),
+            Quick.read(of, Json.items(json)), Some{value},
+            Equal.cong(List<&2, Value.Json>, Maybe<&2, List<&2, S.Of(of)>>,
+              xx => Quick.read(of, xx),
+              RoundTrip.values.of(Check.numbered(Json.items(json), way, 0)),
+              Json.items(json),
+              RoundTrip.numbered_same(Json.items(json), way, 0)),
+            when_got(List<&2, S.Of(of)>, Json.is_arr(json),
+              Quick.read(of, Json.items(json)), value, one))),
+        quick_reads(S.Many{of}, ats, more,
+        cons_more(List<&2, S.Of(of)>, this, rest_of, value, more, hh))))
+    case S.Opt{+of} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Quick.perhaps(S.Of(of), Quick.read(of, Quick.unless.null(json)))
+        : Maybe<&2, Maybe<&2, S.Of(of)>>}
+      +rest_of = {Quick.read(S.Opt{of}, left)
+        : Maybe<&2, List<&2, Maybe<&2, S.Of(of)>>>}
+      +one = cons_one(Maybe<&2, S.Of(of)>, this, rest_of, value, more, hh)
+      +null = {Check.unless.null(Check.At{way, json}) : List<&2, Check.At>}
+      (quick_reads(of, null, S.some(S.Of(of), value),
+        Equal.trans(Maybe<&2, List<&2, S.Of(of)>>,
+          Quick.read(of, RoundTrip.values.of(null)),
+          Quick.read(of, Quick.unless.null(json)), Some{S.some(S.Of(of), value)},
+          Equal.cong(List<&2, Value.Json>, Maybe<&2, List<&2, S.Of(of)>>,
+            xx => Quick.read(of, xx), RoundTrip.values.of(null),
+            Quick.unless.null(json),
+            pick_same(Check.is_null(json), way, json)),
+          perhaps_back(S.Of(of), Quick.read(of, Quick.unless.null(json)), value,
+            one))),
+        quick_reads(S.Opt{of}, ats, more,
+        cons_more(Maybe<&2, S.Of(of)>, this, rest_of, value, more, hh)))
+    case S.Named{+name, +of} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Quick.first(S.Of(of), Quick.read(of, [json]))
+        : Maybe<&2, S.Of(of)>}
+      +rest_of = {Quick.read(S.Named{name, of}, left)
+        : Maybe<&2, List<&2, S.Of(of)>>}
+      +one = cons_one(S.Of(of), this, rest_of, value, more, hh)
+      (quick_reads(of, [Check.At{way, json}], [value],
+        first_back(S.Of(of), Quick.read(of, [json]), value, one)),
+        quick_reads(S.Named{name, of}, ats, more,
+        cons_more(S.Of(of), this, rest_of, value, more, hh)))
+    case S.End{} Con{Check.At{+way, +json}, +ats}
+      Con{Unit{}, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Quick.when(Unit, Json.is_obj(json), Some{Unit{}})
+        : Maybe<&2, Unit>}
+      +rest_of = {Quick.read(S.End{}, left)
+        : Maybe<&2, List<&2, Unit>>}
+      +one = cons_one(Unit, this, rest_of, Unit{}, more, hh)
+      %Equal.sym(Bool, Json.is_obj(json), True{},
+        when_so(Unit, Json.is_obj(json), Some{Unit{}}, Unit{}, one)) :
+        {Check.none.if(_, _u => Check.no.record(Check.At{way, json})) == Nil{}
+          : List<&2, Value.Json>} & Reads.Reads(S.End{}, more, ats)
+      ({==}, quick_reads(S.End{}, ats, more,
+        cons_more(Unit, this, rest_of, Unit{}, more, hh)))
+    case S.Row{+name, +says, +presence, +of, +rest} Con{Check.At{+way, +json}, +ats}
+      Con{Tuple{+value, +others}, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
+        Quick.held(presence, S.Of(of), Quick.read(of,
+          Quick.given(presence, Check.member(json, name)))),
+        Quick.first(S.Of(rest), Quick.read(rest, [json])))
+        : Maybe<&2, Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>>}
+      +rest_of = {Quick.read(S.Row{name, says, presence, of, rest}, left)
+        : Maybe<&2, List<&2, Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>>>}
+      +one = cons_one(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+        this, rest_of, (value, others), more, hh)
+      +got = {Check.member(json, name) : Maybe<&2, Value.Json>}
+      +deep = {Json.str(name) <> way : List<&2, Value.Json>}
+      +field = {Quick.held(presence, S.Of(of), Quick.read(of,
+        Quick.given(presence, got))) : Maybe<&2, S.Held(presence, S.Of(of))>}
+      +others_of = {Quick.first(S.Of(rest), Quick.read(rest, [json]))
+        : Maybe<&2, S.Of(rest)>}
+      +first = both_one(S.Held(presence, S.Of(of)), S.Of(rest), field, others_of,
+        value, others, one)
+      (none_told(Json.is_obj(json), Check.lacking(presence, deep, got, json),
+        not_lacking(presence, of, deep, got, json, value, first)),
+        (quick_reads(of, Check.given(presence, deep, got),
+          S.held(presence, S.Of(of), value),
+          given_read(presence, of, deep, got, value, first)),
+          (quick_reads(rest, [Check.At{way, json}], [others],
+            first_back(S.Of(rest), Quick.read(rest, [json]), others,
+              both_two(S.Held(presence, S.Of(of)), S.Of(rest), field, others_of,
+                value, others, one))),
+            quick_reads(S.Row{name, says, presence, of, rest}, ats, more,
+              cons_more(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+                this, rest_of, (value, others), more, hh)))))
+
+# a field, once it is known what was read quickly
+law field_same.at:
+  for +presence: S.Presence
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  for +input: Value.Json
+  for +quick: Maybe<&2, S.Held(presence, S.Of(shape))>
+  for +hh: {Quick.held(presence, S.Of(shape),
+    Quick.read(shape, Quick.given(presence, got))) == quick
+    : Maybe<&2, S.Held(presence, S.Of(shape))>}
+  {Quick.else(S.Held(presence, S.Of(shape)), quick,
+    _u => Check.field(presence, shape, way, got, input))
+    == Check.field(presence, shape, way, got, input)
+    : Check.Read<S.Held(presence, S.Of(shape))>}
+
+def field_same.at(presence, shape, way, got, input, quick, hh):
+  match quick:
+    case None{}:
+      {==}
+    case Some{+value}:
+      +ats = {Check.given(presence, way, got) : List<&2, Check.At>}
+      +held = {S.held(presence, S.Of(shape), value) : List<&2, S.Of(shape)>}
+      Equal.sym(Check.Read<S.Held(presence, S.Of(shape))>,
+        Check.field(presence, shape, way, got, input), Check.Good{value},
+        Reads.after_good(S.Held(presence, S.Of(shape)),
+          Check.lacking(presence, way, got, input),
+          Check.held(presence, S.Of(shape), Check.read(shape, ats)), value,
+          not_lacking(presence, shape, way, got, input, value, hh),
+          Reads.held_good(presence, S.Of(shape), value, Check.read(shape, ats),
+            Reads.reads_good(shape, ats, held, quick_reads(shape, ats, held,
+              given_read(presence, shape, way, got, value, hh))))))
+
+# a value, once it is known what was read quickly
+law value_same.at:
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +json: Value.Json
+  for +quick: Maybe<&2, S.Of(shape)>
+  for +hh: {Quick.first(S.Of(shape), Quick.read(shape, [json])) == quick
+    : Maybe<&2, S.Of(shape)>}
+  {Quick.else(S.Of(shape), quick,
+    _u => Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}])))
+    == Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}]))
+    : Check.Read<S.Of(shape)>}
+
+def value_same.at(shape, way, json, quick, hh):
+  match quick:
+    case None{}:
+      {==}
+    case Some{+value}:
+      +ats = {[Check.At{way, json}] : List<&2, Check.At>}
+      Equal.sym(Check.Read<S.Of(shape)>,
+        Check.first(S.Of(shape), Check.read(shape, ats)), Check.Good{value},
+        Equal.cong(Check.Read<List<&2, S.Of(shape)>>, Check.Read<S.Of(shape)>,
+          xx => Check.first(S.Of(shape), xx), Check.read(shape, ats),
+          Check.Good{[value]},
+          Reads.reads_good(shape, ats, [value], quick_reads(shape, ats, [value],
+            first_back(S.Of(shape), Quick.read(shape, [json]), value, hh)))))

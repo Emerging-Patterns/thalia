@@ -71,6 +71,7 @@ Each line is a file under [laws/](../laws/), said for every shape and every valu
 | :-- | :-- |
 | **What is read** | |
 | Bounds, names and numbers hold for whatever is read | [ReadValuesFit](../laws/ReadValuesFit.bend) |
+| JSON that fits as it is takes a quicker way that reads the same | [QuickReadingIsReading](../laws/QuickReadingIsReading.bend) |
 | A text is read as the JSON in it | [TextsAreParsed](../laws/TextsAreParsed.bend) |
 | A missing optional is `None`, a missing default the default | [MissingFields](../laws/MissingFields.bend) |
 | A text is read as the number it says | [TextsAreReadAsNumbers](../laws/TextsAreReadAsNumbers.bend) |

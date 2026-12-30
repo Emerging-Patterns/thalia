@@ -21,6 +21,7 @@ import ./src/number.bend as N
 import ./src/shape.bend as S
 import ./src/check.bend as Check
 import ./src/object.bend as Object
+import ./src/quick.bend as Quick
 import ./src/json_schema.bend as J
 import ./src/facts.bend as _Facts
 
@@ -196,8 +197,7 @@ def read.done(-A: Data, got: Check.Read<A>) -> Read(A):
 
 # the value that some JSON is
 def read(+shape: S.Shape, value: Value.Json) -> Read(S.Of(shape)):
-  read.done(S.Of(shape),
-    Check.first(S.Of(shape), Check.read(shape, [Check.At{Nil{}, value}])))
+  read.done(S.Of(shape), Quick.value(shape, Nil{}, value))
 
 def parse.on(
   +shape: S.Shape,

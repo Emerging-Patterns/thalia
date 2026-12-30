@@ -7,7 +7,7 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.39.0.0/src/http.bend as Http
 import ezhttp@0.39.0.0/src/qs.bend as Qs
 import ezjson@1.10.0.0/main.bend as Json
-import 0xb47e1897812b9b77e9549ab9c7276b88/src/shape.bend as S
+import 0xbb8941e8be1e8ac1c86d6581d97b5d51/src/shape.bend as S
 import ./defs/Finding.bend as Defs
 import ../src/input.bend as I
 import ../src/document.bend as D
