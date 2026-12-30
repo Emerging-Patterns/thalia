@@ -55,7 +55,14 @@ A step is one transaction, and has the connection to itself.
 Db.then(A, B, first, a => second(a))
 ```
 
-A step must not start another one on the same database: it would wait for itself.
+A step must not start another one on the same database: it would wait for itself. Use a `Conn` only inside its step, one query after the other: kept or forked, its queries would run outside the transaction, or hold up the whole program.
+
+## While a query runs
+
+A statement that took long lately, or wasn't run yet, runs off the program's event loop, so requests that need no database are answered meanwhile. Quick ones stay on the loop, as a hand-off costs more than they do. This is for a program built with `bend -o` to a native binary; on the JavaScript lane every statement runs in place.
+
+- A database is one connection, so other steps on it wait their turn, without holding up anything else.
+- A statement that was quick and turns slow (other parameters, a cold disk) holds up the program once, and is moved off the loop for its next runs.
 
 ## Opening
 
@@ -104,7 +111,7 @@ Db.at(note(), "txet", row)
 - queries after each other stop at the first that is refused, and a refusal is one of the four above
 - upgrades run once and in order
 
-That SQLite does what it says of transactions and JSON is trusted; [tests/](../tests) run it on real files, with several programs at once and with programs killed at any moment.
+That SQLite does what it says of transactions and JSON is trusted, as is the C that runs a statement off the loop ([sqlite/CHANGES.md](../sqlite/CHANGES.md)); [tests/](../tests) run it on real files, with several programs at once and with programs killed at any moment.
 
 ## Example
 

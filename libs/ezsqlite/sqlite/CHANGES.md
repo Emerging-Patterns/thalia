@@ -1,0 +1,16 @@
+# What is changed here
+
+This is [bend-kit-sqlite](https://github.com/paymog/bend-kit/tree/main/sqlite)
+0.1.1.0 by paymog, under the Apache License 2.0 (`LICENSE`). `sqlite.bend` and
+`effs/sqlite.js` are as published. `effs/sqlite.c` is changed:
+
+- `stmt.step` runs on a helper thread of Bend's runtime when its SQL text took
+  over 100 us in one of its last 32 runs, or was not seen before. Otherwise it
+  runs on the event loop, as before. What this trusts is said above the code.
+- A statement whose step is running is out of reach of every effect ("bad
+  handle"), and its database can't be closed.
+- A database is opened with `SQLITE_OPEN_FULLMUTEX`, and error texts are read
+  under the connection's mutex.
+- Three more functions of libsqlite3 are loaded: `sqlite3_db_mutex`,
+  `sqlite3_mutex_enter`, `sqlite3_mutex_leave`.
+- The build fails when Bend's `io_work` is missing or of another type.

@@ -2,6 +2,10 @@
 // ======
 // libsqlite3 loaded with dlopen. Databases and statements cross as ids that are never reused.
 // Every failure is a SQLite result code with a message, as sqlite/effs/sqlite.js answers.
+//
+// Changed from bend-kit-sqlite 0.1.1.0 (see CHANGES.md): a step that is likely to take long runs
+// on a helper thread of Bend's runtime, so the program's other work goes on meanwhile. What that
+// rests on is at stmt.step below.
 
 #ifndef SQLITE_EFFS
 #define SQLITE_EFFS
@@ -12,6 +16,7 @@
   || defined(CID(stmt.column.kind)) || defined(CID(stmt.column.text)) || defined(CID(stmt.column.int))            \
   || defined(CID(stmt.column.blob))
 #include <dlfcn.h>
+#include <time.h>
 
 // SQLite result codes this file answers with itself.
 #define SQLITE_BUSY     5
@@ -44,6 +49,9 @@ static struct {
   const void* (*column_blob)(void*, int);
   int         (*column_bytes)(void*, int);
   int64_t     (*column_int)(void*, int);
+  void*       (*db_mutex)(void*);
+  void        (*mutex_enter)(void*);
+  void        (*mutex_leave)(void*);
 } sqlite_lib;
 
 static bool sqlite_load(void) {
@@ -80,11 +88,14 @@ static bool sqlite_load(void) {
   sqlite_lib.column_blob  = dlsym(h, "sqlite3_column_blob");
   sqlite_lib.column_bytes = dlsym(h, "sqlite3_column_bytes");
   sqlite_lib.column_int   = dlsym(h, "sqlite3_column_int64");
+  sqlite_lib.db_mutex     = dlsym(h, "sqlite3_db_mutex");
+  sqlite_lib.mutex_enter  = dlsym(h, "sqlite3_mutex_enter");
+  sqlite_lib.mutex_leave  = dlsym(h, "sqlite3_mutex_leave");
   bool ok = sqlite_lib.open && sqlite_lib.close && sqlite_lib.errmsg && sqlite_lib.errstr && sqlite_lib.prepare
     && sqlite_lib.finalize && sqlite_lib.reset && sqlite_lib.step && sqlite_lib.bind_text && sqlite_lib.bind_int
     && sqlite_lib.bind_null && sqlite_lib.bind_blob && sqlite_lib.bind_count && sqlite_lib.column_count
     && sqlite_lib.column_type && sqlite_lib.column_text && sqlite_lib.column_blob && sqlite_lib.column_bytes
-    && sqlite_lib.column_int;
+    && sqlite_lib.column_int && sqlite_lib.db_mutex && sqlite_lib.mutex_enter && sqlite_lib.mutex_leave;
   sqlite_lib.state = ok ? 1 : -1;
   return ok;
 }
@@ -93,7 +104,8 @@ static bool sqlite_load(void) {
 #define SQLITE_COPY ((void (*)(void*))(intptr_t)-1)
 
 typedef struct { void* db; u32 live; } SqliteDb;
-typedef struct { void* st; SqliteDb* db; bool row; } SqliteSt;
+// key names the SQL text; stepped: a step ran since prepare or reset.
+typedef struct { void* st; SqliteDb* db; bool row; u64 key; bool stepped; } SqliteSt;
 
 // Open-addressing hash table keyed by monotonic u32 id (never reused; id 0 is empty).
 // Backward-shift deletion avoids tombstones; capacity scales with live handles (floor 64).
@@ -161,6 +173,16 @@ static void* sqlite_get(SqliteReg* r, u32 id) {
   return NULL;
 }
 
+// Puts p where id is. NULL hides it: every effect then answers "bad handle" for it.
+static void sqlite_set(SqliteReg* r, u32 id, void* p) {
+  u32 mask = r->cap - 1;
+  u32 i    = sqlite_hash(id, mask);
+  while (r->at[i].id != id) {
+    i = (i + 1) & mask;
+  }
+  r->at[i].ptr = p;
+}
+
 static void sqlite_del(SqliteReg* r, u32 id) {
   if (id == 0 || r->cap == 0) {
     return;
@@ -206,8 +228,13 @@ static Term sqlite_range(Env e) {
 }
 
 // The SQLite failure rc with the database's message.
+// The connection's mutex keeps a step on a helper thread from freeing the text while it is read.
 static Term sqlite_err(Env e, void* db, int rc) {
-  return io_fail(e, (u32)rc, sqlite_lib.errmsg(db));
+  void* m = sqlite_lib.db_mutex(db);
+  sqlite_lib.mutex_enter(m);
+  Term r = io_fail(e, (u32)rc, sqlite_lib.errmsg(db));
+  sqlite_lib.mutex_leave(m);
+  return r;
 }
 
 static Term sqlite_bound(Env e, SqliteSt* s, int rc) {
@@ -265,7 +292,8 @@ Term db_open_run(Env e, Term* f, IoWork* w) {
     return sqlite_nul(e);
   }
   void* db = NULL;
-  int   rc = sqlite_lib.open(path, &db, 0x2 | 0x4, NULL);  // SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE
+  // SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX
+  int   rc = sqlite_lib.open(path, &db, 0x2 | 0x4 | 0x10000, NULL);
   free(path);
   if (rc != 0) {
     Term r = db != NULL ? sqlite_err(e, db, rc) : io_fail(e, (u32)rc, sqlite_lib.errstr(rc));
@@ -333,6 +361,10 @@ Term stmt_prepare_run(Env e, Term* f, IoWork* w) {
     free(sql);
     return sqlite_err(e, d->db, rc);
   }
+  u64 key = 14695981039346656037ull;  // FNV-1a
+  for (u64 i = 0; i < n; i += 1) {
+    key = (key ^ (uint8_t)sql[i]) * 1099511628211ull;
+  }
   while (st != NULL && tail != NULL && *tail != 0 && strchr(" \t\n\r\f", *tail) != NULL) {
     tail += 1;
   }
@@ -343,7 +375,7 @@ Term stmt_prepare_run(Env e, Term* f, IoWork* w) {
     return io_fail(e, SQLITE_MISUSE, st == NULL ? "SQL has no statement" : "SQL has more than one statement");
   }
   SqliteSt* s = io_mem(malloc(sizeof(SqliteSt)));
-  *s          = (SqliteSt){ st, d, false };
+  *s          = (SqliteSt){ st, d, false, key, false };
   u32 id      = sqlite_put(&sqlite_sts, s);
   if (id == 0) {
     sqlite_lib.finalize(st);
@@ -474,17 +506,108 @@ static void __attribute__((constructor)) stmt_bind_blob_use(void) {
 
 #ifdef CID(stmt.step)
 
-// True: a row is ready. False: done. A failure keeps the statement for reset or finalize.
-Term stmt_step_run(Env e, Term* f, IoWork* w) {
-  SqliteSt* s = sqlite_get(&sqlite_sts, (u32)f[0]);
-  if (s == NULL) {
-    return sqlite_bad(e);
+// A step off the loop
+// -------------------
+// A hand-off to a helper thread costs some 10 us, far more than most steps. So a step runs on the
+// loop unless its SQL text took long (SQLITE_SLOW_NS) in one of its last SQLITE_SLOW_KEEP runs, or
+// was not seen yet. A query's first step and its later ones are told apart: a sort is slow in the
+// first, a sparse scan in the later ones. What was quick and turns slow holds the loop once.
+//
+// Trusted:
+// - io_work, which Bend does not document: call runs once on a helper thread, then pack on the
+//   loop. The assert below fails the build of a Bend that has no such function.
+// - A helper touches nothing of Bend's: only the statement, SQLite and libc.
+// - While a step runs, its statement is out of the registry: no effect can finalize, reset, bind,
+//   read or step it, and its database can't close, as the statement still counts as open. A program
+//   that ends meanwhile cuts the step off as a kill would, which SQLite's journal is made for.
+// - The step and the reading of its error text hold the connection's mutex. Whoever else uses the
+//   connection waits for it, on the loop too: one connection is one query at a time.
+_Static_assert(_Generic(&io_work, Term (*)(IoWork*, void (*)(IoWork*), Term (*)(Env, IoWork*)): 1, default: 0),
+  "sqlite.c needs io_work as in bend 2.0.41");
+
+#define SQLITE_SLOW_NS   100000
+#define SQLITE_SLOW_KEEP 32
+
+// How many more runs of a SQL text go off the loop, for its first step and for its later ones.
+// Direct-mapped: a text that another pushed out counts as not seen. Only the loop touches it.
+typedef struct { u64 key; uint8_t off[2]; } SqliteTime;
+static SqliteTime sqlite_times[16384];
+
+static SqliteTime* sqlite_time(u64 key) {
+  SqliteTime* t = &sqlite_times[key % 16384];
+  if (t->key != key) {
+    *t = (SqliteTime){ key, { 1, 1 } };
   }
-  int rc = sqlite_lib.step(s->st);
+  return t;
+}
+
+static void sqlite_timed(u64 key, bool later, u64 ns) {
+  uint8_t* off = &sqlite_time(key)->off[later];
+  *off = ns > SQLITE_SLOW_NS ? SQLITE_SLOW_KEEP : *off > 0 ? *off - 1 : 0;
+}
+
+static u64 sqlite_now(void) {
+  struct timespec t;
+  clock_gettime(CLOCK_MONOTONIC, &t);
+  return (u64)t.tv_sec * 1000000000ull + (u64)t.tv_nsec;
+}
+
+// What the step's rc answers. says: its error text, if it is read already.
+static Term sqlite_stepped(Env e, SqliteSt* s, int rc, const char* says) {
   s->row = rc == SQLITE_ROW;
   return rc == SQLITE_ROW ? io_done(e, term_pak(CID(True), 0))
     : rc == SQLITE_DONE   ? io_done(e, term_pak(CID(False), 0))
+    : says != NULL        ? io_fail(e, (u32)rc, says)
                           : sqlite_err(e, s->db->db, rc);
+}
+
+// On a helper thread. data: the statement; then code: rc, size: ns, text: the error text or NULL.
+static void sqlite_step_call(IoWork* w) {
+  SqliteSt* s = (SqliteSt*)w->data;
+  void*     m = sqlite_lib.db_mutex(s->db->db);
+  sqlite_lib.mutex_enter(m);
+  u64 began = sqlite_now();
+  int rc    = sqlite_lib.step(s->st);
+  w->size   = sqlite_now() - began;
+  w->code   = (u32)rc;
+  w->text   = rc == SQLITE_ROW || rc == SQLITE_DONE ? NULL : strdup(sqlite_lib.errmsg(s->db->db));
+  sqlite_lib.mutex_leave(m);
+}
+
+// Back on the loop. hand: the statement's id; word: whether this was a later step.
+static Term sqlite_step_pack(Env e, IoWork* w) {
+  SqliteSt* s    = (SqliteSt*)w->data;
+  char*     says = w->text;
+  sqlite_set(&sqlite_sts, (u32)w->hand, s);
+  sqlite_timed(s->key, w->word != 0, w->size);
+  w->data = NULL;
+  w->text = NULL;
+  Term r = sqlite_stepped(e, s, (int)w->code, says);
+  free(says);
+  return r;
+}
+
+// True: a row is ready. False: done. A failure keeps the statement for reset or finalize.
+Term stmt_step_run(Env e, Term* f, IoWork* w) {
+  u32       id = (u32)f[0];
+  SqliteSt* s  = sqlite_get(&sqlite_sts, id);
+  if (s == NULL) {
+    return sqlite_bad(e);
+  }
+  bool later = s->stepped;
+  s->stepped = true;
+  // No mutex: a SQLite built without threads, which stays on the loop.
+  if (sqlite_time(s->key)->off[later] != 0 && sqlite_lib.db_mutex(s->db->db) != NULL) {
+    sqlite_set(&sqlite_sts, id, NULL);
+    w->data = (char*)s;
+    w->hand = (intptr_t)id;
+    w->word = later;
+    return io_work(w, sqlite_step_call, sqlite_step_pack);
+  }
+  u64 began = sqlite_now();
+  int rc    = sqlite_lib.step(s->st);
+  sqlite_timed(s->key, later, sqlite_now() - began);
+  return sqlite_stepped(e, s, rc, NULL);
 }
 
 static void __attribute__((constructor)) stmt_step_use(void) {
@@ -502,7 +625,8 @@ Term stmt_reset_run(Env e, Term* f, IoWork* w) {
     return sqlite_bad(e);
   }
   sqlite_lib.reset(s->st);
-  s->row = false;
+  s->row     = false;
+  s->stepped = false;
   return sqlite_unit(e);
 }
 
