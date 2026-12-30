@@ -38,7 +38,7 @@
           inherit (pkgs.llvmPackages_19) clang;
           # each package and its folder; the root is one too
           folders = { thalia = "."; } // lib.mapAttrs (name: _: "libs/${name}") (builtins.readDir ./libs);
-          # what each of them says of itself in its dev.nix, given what it asks for
+          # what those with a dev.nix say of themselves in it, given what they ask for
           asked = file: args: let its = import file; in its (builtins.intersectAttrs (builtins.functionArgs its) args);
           dev = lib.mapAttrs (name: folder: asked (./. + "/${folder}/dev.nix") {
             inherit pkgs;
@@ -65,7 +65,7 @@
               bash src/${folder}/${script}
               touch $out
             '';
-          }) folders;
+          }) (lib.filterAttrs (_: folder: lib.pathExists (./. + "/${folder}/dev.nix")) folders);
           every = lib.attrValues dev;
         in {
           packages = {

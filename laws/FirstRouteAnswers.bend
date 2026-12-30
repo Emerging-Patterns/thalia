@@ -6,7 +6,7 @@ import Base
 import ezhttp@0.36.0.0/src/http.bend as Http
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
-import 0x4990ea05bd667d86f68d4f6b5688c2ff/src/shape.bend as S
+import 0xec459f228e20818849802d79858226b3/src/shape.bend as S
 import ./defs/Finding.bend as Defs
 import ../src/input.bend as I
 import ../src/document.bend as D

@@ -14,11 +14,9 @@ Under construction.
 
 Easily install with [`ez`](https://github.com/Emerging-Patterns/ez):
 
-<!-- x-release-please-start-version -->
 ```bash
-ez add Emerging-Patterns/thalia ezschema-v0.1.0 libs/ezschema/main.bend --rename ezschema
+ez add Emerging-Patterns/thalia --package ezschema
 ```
-<!-- x-release-please-end -->
 
 ## Usage
 
