@@ -3,6 +3,7 @@ import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ../../number.bend as N
+import ../../form.bend as Form
 import ../../shape.bend as S
 import ../../check.bend as Check
 
@@ -42,6 +43,8 @@ def fit(+shape: S.Shape, values: List<&2, S.Of(shape)>) -> Bool:
     case S.One{+names} Con{value, more}:
       Bool.and(List.contains(~String, ~String.eq, names, value),
         fit(S.One{names}, more))
+    case S.Formed{+form} Con{value, more}:
+      Bool.and(Form.holds(form, value), fit(S.Formed{form}, more))
     case S.Whole{+low, +high} Con{+value, more}:
       Bool.and(Bool.and(Bool.not(U32.is_lt(value, low)), under(value, high)),  # noqa: S012 as check.bend asks it
         fit(S.Whole{low, high}, more))

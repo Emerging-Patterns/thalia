@@ -9,6 +9,7 @@ import ../check.bend as Check
 import ./bools.bend as Bools
 import ./digits.bend as Digits
 import ./json_numbers.bend as JsonNumbers
+import ../form.bend as Form
 
 # one of the names it may be
 law one_good:
@@ -253,3 +254,32 @@ def object_good(value, way, hh):
         Check.At{way, value}), Check.Good{value}) == Check.Good{value}
       : Check.Read<Value.Json>}
   {==}
+
+# a text of its form is taken
+def formed_good(
+  form: Form.Form,
+  +value: String,
+  +at: Check.At,
+  +fits: {Form.holds(form, value) == True{} : Bool}
+) -> {Check.formed.text(form, value, at) == Check.Good{value} : Check.Read<String>}:
+  match form:
+    case Form.Length{+low, +high}:
+      +short = {Bools.left(Bool.not(Form.short(value, low)), Bool.not(Form.long(value, high)), fits)
+        : {Bool.not(Form.short(value, low)) == True{} : Bool}}
+      +long = {Bools.right(Bool.not(Form.short(value, low)), Bool.not(Form.long(value, high)), fits)
+        : {Bool.not(Form.long(value, high)) == True{} : Bool}}
+      %Equal.sym(Bool, Form.short(value, low), False{}, Bools.not_true(Form.short(value, low), short)) :
+        {Check.unless(String, _, _u => Check.length("string_too_short", "least", "min_length", low, value, at),
+          Check.unless(String, Form.long(value, high),
+            _u => Check.length("string_too_long", "most", "max_length", high, value, at), Check.Good{value}))
+          == Check.Good{value} : Check.Read<String>}
+      %Equal.sym(Bool, Form.long(value, high), False{}, Bools.not_true(Form.long(value, high), long)) :
+        {Check.unless(String, _, _u => Check.length("string_too_long", "most", "max_length", high, value, at),
+          Check.Good{value}) == Check.Good{value} : Check.Read<String>}
+      {==}
+    case Form.DateTime{}:
+      %Equal.sym(Bool, Form.date_time(value), True{}, fits) :
+        {Check.unless(String, Bool.not(_),
+          _u => Check.refuse(String, "datetime_parsing", "a valid datetime, in RFC 3339 form", at), Check.Good{value})
+          == Check.Good{value} : Check.Read<String>}
+      {==}

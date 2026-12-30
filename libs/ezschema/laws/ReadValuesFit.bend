@@ -1,5 +1,5 @@
 # A value that was read fits its shape, whatever the JSON was: a text of names
-# is one of them, a whole number is within its bounds and no other number
+# is one of them, a text of a form has it, a whole number is within its bounds and no other number
 # became it by running over, a number's digits are a number, an object is one,
 # and all that is in a list or a record fits too
 # (src/facts/defs/values.bend, `fit`).

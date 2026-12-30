@@ -2,6 +2,7 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
+import ./form.bend as Form
 import ./number.bend as N
 import ./shape.bend as S
 import ./object.bend as Object
@@ -95,6 +96,15 @@ def with.field(
     ("properties", S.put(name, [schema], Json.get(rest, "properties"))),
     ("required", ahead(needed, name, Json.get(rest, "required")))])
 
+# the schema of a text of a form
+def formed(form: Form.Form) -> Value.Json:
+  match form:
+    case Form.Length{low, high}:
+      Json.obj([("type", Json.str("string")), ("minLength", Json.num(N.digits(low))),
+        ("maxLength", Json.num(N.digits(high)))])
+    case Form.DateTime{}:
+      Json.obj([("type", Json.str("string")), ("format", Json.str("date-time"))])
+
 # The JSON schema of a shape. One by name is a `$ref`: `refs` and its name, where
 # `named` has it.
 def json_schema(+refs: String, shape: S.Shape) -> Value.Json:
@@ -104,6 +114,8 @@ def json_schema(+refs: String, shape: S.Shape) -> Value.Json:
     case S.One{names}:
       Json.obj([("type", Json.str("string")),
         ("enum", Json.arr_of(~String, ~Json.str, names))])
+    case S.Formed{form}:
+      formed(form)
     case S.Whole{low, high}:
       integer(Some{N.Plus{low}}, plus(high))
     case S.Signed{low, high}:

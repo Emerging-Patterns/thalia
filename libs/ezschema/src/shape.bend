@@ -4,6 +4,7 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
+import ./form.bend as Form
 import ./number.bend as N
 
 # a number by its decimal digits: no binary float comes near it
@@ -22,6 +23,7 @@ type Presence is Data:
 type Shape is Data:
   Str{}
   One{names: List<&2, String>}
+  Formed{form: Form.Form}
   Whole{low: U32, high: Maybe<&2, U32>}
   Signed{low: Maybe<&2, N.Int>, high: Maybe<&2, N.Int>}
   Dec{}
@@ -65,6 +67,8 @@ def Of(shape: Shape) -> Data:
     case Str{}:
       String
     case One{_}:
+      String
+    case Formed{_}:
       String
     case Whole{_, _}:
       U32
@@ -146,6 +150,8 @@ def make.on(shape: Shape, -R: Type, done: Of(shape) -> R) -> Makes(shape, R):
     case Str{}:
       done
     case One{_}:
+      done
+    case Formed{_}:
       done
     case Whole{_, _}:
       done
@@ -259,6 +265,8 @@ def write(
       Json.str(value) <> write(Str{}, more)
     case One{+names} Con{value, more}:
       Json.str(value) <> write(One{names}, more)
+    case Formed{+form} Con{value, more}:
+      Json.str(value) <> write(Formed{form}, more)
     case Whole{+low, +high} Con{value, more}:
       Json.num(N.digits(value)) <> write(Whole{low, high}, more)
     case Signed{+low, +high} Con{value, more}:

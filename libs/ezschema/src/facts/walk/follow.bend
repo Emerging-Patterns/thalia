@@ -27,6 +27,7 @@ import ./texts.bend as T
 import ./shapes.bend as Sh
 import ./members.bend as M
 import ./slots.bend as P
+import ../../form.bend as Form
 
 # what an optional field's value comes to, read as one that may be null: a null
 # in one that may be null is its none, not a missing field
@@ -1161,6 +1162,51 @@ def one_claim(  # noqa: L001 only proofs read it
     case Walk.Out{Walk.Cur{words, +l, +a}, Some{+txt}}:
       (same, _) = first
       (same, one_spec(tree, left0, at0, names, txt, words, l, a, Quick.one(names, Some{txt}), {==}, got))
+
+# a text of a form, as the walk took it
+# what a text that is one of the names says, by which it is
+def formed_spec(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +form: Form.Form,
+  +txt: String,
+  -words: Array<U32>,
+  +l: Nat,
+  +a: U32,
+  one: Maybe<&2, String>,
+  +e: {Quick.formed(form, Some{txt}) == one : Maybe<&2, String>},
+  got: @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> {words  # noqa: S003 a premise over one line
+    == Held.held(tree) : Array<U32>} &{R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0))
+    == R.over(Read.put.str(txt, F.top.of(pl), more), R.view(tree, l, a)) : Maybe<&2, V.Json>}
+) -> Got(String, one, l, a, v => l => a => @+pl: F.Place -> @+more: List<&2,
+  Parse.Frame> -> ValSpec(tree, pl, more, S.Formed{form}, left0, at0, v, l, a)):
+  match one:
+    case None{}:
+      Unit{}
+    case Some{+value}:
+      pl => more => (V.JStr{txt}, (Sh.reads_formed(form, txt, value, e), (Unit{},
+        _stops => text_eq(tree, pl, more, left0, at0, txt, words, l, a, got(pl, more)))))
+
+# a text the walk took as one of a form is what the reader reads there
+def formed_claim(  # noqa: L001 only proofs read it
+  +tree: Held.Tree,
+  +left0: Nat,
+  +at0: U32,
+  +form: Form.Form,
+  out: Walk.Out<String>,
+  first: T.Texted(tree, Read.Start{}, [], R.over(Read.idle(Read.Start{}, []), R.view(tree, left0, at0)), out),
+  got: @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> T.Texted(tree, F.top.of(pl), more,  # noqa: S003
+    R.over(Read.idle(F.top.of(pl), more), R.view(tree, left0, at0)), out)
+) -> Done(String, tree, Walk.formed(form, out), v => l => a => @+pl: F.Place -> @+more: List<&2,
+  Parse.Frame> -> ValSpec(tree, pl, more, S.Formed{form}, left0, at0, v, l, a)):
+  match out:
+    case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
+      (same, _) = first
+      (same, Unit{})
+    case Walk.Out{Walk.Cur{words, +l, +a}, Some{+txt}}:
+      (same, _) = first
+      (same, formed_spec(tree, left0, at0, form, txt, words, l, a, Quick.formed(form, Some{txt}), {==}, got))
 
 # a word's characters, and what follows them, as the reader reads them: its value
 def word_read(
@@ -2485,6 +2531,8 @@ def closed_record(
       {==}
     case S.One{_}:
       {==}
+    case S.Formed{_}:
+      {==}
     case S.Whole{_, _}:
       {==}
     case S.Signed{_, _}:
@@ -2520,6 +2568,8 @@ def closed_other(
     case S.Str{}:
       {==}
     case S.One{_}:
+      {==}
+    case S.Formed{_}:
       {==}
     case S.Whole{_, _}:
       {==}
@@ -3802,6 +3852,8 @@ def never_none(
     case S.Str{}:
       Empty.absurd({True{} == False{} : Bool}, Bools.impossible(okay))
     case S.One{a}:
+      Empty.absurd({True{} == False{} : Bool}, Bools.impossible(okay))
+    case S.Formed{form}:
       Empty.absurd({True{} == False{} : Bool}, Bools.impossible(okay))
     case S.Whole{a, b}:
       Empty.absurd({True{} == False{} : Bool}, Bools.impossible(okay))

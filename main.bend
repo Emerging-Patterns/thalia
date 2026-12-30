@@ -54,6 +54,14 @@ def text() -> S.Shape:  # noqa: L001 ezschema's
 def one_of(names: List<&2, String>) -> S.Shape:  # noqa: L001 ezschema's
   E.one_of(names)
 
+# a text of `low` to `high` characters: `T.text.between(1, 200)`
+def text.between(low: U32, high: U32) -> S.Shape:  # noqa: L001 ezschema's
+  E.text.between(low, high)
+
+# a text that is an RFC 3339 date-time
+def date_time() -> S.Shape:  # noqa: L001 ezschema's
+  E.date_time()
+
 # a whole number, 0 to 4294967295
 def whole() -> S.Shape:  # noqa: L001 ezschema's
   E.whole()

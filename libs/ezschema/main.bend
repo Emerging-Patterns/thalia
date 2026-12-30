@@ -17,6 +17,7 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
+import ./src/form.bend as Form
 import ./src/number.bend as N
 import ./src/shape.bend as S
 import ./src/check.bend as Check
@@ -38,6 +39,14 @@ def Of(shape: S.Shape) -> Data:  # noqa: L001 re-export of S.Of
 # a text
 def text() -> S.Shape:  # noqa: L001 the S.Str constructor
   S.Str{}
+
+# a text of `low` to `high` characters: `E.text.between(1, 200)`
+def text.between(low: U32, high: U32) -> S.Shape:
+  S.Formed{Form.Length{low, high}}
+
+# a text that is an RFC 3339 date-time, `2026-12-30T18:00:00Z`
+def date_time() -> S.Shape:
+  S.Formed{Form.DateTime{}}
 
 # one of these texts
 def one_of(names: List<&2, String>) -> S.Shape:  # noqa: L001 the S.One constructor

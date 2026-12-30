@@ -89,6 +89,8 @@ def kept(shape: S.Shape) -> Kept:
       Txt{}
     case S.One{_}:
       Txt{}
+    case S.Formed{_}:
+      Txt{}
     case S.Whole{_, _}:
       Num{}
     case S.Signed{_, _}:

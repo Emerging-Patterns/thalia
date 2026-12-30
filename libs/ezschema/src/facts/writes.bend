@@ -24,6 +24,8 @@ def write_none(shape):
       {==}
     case S.One{_}:
       {==}
+    case S.Formed{_}:
+      {==}
     case S.Whole{_, _}:
       {==}
     case S.Signed{_, _}:
@@ -59,6 +61,8 @@ def write_one(shape, value):
     case S.Str{} _:
       {==}
     case S.One{_} _:
+      {==}
+    case S.Formed{_} _:
       {==}
     case S.Whole{_, _} _:
       {==}
@@ -280,6 +284,9 @@ def record_obj(shape, value, record, proper):
     case S.One{+names} +value:
       Empty.absurd({Json.is_obj(S.json(S.One{names}, value)) == True{} : Bool},
         Bools.impossible(record))
+    case S.Formed{+form} +value:
+      Empty.absurd({Json.is_obj(S.json(S.Formed{form}, value)) == True{} : Bool},
+        Bools.impossible(record))
     case S.Whole{+low, +high} +value:
       Empty.absurd({Json.is_obj(S.json(S.Whole{low, high}, value)) == True{} : Bool},
         Bools.impossible(record))
@@ -326,6 +333,9 @@ def record_past(shape, value, name, record, proper, past):
         : Maybe<&2, Value.Json>}, Bools.impossible(record))
     case S.One{+names} +value:
       Empty.absurd({Check.member(S.json(S.One{names}, value), name) == None{}
+        : Maybe<&2, Value.Json>}, Bools.impossible(record))
+    case S.Formed{+form} +value:
+      Empty.absurd({Check.member(S.json(S.Formed{form}, value), name) == None{}
         : Maybe<&2, Value.Json>}, Bools.impossible(record))
     case S.Whole{+low, +high} +value:
       Empty.absurd({Check.member(S.json(S.Whole{low, high}, value), name) == None{}

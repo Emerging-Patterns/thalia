@@ -16,6 +16,7 @@ import ./rows.bend as Rows
 import ./text.bend as Text
 import ./turns.bend as Turns
 import ./writes.bend as Writes
+import ../form.bend as Form
 
 # the values that are read, without the way to them
 def values.of(ats: List<&2, Check.At>) -> List<&2, Value.Json>:
@@ -471,6 +472,9 @@ def aside(shape, value, way, name, values, obj, record, proper, alone, hold):
     case S.One{+names} +value:
       Empty.absurd(Reads.Reads(S.One{names}, [value],
         [Check.At{way, S.put(name, values, obj)}]), Bools.impossible(record))
+    case S.Formed{+form} +value:
+      Empty.absurd(Reads.Reads(S.Formed{form}, [value],
+        [Check.At{way, S.put(name, values, obj)}]), Bools.impossible(record))
     case S.Whole{+low, +high} +value:
       Empty.absurd(Reads.Reads(S.Whole{low, high}, [value],
         [Check.At{way, S.put(name, values, obj)}]), Bools.impossible(record))
@@ -567,6 +571,8 @@ def reads_nothing(shape):
       Unit{}
     case S.One{_}:
       Unit{}
+    case S.Formed{_}:
+      Unit{}
     case S.Whole{_, _}:
       Unit{}
     case S.Signed{_, _}:
@@ -603,6 +609,8 @@ def write_more(shape, value, more):
     case S.Str{} _:
       {==}
     case S.One{_} _:
+      {==}
+    case S.Formed{_} _:
       {==}
     case S.Whole{_, _} _:
       {==}
@@ -719,6 +727,22 @@ def written(shape, values, ats, proper, fit, plain, same):
         written(S.One{names}, more, ats, proper,
           Bools.right(List.contains(~String, ~String.eq, names, value),
           Values.fit(S.One{names}, more), fit), plain, that))
+    case S.Formed{+form} Con{+value, +more} Con{Check.At{+way, +json}, +ats}:
+      +this = first_same(json, Json.str(value), values.of(ats),
+        S.write(S.Formed{form}, more), same)
+      +that = rest_same(json, Json.str(value), values.of(ats),
+        S.write(S.Formed{form}, more), same)
+      (Equal.trans(Check.Read<String>, Check.formed(form, Check.At{way, json}),
+        Check.formed(form, Check.At{way, Json.str(value)}),
+          Check.Good{value}, Equal.cong(Value.Json, Check.Read<String>,
+            xx => Check.formed(form, Check.At{way, xx}), json, Json.str(value),
+              this),
+        Leaves.formed_good(form, value, Check.At{way, Json.str(value)},
+          Bools.left(Form.holds(form, value),
+          Values.fit(S.Formed{form}, more), fit))),
+        written(S.Formed{form}, more, ats, proper,
+          Bools.right(Form.holds(form, value),
+          Values.fit(S.Formed{form}, more), fit), plain, that))
     case S.Whole{+low, +high} Con{+value, +more} Con{Check.At{+way, +json},
       +ats}:
       +this = first_same(json, Json.num(N.digits(value)), values.of(ats),

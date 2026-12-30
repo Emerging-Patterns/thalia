@@ -118,6 +118,8 @@ def textual(shape: S.Shape) -> Bool:
       True{}
     case S.One{_}:
       True{}
+    case S.Formed{_}:
+      True{}
     case S.Whole{_, _}:
       True{}
     case S.Signed{_, _}:

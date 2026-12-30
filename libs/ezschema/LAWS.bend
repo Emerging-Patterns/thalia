@@ -25,3 +25,5 @@ import ./laws/ValuesAreWrittenAsJson.bend as ValuesAreWrittenAsJson
 import ./laws/WalkedIsReading.bend as WalkedIsReading
 import ./laws/WrittenValuesReadBack.bend as WrittenValuesReadBack
 import ./laws/WrongValuesAreTold.bend as WrongValuesAreTold
+import ./laws/TextsFitTheirForm.bend as TextsFitTheirForm
+import ./laws/DateTimesAreRfc3339.bend as DateTimesAreRfc3339

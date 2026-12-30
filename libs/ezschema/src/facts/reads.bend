@@ -25,6 +25,9 @@ def Reads(  # noqa: L001,S010 only proofs read it; a case for each shape
     case S.One{+names} Con{value, more} Con{at, ats}:
       {Check.one(names, at) == Check.Good{value} : Check.Read<String>}
         & Reads(S.One{names}, more, ats)
+    case S.Formed{+form} Con{value, more} Con{at, ats}:
+      {Check.formed(form, at) == Check.Good{value} : Check.Read<String>}
+        & Reads(S.Formed{form}, more, ats)
     case S.Whole{+low, +high} Con{value, more} Con{at, ats}:
       {Check.whole(low, high, at) == Check.Good{value} : Check.Read<U32>}
         & Reads(S.Whole{low, high}, more, ats)
@@ -184,6 +187,8 @@ def read_none(shape):
       {==}
     case S.One{_}:
       {==}
+    case S.Formed{_}:
+      {==}
     case S.Whole{_, _}:
       {==}
     case S.Signed{_, _}:
@@ -222,6 +227,8 @@ def none_reads(shape, value, _more, hold):
       hold
     case S.One{_} _:
       hold
+    case S.Formed{_} _:
+      hold
     case S.Whole{_, _} _:
       hold
     case S.Signed{_, _} _:
@@ -259,6 +266,8 @@ def reads_none(shape, _at, _ats, hold):
     case S.Str{}:
       hold
     case S.One{_}:
+      hold
+    case S.Formed{_}:
       hold
     case S.Whole{_, _}:
       hold
@@ -312,6 +321,10 @@ def reads_good(shape, ats, values, hold):
       (one, rest) = hold
       cons_good(String, Check.one(names, at), Check.read(S.One{names}, ats),
         value, more, one, reads_good(S.One{names}, ats, more, rest))
+    case S.Formed{+form} Con{+at, +ats} Con{+value, +more}:
+      (one, rest) = hold
+      cons_good(String, Check.formed(form, at), Check.read(S.Formed{form}, ats),
+        value, more, one, reads_good(S.Formed{form}, ats, more, rest))
     case S.Whole{+low, +high} Con{+at, +ats} Con{+value, +more}:
       (one, rest) = hold
       cons_good(U32, Check.whole(low, high, at),

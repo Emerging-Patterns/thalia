@@ -120,6 +120,8 @@ def named_keys(refs, shape):
       {==}
     case S.One{_}:
       {==}
+    case S.Formed{_}:
+      {==}
     case S.Whole{_, _}:
       {==}
     case S.Signed{_, _}:

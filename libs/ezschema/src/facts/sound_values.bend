@@ -13,6 +13,7 @@ import ./reads.bend as Reads
 import ./rows.bend as Rows
 import ./sound.bend as Sound
 import ./sound_leaves.bend as Leaves
+import ../form.bend as Form
 
 # whether values fit, as many as there was JSON for
 def all_fit(  # noqa: L001 only proofs read it
@@ -33,6 +34,8 @@ def fit_none(shape):
     case S.Str{}:
       {==}
     case S.One{_}:
+      {==}
+    case S.Formed{_}:
       {==}
     case S.Whole{_, _}:
       {==}
@@ -260,6 +263,10 @@ def no_record(shape, at, record, proper, hh):
     case S.One{+names} +at:
       Empty.absurd({refused(S.Of(S.One{names}),
         Check.first(S.Of(S.One{names}), Check.read(S.One{names}, [at])))
+        == True{} : Bool}, Bools.impossible(record))
+    case S.Formed{+form} +at:
+      Empty.absurd({refused(S.Of(S.Formed{form}),
+        Check.first(S.Of(S.Formed{form}), Check.read(S.Formed{form}, [at])))
         == True{} : Bool}, Bools.impossible(record))
     case S.Whole{+low, +high} +at:
       Empty.absurd({refused(S.Of(S.Whole{low, high}),
@@ -530,6 +537,16 @@ def read_sound(shape, ats, proper):
         xx => xs => e1 => e2 => one_more(Defs.as_many(String, ats, xs),
           List.contains(~String, ~String.eq, names, xx),
             Values.fit(S.One{names}, xs), e1, e2))
+    case S.Formed{+form} Con{+at, +ats}:
+      Sound.cons_sound(String, xx => Form.holds(form,
+        xx), xs => all_fit(ats, S.Formed{form}, xs),
+        xs => all_fit(at <> ats, S.Formed{form}, xs), Check.formed(form, at),
+        Check.read(S.Formed{form}, ats),
+        Leaves.formed_sound(form, at),
+        read_sound(S.Formed{form}, ats, proper),
+        xx => xs => e1 => e2 => one_more(Defs.as_many(String, ats, xs),
+          Form.holds(form, xx),
+            Values.fit(S.Formed{form}, xs), e1, e2))
     case S.Whole{+low, +high} Con{+at, +ats}:
       Sound.cons_sound(U32, xx => Leaves.in_bounds(low, high, xx),
         xs => all_fit(ats, S.Whole{low, high}, xs),

@@ -49,6 +49,8 @@ def at(  # noqa: L001 its type says which field it is
       NoFieldNamed{}
     case S.One{_} _:
       NoFieldNamed{}
+    case S.Formed{_} _:
+      NoFieldNamed{}
     case S.Whole{_, _} _:
       NoFieldNamed{}
     case S.Signed{_, _} _:

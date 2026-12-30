@@ -501,6 +501,14 @@ def follows(  # noqa: L001,S010 only proofs read it
       M.top_val(tree, S.One{names}, left, at, {==}, Walk.walk(fn,
         Walk.Val{S.One{names}, Walk.Cur{Held.held(tree), left, at}}),
         follows(fn, Walk.Val{S.One{names}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
+    case 1n+(+fn) Walk.Top{S.Formed{+form}, Walk.Cur{words, +left, +at}}:
+      (same, proper) = pre
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        M.Claim(tree, Walk.Top{S.Formed{form}, Walk.Cur{_, left, at}},
+          Walk.walk(1n+fn, Walk.Top{S.Formed{form}, Walk.Cur{_, left, at}}))
+      M.top_val(tree, S.Formed{form}, left, at, {==}, Walk.walk(fn,
+        Walk.Val{S.Formed{form}, Walk.Cur{Held.held(tree), left, at}}),
+        follows(fn, Walk.Val{S.Formed{form}, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
     case 1n+(+fn) Walk.Top{S.Whole{+low, +high}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
@@ -583,6 +591,14 @@ def follows(  # noqa: L001,S010 only proofs read it
         M.Claim(tree, Walk.Val{S.One{names}, Walk.Cur{_, left, at}},
           Walk.walk(1n+fn, Walk.Val{S.One{names}, Walk.Cur{_, left, at}}))
       M.one_claim(tree, left, at, names, Walk.text(Walk.Cur{Held.held(tree), left, at}),
+        M.read_text(tree, left, at, F.Rooted{}, []),
+        pl => more => M.read_text(tree, left, at, pl, more))
+    case 1n+(+fn) Walk.Val{S.Formed{+form}, Walk.Cur{words, +left, +at}}:
+      (same, proper) = pre
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        M.Claim(tree, Walk.Val{S.Formed{form}, Walk.Cur{_, left, at}},
+          Walk.walk(1n+fn, Walk.Val{S.Formed{form}, Walk.Cur{_, left, at}}))
+      M.formed_claim(tree, left, at, form, Walk.text(Walk.Cur{Held.held(tree), left, at}),
         M.read_text(tree, left, at, F.Rooted{}, []),
         pl => more => M.read_text(tree, left, at, pl, more))
     case 1n+(+fn) Walk.Val{S.Whole{+low, +high}, Walk.Cur{words, +left, +at}}:
@@ -843,8 +859,14 @@ def follows(  # noqa: L001,S010 only proofs read it
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.One{nameds}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
         Walk.walk(1n+fn, Walk.Record{S.One{nameds}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
+    case 1n+(+fn) Walk.Record{S.Formed{+form}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
+      (_, (_, no)) = pre
+      no_record(M.Claim(tree, Walk.Record{S.Formed{form}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
+        Walk.walk(1n+fn, Walk.Record{S.Formed{form}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips})), no)
     case 1n+(+fn) Walk.Record{S.One{+nameds}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
       M.lost_claim(Walk.Record{S.One{nameds}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
+    case 1n+(+fn) Walk.Record{S.Formed{+form}, Walk.Past{Walk.Cur{words, +left, +at}, False{}}, +skips}:
+      M.lost_claim(Walk.Record{S.Formed{form}, Walk.Past{Walk.Cur{words, left, at}, False{}}, skips}, tree, pre)
     case 1n+(+fn) Walk.Record{S.Whole{+low, +high}, Walk.Past{Walk.Cur{words, +left, +at}, True{}}, +skips}:
       (_, (_, no)) = pre
       no_record(M.Claim(tree, Walk.Record{S.Whole{low, high}, Walk.Past{Walk.Cur{words, left, at}, True{}}, skips},
@@ -939,6 +961,8 @@ def follows(  # noqa: L001,S010 only proofs read it
       M.lost_claim(Walk.Fields{S.Str{}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
     case 1n+(+fn) Walk.Fields{S.One{+nameds}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.One{nameds}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
+    case 1n+(+fn) Walk.Fields{S.Formed{+form}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
+      M.lost_claim(Walk.Fields{S.Formed{form}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
     case 1n+(+fn) Walk.Fields{S.Whole{+low, +high}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
       M.lost_claim(Walk.Fields{S.Whole{low, high}, record, skips, first, Walk.Cur{words, left, at}}, tree, pre)
     case 1n+(+fn) Walk.Fields{S.Signed{+low, +high}, +record, +skips, +first, Walk.Cur{words, +left, +at}}:
@@ -1442,6 +1466,9 @@ def follows(  # noqa: L001,S010 only proofs read it
         tree, pre)
     case 1n+(+fn) Walk.Put{S.One{+nameds}, +slots, Walk.Past{Walk.Cur{words, +left, +at}, +ok}}:
       M.lost_claim(Walk.Put{S.One{nameds}, slots, Walk.Past{Walk.Cur{words, left, at}, ok}},
+        tree, pre)
+    case 1n+(+fn) Walk.Put{S.Formed{+form}, +slots, Walk.Past{Walk.Cur{words, +left, +at}, +ok}}:
+      M.lost_claim(Walk.Put{S.Formed{form}, slots, Walk.Past{Walk.Cur{words, left, at}, ok}},
         tree, pre)
     case 1n+(+fn) Walk.Put{S.Whole{+low, +high}, +slots, Walk.Past{Walk.Cur{words, +left, +at}, +ok}}:
       M.lost_claim(Walk.Put{S.Whole{low, high}, slots, Walk.Past{Walk.Cur{words, left, at}, ok}},

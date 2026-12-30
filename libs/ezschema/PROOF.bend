@@ -19,3 +19,5 @@ import ./proofs/ValuesAreWrittenAsJson.bend as PValuesAreWrittenAsJson
 import ./proofs/WalkedIsReading.bend as PWalkedIsReading
 import ./proofs/WrittenValuesReadBack.bend as PWrittenValuesReadBack
 import ./proofs/WrongValuesAreTold.bend as PWrongValuesAreTold
+import ./proofs/TextsFitTheirForm.bend as PTextsFitTheirForm
+import ./proofs/DateTimesAreRfc3339.bend as PDateTimesAreRfc3339

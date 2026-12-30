@@ -12,6 +12,7 @@ import ../../facts/bools.bend as Bools
 import ../../facts/text.bend as Text
 import ../../facts/turns.bend as Turns
 import ../defs/walked.bend as Walked
+import ../../form.bend as Form
 
 # --- an object's members, as a list ---
 
@@ -499,6 +500,8 @@ def turns_nil(
       {==}
     case S.One{_}:
       {==}
+    case S.Formed{_}:
+      {==}
     case S.Whole{_, _}:
       {==}
     case S.Signed{_, _}:
@@ -598,6 +601,11 @@ def null_reads(
       Empty.absurd(&u: S.Of(S.One{a}) -> {S.unsent(S.One{a}) == Some{u} : Maybe<&2, S.Of(S.One{a})>} &
         {Quick.read.turns(S.One{a}, [Value.JNull{}], S.One{a}) == Some{[u]} : Maybe<&2, List<&2, S.Of(S.One{a})>>},
         Bools.impossible(okay))
+    case S.Formed{form}:
+      Empty.absurd(&u: S.Of(S.Formed{form}) -> {S.unsent(S.Formed{form}) == Some{u} : Maybe<&2, S.Of(S.Formed{form})>} &
+        {Quick.read.turns(S.Formed{form}, [Value.JNull{}], S.Formed{form}) == Some{[u]} : Maybe<&2, List<&2,
+          S.Of(S.Formed{form})>>},
+        Bools.impossible(okay))
     case S.Whole{a, b}:
       Empty.absurd(&u: S.Of(S.Whole{a, b}) -> {S.unsent(S.Whole{a, b}) == Some{u} : Maybe<&2, S.Of(S.Whole{a, b})>} &
         {Quick.read.turns(S.Whole{a, b}, [Value.JNull{}], S.Whole{a, b}) == Some{[u]} : Maybe<&2, List<&2,
@@ -653,6 +661,8 @@ def never_unsent(
     case S.Str{}:
       {==}
     case S.One{_}:
+      {==}
+    case S.Formed{_}:
       {==}
     case S.Whole{_, _}:
       {==}
@@ -720,6 +730,19 @@ def turns_one(
   +record: S.Shape
 ) -> {Quick.read.turns(S.One{names}, vs, record) == Quick.read(S.One{names}, vs) : Maybe<&2, List<&2,
   S.Of(S.One{names})>>}:
+  match vs:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
+# a list of these is read in turn as it is read at once
+def turns_formed(
+  vs: List<&2, Value.Json>,
+  +form: Form.Form,
+  +record: S.Shape
+) -> {Quick.read.turns(S.Formed{form}, vs, record) == Quick.read(S.Formed{form}, vs) : Maybe<&2, List<&2,
+  S.Of(S.Formed{form})>>}:
   match vs:
     case Nil{}:
       {==}
@@ -802,6 +825,25 @@ def reads_one(  # noqa: L001 only proofs read it
     %e : {Quick.read.turns(S.One{names}, Value.JStr{txt} <> vs, S.One{names})
       == Quick.cons(S.Of(S.One{names}), _, Quick.read(S.One{names}, vs))
       : Maybe<&2, List<&2, S.Of(S.One{names})>>}
+    {==}
+
+# a text of a form
+def reads_formed(  # noqa: L001 only proofs read it
+  +form: Form.Form,
+  +txt: String,
+  +value: String,
+  e: {Quick.formed(form, Some{txt}) == Some{value} : Maybe<&2, String>}
+) -> Reads(S.Formed{form}, Value.JStr{txt}, value):
+  +vs =>
+    %Equal.sym(Maybe<&2, List<&2, S.Of(S.Formed{form})>>, Quick.read.turns(S.Formed{form}, vs, S.Formed{form}),
+      Quick.read(S.Formed{form}, vs),
+        turns_formed(vs, form, S.Formed{form})) :
+      {Quick.read.turns(S.Formed{form}, Value.JStr{txt} <> vs, S.Formed{form})
+        == Quick.cons(S.Of(S.Formed{form}), Some{value}, _)
+        : Maybe<&2, List<&2, S.Of(S.Formed{form})>>}
+    %e : {Quick.read.turns(S.Formed{form}, Value.JStr{txt} <> vs, S.Formed{form})
+      == Quick.cons(S.Of(S.Formed{form}), _, Quick.read(S.Formed{form}, vs))
+      : Maybe<&2, List<&2, S.Of(S.Formed{form})>>}
     {==}
 
 # a whole number
@@ -1325,6 +1367,11 @@ def passed_by(
     case S.One{+x}:
       Empty.absurd({Quick.read.turns(S.One{x}, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)
         == Quick.read.turns(S.One{x}, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2, S.Of(S.One{x})>>},
+        Bools.impossible(record_is))
+    case S.Formed{+form}:
+      Empty.absurd({Quick.read.turns(S.Formed{form}, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)
+        == Quick.read.turns(S.Formed{form}, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2,
+          S.Of(S.Formed{form})>>},
         Bools.impossible(record_is))
     case S.Whole{+x, +y}:
       Empty.absurd({Quick.read.turns(S.Whole{x, y}, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)

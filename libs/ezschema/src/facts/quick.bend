@@ -12,6 +12,7 @@ import ./leaves.bend as Leaves
 import ./reads.bend as Reads
 import ./round_trip.bend as RoundTrip
 import ./turns.bend as Turns
+import ../form.bend as Form
 
 # --- what was read, taken apart ---
 
@@ -350,6 +351,24 @@ def one_reads.of(names, txt, at, value, hh):
         some_same(String, txt, value,
           when_got(String, there, Some{txt}, value, hh)))
 
+# a text of a form, once it is known what text there is
+def formed_reads.of(
+  +form: Form.Form,
+  txt: Maybe<&2, String>,
+  +at: Check.At,
+  +value: String,
+  +hh: {Quick.formed(form, txt) == Some{value} : Maybe<&2, String>}
+) -> {Check.formed.on(form, txt, at) == Check.Good{value} : Check.Read<String>}:
+  match txt:
+    case None{}:
+      Empty.absurd({Check.formed.on(form, None{}, at) == Check.Good{value} : Check.Read<String>},
+        not_none(String, value, hh))
+    case Some{+txt}:
+      +same = {some_same(String, txt, value, when_got(String, Form.holds(form, txt), Some{txt}, value, hh))
+        : {txt == value : String}}
+      %same : {Check.formed.text(form, txt, at) == Check.Good{_} : Check.Read<String>}
+      Leaves.formed_good(form, txt, at, when_so(String, Form.holds(form, txt), Some{txt}, value, hh))
+
 # a number that is counted is
 law counted:
   for +raw: String
@@ -642,6 +661,8 @@ def none_read(shape):
       {==}
     case S.One{_}:
       {==}
+    case S.Formed{_}:
+      {==}
     case S.Whole{_, _}:
       {==}
     case S.Signed{_, _}:
@@ -683,6 +704,9 @@ def some_read(shape, json, more, hh):
     case S.One{+names}:
       cons_some(String, Quick.one(names, Json.as_str(json)),
         Quick.read(S.One{names}, more), hh)
+    case S.Formed{+form}:
+      cons_some(String, Quick.formed(form, Json.as_str(json)),
+        Quick.read(S.Formed{form}, more), hh)
     case S.Whole{+low, +high}:
       cons_some(U32, Quick.whole(low, high, Json.as_num(json)),
         Quick.read(S.Whole{low, high}, more), hh)
@@ -1004,6 +1028,16 @@ def quick_reads(shape, ats, values, hh):
         : Maybe<&2, List<&2, String>>}
       +one = cons_one(String, this, rest_of, value, more, hh)
       (one_reads.of(names, Json.as_str(json), Check.At{way, json}, value, one), quick_reads(S.One{names}, ats, more,
+        cons_more(String, this, rest_of, value, more, hh)))
+    case S.Formed{+form} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +this = {Quick.formed(form, Json.as_str(json))
+        : Maybe<&2, String>}
+      +rest_of = {Quick.read(S.Formed{form}, left)
+        : Maybe<&2, List<&2, String>>}
+      +one = cons_one(String, this, rest_of, value, more, hh)
+      (formed_reads.of(form, Json.as_str(json), Check.At{way, json}, value, one), quick_reads(S.Formed{form}, ats, more,
         cons_more(String, this, rest_of, value, more, hh)))
     case S.Whole{+low, +high} Con{Check.At{+way, +json}, +ats}
       Con{+value, +more}:

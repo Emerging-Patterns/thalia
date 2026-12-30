@@ -7,6 +7,7 @@ import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ./facts/defs/values.bend as Values
 import ./number.bend as N
+import ./form.bend as Form
 import ./shape.bend as S
 import ./check.bend as Check
 import ./declared.bend as Declared
@@ -90,6 +91,14 @@ def one(names: List<&2, String>, txt: Maybe<&2, String>) -> Maybe<&2, String>:
       None{}
     case Some{+txt}:
       when(String, List.contains(~String, ~String.eq, names, txt), Some{txt})
+
+# a text that is of a form
+def formed(form: Form.Form, txt: Maybe<&2, String>) -> Maybe<&2, String>:
+  match txt:
+    case None{}:
+      None{}
+    case Some{+txt}:
+      when(String, Form.holds(form, txt), Some{txt})
 
 def whole.of(
   low: U32,
@@ -204,6 +213,8 @@ def read(
       cons(String, Json.as_str(value), read(S.Str{}, more))
     case S.One{+names} Con{value, more}:
       cons(String, one(names, Json.as_str(value)), read(S.One{names}, more))
+    case S.Formed{+form} Con{value, more}:
+      cons(String, formed(form, Json.as_str(value)), read(S.Formed{form}, more))
     case S.Whole{+low, +high} Con{value, more}:
       cons(U32, whole(low, high, Json.as_num(value)),
         read(S.Whole{low, high}, more))

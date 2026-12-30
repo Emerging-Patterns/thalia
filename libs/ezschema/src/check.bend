@@ -5,6 +5,7 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
+import ./form.bend as Form
 import ./shape.bend as S
 import ./number.bend as N
 import ./long.bend as Long
@@ -187,6 +188,48 @@ def one.on(
 # a text that is one of these names
 def one(names: List<&2, String>, +at: At) -> Read<String>:
   one.on(names, Json.as_str(value.of(at)), at)
+
+# --- texts of a form ---
+
+# the word for so many characters
+def characters(count: U32) -> String:
+  Bool.pick(String, U32.is_eq(count, 1), " character", " characters")
+
+# a text with too few characters, or too many
+def length(
+  kind: String,
+  says: String,
+  key: String,
+  +bound: U32,
+  txt: String,
+  at: At
+) -> Read<String>:
+  At{way, _value} = at
+  Wrong{[wrong(kind, way, "String should have at " ++ says ++ " " ++ N.digits(bound) ++ characters(bound),
+    Json.str(txt), [("ctx", Json.obj([(key, Json.num(N.digits(bound)))]))])]}
+
+# a text, unless its form refuses it
+def formed.text(form: Form.Form, +txt: String, +at: At) -> Read<String>:
+  match form:
+    case Form.Length{+low, +high}:
+      unless(String, Form.short(txt, low),
+        _u => length("string_too_short", "least", "min_length", low, txt, at),
+        unless(String, Form.long(txt, high),
+          _u => length("string_too_long", "most", "max_length", high, txt, at), Good{txt}))
+    case Form.DateTime{}:
+      unless(String, Bool.not(Form.date_time(txt)),
+        _u => refuse(String, "datetime_parsing", "a valid datetime, in RFC 3339 form", at), Good{txt})
+
+def formed.on(form: Form.Form, txt: Maybe<&2, String>, at: At) -> Read<String>:
+  match txt:
+    case None{}:
+      refuse(String, "string_type", "a valid string", at)
+    case Some{txt}:
+      formed.text(form, txt, at)
+
+# a text of a form
+def formed(form: Form.Form, +at: At) -> Read<String>:
+  formed.on(form, Json.as_str(value.of(at)), at)
 
 # --- whole numbers ---
 
@@ -642,7 +685,7 @@ def own.once(
 # --- a value ---
 
 # every value of a list, all of one shape (why a list: shape.bend, `write`)
-def read(+shape: S.Shape, ats: List<&2, At>) -> Read<List<&2, S.Of(shape)>>:
+def read(+shape: S.Shape, ats: List<&2, At>) -> Read<List<&2, S.Of(shape)>>:  # noqa: S010 one case a shape
   match shape ats:
     case _ Nil{}:
       Good{Nil{}}
@@ -650,6 +693,8 @@ def read(+shape: S.Shape, ats: List<&2, At>) -> Read<List<&2, S.Of(shape)>>:
       cons(String, text(at), read(S.Str{}, more))
     case S.One{+names} Con{at, more}:
       cons(String, one(names, at), read(S.One{names}, more))
+    case S.Formed{+form} Con{at, more}:
+      cons(String, formed(form, at), read(S.Formed{form}, more))
     case S.Whole{+least, +most} Con{at, more}:
       cons(U32, whole(least, most, at), read(S.Whole{least, most}, more))
     case S.Signed{+least, +most} Con{at, more}:
