@@ -10,6 +10,24 @@ import ../../src/document.bend as D
 
 # --- routes ---
 
+# whether a method is one that OpenAPI has and that a route can be asked with
+def is_told(+verb: String) -> Bool:
+  Bool.or(String.eq(verb, "GET"), Bool.or(String.eq(verb, "PUT"),
+    Bool.or(String.eq(verb, "POST"), Bool.or(String.eq(verb, "DELETE"),
+      Bool.or(String.eq(verb, "OPTIONS"), Bool.or(String.eq(verb, "PATCH"),
+        Bool.or(String.eq(verb, "TRACE"), False{})))))))
+
+# the routes that have a place in a document
+def placed(docs: List<&2, D.Doc>) -> List<&2, D.Doc>:
+  match docs:
+    case Nil{}:
+      Nil{}
+    case Con{D.Doc{+verb, +path, +id, +says, +inputs, +status, +answer}, +more}:
+      Bool.pick(List<&2, D.Doc>,
+        Bool.and(String.starts_with(path, "/"), is_told(verb)),
+        D.Doc{verb, path, id, says, inputs, status, answer} <> placed(more),
+        placed(more))
+
 # whether some route has this path
 def has_path(docs: List<&2, D.Doc>, +path: String) -> Bool:
   match docs:

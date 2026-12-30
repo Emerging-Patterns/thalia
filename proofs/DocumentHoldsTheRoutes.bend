@@ -42,6 +42,34 @@ def Laws.get_told(_path, _id, _says, _inputs, _answer, _handler):
 def Laws.post_told(_path, _id, _says, _inputs, _answer, _handler):
   {==}
 
+# a route before others that are the same, told of or not
+law listed_one:
+  for +cond: Bool
+  for +doc: D.Doc
+  for +more: List<&2, D.Doc>
+  for +others: List<&2, D.Doc>
+  for +ih: {more == others : List<&2, D.Doc>}
+  {I.with(D.Doc, cond, doc, more)
+    == Bool.pick(List<&2, D.Doc>, cond, doc <> others, others)
+    : List<&2, D.Doc>}
+
+def listed_one(cond, doc, more, others, ih):
+  match cond:
+    case True{}:
+      Equal.cong(List<&2, D.Doc>, List<&2, D.Doc>, xx => doc <> xx, more,
+        others, ih)
+    case False{}:
+      ih
+
+def Laws.listed_exactly(docs):
+  match docs:
+    case Nil{}:
+      {==}
+    case Con{D.Doc{+verb, +path, +id, +says, +inputs, +status, +answer}, +more}:
+      listed_one(Bool.and(String.starts_with(path, "/"), Defs.is_told(verb)),
+        D.Doc{verb, path, id, says, inputs, status, answer}, D.listed(more),
+        Defs.placed(more), Laws.listed_exactly(more))
+
 def Laws.paths_there(_title, _version, _docs):
   {==}
 

@@ -6,6 +6,7 @@ import 0xa3bd90e7b67e3adaedd3d8710b548541/src/number.bend as N
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/shape.bend as S
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/object.bend as Object
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/json_schema.bend as J
+import 0xa3bd90e7b67e3adaedd3d8710b548541/src/declared.bend as Shapes
 import ./input.bend as I
 
 # a route as it is told of
@@ -144,14 +145,37 @@ def components(docs: List<&2, Doc>) -> List<&2, Object.Member()>:
       List.concat(&2, Object.Member(), [J.named(shapes(), answer),
         inputs.named(inputs), components(more)])
 
+# --- what is told of ---
+
+# the methods OpenAPI has a place for that a route can be asked with. A HEAD is
+# answered as GET, so a route of HEAD is never asked
+def methods() -> List<&2, String>:
+  ["GET", "PUT", "POST", "DELETE", "OPTIONS", "PATCH", "TRACE"]
+
+# whether OpenAPI has a place for a route: its path is written from the root, as
+# the `*` of `OPTIONS *` is not, and its method is one of those
+def placed(doc: Doc) -> Bool:
+  match doc:
+    case Doc{verb, path, _, _, _, _, _}:
+      Bool.and(String.starts_with(path, "/"), Shapes.has(verb, methods()))
+
+# the routes that are told of
+def listed(docs: List<&2, Doc>) -> List<&2, Doc>:
+  match docs:
+    case Nil{}:
+      Nil{}
+    case Con{+doc, more}:
+      I.with(Doc, placed(doc), doc, listed(more))
+
 # the document of these routes
 def document(
   title: String,
   version: String,
   +docs: List<&2, Doc>
 ) -> Value.Json:
+  +told = listed(docs)
   Json.obj([("openapi", Json.str("3.1.0")),
     ("info", Json.obj([("title", Json.str(title)),
       ("version", Json.str(version))])),
-    ("paths", Object.object(paths(docs, docs))),
+    ("paths", Object.object(paths(told, told))),
     ("components", Json.obj([("schemas", Object.object(components(docs)))]))])

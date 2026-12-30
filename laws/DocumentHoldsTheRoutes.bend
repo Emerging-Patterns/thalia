@@ -1,7 +1,12 @@
-# The document at /openapi.json holds the routes there are and no others: a path
-# is in it exactly when a route has that path, and under a path a method is
-# exactly when a route has both, with what is told of the first such route, the
-# one that answers (laws/FirstRouteAnswers.bend). What is told of a route is what
+# The document at /openapi.json holds the routes there are and no others, of
+# those that OpenAPI has a place for: a route whose path starts with "/" and
+# whose method is GET, PUT, POST, DELETE, OPTIONS, PATCH or TRACE, in capitals.
+# Any other, such as the `*` of `OPTIONS *`, a method of your own or HEAD (which
+# is answered as GET, so that such a route never runs), is left out, for the
+# document would not be one of OpenAPI with it. A path is in it exactly when such
+# a route has that path, and under a path a method is exactly when such a route
+# has both, with what is told of the first, the one that answers
+# (laws/FirstRouteAnswers.bend). What is told of a route is what
 # it was declared with, and its inputs are those its handler gets. That no name
 # is in an object twice is ezschema's law (NamesComeOnce).
 import Base
@@ -79,13 +84,19 @@ law post_told:
   {T.post(path, id, says, inputs, answer, handler)
     == T.route("POST", path, id, says, inputs, 200, answer, handler) : R.Route}
 
-# LAW: the document's paths are those of the routes
+# LAW: the routes that are told of are those that have a place, in their order
+law listed_exactly:
+  for +docs: List<&2, D.Doc>
+  {D.listed(docs) == Defs.placed(docs) : List<&2, D.Doc>}
+
+# LAW: the document's paths are those of these routes
 law paths_there:
   for title: String
   for version: String
   for +docs: List<&2, D.Doc>
   {Check.member(D.document(title, version, docs), "paths")
-    == Some{Object.object(D.paths(docs, docs))} : Maybe<&2, Value.Json>}
+    == Some{Object.object(D.paths(D.listed(docs), D.listed(docs)))}
+    : Maybe<&2, Value.Json>}
 
 # LAW: a path is there exactly when a route has it
 law path_there:

@@ -132,7 +132,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | A record has each value in the field it was named for | [RecordsFilledByName](../libs/ezschema/laws/RecordsFilledByName.bend) |
 | A route's path, names and handler agree | [WrongRoutesDoNotCompile](../laws/WrongRoutesDoNotCompile.bend) |
 | **The document** | |
-| It holds the routes there are and no others | [DocumentHoldsTheRoutes](../laws/DocumentHoldsTheRoutes.bend) |
+| It holds the routes OpenAPI has a place for, and no others | [DocumentHoldsTheRoutes](../laws/DocumentHoldsTheRoutes.bend) |
 | It has exactly a route's inputs, and says `required` of exactly those that are | [DocumentTellsTheInputs](../laws/DocumentTellsTheInputs.bend) |
 | No name is in an object twice | [NamesComeOnce](../libs/ezschema/laws/NamesComeOnce.bend) |
 | It has the status and the schema of every answer | [DocumentTellsTheAnswers](../laws/DocumentTellsTheAnswers.bend) |
@@ -146,6 +146,10 @@ Limits:
 - `one_of` gives a `String`. Its names are checked in every request and in every
   answer, not by the compiler.
 - Two different shapes with one name: the document has the first.
+- The document leaves out a route OpenAPI has no place for: the `*` of
+  `OPTIONS *`, a method that is not GET, PUT, POST, DELETE, OPTIONS, PATCH or
+  TRACE in capitals. It is answered all the same, except HEAD, which is asked as
+  GET.
 - A handler's own refusals, such as its 404, are not in the document.
 - An input in the query or the headers is a single value or a list of them. A
   body is a JSON object. There are no cookies, forms or streams.
