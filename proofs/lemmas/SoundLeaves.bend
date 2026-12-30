@@ -314,8 +314,11 @@ def whole_sound(low, high, at):
     count => hh => whole_sound.of(low, high, count, at, hh))
 
 # whether a whole number is within its bounds
-def within(low: Maybe<&2, N.Int>, high: Maybe<&2, N.Int>, +value: N.Int)
-  -> Bool:
+def within(
+  low: Maybe<&2, N.Int>,
+  high: Maybe<&2, N.Int>,
+  +value: N.Int
+) -> Bool:
   Bool.and(Values.int.over(value, low), Values.int.under(value, high))
 
 # one that is not below its bound is within them, or told of

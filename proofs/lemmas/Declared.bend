@@ -6,8 +6,10 @@ import ../../src/declared.bend as Declared
 import ./Bools.bend as Bools
 
 # whether the check at a place holds
-def holds(checks: List<&2, Sigma<&2, &2, Bool, _ => String>>, place: Nat)
-  -> Bool:
+def holds(
+  checks: List<&2, Sigma<&2, &2, Bool, _ => String>>,
+  place: Nat
+) -> Bool:
   match checks place:
     case Nil{} _:
       True{}

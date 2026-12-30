@@ -43,8 +43,12 @@ def Given(inputs: List<&2, Input>) -> Data:
       Sigma<&2, &2, S.Held(presence, S.Of(shape)), _ => Given(more)>
 
 # a handler run on these values
-def run(inputs: List<&2, Input>, -R: Type, handler: Takes(inputs, R),
-  given: Given(inputs)) -> R:
+def run(
+  inputs: List<&2, Input>,
+  -R: Type,
+  handler: Takes(inputs, R),
+  given: Given(inputs)
+) -> R:
   match inputs given:
     case Nil{} _:
       handler
@@ -118,8 +122,11 @@ def some.list(found: List<&2, Value.Json>) -> Maybe<&2, Value.Json>:
       Some{Json.arr(found)}
 
 # what a query gives for a name: its last value, or for a list all of them
-def in.query(shape: S.Shape, +pairs: List<&2, Qs.Kv()>, +name: String)
-  -> Maybe<&2, Value.Json>:
+def in.query(
+  shape: S.Shape,
+  +pairs: List<&2, Qs.Kv()>,
+  +name: String
+) -> Maybe<&2, Value.Json>:
   match shape:
     case S.Many{_}:
       some.list(every(pairs, name))
@@ -131,8 +138,10 @@ def in.query(shape: S.Shape, +pairs: List<&2, Qs.Kv()>, +name: String)
       text(Qs.get(pairs, name))
 
 # what a body gives for a name
-def in.body(body: Maybe<&2, Value.Json>, +name: String)
-  -> Maybe<&2, Value.Json>:
+def in.body(
+  body: Maybe<&2, Value.Json>,
+  +name: String
+) -> Maybe<&2, Value.Json>:
   match body:
     case None{}:
       None{}
@@ -140,8 +149,12 @@ def in.body(body: Maybe<&2, Value.Json>, +name: String)
       Check.member(value, name)
 
 # what a request gives for an input
-def look(place: Place, asked: Asked, shape: S.Shape, name: String)
-  -> Maybe<&2, Value.Json>:
+def look(
+  place: Place,
+  asked: Asked,
+  shape: S.Shape,
+  name: String
+) -> Maybe<&2, Value.Json>:
   match place asked:
     case Path{} Asked{path, _, _}:
       text(Qs.get(path, name))
@@ -161,8 +174,11 @@ def source(place: Place, asked: Asked) -> Value.Json:
 
 # --- the body ---
 
-def body.at(way: List<&2, Value.Json>, txt: String,
-  got: Maybe<&2, Value.Json>) -> Check.Read<Value.Json>:
+def body.at(
+  way: List<&2, Value.Json>,
+  txt: String,
+  got: Maybe<&2, Value.Json>
+) -> Check.Read<Value.Json>:
   match txt got:
     case SNil{} _:
       Check.Wrong{[Check.missing(way, Json.null())]}
@@ -212,8 +228,13 @@ def strays(body: Value.Json, +known: List<&2, String>) -> List<&2, Value.Json>:
 
 # an input's value. In a body that is no object it isn't looked for: that has
 # been told of
-def one(place: Place, +presence: S.Presence, +shape: S.Shape, +name: String,
-  +asked: Asked) -> Check.Read<S.Held(presence, S.Of(shape))>:
+def one(
+  place: Place,
+  +presence: S.Presence,
+  +shape: S.Shape,
+  +name: String,
+  +asked: Asked
+) -> Check.Read<S.Held(presence, S.Of(shape))>:
   match place asked:
     case Body{} Asked{_, _, None{}}:
       Check.Wrong{Nil{}}
@@ -223,8 +244,10 @@ def one(place: Place, +presence: S.Presence, +shape: S.Shape, +name: String,
         look(place, asked, shape, name), source(place, asked))
 
 # the values of the inputs, or all that is wrong with them
-def gather(inputs: List<&2, Input>, +asked: Asked)
-  -> Check.Read<Given(inputs)>:
+def gather(
+  inputs: List<&2, Input>,
+  +asked: Asked
+) -> Check.Read<Given(inputs)>:
   match inputs:
     case Nil{}:
       Check.Good{Unit{}}
@@ -234,9 +257,13 @@ def gather(inputs: List<&2, Input>, +asked: Asked)
 
 # the values of the inputs with the body that was read, or all that is wrong
 # with either: what is too much comes last
-def take(+inputs: List<&2, Input>, path: List<&2, Qs.Kv()>,
-  query: List<&2, Qs.Kv()>, body: Check.Read<Value.Json>,
-  known: List<&2, String>) -> Check.Read<Given(inputs)>:
+def take(
+  +inputs: List<&2, Input>,
+  path: List<&2, Qs.Kv()>,
+  query: List<&2, Qs.Kv()>,
+  body: Check.Read<Value.Json>,
+  known: List<&2, String>
+) -> Check.Read<Given(inputs)>:
   match body:
     case Check.Wrong{errors}:
       Check.after(Given(inputs), errors,
@@ -246,7 +273,11 @@ def take(+inputs: List<&2, Input>, path: List<&2, Qs.Kv()>,
         gather(inputs, Asked{path, query, Some{body}}), strays(body, known))
 
 # the values of a route's inputs from the parts of a path, a query and a body
-def given(+inputs: List<&2, Input>, path: List<&2, Qs.Kv()>,
-  query: List<&2, Qs.Kv()>, txt: String) -> Check.Read<Given(inputs)>:
+def given(
+  +inputs: List<&2, Input>,
+  path: List<&2, Qs.Kv()>,
+  query: List<&2, Qs.Kv()>,
+  txt: String
+) -> Check.Read<Given(inputs)>:
   +known = names(Body{}, inputs)
   take(inputs, path, query, body.for(known, txt), known)

@@ -92,8 +92,9 @@ def slots(parts: List<&2, String>) -> List<&2, String>:
 # --- a route ---
 
 # the first thing that is wrong, if one is
-def first(checks: List<&2, Sigma<&2, &2, Bool, _ => String>>)
-  -> Maybe<&2, String>:
+def first(
+  checks: List<&2, Sigma<&2, &2, Bool, _ => String>>
+) -> Maybe<&2, String>:
   match checks:
     case Nil{}:
       None{}
@@ -104,8 +105,11 @@ def first(checks: List<&2, Sigma<&2, &2, Bool, _ => String>>)
 
 # what has to be so of a route of this path, with these inputs and this
 # answer, and what is wrong when it isn't
-def checks(path: String, +inputs: List<&2, I.Input>, answer: S.Shape)
-  -> List<&2, Sigma<&2, &2, Bool, _ => String>>:
+def checks(
+  path: String,
+  +inputs: List<&2, I.Input>,
+  answer: S.Shape
+) -> List<&2, Sigma<&2, &2, Bool, _ => String>>:
   +slots = slots(String.split(path, '/'))
   +named = I.names(I.Path{}, inputs)
   [(within(slots, named), "a {name} in the path has no path input"),
@@ -119,6 +123,9 @@ def checks(path: String, +inputs: List<&2, I.Input>, answer: S.Shape)
     (proper(answer), "a record in the answer has two fields of one name")]
 
 # what is wrong with such a route
-def trouble(path: String, +inputs: List<&2, I.Input>, answer: S.Shape)
-  -> Maybe<&2, String>:
+def trouble(
+  path: String,
+  +inputs: List<&2, I.Input>,
+  answer: S.Shape
+) -> Maybe<&2, String>:
   first(checks(path, inputs, answer))

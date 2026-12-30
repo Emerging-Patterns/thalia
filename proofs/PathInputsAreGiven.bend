@@ -61,8 +61,11 @@ def one_more(later, wanted, got, hit, full, hh):
         Bools.impossible(hh))
 
 # whether there are pairs, and they are as they should be for a name
-def paired(got: Maybe<&2, List<&2, Qs.Kv()>>, name: String, wanted: Bool)
-  -> Bool:
+def paired(
+  got: Maybe<&2, List<&2, Qs.Kv()>>,
+  name: String,
+  wanted: Bool
+) -> Bool:
   match got:
     case None{}:
       True{}
@@ -213,8 +216,17 @@ def either(one, two, name, wanted, wish, e1, e2):
   %e2 : {paired(one, name, _) == paired(one, name, wanted) : Bool}
   {==}
 
-def Laws.path_given(path, inputs, answer, parts, pairs, name, sound, found,
-  input):
+def Laws.path_given(
+  path,
+  inputs,
+  answer,
+  parts,
+  pairs,
+  name,
+  sound,
+  found,
+  input
+):
   +route = {String.split(path, '/') : List<&2, String>}
   +inside = within_has(I.names(I.Path{}, inputs), Declared.slots(route), name,
     Sound.slots_there(path, inputs, answer, sound), input)

@@ -15,8 +15,11 @@ import ./Sound.bend as Sound
 import ./SoundLeaves.bend as Leaves
 
 # whether values fit, as many as there was JSON for
-def all_fit(ats: List<&2, Check.At>, +shape: S.Shape,
-  +values: List<&2, S.Of(shape)>) -> Bool:
+def all_fit(
+  ats: List<&2, Check.At>,
+  +shape: S.Shape,
+  +values: List<&2, S.Of(shape)>
+) -> Bool:
   Bool.and(Defs.as_many(S.Of(shape), ats, values), Values.fit(shape, values))
 
 # no values fit
@@ -86,7 +89,7 @@ def optional_sound(shape, null, at, got, hh):
   Sound.perhaps_sound(S.Of(shape),
     xx => Values.fit(shape, S.some(S.Of(shape), xx)),
     xx => Values.fit(shape, xx), null, at, got, hh, fit_none(shape),
-    xx => ee => ee)
+    _xx => ee => ee)
 
 # a field's value, by what was given for it: `ih` is what is read of that
 law field_sound:
@@ -128,7 +131,7 @@ def field_sound(presence, shape, way, got, input, ih):
         Sound.first_sound(S.Of(shape),
           xx => Defs.fit.held(S.Needed{}, shape, xx),
           xx => Values.fit(shape, xx), at, Check.read(shape, [at]), ih,
-          xx => ee => ee))
+          _xx => ee => ee))
     case S.Or{+other} None{}:
       +at = {Check.At{way, other} : Check.At}
       Sound.after_sound(S.Of(shape),
@@ -137,7 +140,7 @@ def field_sound(presence, shape, way, got, input, ih):
         Sound.first_sound(S.Of(shape),
           xx => Defs.fit.held(S.Or{other}, shape, xx),
           xx => Values.fit(shape, xx), at, Check.read(shape, [at]), ih,
-          xx => ee => ee))
+          _xx => ee => ee))
     case S.Or{+other} Some{+value}:
       +at = {Check.At{way, value} : Check.At}
       Sound.after_sound(S.Of(shape),
@@ -146,7 +149,7 @@ def field_sound(presence, shape, way, got, input, ih):
         Sound.first_sound(S.Of(shape),
           xx => Defs.fit.held(S.Or{other}, shape, xx),
           xx => Values.fit(shape, xx), at, Check.read(shape, [at]), ih,
-          xx => ee => ee))
+          _xx => ee => ee))
 
 # --- what is no record ---
 
@@ -213,11 +216,13 @@ def no_record(shape, at, record, proper, hh):
         == True{} : Bool}, Bools.impossible(record))
     case S.Whole{+low, +high} +at:
       Empty.absurd({refused(S.Of(S.Whole{low, high}),
-        Check.first(S.Of(S.Whole{low, high}), Check.read(S.Whole{low, high}, [at])))
+        Check.first(S.Of(S.Whole{low, high}), Check.read(S.Whole{low, high},
+          [at])))
         == True{} : Bool}, Bools.impossible(record))
     case S.Signed{+low, +high} +at:
       Empty.absurd({refused(S.Of(S.Signed{low, high}),
-        Check.first(S.Of(S.Signed{low, high}), Check.read(S.Signed{low, high}, [at])))
+        Check.first(S.Of(S.Signed{low, high}), Check.read(S.Signed{low, high},
+          [at])))
         == True{} : Bool}, Bools.impossible(record))
     case S.Dec{} +at:
       Empty.absurd({refused(S.Of(S.Dec{}),
@@ -237,7 +242,8 @@ def no_record(shape, at, record, proper, hh):
         == True{} : Bool}, Bools.impossible(record))
     case S.Named{+label, +of} +at:
       Empty.absurd({refused(S.Of(S.Named{label, of}),
-        Check.first(S.Of(S.Named{label, of}), Check.read(S.Named{label, of}, [at])))
+        Check.first(S.Of(S.Named{label, of}), Check.read(S.Named{label, of},
+          [at])))
         == True{} : Bool}, Bools.impossible(record))
     case S.Obj{} +at:
       Empty.absurd({refused(S.Of(S.Obj{}),
@@ -272,8 +278,12 @@ def no_record(shape, at, record, proper, hh):
 # --- every value ---
 
 # whether a record's first field and the others fit
-def pair_fits(+presence: S.Presence, +of: S.Shape, +rest: S.Shape,
-  value: Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>) -> Bool:
+def pair_fits(
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  value: Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>
+) -> Bool:
   match value:
     case Tuple{one, others}:
       Bool.and(Defs.fit.held(presence, of, one), Values.fit(rest, [others]))
@@ -386,7 +396,7 @@ def row_sound(name, presence, of, rest, at, record, proper, isobj, ee, h1, h2):
           Check.member(Check.value.of(at), name), Check.value.of(at), h1),
         Sound.first_sound(S.Of(rest), xx => Values.fit(rest, [xx]),
           xx => Values.fit(rest, xx), at, Check.read(rest, [at]), h2,
-          xx => ee => ee),
+          _xx => ee => ee),
         xx => yy => e1 => e2 => Leaves.so_both(
           Defs.fit.held(presence, of, xx), Values.fit(rest, [yy]), e1, e2))
 
@@ -407,52 +417,64 @@ def read_sound(shape, ats, proper):
           == True{} : Bool}
       fit_none(shape)
     case S.Str{} Con{+at, +ats}:
-      Sound.cons_sound(String, xx => Leaves.any(String, xx), xs => all_fit(ats, S.Str{}, xs),
+      Sound.cons_sound(String, xx => Leaves.any(String, xx), xs => all_fit(ats,
+        S.Str{}, xs),
         xs => all_fit(at <> ats, S.Str{}, xs), Check.text(at),
         Check.read(S.Str{}, ats),
         Leaves.text_sound(at),
         read_sound(S.Str{}, ats, proper),
-        xx => xs => e1 => e2 => e2)
+        _xx => _xs => _e1 => e2 => e2)
     case S.One{+names} Con{+at, +ats}:
-      Sound.cons_sound(String, xx => List.contains(~String, ~String.eq, names, xx), xs => all_fit(ats, S.One{names}, xs),
+      Sound.cons_sound(String, xx => List.contains(~String, ~String.eq, names,
+        xx), xs => all_fit(ats, S.One{names}, xs),
         xs => all_fit(at <> ats, S.One{names}, xs), Check.one(names, at),
         Check.read(S.One{names}, ats),
         Leaves.one_sound(names, at),
         read_sound(S.One{names}, ats, proper),
         xx => xs => e1 => e2 => one_more(Defs.as_many(String, ats, xs),
-          List.contains(~String, ~String.eq, names, xx), Values.fit(S.One{names}, xs), e1, e2))
+          List.contains(~String, ~String.eq, names, xx),
+            Values.fit(S.One{names}, xs), e1, e2))
     case S.Whole{+low, +high} Con{+at, +ats}:
-      Sound.cons_sound(U32, xx => Leaves.in_bounds(low, high, xx), xs => all_fit(ats, S.Whole{low, high}, xs),
-        xs => all_fit(at <> ats, S.Whole{low, high}, xs), Check.whole(low, high, at),
+      Sound.cons_sound(U32, xx => Leaves.in_bounds(low, high, xx),
+        xs => all_fit(ats, S.Whole{low, high}, xs),
+        xs => all_fit(at <> ats, S.Whole{low, high}, xs), Check.whole(low, high,
+          at),
         Check.read(S.Whole{low, high}, ats),
         Leaves.whole_sound(low, high, at),
         read_sound(S.Whole{low, high}, ats, proper),
         xx => xs => e1 => e2 => one_more(Defs.as_many(U32, ats, xs),
-          Leaves.in_bounds(low, high, xx), Values.fit(S.Whole{low, high}, xs), e1, e2))
+          Leaves.in_bounds(low, high, xx), Values.fit(S.Whole{low, high}, xs),
+            e1, e2))
     case S.Signed{+low, +high} Con{+at, +ats}:
-      Sound.cons_sound(N.Int, xx => Leaves.within(low, high, xx), xs => all_fit(ats, S.Signed{low, high}, xs),
-        xs => all_fit(at <> ats, S.Signed{low, high}, xs), Check.signed(low, high, at),
+      Sound.cons_sound(N.Int, xx => Leaves.within(low, high, xx),
+        xs => all_fit(ats, S.Signed{low, high}, xs),
+        xs => all_fit(at <> ats, S.Signed{low, high}, xs), Check.signed(low,
+          high, at),
         Check.read(S.Signed{low, high}, ats),
         Leaves.signed_sound(low, high, at),
         read_sound(S.Signed{low, high}, ats, proper),
         xx => xs => e1 => e2 => one_more(Defs.as_many(N.Int, ats, xs),
-          Leaves.within(low, high, xx), Values.fit(S.Signed{low, high}, xs), e1, e2))
+          Leaves.within(low, high, xx), Values.fit(S.Signed{low, high}, xs), e1,
+            e2))
     case S.Dec{} Con{+at, +ats}:
-      Sound.cons_sound(S.Decimal, xx => Leaves.is_number(xx), xs => all_fit(ats, S.Dec{}, xs),
+      Sound.cons_sound(S.Decimal, xx => Leaves.is_number(xx), xs => all_fit(ats,
+        S.Dec{}, xs),
         xs => all_fit(at <> ats, S.Dec{}, xs), Check.decimal(at),
         Check.read(S.Dec{}, ats),
         Leaves.decimal_sound(at),
         read_sound(S.Dec{}, ats, proper),
         xx => xs => e1 => e2 => decimal_more(at, ats, xx, xs, e1, e2))
     case S.Flag{} Con{+at, +ats}:
-      Sound.cons_sound(Bool, xx => Leaves.any(Bool, xx), xs => all_fit(ats, S.Flag{}, xs),
+      Sound.cons_sound(Bool, xx => Leaves.any(Bool, xx), xs => all_fit(ats,
+        S.Flag{}, xs),
         xs => all_fit(at <> ats, S.Flag{}, xs), Check.flag(at),
         Check.read(S.Flag{}, ats),
         Leaves.flag_sound(at),
         read_sound(S.Flag{}, ats, proper),
-        xx => xs => e1 => e2 => e2)
+        _xx => _xs => _e1 => e2 => e2)
     case S.Obj{} Con{+at, +ats}:
-      Sound.cons_sound(Value.Json, xx => Json.is_obj(xx), xs => all_fit(ats, S.Obj{}, xs),
+      Sound.cons_sound(Value.Json, xx => Json.is_obj(xx), xs => all_fit(ats,
+        S.Obj{}, xs),
         xs => all_fit(at <> ats, S.Obj{}, xs), Check.object(at),
         Check.read(S.Obj{}, ats),
         Leaves.object_sound(at),
@@ -460,15 +482,18 @@ def read_sound(shape, ats, proper):
         xx => xs => e1 => e2 => one_more(Defs.as_many(Value.Json, ats, xs),
           Json.is_obj(xx), Values.fit(S.Obj{}, xs), e1, e2))
     case S.Any{} Con{+at, +ats}:
-      Sound.cons_sound(Value.Json, xx => Leaves.any(Value.Json, xx), xs => all_fit(ats, S.Any{}, xs),
+      Sound.cons_sound(Value.Json, xx => Leaves.any(Value.Json, xx),
+        xs => all_fit(ats, S.Any{}, xs),
         xs => all_fit(at <> ats, S.Any{}, xs), Check.Good{Check.value.of(at)},
         Check.read(S.Any{}, ats),
         {==},
         read_sound(S.Any{}, ats, proper),
-        xx => xs => e1 => e2 => e2)
+        _xx => _xs => _e1 => e2 => e2)
     case S.Many{+of} Con{+at, +ats}:
-      Sound.cons_sound(List<&2, S.Of(of)>, xx => Values.fit(of, xx), xs => all_fit(ats, S.Many{of}, xs),
-        xs => all_fit(at <> ats, S.Many{of}, xs), Check.after(List<&2, S.Of(of)>, Check.not.list(at),
+      Sound.cons_sound(List<&2, S.Of(of)>, xx => Values.fit(of, xx),
+        xs => all_fit(ats, S.Many{of}, xs),
+        xs => all_fit(at <> ats, S.Many{of}, xs),
+          Check.after(List<&2, S.Of(of)>, Check.not.list(at),
           Check.read(of, Check.items(at))),
         Check.read(S.Many{of}, ats),
         Sound.after_sound(List<&2, S.Of(of)>, xx => Values.fit(of, xx),
@@ -476,39 +501,51 @@ def read_sound(shape, ats, proper):
           only_fit(of, Check.items(at), Check.read(of, Check.items(at)),
             read_sound(of, Check.items(at), proper))),
         read_sound(S.Many{of}, ats, proper),
-        xx => xs => e1 => e2 => one_more(Defs.as_many(List<&2, S.Of(of)>, ats, xs),
+        xx => xs => e1 => e2 => one_more(Defs.as_many(List<&2, S.Of(of)>, ats,
+          xs),
           Values.fit(of, xx), Values.fit(S.Many{of}, xs), e1, e2))
     case S.Opt{+of} Con{+at, +ats}:
-      Sound.cons_sound(Maybe<&2, S.Of(of)>, xx => Values.fit(of, S.some(S.Of(of), xx)), xs => all_fit(ats, S.Opt{of}, xs),
-        xs => all_fit(at <> ats, S.Opt{of}, xs), Check.perhaps(S.Of(of), Check.read(of, Check.unless.null(at))),
+      Sound.cons_sound(Maybe<&2, S.Of(of)>, xx => Values.fit(of,
+        S.some(S.Of(of), xx)), xs => all_fit(ats, S.Opt{of}, xs),
+        xs => all_fit(at <> ats, S.Opt{of}, xs), Check.perhaps(S.Of(of),
+          Check.read(of, Check.unless.null(at))),
         Check.read(S.Opt{of}, ats),
         optional_sound(of, Check.is_null(Check.value.of(at)), at,
           Check.read(of, Check.unless.null(at)),
           read_sound(of, Check.unless.null(at), proper)),
         read_sound(S.Opt{of}, ats, proper),
-        xx => xs => e1 => e2 => one_more(Defs.as_many(Maybe<&2, S.Of(of)>, ats, xs),
-          Values.fit(of, S.some(S.Of(of), xx)), Values.fit(S.Opt{of}, xs), e1, e2))
+        xx => xs => e1 => e2 => one_more(Defs.as_many(Maybe<&2, S.Of(of)>, ats,
+          xs),
+          Values.fit(of, S.some(S.Of(of), xx)), Values.fit(S.Opt{of}, xs), e1,
+            e2))
     case S.Named{+name, +of} Con{+at, +ats}:
-      Sound.cons_sound(S.Of(of), xx => Values.fit(of, [xx]), xs => all_fit(ats, S.Named{name, of}, xs),
-        xs => all_fit(at <> ats, S.Named{name, of}, xs), Check.first(S.Of(of), Check.read(of, [at])),
+      Sound.cons_sound(S.Of(of), xx => Values.fit(of, [xx]), xs => all_fit(ats,
+        S.Named{name, of}, xs),
+        xs => all_fit(at <> ats, S.Named{name, of}, xs), Check.first(S.Of(of),
+          Check.read(of, [at])),
         Check.read(S.Named{name, of}, ats),
         Sound.first_sound(S.Of(of), xx => Values.fit(of, [xx]),
           xx => Values.fit(of, xx), at, Check.read(of, [at]),
-          read_sound(of, [at], proper), xx => ee => ee),
+          read_sound(of, [at], proper), _xx => ee => ee),
         read_sound(S.Named{name, of}, ats, proper),
         xx => xs => e1 => e2 => one_more(Defs.as_many(S.Of(of), ats, xs),
           Values.fit(of, [xx]), Values.fit(S.Named{name, of}, xs), e1, e2))
     case S.End{} Con{+at, +ats}:
-      Sound.cons_sound(Unit, xx => Leaves.any(Unit, xx), xs => all_fit(ats, S.End{}, xs),
-        xs => all_fit(at <> ats, S.End{}, xs), Check.after(Unit, Check.not.record(at), Check.Good{Unit{}}),
+      Sound.cons_sound(Unit, xx => Leaves.any(Unit, xx), xs => all_fit(ats,
+        S.End{}, xs),
+        xs => all_fit(at <> ats, S.End{}, xs), Check.after(Unit,
+          Check.not.record(at), Check.Good{Unit{}}),
         Check.read(S.End{}, ats),
         Sound.after_sound(Unit, xx => Leaves.any(Unit, xx),
           Check.not.record(at), Check.Good{Unit{}}, {==}),
         read_sound(S.End{}, ats, proper),
-        xx => xs => e1 => e2 => e2)
+        _xx => _xs => _e1 => e2 => e2)
     case S.Row{+name, +says, +presence, +of, +rest} Con{+at, +ats}:
-      Sound.cons_sound(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>, xx => pair_fits(presence, of, rest, xx), xs => all_fit(ats, S.Row{name, says, presence, of, rest}, xs),
-        xs => all_fit(at <> ats, S.Row{name, says, presence, of, rest}, xs), Check.both(S.Held(presence, S.Of(of)), S.Of(rest),
+      Sound.cons_sound(Sigma<&2, &2, S.Held(presence, S.Of(of)),
+        _ => S.Of(rest)>, xx => pair_fits(presence, of, rest, xx),
+        xs => all_fit(ats, S.Row{name, says, presence, of, rest}, xs),
+        xs => all_fit(at <> ats, S.Row{name, says, presence, of, rest}, xs),
+          Check.both(S.Held(presence, S.Of(of)), S.Of(rest),
           Check.after(S.Held(presence, S.Of(of)),
             Check.lacking.in(presence, name, at),
             Check.held(presence, S.Of(of),
@@ -523,5 +560,6 @@ def read_sound(shape, ats, proper):
             Rows.inside(name, of, rest, proper)),
           read_sound(rest, [at], Rows.proper(name, of, rest, proper))),
         read_sound(S.Row{name, says, presence, of, rest}, ats, proper),
-        xx => xs => e1 => e2 => pair_more(name, says, presence, of, rest, at, ats,
+        xx => xs => e1 => e2 => pair_more(name, says, presence, of, rest, at,
+          ats,
           xx, xs, e1, e2))

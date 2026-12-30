@@ -32,8 +32,11 @@ def given(cond: Bool, pairs: List<&2, Qs.Kv()>) -> Maybe<&2, List<&2, Qs.Kv()>>:
 
 # what a part of a path gives for that of a route's: an input's value, which is
 # never empty, or nothing when it is the same text; None when it doesn't fit
-def part(slot: Bool, +want: String, +got: String)
-  -> Maybe<&2, List<&2, Qs.Kv()>>:
+def part(
+  slot: Bool,
+  +want: String,
+  +got: String
+) -> Maybe<&2, List<&2, Qs.Kv()>>:
   match slot:
     case True{}:
       given(Bool.not(String.is_empty(got)), [(Declared.slot(want), got)])
@@ -41,8 +44,10 @@ def part(slot: Bool, +want: String, +got: String)
       given(String.eq(want, got), Nil{})
 
 # both, when there are both
-def both(one: Maybe<&2, List<&2, Qs.Kv()>>, two: Maybe<&2, List<&2, Qs.Kv()>>)
-  -> Maybe<&2, List<&2, Qs.Kv()>>:
+def both(
+  one: Maybe<&2, List<&2, Qs.Kv()>>,
+  two: Maybe<&2, List<&2, Qs.Kv()>>
+) -> Maybe<&2, List<&2, Qs.Kv()>>:
   match one two:
     case Some{one} Some{two}:
       Some{List.append(&2, Qs.Kv(), one, two)}
@@ -50,8 +55,10 @@ def both(one: Maybe<&2, List<&2, Qs.Kv()>>, two: Maybe<&2, List<&2, Qs.Kv()>>)
       None{}
 
 # what the parts of a path are for a route's, None when it is not the route's
-def slots(route: List<&2, String>, parts: List<&2, String>)
-  -> Maybe<&2, List<&2, Qs.Kv()>>:
+def slots(
+  route: List<&2, String>,
+  parts: List<&2, String>
+) -> Maybe<&2, List<&2, Qs.Kv()>>:
   match route parts:
     case Nil{} Nil{}:
       Some{Nil{}}
@@ -65,8 +72,15 @@ type Found is Type:
   Here{run: Asked -> IO(Said), path: List<&2, Qs.Kv()>}
   Elsewhere{other_method: Bool}
 
-def found(slots: Maybe<&2, List<&2, Qs.Kv()>>, same: Bool,
-  run: Asked -> IO(Said), rest: Bool -> Found, seen: Bool) -> Found:
+# what is found from this route on: this one when it has the path and the
+# method, else what is found after it, knowing whether a path was seen
+def found(
+  slots: Maybe<&2, List<&2, Qs.Kv()>>,
+  same: Bool,
+  run: Asked -> IO(Said),
+  rest: Bool -> Found,
+  seen: Bool
+) -> Found:
   match slots same:
     case Some{path} True{}:
       Here{run, path}
@@ -76,8 +90,12 @@ def found(slots: Maybe<&2, List<&2, Qs.Kv()>>, same: Bool,
       rest(seen)
 
 # the first route of this path and method, or whether there is one of the path
-def find(routes: List<&1, Route>, +verb: String, +parts: List<&2, String>,
-  seen: Bool) -> Found:
+def find(
+  routes: List<&1, Route>,
+  +verb: String,
+  +parts: List<&2, String>,
+  seen: Bool
+) -> Found:
   match routes:
     case Nil{}:
       Elsewhere{seen}
@@ -118,8 +136,11 @@ def refuse(status: U32, why: String) -> IO(Http.Reply):
   IO.pure(Http.Reply, reply(Said{status, detail(Json.str(why))}))
 
 # what the route that was found answers
-def answer(found: Found, query: List<&2, Qs.Kv()>, body: String)
-  -> IO(Http.Reply):
+def answer(
+  found: Found,
+  query: List<&2, Qs.Kv()>,
+  body: String
+) -> IO(Http.Reply):
   match found:
     case Here{run, path}:
       IO.bind(Said, Http.Reply, run(Asked{path, query, body}),
@@ -133,9 +154,16 @@ def answer(found: Found, query: List<&2, Qs.Kv()>, body: String)
 def verb(+method: String) -> String:
   Bool.pick(String, String.eq(method, "HEAD"), "GET", method)
 
-def serve.on(is_document: Bool, is_get: Bool, title: String, version: String,
-  routes: List<&1, Route>, verb: String, +target: String, body: String)
-  -> IO(Http.Reply):
+def serve.on(
+  is_document: Bool,
+  is_get: Bool,
+  title: String,
+  version: String,
+  routes: List<&1, Route>,
+  verb: String,
+  +target: String,
+  body: String
+) -> IO(Http.Reply):
   match is_document is_get:
     case True{} True{}:
       IO.pure(Http.Reply,
@@ -149,8 +177,14 @@ def serve.on(is_document: Bool, is_get: Bool, title: String, version: String,
 
 # what these routes, and the document of them at /openapi.json, answer to a
 # request
-def serve(title: String, version: String, routes: List<&1, Route>,
-  method: String, +target: String, body: String) -> IO(Http.Reply):
+def serve(
+  title: String,
+  version: String,
+  routes: List<&1, Route>,
+  method: String,
+  +target: String,
+  body: String
+) -> IO(Http.Reply):
   +verb = verb(method)
   serve.on(String.eq(Qs.target.path(target), "/openapi.json"),
     String.eq(verb, "GET"), title, version, routes, verb, target, body)

@@ -34,8 +34,11 @@ def as_many(-A: Data, ats: List<&2, Check.At>, values: List<&2, A>) -> Bool:
       False{}
 
 # whether a field's value fits its shape
-def fit.held(+presence: S.Presence, +shape: S.Shape,
-  value: S.Held(presence, S.Of(shape))) -> Bool:
+def fit.held(
+  +presence: S.Presence,
+  +shape: S.Shape,
+  value: S.Held(presence, S.Of(shape))
+) -> Bool:
   Values.fit(shape, S.held(presence, S.Of(shape), value))
 
 # whether the values of all inputs fit

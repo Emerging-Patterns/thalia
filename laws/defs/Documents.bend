@@ -7,8 +7,10 @@ import ../../src/input.bend as I
 import ../../src/document.bend as D
 
 # the first value of this name
-def first_of(members: List<&2, D.Member()>, +name: String)
-  -> Maybe<&2, Value.Json>:
+def first_of(
+  members: List<&2, D.Member()>,
+  +name: String
+) -> Maybe<&2, Value.Json>:
   match members:
     case Nil{}:
       None{}
@@ -38,8 +40,11 @@ def has_path(docs: List<&2, D.Doc>, +path: String) -> Bool:
 
 # what is told of the first route of this path and method, a method being
 # written in small letters in a document
-def first_route(docs: List<&2, D.Doc>, +path: String, +verb: String)
-  -> Maybe<&2, Value.Json>:
+def first_route(
+  docs: List<&2, D.Doc>,
+  +path: String,
+  +verb: String
+) -> Maybe<&2, Value.Json>:
   match docs:
     case Nil{}:
       None{}

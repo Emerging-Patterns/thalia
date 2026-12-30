@@ -59,8 +59,20 @@ law cell_first:
       Bool.pick(Maybe<&2, Value.Json>, same, Some{value}, first))
     : Maybe<&2, Value.Json>}
 
-def cell_first(before, same, other, name, value, had, rest, first, e1, e2,
-  turned, later):
+def cell_first(
+  before,
+  same,
+  other,
+  name,
+  value,
+  had,
+  rest,
+  first,
+  e1,
+  e2,
+  turned,
+  later
+):
   match before same:
     case _ False{}:
       cell_other(before, other, name, value, had, rest, first, e2, later)

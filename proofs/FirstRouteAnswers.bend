@@ -76,8 +76,23 @@ def Laws.none_found(routes, verb, parts, seen, none):
         saw => Laws.none_found(more, verb, parts, saw,
           Bools.neither_right(this, Defs.any_answers(more, verb, parts), none)))
 
-def Laws.first_found(before, verb, path, id, says, inputs, status, answer, run,
-  after, parts, pairs, seen, none, has):
+def Laws.first_found(
+  before,
+  verb,
+  path,
+  id,
+  says,
+  inputs,
+  status,
+  answer,
+  run,
+  after,
+  parts,
+  pairs,
+  seen,
+  none,
+  has
+):
   match before:
     case Nil{}:
       %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>,

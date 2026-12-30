@@ -34,8 +34,19 @@ law one_found:
   {I.one(place, presence, shape, name, I.Asked{path, query, Some{body}})
     == wants : Check.Read<S.Held(presence, S.Of(shape))>}
 
-def one_found(place, presence, shape, name, path, query, body, got, wants,
-  found, hh):
+def one_found(
+  place,
+  presence,
+  shape,
+  name,
+  path,
+  query,
+  body,
+  got,
+  wants,
+  found,
+  hh
+):
   +way = {[Json.str(name), Json.str(I.place.name(place))]
     : List<&2, Value.Json>}
   +asked = {I.Asked{path, query, Some{body}} : I.Asked}
@@ -74,8 +85,19 @@ def Laws.missing_none(place, shape, name, path, query, body, missing):
         Check.perhaps(S.Of(shape), xx)),
       Check.read(shape, Nil{}), Check.Good{Nil{}}, Reads.read_none(shape)))
 
-def Laws.missing_default(place, shape, value, name, path, query, body, proper,
-  fit, plain, missing):
+def Laws.missing_default(
+  place,
+  shape,
+  value,
+  name,
+  path,
+  query,
+  body,
+  proper,
+  fit,
+  plain,
+  missing
+):
   one_found(place, S.Or{S.json(shape, value)}, shape, name, path, query, body,
     None{}, Check.Good{value}, missing,
     value_there(shape, value, [Json.str(name), Json.str(I.place.name(place))],
@@ -93,8 +115,19 @@ def Laws.missing_told(place, shape, name, path, query, body, missing):
       xx => Check.after(S.Of(shape), wrong, Check.first(S.Of(shape), xx)),
       Check.read(shape, Nil{}), Check.Good{Nil{}}, Reads.read_none(shape)))
 
-def Laws.there_sent(place, shape, value, name, path, query, body, proper, fit,
-  plain, sent):
+def Laws.there_sent(
+  place,
+  shape,
+  value,
+  name,
+  path,
+  query,
+  body,
+  proper,
+  fit,
+  plain,
+  sent
+):
   one_found(place, S.Needed{}, shape, name, path, query, body,
     Some{S.json(shape, value)}, Check.Good{value}, sent,
     value_there(shape, value, [Json.str(name), Json.str(I.place.name(place))],

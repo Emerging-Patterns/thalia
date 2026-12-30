@@ -172,8 +172,19 @@ def body_known(inputs, path, query, way, txt, body, known, good):
       take_known(inputs, path, query, body, known,
         Check.not.record(Check.At{way, body}), good)
 
-def Laws.none_unknown(inputs, path, query, txt, body, values, name, names, some,
-  parsed, good):
+def Laws.none_unknown(
+  inputs,
+  path,
+  query,
+  txt,
+  body,
+  values,
+  name,
+  names,
+  some,
+  parsed,
+  good
+):
   +known = {I.names(I.Body{}, inputs) : List<&2, String>}
   +way = {[Json.str("body")] : List<&2, Value.Json>}
   +read = Equal.trans(Check.Read<Value.Json>, I.body.for(known, txt),

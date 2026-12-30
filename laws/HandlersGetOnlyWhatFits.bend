@@ -14,7 +14,17 @@ import ../src/input.bend as I
 import ../src/route.bend as R
 import ../src/declared.bend as Declared
 
-# LAW: a route does with a request what follows from its inputs being read
+# LAW: a route that is declared right does what `on` does, with its handler
+law does_on:
+  for +inputs: List<&2, I.Input>
+  for +status: U32
+  for +answer: S.Shape
+  for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
+  for asked: R.Asked
+  {T.does(None{}, inputs, status, answer, handler)(asked)
+    == T.on(inputs, status, answer, handler, asked) : IO(R.Said)}
+
+# LAW: which is what follows from its inputs being read
 law on_read:
   for +inputs: List<&2, I.Input>
   for +status: U32

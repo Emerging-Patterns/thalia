@@ -110,6 +110,19 @@ def word_equal(nn, aw, bw, ee):
       word_equal.at(pp, at, bt, Word.cmp(pp, at, bt), {==},
         xx => word_equal(pp, at, bt, xx), ab, bb, ee)
 
+# numbers that compare the same are
+law number_equal:
+  for +aa: U32
+  for +bb: U32
+  for +ee: {U32.is_eq(aa, bb) == True{} : Bool}
+  {aa == bb : U32}
+
+def number_equal(aa, bb, ee):
+  match aa bb:
+    case U32{+aw} U32{+bw}:
+      Equal.cong(Word(32n), U32, ww => U32{ww}, aw, bw,
+        word_equal(32n, aw, bw, ee))
+
 # characters that compare the same are
 law char_equal:
   for +aa: Char

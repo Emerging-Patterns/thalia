@@ -12,8 +12,22 @@ import ./lemmas/Text.bend as Text
 def Laws.document_served(_title, _version, _routes, _body):
   {==}
 
-def Laws.route_told(_verb, _path, _id, _says, _inputs, _status, _answer,
-  _handler):
+def Laws.route_told(
+  _verb,
+  _path,
+  _id,
+  _says,
+  _inputs,
+  _status,
+  _answer,
+  _handler
+):
+  {==}
+
+def Laws.get_told(_path, _id, _says, _inputs, _answer, _handler):
+  {==}
+
+def Laws.post_told(_path, _id, _says, _inputs, _answer, _handler):
   {==}
 
 def Laws.paths_there(_title, _version, _docs):

@@ -6,8 +6,11 @@ import ../../src/shape.bend as S
 import ../../src/check.bend as Check
 
 # what has to be read of the values of a list, for these to be the ones read
-def Reads(shape: S.Shape, values: List<&2, S.Of(shape)>,
-  ats: List<&2, Check.At>) -> Type:
+def Reads(
+  shape: S.Shape,
+  values: List<&2, S.Of(shape)>,
+  ats: List<&2, Check.At>
+) -> Type:
   match shape values ats:
     case _ Nil{} Nil{}:
       Unit

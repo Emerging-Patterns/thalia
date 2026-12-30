@@ -42,6 +42,28 @@ law route_told:
       T.does(Declared.trouble(path, inputs, answer), inputs, status, answer,
         handler)} : R.Route}
 
+# LAW: `get` is a route of GET that answers 200
+law get_told:
+  for +path: String
+  for id: String
+  for says: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  {T.get(path, id, says, inputs, answer, handler)
+    == T.route("GET", path, id, says, inputs, 200, answer, handler) : R.Route}
+
+# LAW: and `post` one of POST
+law post_told:
+  for +path: String
+  for id: String
+  for says: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  {T.post(path, id, says, inputs, answer, handler)
+    == T.route("POST", path, id, says, inputs, 200, answer, handler) : R.Route}
+
 # LAW: the document's paths are those of the routes
 law paths_there:
   for title: String

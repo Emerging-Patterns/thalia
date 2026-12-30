@@ -235,7 +235,8 @@ law lacking_same:
   for +hh: {Bool.pick(List<&2, Value.Json>, isobj,
     Check.lacking(presence, way, got, one), Nil{}) == Nil{}
     : List<&2, Value.Json>}
-  {Bool.pick(List<&2, Value.Json>, isobj, Check.lacking(presence, way, got, two),
+  {Bool.pick(List<&2, Value.Json>, isobj, Check.lacking(presence, way, got,
+    two),
     Nil{}) == Nil{} : List<&2, Value.Json>}
 
 def lacking_same(presence, way, isobj, got, one, two, hh):
@@ -549,7 +550,8 @@ def written(shape, values, ats, proper, fit, plain, same):
         S.write(S.Str{}, more), same)
       +that = rest_same(json, Json.str(value), values.of(ats),
         S.write(S.Str{}, more), same)
-      (Equal.trans(Check.Read<String>, Check.text(Check.At{way, json}), Check.text(Check.At{way, Json.str(value)}),
+      (Equal.trans(Check.Read<String>, Check.text(Check.At{way, json}),
+        Check.text(Check.At{way, Json.str(value)}),
           Check.Good{value}, Equal.cong(Value.Json, Check.Read<String>,
             xx => Check.text(Check.At{way, xx}), json, Json.str(value), this),
         {==}),
@@ -559,47 +561,71 @@ def written(shape, values, ats, proper, fit, plain, same):
         S.write(S.One{names}, more), same)
       +that = rest_same(json, Json.str(value), values.of(ats),
         S.write(S.One{names}, more), same)
-      (Equal.trans(Check.Read<String>, Check.one(names, Check.At{way, json}), Check.one(names, Check.At{way, Json.str(value)}),
+      (Equal.trans(Check.Read<String>, Check.one(names, Check.At{way, json}),
+        Check.one(names, Check.At{way, Json.str(value)}),
           Check.Good{value}, Equal.cong(Value.Json, Check.Read<String>,
-            xx => Check.one(names, Check.At{way, xx}), json, Json.str(value), this),
-        Leaves.one_good(names, value, way, Bools.left(List.contains(~String, ~String.eq, names, value),
+            xx => Check.one(names, Check.At{way, xx}), json, Json.str(value),
+              this),
+        Leaves.one_good(names, value, way,
+          Bools.left(List.contains(~String, ~String.eq, names, value),
           Values.fit(S.One{names}, more), fit))),
-        written(S.One{names}, more, ats, proper, Bools.right(List.contains(~String, ~String.eq, names, value),
+        written(S.One{names}, more, ats, proper,
+          Bools.right(List.contains(~String, ~String.eq, names, value),
           Values.fit(S.One{names}, more), fit), plain, that))
-    case S.Whole{+low, +high} Con{+value, +more} Con{Check.At{+way, +json}, +ats}:
+    case S.Whole{+low, +high} Con{+value, +more} Con{Check.At{+way, +json},
+      +ats}:
       +this = first_same(json, Json.num(N.digits(value)), values.of(ats),
         S.write(S.Whole{low, high}, more), same)
       +that = rest_same(json, Json.num(N.digits(value)), values.of(ats),
         S.write(S.Whole{low, high}, more), same)
-      (Equal.trans(Check.Read<U32>, Check.whole(low, high, Check.At{way, json}), Check.whole(low, high, Check.At{way, Json.num(N.digits(value))}),
+      (Equal.trans(Check.Read<U32>, Check.whole(low, high, Check.At{way, json}),
+        Check.whole(low, high, Check.At{way, Json.num(N.digits(value))}),
           Check.Good{value}, Equal.cong(Value.Json, Check.Read<U32>,
-            xx => Check.whole(low, high, Check.At{way, xx}), json, Json.num(N.digits(value)), this),
-        Leaves.whole_good(low, high, value, way, Bools.left(Bool.and(Bool.not(U32.is_lt(value, low)), Values.under(value, high)),
+            xx => Check.whole(low, high, Check.At{way, xx}), json,
+              Json.num(N.digits(value)), this),
+        Leaves.whole_good(low, high, value, way,
+          Bools.left(Bool.and(Bool.not(U32.is_lt(value, low)),
+          Values.under(value, high)),
           Values.fit(S.Whole{low, high}, more), fit))),
-        written(S.Whole{low, high}, more, ats, proper, Bools.right(Bool.and(Bool.not(U32.is_lt(value, low)), Values.under(value, high)),
+        written(S.Whole{low, high}, more, ats, proper,
+          Bools.right(Bool.and(Bool.not(U32.is_lt(value, low)),
+          Values.under(value, high)),
           Values.fit(S.Whole{low, high}, more), fit), plain, that))
-    case S.Signed{+low, +high} Con{+value, +more} Con{Check.At{+way, +json}, +ats}:
+    case S.Signed{+low, +high} Con{+value, +more} Con{Check.At{+way, +json},
+      +ats}:
       +this = first_same(json, Json.num(N.show(value)), values.of(ats),
         S.write(S.Signed{low, high}, more), same)
       +that = rest_same(json, Json.num(N.show(value)), values.of(ats),
         S.write(S.Signed{low, high}, more), same)
-      (Equal.trans(Check.Read<N.Int>, Check.signed(low, high, Check.At{way, json}), Check.signed(low, high, Check.At{way, Json.num(N.show(value))}),
+      (Equal.trans(Check.Read<N.Int>, Check.signed(low, high, Check.At{way,
+        json}), Check.signed(low, high, Check.At{way, Json.num(N.show(value))}),
           Check.Good{value}, Equal.cong(Value.Json, Check.Read<N.Int>,
-            xx => Check.signed(low, high, Check.At{way, xx}), json, Json.num(N.show(value)), this),
-        Leaves.signed_good(low, high, value, way, Bools.left(Bool.and(Values.int.over(value, low), Values.int.under(value, high)),
+            xx => Check.signed(low, high, Check.At{way, xx}), json,
+              Json.num(N.show(value)), this),
+        Leaves.signed_good(low, high, value, way,
+          Bools.left(Bool.and(Values.int.over(value, low),
+          Values.int.under(value, high)),
           Values.fit(S.Signed{low, high}, more), fit),
-          Bools.left(Values.one_zero(value), Values.plain(S.Signed{low, high}, more), plain))),
-        written(S.Signed{low, high}, more, ats, proper, Bools.right(Bool.and(Values.int.over(value, low), Values.int.under(value, high)),
-          Values.fit(S.Signed{low, high}, more), fit), Bools.right(Values.one_zero(value),
+          Bools.left(Values.one_zero(value), Values.plain(S.Signed{low, high},
+            more), plain))),
+        written(S.Signed{low, high}, more, ats, proper,
+          Bools.right(Bool.and(Values.int.over(value, low),
+          Values.int.under(value, high)),
+          Values.fit(S.Signed{low, high}, more), fit),
+            Bools.right(Values.one_zero(value),
           Values.plain(S.Signed{low, high}, more), plain), that))
-    case S.Dec{} Con{S.Decimal{+digits}, +more} Con{Check.At{+way, +json}, +ats}:
+    case S.Dec{} Con{S.Decimal{+digits}, +more} Con{Check.At{+way, +json},
+      +ats}:
       +this = first_same(json, Json.num(digits), values.of(ats),
         S.write(S.Dec{}, more), same)
       +that = rest_same(json, Json.num(digits), values.of(ats),
         S.write(S.Dec{}, more), same)
-      (Equal.trans(Check.Read<S.Decimal>, Check.decimal(Check.At{way, json}), Check.decimal(Check.At{way, Json.num(digits)}),
-          Check.Good{S.Decimal{digits}}, Equal.cong(Value.Json, Check.Read<S.Decimal>,
-            xx => Check.decimal(Check.At{way, xx}), json, Json.num(digits), this),
+      (Equal.trans(Check.Read<S.Decimal>, Check.decimal(Check.At{way, json}),
+        Check.decimal(Check.At{way, Json.num(digits)}),
+          Check.Good{S.Decimal{digits}}, Equal.cong(Value.Json,
+            Check.Read<S.Decimal>,
+            xx => Check.decimal(Check.At{way, xx}), json, Json.num(digits),
+              this),
         Leaves.decimal_good(digits, way, Bools.left(Value.num.ok(digits),
           Values.fit(S.Dec{}, more), fit))),
         written(S.Dec{}, more, ats, proper, Bools.right(Value.num.ok(digits),
@@ -609,7 +635,8 @@ def written(shape, values, ats, proper, fit, plain, same):
         S.write(S.Flag{}, more), same)
       +that = rest_same(json, Json.bool(value), values.of(ats),
         S.write(S.Flag{}, more), same)
-      (Equal.trans(Check.Read<Bool>, Check.flag(Check.At{way, json}), Check.flag(Check.At{way, Json.bool(value)}),
+      (Equal.trans(Check.Read<Bool>, Check.flag(Check.At{way, json}),
+        Check.flag(Check.At{way, Json.bool(value)}),
           Check.Good{value}, Equal.cong(Value.Json, Check.Read<Bool>,
             xx => Check.flag(Check.At{way, xx}), json, Json.bool(value), this),
         {==}),
@@ -619,7 +646,8 @@ def written(shape, values, ats, proper, fit, plain, same):
         S.write(S.Obj{}, more), same)
       +that = rest_same(json, value, values.of(ats),
         S.write(S.Obj{}, more), same)
-      (Equal.trans(Check.Read<Value.Json>, Check.object(Check.At{way, json}), Check.object(Check.At{way, value}),
+      (Equal.trans(Check.Read<Value.Json>, Check.object(Check.At{way, json}),
+        Check.object(Check.At{way, value}),
           Check.Good{value}, Equal.cong(Value.Json, Check.Read<Value.Json>,
             xx => Check.object(Check.At{way, xx}), json, value, this),
         Leaves.object_good(value, way, Bools.left(Json.is_obj(value),
@@ -640,7 +668,8 @@ def written(shape, values, ats, proper, fit, plain, same):
         {Check.not.list(Check.At{way, _}) == Nil{} : List<&2, Value.Json>}
           & Reads.Reads(of, value, Check.items(Check.At{way, _}))
           & Reads.Reads(S.Many{of}, more, ats)
-      ({==}, written(of, value, Check.items(Check.At{way, Json.arr(js)}), proper,
+      ({==}, written(of, value, Check.items(Check.At{way, Json.arr(js)}),
+        proper,
           Bools.left(Values.fit(of, value), Values.fit(S.Many{of}, more), fit),
           Bools.left(Values.plain(of, value), Values.plain(S.Many{of}, more),
             plain), items_same(js, way)),
@@ -669,7 +698,8 @@ def written(shape, values, ats, proper, fit, plain, same):
           Bools.right(Values.fit(of, some), Values.fit(S.Opt{of}, more), fit),
           Bools.right(Bool.and(Values.told(js), Values.plain(of, some)),
             Values.plain(S.Opt{of}, more), plain), that))
-    case S.Named{+name, +of} Con{+value, +more} Con{Check.At{+way, +json}, +ats}:
+    case S.Named{+name, +of} Con{+value, +more} Con{Check.At{+way, +json},
+      +ats}:
       +this = first_same(json, S.json(of, value), values.of(ats),
         S.write(S.Named{name, of}, more), same)
       (written(of, [value], [Check.At{way, json}], proper,

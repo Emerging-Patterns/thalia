@@ -19,8 +19,12 @@ def Member() -> Data:
 # --- objects ---
 
 # members with one more before them, or not
-def cell(had: Bool, name: String, value: Value.Json, more: Value.Json)
-  -> Value.Json:
+def cell(
+  had: Bool,
+  name: String,
+  value: Value.Json,
+  more: Value.Json
+) -> Value.Json:
   match had:
     case True{}:
       more
@@ -126,8 +130,12 @@ def ahead(cond: Bool, name: String, names: Value.Json) -> Value.Json:
       names
 
 # a record's schema with one more field at its start
-def with.field(+name: String, needed: Bool, schema: Value.Json,
-  +rest: Value.Json) -> Value.Json:
+def with.field(
+  +name: String,
+  needed: Bool,
+  schema: Value.Json,
+  +rest: Value.Json
+) -> Value.Json:
   Json.obj([("type", Json.str("object")),
     ("properties", S.put(name, [schema], Json.get(rest, "properties"))),
     ("required", ahead(needed, name, Json.get(rest, "required")))])
@@ -247,8 +255,11 @@ def given(params: List<&2, Value.Json>) -> List<&2, Member()>:
       [("parameters", Json.arr(params))]
 
 # what a route may answer: a request without inputs is never refused
-def answers(status: U32, answer: S.Shape, inputs: List<&2, I.Input>)
-  -> List<&2, Member()>:
+def answers(
+  status: U32,
+  answer: S.Shape,
+  inputs: List<&2, I.Input>
+) -> List<&2, Member()>:
   match inputs:
     case Nil{}:
       [answered(N.digits(status), "Successful Response", answer)]
@@ -302,8 +313,11 @@ def components(docs: List<&2, Doc>) -> List<&2, Member()>:
         components(more)])
 
 # the document of these routes
-def document(title: String, version: String, +docs: List<&2, Doc>)
-  -> Value.Json:
+def document(
+  title: String,
+  version: String,
+  +docs: List<&2, Doc>
+) -> Value.Json:
   Json.obj([("openapi", Json.str("3.1.0")),
     ("info", Json.obj([("title", Json.str(title)),
       ("version", Json.str(version))])),

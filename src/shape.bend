@@ -105,8 +105,13 @@ def Next(same: Bool, -name: String, -given: String, A: Type) -> Type:
       TheNextFieldIs<name, given>
 
 # a value of `Next`
-def next(same: Bool, -name: String, -given: String, -A: Type, value: A)
-  -> Next(same, name, given, A):
+def next(
+  same: Bool,
+  -name: String,
+  -given: String,
+  -A: Type,
+  value: A
+) -> Next(same, name, given, A):
   match same:
     case True{}:
       value
@@ -176,8 +181,11 @@ def head(values: List<&2, Value.Json>) -> Value.Json:
       value
 
 # an object with one more member, before the others; none when there is no value
-def put(name: String, values: List<&2, Value.Json>, obj: Value.Json)
-  -> Value.Json:
+def put(
+  name: String,
+  values: List<&2, Value.Json>,
+  obj: Value.Json
+) -> Value.Json:
   match values obj:
     case Con{value, _} Value.JObj{members}:
       Value.JObj{Value.JPair{name, value, members}}
@@ -193,8 +201,11 @@ def some(-A: Data, value: Maybe<&2, A>) -> List<&2, A>:
       [value]
 
 # what there is of a field's value
-def held(presence: Presence, -A: Data, value: Held(presence, A))
-  -> List<&2, A>:
+def held(
+  presence: Presence,
+  -A: Data,
+  value: Held(presence, A)
+) -> List<&2, A>:
   match presence:
     case Optional{}:
       some(A, value)
@@ -206,8 +217,10 @@ def held(presence: Presence, -A: Data, value: Held(presence, A))
 # Every value of a list, all of one shape. It takes a list because a function
 # may only call itself on a part of what it got: a list, a value that may be
 # null and a field that may be missing are lists too.
-def write(+shape: Shape, values: List<&2, Of(shape)>)
-  -> List<&2, Value.Json>:
+def write(
+  +shape: Shape,
+  values: List<&2, Of(shape)>
+) -> List<&2, Value.Json>:
   match shape values:
     case _ Nil{}:
       Nil{}

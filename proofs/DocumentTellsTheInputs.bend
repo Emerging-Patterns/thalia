@@ -112,8 +112,14 @@ def body_same(fields):
       {==}
 
 # the members of an operation, for texts and lists that are there or not
-def members(id: String, has: Bool, says: String, params: List<&2, Value.Json>,
-  fields: List<&2, S.Field>, responses: Value.Json) -> List<&2, D.Member()>:
+def members(
+  id: String,
+  has: Bool,
+  says: String,
+  params: List<&2, Value.Json>,
+  fields: List<&2, S.Field>,
+  responses: Value.Json
+) -> List<&2, D.Member()>:
   ("operationId", Json.str(id)) <> List.concat(&2, D.Member(),
     [D.when(has, [("description", Json.str(says))]), D.given(params),
       D.body(fields), [("responses", responses)]])

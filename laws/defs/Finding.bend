@@ -18,8 +18,11 @@ def any_known(routes: List<&1, R.Route>, +parts: List<&2, String>) -> Bool:
       Bool.or(known(path, parts), any_known(more, parts))
 
 # whether a path and method are some route's
-def any_answers(routes: List<&1, R.Route>, +verb: String,
-  +parts: List<&2, String>) -> Bool:
+def any_answers(
+  routes: List<&1, R.Route>,
+  +verb: String,
+  +parts: List<&2, String>
+) -> Bool:
   match routes:
     case Nil{}:
       False{}

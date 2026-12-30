@@ -116,8 +116,12 @@ def optional(name: String, says: String, shape: S.Shape) -> S.Field:  # noqa: L0
   S.Field{name, says, S.Optional{}, shape}
 
 # a field that `value` stands in for when it is missing
-def or(name: String, says: String, +shape: S.Shape, value: S.Of(shape))
-  -> S.Field:
+def or(  # noqa: L001 the S.Field constructor
+  name: String,
+  says: String,
+  +shape: S.Shape,
+  value: S.Of(shape)
+) -> S.Field:
   S.Field{name, says, S.Or{S.json(shape, value)}, shape}
 
 # --- values ---
@@ -150,11 +154,11 @@ def Int() -> Data:  # noqa: L001 re-export of the type N.Int
   N.Int
 
 # this far above 0
-def plus(size: U32) -> N.Int:  # noqa: L001 the N.Plus constructor
+def plus(size: U32) -> N.Int:
   N.Plus{size}
 
 # this far below 0
-def minus(size: U32) -> N.Int:  # noqa: L001 re-export of N.minus
+def minus(size: U32) -> N.Int:
   N.minus(size)
 
 # how far a whole number is from 0
@@ -198,8 +202,12 @@ type Reply<-A: Data> is Data:
   Ok{value: A}
   No{status: U32, why: String}
 
-def then.on(-A: Data, -B: Data, got: Reply<A>, go: A -> IO(Reply<B>))
-  -> IO(Reply<B>):
+def then.on(
+  -A: Data,
+  -B: Data,
+  got: Reply<A>,
+  go: A -> IO(Reply<B>)
+) -> IO(Reply<B>):
   match got:
     case No{status, why}:
       IO.pure(Reply<B>, No{status, why})
@@ -207,20 +215,32 @@ def then.on(-A: Data, -B: Data, got: Reply<A>, go: A -> IO(Reply<B>))
       go(value)
 
 # the next step of a handler, unless this one was refused
-def then(-A: Data, -B: Data, act: IO(Reply<A>), go: A -> IO(Reply<B>))
-  -> IO(Reply<B>):
+def then(
+  -A: Data,
+  -B: Data,
+  act: IO(Reply<A>),
+  go: A -> IO(Reply<B>)
+) -> IO(Reply<B>):
   IO.bind(Reply<A>, Reply<B>, act, got => then.on(A, B, got, go))
 
 # an answer read on
-def reading(-A: Data, -B: Data, act: IO(Reply<A>), read: A -> Reply<B>)
-  -> IO(Reply<B>):
+def reading(
+  -A: Data,
+  -B: Data,
+  act: IO(Reply<A>),
+  read: A -> Reply<B>
+) -> IO(Reply<B>):
   then(A, B, act, value => IO.pure(Reply<B>, read(value)))
 
 # --- what a route does ---
 
 # an answer that is read as its shape is sent; one that isn't is not
-def sent(-A: Data, +status: U32, +answer: Value.Json, read: Check.Read<A>)
-  -> R.Said:
+def sent(
+  -A: Data,
+  +status: U32,
+  +answer: Value.Json,
+  read: Check.Read<A>
+) -> R.Said:
   match read:
     case Check.Good{_}:
       R.Said{status, answer}
@@ -238,9 +258,13 @@ def said(+status: U32, +answer: S.Shape, reply: Reply<S.Of(answer)>) -> R.Said:
       R.Said{status, R.detail(Json.str(why))}
 
 # what a handler answers to inputs that all fit, or all that is wrong with them
-def run(+inputs: List<&2, I.Input>, +status: U32, +answer: S.Shape,
+def run(
+  +inputs: List<&2, I.Input>,
+  +status: U32,
+  +answer: S.Shape,
   handler: I.Takes(inputs, IO(Reply<S.Of(answer)>)),
-  given: Check.Read<I.Given(inputs)>) -> IO(R.Said):
+  given: Check.Read<I.Given(inputs)>
+) -> IO(R.Said):
   match given:
     case Check.Wrong{errors}:
       IO.pure(R.Said, R.Said{422, R.detail(Json.arr(errors))})
@@ -250,9 +274,13 @@ def run(+inputs: List<&2, I.Input>, +status: U32, +answer: S.Shape,
         reply => IO.pure(R.Said, said(status, answer, reply)))
 
 # what a route does with a request
-def on(+inputs: List<&2, I.Input>, +status: U32, +answer: S.Shape,
-  handler: I.Takes(inputs, IO(Reply<S.Of(answer)>)), asked: R.Asked)
-  -> IO(R.Said):
+def on(
+  +inputs: List<&2, I.Input>,
+  +status: U32,
+  +answer: S.Shape,
+  handler: I.Takes(inputs, IO(Reply<S.Of(answer)>)),
+  asked: R.Asked
+) -> IO(R.Said):
   R.Asked{path, query, body} = asked
   run(inputs, status, answer, handler, I.given(inputs, path, query, body))
 
@@ -267,21 +295,29 @@ def Route() -> Type:  # noqa: L001 re-export of the type R.Route
 type RouteDeclaredWrong<-why: String> is Data:
 
 # the type of a route's handler: a function of its inputs
-def Handler(trouble: Maybe<&2, String>, inputs: List<&2, I.Input>,
-  answer: S.Shape) -> Type:
+def Handler(
+  trouble: Maybe<&2, String>,
+  inputs: List<&2, I.Input>,
+  answer: S.Shape
+) -> Type:
   match trouble:
     case None{}:
       I.Takes(inputs, IO(Reply<S.Of(answer)>))
     case Some{why}:
       RouteDeclaredWrong<why>
 
+# what follows from a route that is declared wrong: there is none
 def never(-A: Type, -why: String, none: RouteDeclaredWrong<why>) -> A:
   match none:
 
 # what a route of these inputs does, when it is declared right
-def does(trouble: Maybe<&2, String>, +inputs: List<&2, I.Input>, +status: U32,
-  +answer: S.Shape, handler: Handler(trouble, inputs, answer))
-  -> R.Asked -> IO(R.Said):
+def does(
+  trouble: Maybe<&2, String>,
+  +inputs: List<&2, I.Input>,
+  +status: U32,
+  +answer: S.Shape,
+  handler: Handler(trouble, inputs, answer)
+) -> R.Asked -> IO(R.Said):
   match trouble:
     case None{}:
       asked => on(inputs, status, answer, handler, asked)
@@ -290,30 +326,50 @@ def does(trouble: Maybe<&2, String>, +inputs: List<&2, I.Input>, +status: U32,
 
 # a route. `id` is its name for programs, `says` is what the document has for
 # people and for models that choose a tool, and `status` is that of an answer
-def route(verb: String, +path: String, id: String, says: String,
-  +inputs: List<&2, I.Input>, +status: U32, +answer: S.Shape,
-  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer))
-  -> R.Route:
+def route(
+  verb: String,
+  +path: String,
+  id: String,
+  says: String,
+  +inputs: List<&2, I.Input>,
+  +status: U32,
+  +answer: S.Shape,
+  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+) -> R.Route:
   R.Route{D.Doc{verb, path, id, says, inputs, status, answer},
     does(Declared.trouble(path, inputs, answer), inputs, status, answer,
       handler)}
 
 # a GET that answers 200
-def get(+path: String, id: String, says: String, +inputs: List<&2, I.Input>,
+def get(
+  +path: String,
+  id: String,
+  says: String,
+  +inputs: List<&2, I.Input>,
   +answer: S.Shape,
-  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer))
-  -> R.Route:
+  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+) -> R.Route:
   route("GET", path, id, says, inputs, 200, answer, handler)
 
 # a POST that answers 200
-def post(+path: String, id: String, says: String, +inputs: List<&2, I.Input>,
+def post(
+  +path: String,
+  id: String,
+  says: String,
+  +inputs: List<&2, I.Input>,
   +answer: S.Shape,
-  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer))
-  -> R.Route:
+  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+) -> R.Route:
   route("POST", path, id, says, inputs, 200, answer, handler)
 
 # what these routes, and the document of them at /openapi.json, answer to a
 # request
-def serve(title: String, version: String, routes: List<&1, R.Route>,  # noqa: L001 re-export of R.serve
-  method: String, target: String, body: String) -> IO(Http.Reply):
+def serve(  # noqa: L001 re-export of R.serve
+  title: String,
+  version: String,
+  routes: List<&1, R.Route>,
+  method: String,
+  target: String,
+  body: String
+) -> IO(Http.Reply):
   R.serve(title, version, routes, method, target, body)
