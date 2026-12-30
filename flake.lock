@@ -44,6 +44,32 @@
         "type": "github"
       }
     },
+    "ezhttp": {
+      "inputs": {
+        "bend": [
+          "bend"
+        ],
+        "ez": [
+          "ez"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798609826,
+        "narHash": "sha256-ccnmCe1izEMIq0H1raQkfXiRQj9NTmjG74Ga3S33nd0=",
+        "owner": "Emerging-Patterns",
+        "repo": "ezhttp",
+        "rev": "c5e93498685df0f2b83c7aad092505fd898916f5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Emerging-Patterns",
+        "repo": "ezhttp",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1789546076,
@@ -64,6 +90,7 @@
       "inputs": {
         "bend": "bend",
         "ez": "ez",
+        "ezhttp": "ezhttp",
         "nixpkgs": "nixpkgs"
       }
     }

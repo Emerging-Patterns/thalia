@@ -52,3 +52,19 @@ GET /echo/hi?times=2     200  {"text":"hihi","length":4}
 GET /echo/hi?times=x     422  {"detail":[{"type":"int_parsing","loc":["query","times"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"x"}]}
 DELETE /echo/hi          405  {"detail":"Method Not Allowed"}
 ```
+
+## Benchmark
+
+<!-- benchmark -->
+
+Requests per second on one core of GitHub's runner (INTEL(R) XEON(R) PLATINUM 8573C), for the JSON routes of [web-frameworks](https://github.com/the-benchmarker/web-frameworks/blob/master/SCENARIO.md):
+
+| | Dynamic routing | JSON serialization | JSON deserialization |
+| :-- | --: | --: | --: |
+| Axum (Rust) | 123,679 | 32,712 | 8,079 |
+| Gin (Go) | 67,166 | 16,270 | 4,013 |
+| Express (Node.js) | 33,538 | 22,700 | 8,951 |
+| FastAPI (Python) | 11,234 | 8,235 | 4,257 |
+| **thalia (Bend)** | **9,499** | **1,821** | **164** |
+
+<!-- /benchmark -->
