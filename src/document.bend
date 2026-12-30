@@ -8,6 +8,7 @@ import 0xa3bd90e7b67e3adaedd3d8710b548541/src/object.bend as Object
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/json_schema.bend as J
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/declared.bend as Shapes
 import ./input.bend as I
+import ./declared.bend as Declared
 
 # a route as it is told of
 type Doc is Data:
@@ -107,6 +108,101 @@ def operation(doc: Doc) -> Value.Json:
         Object.Member(), [J.said(says), given(parameters(inputs)),
           body(bodies(inputs)), [("responses", Object.object(answers(status, answer, inputs)))]]))
 
+# --- paths ---
+
+# a part of a path without the name of its input
+def bare.part(+part: String) -> String:
+  Bool.pick(String, Declared.is_slot(part), "{}", part)
+
+# the parts of a path without the names of its inputs
+def bare(parts: List<&2, String>) -> List<&2, String>:
+  match parts:
+    case Nil{}:
+      Nil{}
+    case Con{part, more}:
+      bare.part(part) <> bare(more)
+
+# a path without the names of its inputs
+def unnamed(path: String) -> String:
+  String.join(bare(String.split(path, '/')), "/")
+
+# whether two paths differ in the names of their inputs at most: to OpenAPI
+# they are one
+def alike(one: String, two: String) -> Bool:
+  String.eq(unnamed(one), unnamed(two))
+
+# this, when it holds, else what comes after, which is not gone through
+# otherwise
+def or_else(-A: Data, holds: Bool, this: A, rest: Unit -> A) -> A:
+  match holds:
+    case True{}:
+      this
+    case False{}:
+      rest(Unit{})
+
+# the path of the first route that is alike
+def first_alike(docs: List<&2, Doc>, +path: String) -> Maybe<&2, String>:
+  match docs:
+    case Nil{}:
+      None{}
+    case Con{Doc{_, +at, _, _, _, _, _}, more}:
+      or_else(Maybe<&2, String>, alike(at, path), Some{at},
+        _u => first_alike(more, path))
+
+# the path under which a route of this one is told of
+def told_as(all: List<&2, Doc>, +path: String) -> String:
+  Maybe.default(&2, String, first_alike(all, path), path)
+
+# the name that is where this one is in the other names
+def renamed(
+  from: List<&2, String>,
+  to: List<&2, String>,
+  +name: String
+) -> String:
+  match from to:
+    case Con{one, from} Con{other, to}:
+      or_else(String, String.eq(one, name), other,
+        _u => renamed(from, to, name))
+    case _ _:
+      name
+
+# the name of an input in this place, after the renaming: only one in the path
+# has another
+def named_in(
+  place: I.Place,
+  from: List<&2, String>,
+  to: List<&2, String>,
+  name: String
+) -> String:
+  match place:
+    case I.Path{}:
+      renamed(from, to, name)
+    case _:
+      name
+
+# these inputs, those in the path renamed
+def renaming(
+  +from: List<&2, String>,
+  +to: List<&2, String>,
+  inputs: List<&2, I.Input>
+) -> List<&2, I.Input>:
+  match inputs:
+    case Nil{}:
+      Nil{}
+    case Con{I.Input{+place, S.Field{+name, says, presence, shape}}, more}:
+      I.Input{place,
+        S.Field{named_in(place, from, to, name), says, presence, shape}}
+        <> renaming(from, to, more)
+
+# a route as it is told of under a path that is alike: its path inputs have the
+# names that are in that path
+def under(path: String, doc: Doc) -> Doc:
+  match doc:
+    case Doc{verb, +at, id, says, inputs, status, answer}:
+      Doc{verb, at, id, says,
+        renaming(Declared.slots(String.split(at, '/')),
+          Declared.slots(String.split(path, '/')), inputs), status, answer}
+
 # --- the document ---
 
 # the operations of a path
@@ -115,17 +211,19 @@ def in.path(docs: List<&2, Doc>, +path: String) -> List<&2, Object.Member()>:
     case Nil{}:
       Nil{}
     case Con{Doc{+verb, +at, +id, +says, +inputs, +status, +answer}, more}:
-      I.with(Object.Member(), String.eq(at, path), (String.to_lower(verb),
-        operation(Doc{verb, at, id, says, inputs, status, answer})),
+      I.with(Object.Member(), alike(at, path), (String.to_lower(verb),
+        operation(under(path, Doc{verb, at, id, says, inputs, status, answer}))),
         in.path(more, path))
 
-# every path with its operations; `object` leaves out one that comes again
+# every path with its operations: paths that are alike are one, the first of
+# them; `object` leaves out one that comes again
 def paths(docs: List<&2, Doc>, +all: List<&2, Doc>) -> List<&2, Object.Member()>:
   match docs:
     case Nil{}:
       Nil{}
-    case Con{Doc{_, +path, _, _, _, _, _}, more}:
-      (path, Object.object(in.path(all, path))) <> paths(more, all)
+    case Con{Doc{_, path, _, _, _, _, _}, more}:
+      +key = told_as(all, path)
+      (key, Object.object(in.path(all, key))) <> paths(more, all)
 
 # the named shapes in the inputs
 def inputs.named(inputs: List<&2, I.Input>) -> List<&2, Object.Member()>:

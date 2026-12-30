@@ -150,6 +150,10 @@ Limits:
   `OPTIONS *`, a method that is not GET, PUT, POST, DELETE, OPTIONS, PATCH or
   TRACE in capitals. It is answered all the same, except HEAD, which is asked as
   GET.
+- Paths that differ only in the names of their inputs, such as `/users/{id}`
+  and `/users/{name}`, are one path in the document, under the names of the
+  route declared first. A 422 of another such route still says its own name in
+  `loc`.
 - A handler's own refusals, such as its 404, are not in the document.
 - An input in the query or the headers is a single value or a list of them. A
   body is a JSON object. There are no cookies, forms or streams.

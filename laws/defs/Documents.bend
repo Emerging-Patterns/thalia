@@ -28,6 +28,46 @@ def placed(docs: List<&2, D.Doc>) -> List<&2, D.Doc>:
         D.Doc{verb, path, id, says, inputs, status, answer} <> placed(more),
         placed(more))
 
+# a part of a path, a `{name}` being any name
+def unnamed.part(+part: String) -> String:
+  Bool.pick(String,
+    Bool.and(String.starts_with(part, "{"), String.ends_with(part, "}")), "{}",
+    part)
+
+# the parts of a path like that
+def unnamed(parts: List<&2, String>) -> List<&2, String>:
+  match parts:
+    case Nil{}:
+      Nil{}
+    case Con{part, more}:
+      unnamed.part(part) <> unnamed(more)
+
+# whether two paths differ in the names of their inputs at most
+def alike(one: String, two: String) -> Bool:
+  String.eq(String.join(unnamed(String.split(one, '/')), "/"),
+    String.join(unnamed(String.split(two, '/')), "/"))
+
+# the path of the first route that is alike
+def first_alike(docs: List<&2, D.Doc>, +path: String) -> Maybe<&2, String>:
+  match docs:
+    case Nil{}:
+      None{}
+    case Con{D.Doc{_, +at, _, _, _, _, _}, more}:
+      Bool.pick(Maybe<&2, String>, alike(at, path), Some{at},
+        first_alike(more, path))
+
+# whether it is this very text
+def is_text(got: Maybe<&2, String>, +txt: String) -> Bool:
+  match got:
+    case None{}:
+      False{}
+    case Some{got}:
+      String.eq(got, txt)
+
+# whether a path is in the document: it is the first of those alike
+def is_there(docs: List<&2, D.Doc>, +path: String) -> Bool:
+  is_text(first_alike(docs, path), path)
+
 # whether some route has this path
 def has_path(docs: List<&2, D.Doc>, +path: String) -> Bool:
   match docs:
@@ -36,8 +76,8 @@ def has_path(docs: List<&2, D.Doc>, +path: String) -> Bool:
     case Con{D.Doc{_, at, _, _, _, _, _}, more}:
       Bool.or(String.eq(at, path), has_path(more, path))
 
-# what is told of the first route of this path and method, a method being
-# written in small letters in a document
+# what is told of the first route of a path alike and of this method, a method
+# being written in small letters in a document
 def first_route(
   docs: List<&2, D.Doc>,
   +path: String,
@@ -48,8 +88,9 @@ def first_route(
       None{}
     case Con{D.Doc{+of, +at, id, says, inputs, status, answer}, more}:
       Bool.pick(Maybe<&2, Value.Json>,
-        Bool.and(String.eq(at, path), String.eq(String.to_lower(of), verb)),
-        Some{D.operation(D.Doc{of, at, id, says, inputs, status, answer})},
+        Bool.and(alike(at, path), String.eq(String.to_lower(of), verb)),
+        Some{D.operation(D.under(path,
+          D.Doc{of, at, id, says, inputs, status, answer}))},
         first_route(more, path, verb))
 
 # --- inputs ---

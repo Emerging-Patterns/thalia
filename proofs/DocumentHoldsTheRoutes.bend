@@ -3,6 +3,7 @@ import Base
 import ezhttp@0.45.0.0/src/http.bend as Http
 import ezjson@1.10.0.0/src/value.bend as Value
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/check.bend as Check
+import 0xa3bd90e7b67e3adaedd3d8710b548541/src/facts/bools.bend as Bools
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/facts/objects.bend as Objects
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/facts/text.bend as Text
 import 0xa3bd90e7b67e3adaedd3d8710b548541/src/object.bend as Object
@@ -10,6 +11,8 @@ import 0xa3bd90e7b67e3adaedd3d8710b548541/src/facts/defs/objects.bend as Members
 import ../laws/DocumentHoldsTheRoutes.bend as Laws
 import ../laws/defs/Documents.bend as Defs
 import ../src/input.bend as I
+import ../src/declared.bend as Declared
+import ./lemmas/Paths.bend as Paths
 import ../src/document.bend as D
 import ../src/route.bend as R
 
@@ -96,7 +99,7 @@ def with_first(cond, other, value, more, name, rest, ih):
     case False{}:
       ih
 
-# the first method of a path is that of the first route that has both
+# the first method of a path is that of the first route that has it
 law method_first:
   for +docs: List<&2, D.Doc>
   for +path: String
@@ -109,8 +112,17 @@ def method_first(docs, path, verb):
     case Nil{}:
       {==}
     case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
-      with_first(String.eq(at, path), String.to_lower(of),
-        D.operation(D.Doc{of, at, id, says, inputs, status, answer}),
+      %Equal.sym(Bool, D.alike(at, path), Defs.alike(at, path),
+        Paths.alike_same(at, path)) :
+        {Members.first_of(I.with(Object.Member(), _, (String.to_lower(of),
+          D.operation(D.under(path,
+            D.Doc{of, at, id, says, inputs, status, answer}))),
+          D.in.path(more, path)), verb)
+          == Defs.first_route(D.Doc{of, at, id, says, inputs, status, answer}
+            <> more, path, verb) : Maybe<&2, Value.Json>}
+      with_first(Defs.alike(at, path), String.to_lower(of),
+        D.operation(D.under(path,
+          D.Doc{of, at, id, says, inputs, status, answer})),
         D.in.path(more, path), verb, Defs.first_route(more, path, verb),
         method_first(more, path, verb))
 
@@ -146,29 +158,83 @@ def path_one(same, at, path, all, others, rest, ee, ih):
     case False{}:
       ih
 
-# the first of a path is there when a route has it
+# the first of a path is there when a route is told of under it
 law path_first:
   for +docs: List<&2, D.Doc>
   for +all: List<&2, D.Doc>
   for +path: String
   {Members.first_of(D.paths(docs, all), path) == Bool.pick(Maybe<&2, Value.Json>,
-    Defs.has_path(docs, path), Some{Object.object(D.in.path(all, path))}, None{})
-    : Maybe<&2, Value.Json>}
+    Paths.keyed(docs, all, path), Some{Object.object(D.in.path(all, path))},
+    None{}) : Maybe<&2, Value.Json>}
 
 def path_first(docs, all, path):
   match docs:
     case Nil{}:
       {==}
     case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer}, +more}:
-      path_one(String.eq(at, path), at, path, all, Defs.has_path(more, path),
+      path_one(String.eq(D.told_as(all, at), path), D.told_as(all, at), path,
+        all, Paths.keyed(more, all, path),
         Members.first_of(D.paths(more, all), path), {==},
         path_first(more, all, path))
 
 def Laws.path_there(docs, path):
+  %Paths.keyed_there(docs, path) :
+    {Check.member(Object.object(D.paths(docs, docs)), path)
+      == Bool.pick(Maybe<&2, Value.Json>, _,
+        Some{Object.object(D.in.path(docs, path))}, None{})
+      : Maybe<&2, Value.Json>}
   Equal.trans(Maybe<&2, Value.Json>,
     Check.member(Object.object(D.paths(docs, docs)), path),
     Members.first_of(D.paths(docs, docs), path),
-    Bool.pick(Maybe<&2, Value.Json>, Defs.has_path(docs, path),
+    Bool.pick(Maybe<&2, Value.Json>, Paths.keyed(docs, docs, path),
       Some{Object.object(D.in.path(docs, path))}, None{}),
     Objects.object_first(D.paths(docs, docs), path),
     path_first(docs, docs, path))
+
+def Laws.route_stands(docs, path, has):
+  Paths.stands(docs, path, has)
+
+def Laws.told_alike(docs, path):
+  Paths.told_alike(docs, path)
+
+def Laws.under_told(_path, _verb, _at, _id, _says, _inputs, _status, _answer):
+  {==}
+
+def Laws.under_own(verb, path, id, says, inputs, status, answer):
+  Equal.cong(List<&2, I.Input>, D.Doc,
+    xx => D.Doc{verb, path, id, says, xx, status, answer},
+    D.renaming(Declared.slots(String.split(path, '/')),
+      Declared.slots(String.split(path, '/')), inputs), inputs,
+    Paths.renaming_own(Declared.slots(String.split(path, '/')), inputs))
+
+def Laws.input_renamed(
+  _from,
+  _to,
+  place,
+  _name,
+  _says,
+  _presence,
+  _shape,
+  _more
+):
+  match place:
+    case I.Path{}:
+      {==}
+    case I.Query{}:
+      {==}
+    case I.Header{}:
+      {==}
+    case I.Body{}:
+      {==}
+
+def Laws.name_moved(one, other, from, to):
+  %Equal.sym(Bool, String.eq(one, one), True{}, Text.text_same(one)) :
+    {D.or_else(String, _, other, _u => D.renamed(from, to, one)) == other
+      : String}
+  {==}
+
+def Laws.name_past(one, other, from, to, name, differ):
+  %Equal.sym(Bool, String.eq(one, name), False{}, differ) :
+    {D.or_else(String, _, other, _u => D.renamed(from, to, name))
+      == D.renamed(from, to, name) : String}
+  {==}
