@@ -1,6 +1,6 @@
 # proofs of laws/RepeatedNamesAreRefused.bend
 import Base
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../laws/RepeatedNamesAreRefused.bend as Laws
 import ../src/facts/bools.bend as Bools
 import ../src/facts/text.bend as Text

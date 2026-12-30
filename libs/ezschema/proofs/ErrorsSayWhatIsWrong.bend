@@ -1,6 +1,6 @@
 # proofs of laws/ErrorsSayWhatIsWrong.bend
 import Base
-import ezjson@1.10.0.0/main.bend as Json
+import ezjson@1.13.0.0/main.bend as Json
 import ../laws/ErrorsSayWhatIsWrong.bend as Laws
 import ../src/check.bend as Check
 

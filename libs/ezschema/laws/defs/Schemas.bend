@@ -1,7 +1,7 @@
 # Schemas and errors, word for word.
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../../src/number.bend as N
 
 # a bound's digits, or `other` when there is none

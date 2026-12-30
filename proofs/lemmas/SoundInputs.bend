@@ -4,20 +4,22 @@ import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/shape.bend as S
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/check.bend as Check
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/quick.bend as Quick
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts.bend as Facts
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/bools.bend as Bools
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/sound.bend as Sound
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/sound_leaves.bend as Leaves
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/sound_values.bend as Values
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Shapes
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/defs/reads.bend as Reads
+import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.13.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/src/facts/octets/held.bend as Held
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/shape.bend as S
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/check.bend as Check
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/quick.bend as Quick
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts.bend as Facts
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/bools.bend as Bools
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/sound.bend as Sound
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/sound_leaves.bend as Leaves
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/sound_values.bend as Values
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/declared.bend as Shapes
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/defs/reads.bend as Reads
 import ../../laws/defs/Fits.bend as Defs
 import ../../src/input.bend as I
+import ./WalkedGiven.bend as Walked
 import ../../src/declared.bend as Declared
 
 # a field that is read quickly is the one that is read
@@ -243,6 +245,28 @@ def for_sound(inputs, path, query, headers, names, octets, known, proper):
       at_sound(inputs, path, query, headers, U32.is_zero(len),
         Json.parse_octets(len, words), known, proper)
 
+# of a body whose words some data says, as of one read as a value first
+def held_sound(
+  +inputs: List<&2, I.Input>,
+  +path: List<&2, Qs.Kv()>,
+  +query: List<&2, Qs.Kv()>,
+  +headers: List<&2, Http.Header>,
+  +len: U32,
+  -words: Array<U32>,
+  held: Held.Held(words),
+  +proper: {Declared.proper.all(inputs) == True{} : Bool}
+) -> {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
+    I.given(inputs, path, query, headers, Bytes.Bytes{len, words})) == True{} : Bool}:
+  (+tree, same) = held
+  +known = {I.names(I.Body{}, inputs) : List<&2, String>}
+  %same : {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
+    I.given(inputs, path, query, headers, Bytes.Bytes{len, _})) == True{} : Bool}
+  %Equal.sym(Check.Read<I.Given(inputs)>, I.given(inputs, path, query, headers, Bytes.Bytes{len, Held.held(tree)}),
+      I.given.tree(inputs, path, query, headers, Bytes.Bytes{len, Held.held(tree)}),
+      Walked.given_held(inputs, path, query, headers, len, tree)) :
+    {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx), _) == True{} : Bool}
+  for_sound(inputs, path, query, headers, known, Bytes.Bytes{len, Held.held(tree)}, known, proper)
+
 # the values of all inputs of a request
 law given_sound:
   for +inputs: List<&2, I.Input>
@@ -255,5 +279,6 @@ law given_sound:
     I.given(inputs, path, query, headers, octets)) == True{} : Bool}
 
 def given_sound(inputs, path, query, headers, octets, proper):
-  +known = I.names(I.Body{}, inputs)
-  for_sound(inputs, path, query, headers, known, octets, known, proper)
+  match octets:
+    case Bytes.Bytes{+len, words}:
+      held_sound(inputs, path, query, headers, len, words, Held.is_held(words), proper)

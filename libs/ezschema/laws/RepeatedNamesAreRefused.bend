@@ -11,7 +11,7 @@
 # also rests on: laws/QuickReadingIsReading.bend, so what is read quickly is
 # refused the same
 import Base
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../src/check.bend as Check
 import ../src/declared.bend as Declared
 import ../src/shape.bend as S

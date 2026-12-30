@@ -22,4 +22,5 @@ import ./proofs/RepeatedNamesRefused.bend as PRepeatedNamesRefused
 import ./proofs/RepliesFitTheirStatus.bend as PRepliesFitTheirStatus
 import ./proofs/StepsStopAtARefusal.bend as PStepsStopAtARefusal
 import ./proofs/UnknownMembersRefused.bend as PUnknownMembersRefused
+import ./proofs/WalkedBodiesAreRead.bend as PWalkedBodiesAreRead
 import ./proofs/WrongRoutesDoNotCompile.bend as PWrongRoutesDoNotCompile

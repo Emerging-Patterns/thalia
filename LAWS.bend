@@ -28,4 +28,5 @@ import ./laws/RepeatedNamesRefused.bend as RepeatedNamesRefused
 import ./laws/RepliesFitTheirStatus.bend as RepliesFitTheirStatus
 import ./laws/StepsStopAtARefusal.bend as StepsStopAtARefusal
 import ./laws/UnknownMembersRefused.bend as UnknownMembersRefused
+import ./laws/WalkedBodiesAreRead.bend as WalkedBodiesAreRead
 import ./laws/WrongRoutesDoNotCompile.bend as WrongRoutesDoNotCompile

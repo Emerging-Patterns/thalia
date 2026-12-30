@@ -144,6 +144,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | A body that is missing, no JSON or no object | [BodiesAreObjects](../laws/BodiesAreObjects.bend) |
 | A member of the body that no input is for | [UnknownMembersRefused](../laws/UnknownMembersRefused.bend) |
 | An input's name that comes twice in the body, or a field's in a record in it | [RepeatedNamesRefused](../laws/RepeatedNamesRefused.bend), [in records](../libs/ezschema/laws/RepeatedNamesAreRefused.bend) |
+| A body read straight from its octets gives what reading it as a value first gives | [WalkedBodiesAreRead](../laws/WalkedBodiesAreRead.bend), [in records](../libs/ezschema/laws/WalkedIsReading.bend) |
 | **What is answered** | |
 | What is written and read again is the same value | [WrittenValuesReadBack](../libs/ezschema/laws/WrittenValuesReadBack.bend) |
 | The JSON of each shape, word for word | [ValuesAreWrittenAsJson](../libs/ezschema/laws/ValuesAreWrittenAsJson.bend) |

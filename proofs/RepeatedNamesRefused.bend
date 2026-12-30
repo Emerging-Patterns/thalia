@@ -3,13 +3,14 @@ import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.48.0.0/src/http.bend as Http
 import ezhttp@0.48.0.0/src/qs.bend as Qs
-import ezjson@1.10.0.0/src/value.bend as Value
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/check.bend as Check
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/declared.bend as Declared
+import ezjson@1.13.0.0/src/value.bend as Value
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/check.bend as Check
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/declared.bend as Declared
 import ../laws/RepeatedNamesRefused.bend as Laws
 import ../src/input.bend as I
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/bools.bend as Bools
-import 0x4135a3d323f1dfdc301c136c40b9e4c5/src/facts/text.bend as Text
+import ./lemmas/WalkedGiven.bend as Walked
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/bools.bend as Bools
+import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/facts/text.bend as Text
 
 # nothing after a list
 law append_nil:
@@ -180,12 +181,17 @@ def Laws.none_read(
   +taken = {I.take(inputs, path, query, headers, Check.Good{body}, known)
     : Check.Read<I.Given(inputs)>}
   +read = {Equal.trans(Check.Read<I.Given(inputs)>, taken,
-      I.given(inputs, path, query, headers, octets), Check.Good{values},
+      I.given.tree(inputs, path, query, headers, octets), Check.Good{values},
       Equal.cong(Check.Read<Value.Json>, Check.Read<I.Given(inputs)>,
         x => I.take(inputs, path, query, headers, x, known), Check.Good{body},
         I.body.for(known, octets),
         Equal.sym(Check.Read<Value.Json>, I.body.for(known, octets),
-          Check.Good{body}, parsed)), good)
+          Check.Good{body}, parsed)),
+      Equal.trans(Check.Read<I.Given(inputs)>, I.given.tree(inputs, path, query, headers, octets),
+        I.given(inputs, path, query, headers, octets), Check.Good{values},
+        Equal.sym(Check.Read<I.Given(inputs)>, I.given(inputs, path, query, headers, octets),
+          I.given.tree(inputs, path, query, headers, octets),
+          Walked.given_same(inputs, path, query, headers, octets)), good))
     : {taken == Check.Good{values} : Check.Read<I.Given(inputs)>}}
   none_told(I.doubled(body, known),
     nothing_of(inputs, taken, values,

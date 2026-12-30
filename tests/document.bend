@@ -6,8 +6,8 @@
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.48.0.0/src/http.bend as Msg
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../main.bend as T
 import ../libs/thalia-auth/main.bend as Auth
 import ../examples/demo/main.bend as Demo

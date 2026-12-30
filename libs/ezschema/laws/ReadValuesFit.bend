@@ -11,7 +11,7 @@ import ../src/check.bend as Check
 import ../src/declared.bend as Declared
 import ../main.bend as E
 import ./defs/Results.bend as Results
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/src/value.bend as Value
 
 # LAW: what is read fits
 law read_fits:

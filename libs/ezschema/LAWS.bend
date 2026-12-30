@@ -22,5 +22,6 @@ import ./laws/SureShapesReadBack.bend as SureShapesReadBack
 import ./laws/TextsAreParsed.bend as TextsAreParsed
 import ./laws/TextsAreReadAsNumbers.bend as TextsAreReadAsNumbers
 import ./laws/ValuesAreWrittenAsJson.bend as ValuesAreWrittenAsJson
+import ./laws/WalkedIsReading.bend as WalkedIsReading
 import ./laws/WrittenValuesReadBack.bend as WrittenValuesReadBack
 import ./laws/WrongValuesAreTold.bend as WrongValuesAreTold

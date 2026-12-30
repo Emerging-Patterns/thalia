@@ -1,7 +1,7 @@
 # Every value of a free shape fits it and has a JSON of its own.
 import Base
-import ezjson@1.10.0.0/main.bend as Json
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.13.0.0/src/value.bend as Value
 import ./defs/values.bend as Values
 import ../number.bend as N
 import ../shape.bend as S

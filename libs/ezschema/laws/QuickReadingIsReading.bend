@@ -6,7 +6,7 @@
 # Internal: how much of the JSON the quick reading takes may change. That what
 # it takes is right doesn't.
 import Base
-import ezjson@1.10.0.0/src/value.bend as Value
+import ezjson@1.13.0.0/src/value.bend as Value
 import ../src/facts/round_trip.bend as RoundTrip
 import ../src/check.bend as Check
 import ../src/quick.bend as Quick
