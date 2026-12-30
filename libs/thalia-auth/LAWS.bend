@@ -3,5 +3,6 @@
 # proofs/; LAWS.bend and PROOF.bend only import them. The gate: the first line
 # `bend PROOF.bend` prints is exactly `ALL PROOFS CHECK`.
 import Base
+import ./laws/DocumentAsksForTheToken.bend as DocumentAsksForTheToken
 import ./laws/OnlyGoodTokensGoOn.bend as OnlyGoodTokensGoOn
 import ./laws/TokenIsTheOneShown.bend as TokenIsTheOneShown
