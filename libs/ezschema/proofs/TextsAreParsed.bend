@@ -1,7 +1,7 @@
 # proofs of laws/TextsAreParsed.bend
 import Base
-import ezjson@1.13.0.0/main.bend as Json
-import ezjson@1.13.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
 import ../laws/TextsAreParsed.bend as Laws
 import ../main.bend as E
 import ../src/shape.bend as S

@@ -1,7 +1,7 @@
 # Values of every kind go into a real file and come back; what isn't as declared
 # is told; upgrades; and steps that refuse. Run in an empty directory.
 import Base
-import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.14.0.0/main.bend as Json
 import ../main.bend as Db
 import ./reasons.bend as Reasons
 

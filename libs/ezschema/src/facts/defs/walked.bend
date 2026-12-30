@@ -2,7 +2,7 @@
 # reading of the parsed text gives, when it gives one and the text's object has
 # no members but the record's.
 import Base
-import ezjson@1.13.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/src/value.bend as Value
 import ../../check.bend as Check
 import ../../declared.bend as Declared
 import ../../quick.bend as Quick

@@ -5,7 +5,7 @@
 # 1e21 as its digits (its own laws), so that one that gets here and is whole is
 # 0 or past a U32; and that a number's text is shorter than 4294967295.
 import Base
-import ezjson@1.13.0.0/src/fixed.bend as Fixed
+import ezjson@1.14.0.0/src/fixed.bend as Fixed
 import ./number.bend as N
 
 # whether every digit is a 0

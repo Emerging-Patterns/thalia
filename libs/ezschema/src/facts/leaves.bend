@@ -1,7 +1,7 @@
 # A single value is read as it was written, wherever it is.
 import Base
-import ezjson@1.13.0.0/main.bend as Json
-import ezjson@1.13.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
 import ./defs/values.bend as Values
 import ../number.bend as N
 import ../shape.bend as S

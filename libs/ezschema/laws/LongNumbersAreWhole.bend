@@ -9,7 +9,7 @@
 # exponent that fits a U32 moves the point by as much is in the words of
 # `broken` in src/long.bend, not a law.
 import Base
-import ezjson@1.13.0.0/main.bend as Json
+import ezjson@1.14.0.0/main.bend as Json
 import ../src/number.bend as N
 import ../src/check.bend as Check
 import ../src/long.bend as Long

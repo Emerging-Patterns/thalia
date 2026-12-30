@@ -8,7 +8,7 @@
 # a nullable, which reads as none, and `-0`, which `minus` never makes. A number
 # by its digits keeps them all, `12.40` too.
 import Base
-import ezjson@1.13.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/src/value.bend as Value
 import ../src/facts/defs/values.bend as Values
 import ../src/shape.bend as S
 import ../src/number.bend as N

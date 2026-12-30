@@ -1,6 +1,6 @@
 # What was read of two things is sound when both are.
 import Base
-import ezjson@1.13.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/src/value.bend as Value
 import ./defs/reads.bend as Defs
 import ../check.bend as Check
 import ./bools.bend as Bools

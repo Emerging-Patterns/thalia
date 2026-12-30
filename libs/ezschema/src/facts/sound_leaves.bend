@@ -1,8 +1,8 @@
 # What is read of a single value is within its bounds, or it is told what is
 # wrong with it.
 import Base
-import ezjson@1.13.0.0/main.bend as Json
-import ezjson@1.13.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
 import ./defs/reads.bend as Defs
 import ./defs/values.bend as Values
 import ../number.bend as N

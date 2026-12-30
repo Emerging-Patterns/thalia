@@ -1,6 +1,6 @@
 # Whether what was read is a refusal.
 import Base
-import 0xe9b7465edfaa143a0e965c385e8ee0b1/src/check.bend as Check
+import 0xb06a19d9062fe92fc63425765ec216e8/src/check.bend as Check
 
 # whether something is wrong with what was read
 def is_wrong(-A: Data, got: Check.Read<A>) -> Bool:

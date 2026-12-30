@@ -10,8 +10,8 @@
 # looked at.
 import Base
 import ezhttp@0.48.0.0/src/http.bend as Http
-import ezjson@1.13.0.0/main.bend as Json
-import ezjson@1.13.0.0/src/value.bend as Value
+import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.14.0.0/src/value.bend as Value
 import ./defs/Statuses.bend as Defs
 import ../src/route.bend as R
 
