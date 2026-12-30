@@ -64,11 +64,12 @@ law route_told:
   for +inputs: List<&2, I.Input>
   for +status: U32
   for +answer: S.Shape
-  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  for handler: T.Handler(Declared.refused(status, path, inputs, answer), inputs,
+    answer)
   {T.route(verb, path, id, says, inputs, status, answer, handler)
     == R.Route{D.Doc{verb, path, id, says, inputs, status, answer},
-      T.does(Declared.trouble(path, inputs, answer), inputs, status, answer,
-        handler)} : R.Route}
+      T.does(Declared.refused(status, path, inputs, answer), inputs, status,
+        answer, handler)} : R.Route}
 
 # LAW: `get` is a route of GET that answers 200
 law get_told:

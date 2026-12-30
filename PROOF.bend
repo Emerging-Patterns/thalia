@@ -18,6 +18,7 @@ import ./proofs/PathInputsAreGiven.bend as PPathInputsAreGiven
 import ./proofs/PathsMatchPartByPart.bend as PPathsMatchPartByPart
 import ./proofs/PluginsGoAround.bend as PPluginsGoAround
 import ./proofs/RepeatedNamesRefused.bend as PRepeatedNamesRefused
+import ./proofs/RepliesFitTheirStatus.bend as PRepliesFitTheirStatus
 import ./proofs/StepsStopAtARefusal.bend as PStepsStopAtARefusal
 import ./proofs/UnknownMembersRefused.bend as PUnknownMembersRefused
 import ./proofs/WrongRoutesDoNotCompile.bend as PWrongRoutesDoNotCompile

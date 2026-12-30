@@ -16,6 +16,9 @@
 # other shape, so such an input could never be given. For any other route a
 # handler would have to be of a type that nothing is of, RouteDeclaredWrong,
 # and the compiler shows it with the reason.
+# Its status is one a reply ends with, 200 to 599: after a 1xx a client waits
+# for another reply, and HTTP has no other statuses. `route` has to be given
+# one the compiler can work out.
 # So is a handler that takes other values than the route's inputs, or answers
 # another, no function of the type it should have.
 import Base
@@ -30,6 +33,18 @@ import ./defs/Refused.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I
 import ../src/declared.bend as Declared
+
+# LAW: with nothing wrong, the status is 200 to 599 and nothing else is wrong
+law status_right:
+  for +status: U32
+  for +path: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for +sound: {Declared.refused(status, path, inputs, answer) == None{}
+    : Maybe<&2, String>}
+  ({Bool.and(U32.is_ge(status, 200), U32.is_lt(status, 600))
+      == True{} : Bool}
+    & {Declared.trouble(path, inputs, answer) == None{} : Maybe<&2, String>})
 
 # LAW: the handler of a route that is declared right takes its inputs and
 # answers its answer

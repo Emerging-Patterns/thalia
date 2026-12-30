@@ -352,11 +352,11 @@ def route(
   +inputs: List<&2, I.Input>,
   +status: U32,
   +answer: S.Shape,
-  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  handler: Handler(Declared.refused(status, path, inputs, answer), inputs, answer)
 ) -> R.Route:
   R.Route{D.Doc{verb, path, id, says, inputs, status, answer},
-    asked => does(Declared.trouble(path, inputs, answer), inputs, status,
-      answer, handler)(asked)}
+    asked => does(Declared.refused(status, path, inputs, answer), inputs,
+      status, answer, handler)(asked)}
 
 # a GET that answers 200
 def get(

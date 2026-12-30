@@ -107,6 +107,20 @@ says 'ALL PROOFS CHECK' <<'EOF'
 def one() -> T.Route():
   T.get("/", "echo", "", [], T.named("Az09._-", T.text()), back("ran"))
 EOF
+for status in 0 99 100 101 199 600 700; do
+  says 'the status is not one that ends an exchange' <<EOF
+def one() -> T.Route():
+  T.route("GET", "/", "echo", "", [], $status, T.text(), back("ran"))
+EOF
+done
+says 'ALL PROOFS CHECK' <<'EOF'
+def low() -> T.Route():
+  T.route("GET", "/a", "a", "", [], 200, T.text(), back("ran"))
+def none() -> T.Route():
+  T.route("DELETE", "/a", "n", "", [], 204, T.text(), back("ran"))
+def high() -> T.Route():
+  T.route("GET", "/b", "b", "", [], 599, T.text(), back("ran"))
+EOF
 says 'a path input is optional or has a default' <<'EOF'
 def two(+given: Maybe<&2, String>) -> IO(T.Reply<String>):
   back("ran")

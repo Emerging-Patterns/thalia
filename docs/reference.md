@@ -20,6 +20,10 @@ the document, `optional(name, says, shape)`, a `Maybe`, or
 
 Errors have the form pydantic's have: under `detail` a list, each with its `type`, `loc`, `msg` and `input`.
 
+## Statuses
+
+The status of a `route` is 200 to 599. A handler refuses with `T.No{status, why}`; one outside that range is sent as 500, since a client would not take it for the answer. A 204, a 205 and a 304 have no body in HTTP: they are sent with none and no `content-type`, whatever the handler answers, and the document gives a route of one no content.
+
 ## Inputs
 
 | | Where a request has it |
@@ -57,6 +61,7 @@ So is a route:
 - with a path input that has a `?`, `#`, `:`, `!` or `[` in its name, which the document can't have
 - with a shape named `ValidationError` or `HTTPValidationError`, as the document's own shapes of a 422 are
 - with a shape whose name is empty or has more than letters, digits, `.`, `-` and `_`
+- with a status outside 200 to 599, or one the compiler can't work out
 - whose handler is of other types than its own:
 
 ```
@@ -144,6 +149,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | **Which route answers** | |
 | The first with the path and the method; 405 exactly when the path is known under another method only, else 404 | [FirstRouteAnswers](../laws/FirstRouteAnswers.bend) |
 | A 405 names the methods there are in `allow` | [AllowNamesTheMethods](../laws/AllowNamesTheMethods.bend) |
+| A 204, a 205 and a 304 have no body; a status that no reply ends with is sent as 500 | [RepliesFitTheirStatus](../laws/RepliesFitTheirStatus.bend) |
 | Paths match part by part, decoded after they are split | [PathsMatchPartByPart](../laws/PathsMatchPartByPart.bend) |
 | An input in the path is always there and never empty | [PathInputsAreGiven](../laws/PathInputsAreGiven.bend) |
 | HEAD is answered as GET | [HeadIsAnsweredAsGet](../laws/HeadIsAnsweredAsGet.bend) |
@@ -151,7 +157,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | They go around the answer in their order, and without any it is what `serve` answers | [PluginsGoAround](../laws/PluginsGoAround.bend) |
 | **What compiles** | |
 | A record has each value in the field it was named for | [RecordsFilledByName](../libs/ezschema/laws/RecordsFilledByName.bend) |
-| A route's path, names and handler agree | [WrongRoutesDoNotCompile](../laws/WrongRoutesDoNotCompile.bend) |
+| A route's path, names, status and handler agree | [WrongRoutesDoNotCompile](../laws/WrongRoutesDoNotCompile.bend) |
 | **The document** | |
 | It holds the routes OpenAPI has a place for, and no others | [DocumentHoldsTheRoutes](../laws/DocumentHoldsTheRoutes.bend) |
 | It has exactly a route's inputs, and says `required` of exactly those that are | [DocumentTellsTheInputs](../laws/DocumentTellsTheInputs.bend) |

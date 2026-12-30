@@ -87,17 +87,31 @@ def given(params: List<&2, Value.Json>) -> List<&2, Object.Member()>:
     case params:
       [("parameters", Json.arr(params))]
 
+# the answer of a route's own status, with no content when HTTP gives that
+# status no body
+def succeeded(
+  bare: Bool,
+  +status: String,
+  answer: S.Shape
+) -> Object.Member():
+  match bare:
+    case True{}:
+      (status, Object.object([("description",
+        Json.str("Successful Response"))]))
+    case False{}:
+      answered(status, "Successful Response", answer)
+
 # what a route may answer: a request without inputs is never refused
 def answers(
-  status: U32,
+  +status: U32,
   answer: S.Shape,
   inputs: List<&2, I.Input>
 ) -> List<&2, Object.Member()>:
   match inputs:
     case Nil{}:
-      [answered(N.digits(status), "Successful Response", answer)]
+      [succeeded(Declared.bodiless(status), N.digits(status), answer)]
     case _:
-      [answered(N.digits(status), "Successful Response", answer),
+      [succeeded(Declared.bodiless(status), N.digits(status), answer),
         answered("422", "Validation Error", refusal())]
 
 # the name of a route for programs, unless it has none
