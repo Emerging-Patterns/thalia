@@ -23,6 +23,82 @@ def proper.all(inputs: List<&2, I.Input>) -> Bool:
     case Con{I.Input{_, S.Field{_, _, _, shape}}, more}:
       Bool.and(Shapes.proper(shape), proper.all(more))
 
+# --- what can be read ---
+
+# whether a part of a path is always there for an input like this one: none
+# that may be missing, or has a default, is in a path
+def needed(presence: S.Presence) -> Bool:
+  match presence:
+    case S.Needed{}:
+      True{}
+    case _:
+      False{}
+
+# whether one text can be read as this shape: no list and no record can
+def textual(shape: S.Shape) -> Bool:
+  match shape:
+    case S.Str{}:
+      True{}
+    case S.One{_}:
+      True{}
+    case S.Whole{_, _}:
+      True{}
+    case S.Signed{_, _}:
+      True{}
+    case S.Dec{}:
+      True{}
+    case S.Flag{}:
+      True{}
+    case S.Any{}:
+      True{}
+    case S.Opt{of}:
+      textual(of)
+    case S.Named{_, of}:
+      textual(of)
+    case _:
+      False{}
+
+# whether what a query or the headers have for a name can be read as this
+# shape: a list is all of their texts, anything else the last one
+def listable(shape: S.Shape) -> Bool:
+  match shape:
+    case S.Many{of}:
+      textual(of)
+    case S.Opt{of}:
+      listable(of)
+    case S.Named{_, of}:
+      listable(of)
+    case +other:
+      textual(other)
+
+# whether an input in this place can be read as this shape
+def reads(place: I.Place, shape: S.Shape) -> Bool:
+  match place:
+    case I.Path{}:
+      textual(shape)
+    case I.Body{}:
+      True{}
+    case _:
+      listable(shape)
+
+# whether each input in that place can be read
+def reads.all(+from: I.Place, inputs: List<&2, I.Input>) -> Bool:
+  match inputs:
+    case Nil{}:
+      True{}
+    case Con{I.Input{place, S.Field{_, _, _, shape}}, more}:
+      Bool.and(Bool.or(Bool.not(I.same(place, from)), reads(from, shape)),
+        reads.all(from, more))
+
+# whether each path input is always there
+def needed.all(inputs: List<&2, I.Input>) -> Bool:
+  match inputs:
+    case Nil{}:
+      True{}
+    case Con{I.Input{place, S.Field{_, _, presence, _}}, more}:
+      Bool.and(Bool.or(Bool.not(I.same(place, I.Path{})), needed(presence)),
+        needed.all(more))
+
 # --- a path ---
 
 # whether a part of a path is an input: `{id}`
@@ -40,6 +116,11 @@ def slots(parts: List<&2, String>) -> List<&2, String>:
       Nil{}
     case Con{+part, more}:
       I.with(String, is_slot(part), slot(part), slots(more))
+
+# whether a path can be asked: it starts at the root, or is the `*` of
+# `OPTIONS *`
+def rooted(+path: String) -> Bool:
+  Bool.or(String.starts_with(path, "/"), String.eq(path, "*"))
 
 # --- a route ---
 
@@ -66,7 +147,7 @@ def small(texts: List<&2, String>) -> List<&2, String>:
 # what has to be so of a route of this path, with these inputs and this
 # answer, and what is wrong when it isn't
 def checks(
-  path: String,
+  +path: String,
   +inputs: List<&2, I.Input>,
   answer: S.Shape
 ) -> List<&2, Sigma<&2, &2, Bool, _ => String>>:
@@ -83,11 +164,20 @@ def checks(
     (Shapes.distinct(small(I.names(I.Header{}, inputs))),
       "two header inputs have the same name"),
     (proper.all(inputs), "a record in an input has two fields of one name"),
-    (Shapes.proper(answer), "a record in the answer has two fields of one name")]
+    (Shapes.proper(answer), "a record in the answer has two fields of one name"),
+    (rooted(path), "the path does not start with a /"),
+    (needed.all(inputs),
+      "a path input is optional or has a default, but a path part is always there"),
+    (reads.all(I.Path{}, inputs),
+      "a path input is a list or a record, but a path part is one text"),
+    (reads.all(I.Query{}, inputs),
+      "a query input is a record or a list of lists or records, but a query is texts"),
+    (reads.all(I.Header{}, inputs),
+      "a header input is a record or a list of lists or records, but headers are texts")]
 
 # what is wrong with such a route
 def trouble(
-  path: String,
+  +path: String,
   +inputs: List<&2, I.Input>,
   answer: S.Shape
 ) -> Maybe<&2, String>:
