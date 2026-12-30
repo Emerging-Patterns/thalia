@@ -62,6 +62,22 @@ written with a `+`, such as `+name: String`. Without it the route doesn't
 compile. A route with no inputs takes the answer itself, such as `health()`.
 It answers `T.Ok{value}`, or refuses with `T.No{status, why}`.
 
+Every request makes `routes()` anew, and Bend works an argument out when the
+call is made. So what `health()` computes before its first step of IO is computed
+for every request, whichever route it asks for: a heavy one slows the whole API.
+Put such work after a step:
+
+```
+def health() -> IO(T.Reply<U32>):
+  do IO<T.Reply<U32>>:
+    now : Unit <- IO.pure(Unit, Unit{})
+    count()  # worked out only when /health is asked
+```
+
+A handler with inputs is a function, and its work waits until it is called.
+Other arguments of a route, such as the default of `T.or`, are worked out for
+every request and can't be put off, so keep them cheap.
+
 `T.delete` takes no shape, as a 204 has no body: its handler gives
 `IO(T.Reply<Unit>)` and answers `T.Ok{Unit{}}`. For a DELETE that answers
 something, use `T.route`:
