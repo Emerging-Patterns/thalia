@@ -1,8 +1,7 @@
 # A path and a query have nothing but texts, so a number that is written as a
-# text is read as that number, and `true` and `false` as those: a request for
-# `/models/7?limit=20` gives 7 and 20 to a handler that asks for whole numbers.
-# So it is in a body too, as in FastAPI. Spaces around a number are no part of
-# it.
+# text is read as that number, and `true` and `false` as those: `?times=2` gives
+# 2 to a handler that asks for a whole number. So it is in a body too. Spaces
+# around a number are no part of it.
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value

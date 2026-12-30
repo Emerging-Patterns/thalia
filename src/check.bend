@@ -1,8 +1,8 @@
 # JSON read as a declared value, or everything that is wrong with it.
 #
-# What is wrong is told as pydantic tells it ({type, loc, msg, input, ctx}),
-# which people and models know from FastAPI. As there, a text that holds a
-# number or a flag is taken for one: a query has nothing but texts.
+# What is wrong is told as pydantic tells it ({type, loc, msg, input, ctx}). A
+# text that holds a number or a flag is taken for one: a query has nothing but
+# texts.
 import Base
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
