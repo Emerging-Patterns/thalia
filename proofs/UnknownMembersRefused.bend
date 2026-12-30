@@ -1,0 +1,197 @@
+# proofs of laws/UnknownMembersRefused.bend
+import Base
+import ezhttp@0.36.0.0/src/qs.bend as Qs
+import ezjson@1.8.0.0/main.bend as Json
+import ezjson@1.8.0.0/src/value.bend as Value
+import ../laws/UnknownMembersRefused.bend as Laws
+import ../laws/defs/Bodies.bend as Defs
+import ../laws/defs/Reads.bend as Reads
+import ../src/check.bend as Check
+import ../src/input.bend as I
+import ./lemmas/Bools.bend as Bools
+
+def Laws.unknown_told(key, value, more, known, other):
+  %Equal.sym(Bool, List.contains(~String, ~String.eq, known, key), False{},
+    other) : {I.with(Value.Json, Bool.not(_), I.stray(key, value),
+      I.strays(more, known)) == I.stray(key, value) <> I.strays(more, known)
+      : List<&2, Value.Json>}
+  {==}
+
+# a member that is told of nothing has one of the names
+law member_known:
+  for +has: Bool
+  for -stray: Value.Json
+  for -more: List<&2, Value.Json>
+  for -others: Bool
+  for +none: {Reads.told(I.with(Value.Json, Bool.not(has), stray, more))
+    == False{} : Bool}
+  for ih: @+hh: {Reads.told(more) == False{} : Bool}
+    -> {others == True{} : Bool}
+  {Bool.and(has, others) == True{} : Bool}
+
+def member_known(has, stray, more, others, none, ih):
+  match has:
+    case True{}:
+      ih(none)
+    case False{}:
+      Empty.absurd({False{} == True{} : Bool}, Bools.absurd(none))
+
+# when nothing is told, all members have one of the names
+law none_told:
+  for +body: Value.Json
+  for +known: List<&2, String>
+  for +none: {Reads.told(I.strays(body, known)) == False{} : Bool}
+  {Defs.all_known(body, known) == True{} : Bool}
+
+def none_told(body, known, none):
+  match body:
+    case Value.JNull{}:
+      {==}
+    case Value.JBool{_}:
+      {==}
+    case Value.JNum{_}:
+      {==}
+    case Value.JStr{_}:
+      {==}
+    case Value.JArr{_}:
+      {==}
+    case Value.JObj{+members}:
+      none_told(members, known, none)
+    case Value.JNil{}:
+      {==}
+    case Value.JCons{_, _}:
+      {==}
+    case Value.JPair{+key, +value, +more}:
+      member_known(List.contains(~String, ~String.eq, known, key),
+        I.stray(key, value), I.strays(more, known), Defs.all_known(more, known),
+        none, hh => none_told(more, known, hh))
+    case Value.JSpan{_, _}:
+      {==}
+    case Value.JBind{+src, +nn, +value, +more}:
+      +key = {Value.span.text(src, nn) : String}
+      member_known(List.contains(~String, ~String.eq, known, key),
+        I.stray(key, value), I.strays(more, known), Defs.all_known(more, known),
+        none, hh => none_told(more, known, hh))
+
+# whether something was read
+def is_good(-A: Data, got: Check.Read<A>) -> Bool:
+  match got:
+    case Check.Good{_}:
+      True{}
+    case Check.Wrong{_}:
+      False{}
+
+# what was read has nothing told after it
+law before_none:
+  for -A: Data
+  for +got: Check.Read<A>
+  for +errors: List<&2, Value.Json>
+  for +good: {is_good(A, Check.before(A, got, errors)) == True{} : Bool}
+  {Reads.told(errors) == False{} : Bool}
+
+def before_none(A, got, errors, good):
+  match got errors:
+    case _ Nil{}:
+      {==}
+    case Check.Good{_} Con{_, _}:
+      Empty.absurd({True{} == False{} : Bool}, Bools.impossible(good))
+    case Check.Wrong{_} Con{_, _}:
+      Empty.absurd({True{} == False{} : Bool}, Bools.impossible(good))
+
+# nothing was read when something was told before it
+law after_wrong:
+  for -A: Data
+  for +error: Value.Json
+  for +errors: List<&2, Value.Json>
+  for +got: Check.Read<A>
+  {is_good(A, Check.after(A, error <> errors, got)) == False{} : Bool}
+
+def after_wrong(A, error, errors, got):
+  match got:
+    case Check.Good{_}:
+      {==}
+    case Check.Wrong{_}:
+      {==}
+
+# the inputs of a body that was read with nothing wrong with it
+law take_known:
+  for +inputs: List<&2, I.Input>
+  for +path: List<&2, Qs.Kv()>
+  for +query: List<&2, Qs.Kv()>
+  for +body: Value.Json
+  for +known: List<&2, String>
+  for +wrong: List<&2, Value.Json>
+  for +good: {is_good(I.Given(inputs), I.take(inputs, path, query,
+    Check.after(Value.Json, wrong, Check.Good{body}), known)) == True{} : Bool}
+  {Defs.all_known(body, known) == True{} : Bool}
+
+def take_known(inputs, path, query, body, known, wrong, good):
+  match wrong:
+    case Nil{}:
+      none_told(body, known, before_none(I.Given(inputs),
+        I.gather(inputs, I.Asked{path, query, Some{body}}),
+        I.strays(body, known), good))
+    case Con{+error, +errors}:
+      Empty.absurd({Defs.all_known(body, known) == True{} : Bool},
+        Bools.impossible(Equal.trans(Bool, False{}, is_good(I.Given(inputs),
+          Check.after(I.Given(inputs), error <> errors,
+            I.gather(inputs, I.Asked{path, query, None{}}))), True{},
+          Equal.sym(Bool, is_good(I.Given(inputs),
+            Check.after(I.Given(inputs), error <> errors,
+              I.gather(inputs, I.Asked{path, query, None{}}))), False{},
+            after_wrong(I.Given(inputs), error, errors,
+              I.gather(inputs, I.Asked{path, query, None{}}))), good)))
+
+# the inputs of a body that is JSON
+law body_known:
+  for +inputs: List<&2, I.Input>
+  for +path: List<&2, Qs.Kv()>
+  for +query: List<&2, Qs.Kv()>
+  for +way: List<&2, Value.Json>
+  for +txt: String
+  for +body: Value.Json
+  for +known: List<&2, String>
+  for +good: {is_good(I.Given(inputs), I.take(inputs, path, query,
+    I.body.at(way, txt, Some{body}), known)) == True{} : Bool}
+  {Defs.all_known(body, known) == True{} : Bool}
+
+def body_known(inputs, path, query, way, txt, body, known, good):
+  match txt:
+    case SNil{}:
+      +error = {Check.missing(way, Json.null()) : Value.Json}
+      Empty.absurd({Defs.all_known(body, known) == True{} : Bool},
+        Bools.impossible(Equal.trans(Bool, False{}, is_good(I.Given(inputs),
+          Check.after(I.Given(inputs), [error],
+            I.gather(inputs, I.Asked{path, query, None{}}))), True{},
+          Equal.sym(Bool, is_good(I.Given(inputs),
+            Check.after(I.Given(inputs), [error],
+              I.gather(inputs, I.Asked{path, query, None{}}))), False{},
+            after_wrong(I.Given(inputs), error, Nil{},
+              I.gather(inputs, I.Asked{path, query, None{}}))), good)))
+    case SCon{_, _}:
+      take_known(inputs, path, query, body, known,
+        Check.not.record(Check.At{way, body}), good)
+
+def Laws.none_unknown(inputs, path, query, txt, body, values, name, names, some,
+  parsed, good):
+  +known = {I.names(I.Body{}, inputs) : List<&2, String>}
+  +way = {[Json.str("body")] : List<&2, Value.Json>}
+  +read = Equal.trans(Check.Read<Value.Json>, I.body.for(known, txt),
+    I.body.at(way, txt, Json.parse(txt)), I.body.at(way, txt, Some{body}),
+    Equal.cong(List<&2, String>, Check.Read<Value.Json>,
+      xx => I.body.for(xx, txt), known, name <> names, some),
+    Equal.cong(Maybe<&2, Value.Json>, Check.Read<Value.Json>,
+      xx => I.body.at(way, txt, xx), Json.parse(txt), Some{body}, parsed))
+  body_known(inputs, path, query, way, txt, body, known,
+    Equal.trans(Bool, is_good(I.Given(inputs), I.take(inputs, path, query,
+        I.body.at(way, txt, Some{body}), known)),
+      is_good(I.Given(inputs), I.take(inputs, path, query,
+        I.body.for(known, txt), known)), True{},
+      Equal.cong(Check.Read<Value.Json>, Bool,
+        xx => is_good(I.Given(inputs), I.take(inputs, path, query, xx, known)),
+        I.body.at(way, txt, Some{body}), I.body.for(known, txt),
+        Equal.sym(Check.Read<Value.Json>, I.body.for(known, txt),
+          I.body.at(way, txt, Some{body}), read)),
+      Equal.cong(Check.Read<I.Given(inputs)>, Bool,
+        xx => is_good(I.Given(inputs), xx), I.given(inputs, path, query, txt),
+        Check.Good{values}, good)))
