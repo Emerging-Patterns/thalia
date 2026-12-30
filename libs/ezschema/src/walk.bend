@@ -717,6 +717,165 @@ def pair(-A: Data, -B: Data, value: A, out: Out<B>) -> Out<Sigma<&2, &2, A, _ =>
     case Out{st, Some{more}}:
       Out{st, Some{(value, more)}}
 
+# --- members in another order ---
+# When the next member is neither the next field's nor one that is skipped, the
+# fields left are read as their members come, each into its slot
+
+# what has been read of each field left
+def Slots(shape: S.Shape) -> Data:
+  match shape:
+    case S.Row{_, _, presence, of, rest}:
+      Sigma<&2, &2, Maybe<&2, S.Held(presence, S.Of(of))>, _ => Slots(rest)>
+    case _:
+      Unit
+
+# no field read
+def unread(shape: S.Shape) -> Slots(shape):
+  match shape:
+    case S.Row{_, _, _, _, rest}:
+      (None{}, unread(rest))
+    case S.Str{}:
+      Unit{}
+    case S.One{_}:
+      Unit{}
+    case S.Whole{_, _}:
+      Unit{}
+    case S.Signed{_, _}:
+      Unit{}
+    case S.Dec{}:
+      Unit{}
+    case S.Flag{}:
+      Unit{}
+    case S.Many{_}:
+      Unit{}
+    case S.Opt{_}:
+      Unit{}
+    case S.Named{_, _}:
+      Unit{}
+    case S.Obj{}:
+      Unit{}
+    case S.Any{}:
+      Unit{}
+    case S.End{}:
+      Unit{}
+
+# a field that no member had
+def absent(presence: S.Presence, +of: S.Shape) -> Maybe<&2, S.Held(presence, S.Of(of))>:
+  match presence:
+    case S.Optional{}:
+      Some{None{}}
+    case S.Needed{}:
+      None{}
+    case S.Or{+value}:
+      Quick.first(S.Of(of), Quick.read.turns(of, [value], of))
+
+# a field's value, as read or as what stands for none
+def filled(
+  presence: S.Presence,
+  +of: S.Shape,
+  slot: Maybe<&2, S.Held(presence, S.Of(of))>
+) -> Maybe<&2, S.Held(presence, S.Of(of))>:
+  match slot:
+    case Some{value}:
+      Some{value}
+    case None{}:
+      absent(presence, of)
+
+# a value before the others, when both are there
+def both(
+  -A: Data,
+  -B: Data,
+  value: Maybe<&2, A>,
+  more: Maybe<&2, B>
+) ->
+  Maybe<&2, Sigma<&2, &2, A, _ => B>>:
+  match value more:
+    case Some{value} Some{more}:
+      Some{(value, more)}
+    case _ _:
+      None{}
+
+# the fields' values, once the object ended
+def finish(shape: S.Shape, slots: Slots(shape)) -> Maybe<&2, S.Of(shape)>:
+  match shape slots:
+    case S.Row{_, _, presence, +of, rest} Tuple{slot, others}:
+      both(S.Held(presence, S.Of(of)), S.Of(rest), filled(presence, of, slot), finish(rest, others))
+    case S.End{} _:
+      Some{Unit{}}
+    case S.Str{} _:
+      None{}
+    case S.One{_} _:
+      None{}
+    case S.Whole{_, _} _:
+      None{}
+    case S.Signed{_, _} _:
+      None{}
+    case S.Dec{} _:
+      None{}
+    case S.Flag{} _:
+      None{}
+    case S.Many{_} _:
+      None{}
+    case S.Opt{_} _:
+      None{}
+    case S.Named{_, _} _:
+      None{}
+    case S.Obj{} _:
+      None{}
+    case S.Any{} _:
+      None{}
+
+# failed at a member's name, which another order may explain: marked where the
+# next octet's place would be, which nothing reads after a failure
+def strayed(-A: Data, st: Cur) -> Out<A>:
+  match st:
+    case Cur{words, left, _}:
+      Out{Cur{words, left, 4294967295}, None{}}
+
+# a slot that was filled now, before those of the fields after it
+def stored(-A: Data, -B: Data, out: Out<A>, others: B) -> Out<Sigma<&2, &2, Maybe<&2, A>, _ => B>>:
+  match out:
+    case Out{st, None{}}:
+      Out{st, None{}}
+    case Out{st, Some{value}}:
+      Out{st, Some{(Some{value}, others)}}
+
+# a slot filled before, before those of the fields after it
+def stored.kept(
+  -A: Data,
+  -B: Data,
+  value: A,
+  out: Out<B>
+) ->
+  Out<Sigma<&2, &2, Maybe<&2, A>, _ => B>>:
+  match out:
+    case Out{st, None{}}:
+      Out{st, None{}}
+    case Out{st, Some{more}}:
+      Out{st, Some{(Some{value}, more)}}
+
+# past the quote, after the comma
+def member.quote(past: Past) -> Past:
+  match past:
+    case Past{st, True{}}:
+      token(st, 7)
+    case Past{st, False{}}:
+      Past{st, False{}}
+
+# past the quote of a member, after the comma that a later one needs
+def member.open(first: Bool, st: Cur) -> Past:
+  match first st:
+    case True{} st:
+      token(st, 7)
+    case False{} st:
+      member.quote(token(st, 6))
+
+# the name and colon, after the quote
+def slot.try(past: Past, name: String) -> Try:
+  match past:
+    case Past{Cur{words, +left, +at}, ok}:
+      try.name(Past{Cur{words, left, at}, ok}, name, left, at)
+
 # --- a value of a shape ---
 
 # what is to be read next, with what the reading needs
@@ -752,6 +911,21 @@ type Mode is Type:
   Shut{record: S.Shape, skips: Bool, first: Bool, past: Past}
   # a record's end, by whether a member before it was skipped
   Shutting{record: S.Shape, skips: Bool, skipped: Skipped}
+  # after the fields were read in their order
+  Again{+shape: S.Shape, skips: Bool, left: Nat, at: U32, out: Out<S.Of(shape)>}
+  # by whether that failed at a member's name
+  Anew{+shape: S.Shape, skips: Bool, strayed: Bool, st: Cur}
+  # the members left in any order, by whether the object's `}` was passed
+  Pick{+shape: S.Shape, skips: Bool, first: Bool, slots: Slots(shape), past: Past}
+  # after a member was given to the fields, from where it started
+  Picked{+shape: S.Shape, skips: Bool, first: Bool, slots: Slots(shape), left: Nat, at: U32,
+    out: Out<Slots(shape)>}
+  # after a member that no field took was skipped, or wasn't
+  Passed{+shape: S.Shape, skips: Bool, slots: Slots(shape), skipped: Skipped}
+  # a member, after its quote, among these fields
+  Put{+shape: S.Shape, slots: Slots(shape), past: Past}
+  # a member, by whether it has this field's name
+  Hit{+presence: S.Presence, +of: S.Shape, +rest: S.Shape, slots: Slots(rest), try: Try}
 
 # what a mode reads
 def Reads(m: Mode) -> Data:
@@ -782,6 +956,20 @@ def Reads(m: Mode) -> Data:
       Unit
     case Shutting{_, _, _}:
       Unit
+    case Again{shape, _, _, _, _}:
+      S.Of(shape)
+    case Anew{shape, _, _, _}:
+      S.Of(shape)
+    case Pick{shape, _, _, _, _}:
+      S.Of(shape)
+    case Picked{shape, _, _, _, _, _, _}:
+      S.Of(shape)
+    case Passed{shape, _, _, _}:
+      S.Of(shape)
+    case Put{shape, _, _}:
+      Slots(shape)
+    case Hit{presence, of, rest, _, _}:
+      Sigma<&2, &2, Maybe<&2, S.Held(presence, S.Of(of))>, _ => Slots(rest)>
 
 # nothing, where the walk has nothing to go on with
 def lost(m: Mode) -> Out<Reads(m)>:
@@ -811,6 +999,20 @@ def lost(m: Mode) -> Out<Reads(m)>:
     case Shut{_, _, _, Past{st, _}}:
       Out{st, None{}}
     case Shutting{_, _, Skipped{st, _}}:
+      Out{st, None{}}
+    case Again{_, _, _, _, Out{st, _}}:
+      Out{st, None{}}
+    case Anew{_, _, _, st}:
+      Out{st, None{}}
+    case Pick{_, _, _, _, Past{st, _}}:
+      Out{st, None{}}
+    case Picked{_, _, _, _, _, _, Out{st, _}}:
+      Out{st, None{}}
+    case Passed{_, _, _, Skipped{st, _}}:
+      Out{st, None{}}
+    case Put{_, _, Past{st, _}}:
+      Out{st, None{}}
+    case Hit{_, _, _, _, Try{st, _}}:
       Out{st, None{}}
 
 # one function for every recursion: a shape's parts, an array's items and a
@@ -860,8 +1062,14 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
       null(S.Of(of), lit("null", st))
     case 1n+f Null{of, Perhaps{st, False{}}}:
       just(S.Of(of), walk(f, Val{of, st}))
-    case 1n+f Record{+shape, Past{st, True{}}, skips}:
-      walk(f, Fields{shape, shape, skips, True{}, st})
+    case 1n+f Record{+shape, Past{Cur{words, +left, +at}, True{}}, +skips}:
+      walk(f, Again{shape, skips, left, at, walk(f, Fields{shape, shape, skips, True{}, Cur{words, left, at}})})
+    case 1n+f Again{shape, _, _, _, Out{st, Some{value}}}:
+      Out{st, Some{value}}
+    case 1n+f Again{shape, skips, left, at, Out{Cur{words, _, mark}, None{}}}:
+      walk(f, Anew{shape, skips, U32.is_eq(mark, 4294967295), Cur{words, left, at}})
+    case 1n+f Anew{+shape, skips, True{}, st}:
+      walk(f, Pick{shape, skips, True{}, unread(shape), token(st, 4)})
     case 1n+f Fields{S.End{}, record, skips, first, st}:
       walk(f, Shut{record, skips, first, token(st, 4)})
     case 1n+f Fields{S.Row{+name, says, +presence, +of, +rest}, record, skips, +first, st}:
@@ -889,6 +1097,33 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
         Out{st, Quick.first(S.Of(of), Quick.read.turns(of, [value], of))}})
     case 1n+f Then{+presence, +of, +rest, record, skips, first, Out{st, Some{value}}}:
       pair(S.Held(presence, S.Of(of)), S.Of(rest), value, walk(f, Fields{rest, record, skips, first, st}))
+    case 1n+f Pick{shape, _, _, slots, Past{st, True{}}}:
+      Out{st, finish(shape, slots)}
+    case 1n+(+f) Pick{+shape, skips, +first, +slots, Past{Cur{words, +left, +at}, False{}}}:
+      walk(f, Picked{shape, skips, first, slots, left, at,
+        walk(f, Put{shape, slots, member.open(first, Cur{words, left, at})})})
+    case 1n+f Picked{shape, skips, _, _, _, _, Out{st, Some{slots}}}:
+      walk(f, Pick{shape, skips, False{}, slots, token(st, 4)})
+    case 1n+f Picked{+shape, +skips, first, slots, left, at, Out{Cur{words, _, _}, None{}}}:
+      walk(f, Passed{shape, skips, slots, skip.member(skips, shape, first, Cur{words, left, at})})
+    case 1n+f Passed{shape, skips, slots, Skipped{st, True{}}}:
+      walk(f, Pick{shape, skips, False{}, slots, token(st, 4)})
+    case 1n+f Put{S.Row{name, _, presence, of, rest}, Tuple{None{}, others}, Past{st, True{}}}:
+      walk(f, Hit{presence, of, rest, others, slot.try(Past{st, True{}}, name)})
+    case 1n+f Put{S.Row{_, _, presence, of, rest}, Tuple{Some{value}, others}, past}:
+      stored.kept(S.Held(presence, S.Of(of)), Slots(rest), value, walk(f, Put{rest, others, past}))
+    case 1n+(+f) Hit{S.Needed{}, +of, rest, others, Try{st, True{}}}:
+      stored(S.Of(of), Slots(rest), walk(f, Val{of, st}), others)
+    case 1n+(+f) Hit{S.Optional{}, +of, rest, others, Try{st, True{}}}:
+      stored(Maybe<&2, S.Of(of)>, Slots(rest), walk(f, Val{S.Opt{of}, st}), others)
+    case 1n+(+f) Hit{S.Or{_}, +of, rest, others, Try{st, True{}}}:
+      stored(S.Of(of), Slots(rest), walk(f, Val{of, st}), others)
+    case 1n+f Hit{presence, of, rest, others, Try{st, False{}}}:
+      pair(Maybe<&2, S.Held(presence, S.Of(of))>, Slots(rest), None{}, walk(f, Put{rest, others, Past{st, True{}}}))
+    case 1n+f Miss{_, _, S.Needed{}, +of, +rest, _, _, _, Skipped{st, False{}}}:
+      strayed(Sigma<&2, &2, S.Of(of), _ => S.Of(rest)>, st)
+    case 1n+f Shutting{_, _, Skipped{st, False{}}}:
+      strayed(Unit, st)
     case _ m:
       lost(m)
 

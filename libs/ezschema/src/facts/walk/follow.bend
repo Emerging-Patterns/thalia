@@ -26,6 +26,7 @@ import ./numbers.bend as Nums
 import ./texts.bend as T
 import ./shapes.bend as Sh
 import ./members.bend as M
+import ./slots.bend as P
 
 # --- lists ---
 
@@ -628,6 +629,181 @@ def CommaSpec(  # noqa: L001,S009 only proofs read it
     case False{}:
       AfterSpec(tree, of, left0, at0, acc, values, l, a)
 
+# what a field's value is to the record that reads it, after some pairs
+def Slot(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  +name: String,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +x: S.Held(presence, S.Of(of)),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json
+) -> Type:
+  &json: V.Json ->
+    {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, Some{json}), of)) == Some{x}
+      : Maybe<&2, S.Held(presence, S.Of(of))>} &
+    (@stops: W.Stops(R.view(tree, l, a)) ->
+      {R.over(M.value_state(pairs, name, more), R.view(tree, left0, at0))
+        == R.over(M.between_members(False{}, V.JPair{name, json, pairs}, more), R.view(tree, l, a))
+        : Maybe<&2, V.Json>})
+
+# --- the members in any order ---
+
+# the members left of a record, from this place to past the `}`, with what was
+# read of its fields before
+def PickSpec(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +slots: Walk.Slots(shape),
+  +left0: Nat,
+  +at0: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32
+) -> Type:
+  (@later: {first == False{} : Bool} -> W.Stops(R.view(tree, left0, at0))) &
+  (@+more: List<&2, Parse.Frame> -> @+pairs: V.Json -> &ms: List<&2, Sh.Mem> ->
+    {Sh.keys(ms, Declared.names(shape), Declared.names(shape), skips) == True{} : Bool} &
+    (@closed: {skips == False{} : Bool} -> {Walked.only(Sh.chain(ms), P.unfilled(shape, slots)) == True{} : Bool}) &
+    P.Picked(shape, value, slots, ms, shape) &
+    {R.over(M.between_members(first, pairs, more), R.view(tree, left0, at0))
+      == R.over(Read.put.closed(V.JObj{V.reverse(Sh.push(ms, M.base(first, pairs)), V.JNil{})}, more),
+        R.view(tree, l, a)) : Maybe<&2, V.Json>})
+
+# the members left, by whether the `}` was passed
+def PickPast(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  ok: Bool,
+  +shape: S.Shape,
+  +skips: Bool,
+  +first: Bool,
+  +slots: Walk.Slots(shape),
+  +left0: Nat,
+  +at0: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32
+) -> Type:
+  match ok:
+    case True{}:
+      {l == left0 : Nat} & {a == at0 : U32} & P.Picked(shape, value, slots, [], shape)
+    case False{}:
+      PickSpec(tree, shape, skips, first, slots, left0, at0, value, l, a)
+
+# after a member was given to the fields, or wasn't
+def PickedSpec(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  got: Maybe<&2, Walk.Slots(shape)>,
+  +skips: Bool,
+  +first: Bool,
+  +slots: Walk.Slots(shape),
+  +left0: Nat,
+  +at0: U32,
+  +left1: Nat,
+  +at1: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32
+) -> Type:
+  match got:
+    case Some{+filled}:
+      PickSpec(tree, shape, skips, False{}, filled, left1, at1, value, l, a)
+    case None{}:
+      PickSpec(tree, shape, skips, first, slots, left0, at0, value, l, a)
+
+# a member, from after its quote, given to one of these fields
+def PutSpec(  # noqa: L001 only proofs read it
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  +slots: Walk.Slots(shape),
+  +left0: Nat,
+  +at0: U32,
+  +filled: Walk.Slots(shape),
+  +l: Nat,
+  +a: U32
+) -> Type:
+  @+more: List<&2, Parse.Frame> -> @+pairs: V.Json -> &key: String -> &json: V.Json ->
+    (@stops: W.Stops(R.view(tree, l, a)) ->
+      {R.over(T.opened(M.key_top(pairs), more), R.view(tree, left0, at0))
+        == R.over(M.between_members(False{}, V.JPair{key, json, pairs}, more), R.view(tree, l, a))
+        : Maybe<&2, V.Json>}) &
+    {Declared.has(key, Declared.names(shape)) == True{} : Bool} &
+    {Walked.without(key, P.unfilled(shape, slots)) == P.unfilled(shape, filled) : List<&2, String>} &
+    {Declared.has(key, P.unfilled(shape, slots)) == True{} : Bool} &
+    (@+record: S.Shape -> @+ms: List<&2, Sh.Mem> -> @+value: S.Of(shape) ->
+      @got: P.Picked(shape, value, filled, ms, record) ->
+        P.Picked(shape, value, slots, Sh.Mem{key, json} <> ms, record))
+
+# a member at a field, by whether it has the field's name
+def HitSpec(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  hit: Bool,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +others: Walk.Slots(rest),
+  +left0: Nat,
+  +at0: U32,
+  +slot: Maybe<&2, S.Held(presence, S.Of(of))>,
+  +filled: Walk.Slots(rest),
+  +l: Nat,
+  +a: U32
+) -> Type:
+  match hit:
+    case True{}:
+      &x: S.Held(presence, S.Of(of)) -> {slot == Some{x} : Maybe<&2, S.Held(presence, S.Of(of))>} &
+        {filled == others : Walk.Slots(rest)} &
+        (@+name: String -> @+more: List<&2, Parse.Frame> -> @+pairs: V.Json ->
+          Slot(tree, name, presence, of, left0, at0, x, l, a, more, pairs))
+    case False{}:
+      {slot == None{} : Maybe<&2, S.Held(presence, S.Of(of))>} &
+        PutSpec(tree, rest, others, left0, at0, filled, l, a)
+
+# HitSpec of a slot and those after it
+def HitAt(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  hit: Bool,
+  +presence: S.Presence,
+  +of: S.Shape,
+  +rest: S.Shape,
+  +others: Walk.Slots(rest),
+  +left0: Nat,
+  +at0: U32,
+  value: Sigma<&2, &2, Maybe<&2, S.Held(presence, S.Of(of))>, _ => Walk.Slots(rest)>,
+  +l: Nat,
+  +a: U32
+) -> Type:
+  match value:
+    case Tuple{+slot, +filled}:
+      HitSpec(tree, hit, presence, of, rest, others, left0, at0, slot, filled, l, a)
+
+# what a walk says once it has taken a value: the value it was given, where it was
+def AgainSpec(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  +shape: S.Shape,
+  got: Maybe<&2, S.Of(shape)>,
+  +skips: Bool,
+  +left0: Nat,
+  +at0: U32,
+  +left1: Nat,
+  +at1: U32,
+  +value: S.Of(shape),
+  +l: Nat,
+  +a: U32
+) -> Type:
+  match got:
+    case Some{+x}:
+      {value == x : S.Of(shape)} & {l == left1 : Nat} & {a == at1 : U32}
+    case None{}:
+      FieldsSpec(tree, shape, shape, skips, True{}, left0, at0, value, l, a)
+
 # after the value a walk took before
 def AfterClaim(  # noqa: L001 only proofs read it
   +tree: Held.Tree,
@@ -702,6 +878,25 @@ def Claim(+tree: Held.Tree, m: Walk.Mode, out: Walk.Out<Walk.Reads(m)>) -> Type:
     case Walk.Shutting{+record, +skips, Walk.Skipped{Walk.Cur{_, +left, +at}, +ok}}:
       Done(Unit, tree, out, v => l => a =>
         {ok == True{} : Bool} & FieldsSpec(tree, S.End{}, record, skips, False{}, left, at, v, l, a))
+    case Walk.Again{+shape, +skips, +left, +at, Walk.Out{Walk.Cur{_, +l1, +a1}, got}}:
+      Done(S.Of(shape), tree, out, v => l => a => AgainSpec(tree, shape, got, skips, left, at, l1, a1, v, l, a))
+    case Walk.Anew{+shape, +skips, +strayed, Walk.Cur{_, +left, +at}}:
+      Done(S.Of(shape), tree, out, v => l => a =>
+        {strayed == True{} : Bool} & FieldsSpec(tree, shape, shape, skips, True{}, left, at, v, l, a))
+    case Walk.Pick{+shape, +skips, +first, +slots, Walk.Past{Walk.Cur{_, +left, +at}, +ok}}:
+      Done(S.Of(shape), tree, out, v => l => a => PickPast(tree, ok, shape, skips, first, slots, left, at, v, l, a))
+    case Walk.Picked{+shape, +skips, +first, +slots, +left, +at, Walk.Out{Walk.Cur{_, +l1, +a1}, got}}:
+      Done(S.Of(shape), tree, out, v => l => a =>
+        PickedSpec(tree, shape, got, skips, first, slots, left, at, l1, a1, v, l, a))
+    case Walk.Passed{+shape, +skips, +slots, Walk.Skipped{Walk.Cur{_, +left, +at}, +ok}}:
+      Done(S.Of(shape), tree, out, v => l => a =>
+        {ok == True{} : Bool} & PickSpec(tree, shape, skips, False{}, slots, left, at, v, l, a))
+    case Walk.Put{+shape, +slots, Walk.Past{Walk.Cur{_, +left, +at}, +ok}}:
+      Done(Walk.Slots(shape), tree, out, v => l => a =>
+        {ok == True{} : Bool} & PutSpec(tree, shape, slots, left, at, v, l, a))
+    case Walk.Hit{+presence, +of, +rest, +others, Walk.Try{Walk.Cur{_, +left, +at}, +hit}}:
+      Done(Sigma<&2, &2, Maybe<&2, S.Held(presence, S.Of(of))>, _ => Walk.Slots(rest)>, tree, out, v => l => a =>
+        HitAt(tree, hit, presence, of, rest, others, left, at, v, l, a))
 
 # --- what each mode needs ---
 
@@ -753,9 +948,23 @@ def Pre(+tree: Held.Tree, m: Walk.Mode) -> Type:  # noqa: L001 only proofs read 
       Words(tree, words)
     case Walk.Shutting{_, _, Walk.Skipped{Walk.Cur{words, _, _}, _}}:
       Words(tree, words)
+    case Walk.Again{+shape, _, _, _, Walk.Out{Walk.Cur{words, _, _}, _}}:
+      Words(tree, words) & Proper(shape) & Record(shape)
+    case Walk.Anew{+shape, _, _, Walk.Cur{words, _, _}}:
+      Words(tree, words) & Proper(shape) & Record(shape)
+    case Walk.Pick{+shape, _, _, _, Walk.Past{Walk.Cur{words, _, _}, _}}:
+      Words(tree, words) & Proper(shape) & Record(shape)
+    case Walk.Picked{+shape, _, _, _, _, _, Walk.Out{Walk.Cur{words, _, _}, _}}:
+      Words(tree, words) & Proper(shape) & Record(shape)
+    case Walk.Passed{+shape, _, _, Walk.Skipped{Walk.Cur{words, _, _}, _}}:
+      Words(tree, words) & Proper(shape) & Record(shape)
+    case Walk.Put{+shape, _, Walk.Past{Walk.Cur{words, _, _}, _}}:
+      Words(tree, words) & Proper(shape)
+    case Walk.Hit{_, +of, +rest, _, Walk.Try{Walk.Cur{words, _, _}, _}}:
+      Words(tree, words) & Proper(of) & Proper(rest)
 
 # nothing is claimed of a walk that took nothing
-def lost_claim(m: Walk.Mode, +tree: Held.Tree, pre: Pre(tree, m)) -> Claim(tree, m, Walk.lost(m)):  # noqa: L001
+def lost_claim(m: Walk.Mode, +tree: Held.Tree, pre: Pre(tree, m)) -> Claim(tree, m, Walk.lost(m)):  # noqa: L001,S010
   match m:
     case Walk.Top{_, Walk.Cur{_, _, _}}:
       (same, _) = pre
@@ -794,6 +1003,27 @@ def lost_claim(m: Walk.Mode, +tree: Held.Tree, pre: Pre(tree, m)) -> Claim(tree,
       (pre, Unit{})
     case Walk.Shutting{_, _, Walk.Skipped{Walk.Cur{_, _, _}, _}}:
       (pre, Unit{})
+    case Walk.Again{_, _, _, _, Walk.Out{Walk.Cur{_, _, _}, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Anew{_, _, _, Walk.Cur{_, _, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Pick{_, _, _, _, Walk.Past{Walk.Cur{_, _, _}, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Picked{_, _, _, _, _, _, Walk.Out{Walk.Cur{_, _, _}, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Passed{_, _, _, Walk.Skipped{Walk.Cur{_, _, _}, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Put{_, _, Walk.Past{Walk.Cur{_, _, _}, _}}:
+      (same, _) = pre
+      (same, Unit{})
+    case Walk.Hit{_, _, _, _, Walk.Try{Walk.Cur{_, _, _}, _}}:
+      (same, _) = pre
+      (same, Unit{})
 
 # --- the values with no parts ---
 
@@ -3407,28 +3637,6 @@ def fields_row(  # noqa: L001,S009 only proofs read it
         done)
 
 # --- the value of a met field ---
-
-# what a field's value is to the record that reads it, after some pairs
-def Slot(  # noqa: L001,S009 only proofs read it
-  +tree: Held.Tree,
-  +name: String,
-  +presence: S.Presence,
-  +of: S.Shape,
-  +left0: Nat,
-  +at0: U32,
-  +x: S.Held(presence, S.Of(of)),
-  +l: Nat,
-  +a: U32,
-  +more: List<&2, Parse.Frame>,
-  +pairs: V.Json
-) -> Type:
-  &json: V.Json ->
-    {Quick.held(presence, S.Of(of), Quick.read.turns(of, Quick.given(presence, Some{json}), of)) == Some{x}
-      : Maybe<&2, S.Held(presence, S.Of(of))>} &
-    (@stops: W.Stops(R.view(tree, l, a)) ->
-      {R.over(M.value_state(pairs, name, more), R.view(tree, left0, at0))
-        == R.over(M.between_members(False{}, V.JPair{name, json, pairs}, more), R.view(tree, l, a))
-        : Maybe<&2, V.Json>})
 
 # Slots
 def Slots(  # noqa: L001 only proofs read it
