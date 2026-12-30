@@ -101,8 +101,9 @@ def routes(+db: Db.Db) -> List<&1, T.Route()>:
   [T.route("POST", "/notes", "add", "A new note.",
       [T.body(T.field("text", T.text()))], 201, note(), added(db)),
     T.get("/notes", "list", "Every note.", [], T.list(note()), list(db)),
-    T.get("/notes/{id}", "show", "One note.",
-      [T.path(T.field("id", T.whole()))], note(), show(db))]
+    T.refuses([(404, "No such note.")],
+      T.get("/notes/{id}", "show", "One note.",
+        [T.path(T.field("id", T.whole()))], note(), show(db)))]
 
 # one request, by ezhttp's server, which hands every handler the open file
 def handle(state: Db.Db, req: Server.Raw) -> IO(Server.Answer):

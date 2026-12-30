@@ -28,6 +28,9 @@ asked '{"id":1,"text":"milk"} 201' -d '{"text":"milk"}' $at/notes
 asked '{"id":2,"text":"eggs"} 201' -d '{"text":"eggs"}' $at/notes
 asked '{"id":2,"text":"eggs"} 200' $at/notes/2
 asked '{"detail":"no such note"} 404' $at/notes/3
+# the document tells of that 404
+told='"404":{"description":"No such note.","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPRefusal"}}}}'
+grep -qF "$told" <<< "$(curl -s -m 5 $at/openapi.json)"
 # the notes are in the file, not in the program
 kill $api
 wait $api || true
