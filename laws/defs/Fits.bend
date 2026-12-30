@@ -1,7 +1,7 @@
 # Whether the values of a route's inputs fit.
 import Base
-import 0xfe1c5bb14c44218c9d4180a414d1e560/src/facts/defs/reads.bend as Reads
-import 0xfe1c5bb14c44218c9d4180a414d1e560/src/shape.bend as S
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/facts/defs/reads.bend as Reads
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/shape.bend as S
 import ../../src/input.bend as I
 
 # whether the values of all inputs fit

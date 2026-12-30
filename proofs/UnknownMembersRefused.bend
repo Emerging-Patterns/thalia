@@ -3,9 +3,9 @@ import Base
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import 0xfe1c5bb14c44218c9d4180a414d1e560/src/check.bend as Check
-import 0xfe1c5bb14c44218c9d4180a414d1e560/src/facts/bools.bend as Bools
-import 0xfe1c5bb14c44218c9d4180a414d1e560/src/facts/defs/reads.bend as Reads
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/check.bend as Check
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/facts/bools.bend as Bools
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/facts/defs/reads.bend as Reads
 import ../laws/UnknownMembersRefused.bend as Laws
 import ../laws/defs/Bodies.bend as Defs
 import ../src/input.bend as I

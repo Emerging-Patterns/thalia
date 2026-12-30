@@ -4,8 +4,8 @@ import Base
 import ezhttp@0.36.0.0/src/qs.bend as Qs
 import ezjson@1.8.0.0/main.bend as Json
 import ezjson@1.8.0.0/src/value.bend as Value
-import 0xfe1c5bb14c44218c9d4180a414d1e560/src/shape.bend as S
-import 0xfe1c5bb14c44218c9d4180a414d1e560/src/check.bend as Check
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/shape.bend as S
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/check.bend as Check
 
 # where in a request an input is
 type Place is Data:

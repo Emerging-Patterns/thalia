@@ -5,8 +5,8 @@
 # Trusted, not proved: that SQLite's `->>`, `->`, `json` and `json_quote` take a
 # value out of JSON and put it there as it is.
 import Base
-import 0xfe1c5bb14c44218c9d4180a414d1e560/src/shape.bend as S
-import 0xfe1c5bb14c44218c9d4180a414d1e560/src/declared.bend as Declared
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/shape.bend as S
+import 0xc259229dd9d8f2f10981fa3924ee5729/src/declared.bend as Declared
 import ./text.bend as Text
 
 # whether rows are read, or changed
