@@ -32,7 +32,7 @@
 # step at a time on a connection. A step that reads may write, and what it wrote
 # is gone when it ends.
 import Base
-import bend-kit-sqlite@0.1.1.0/sqlite.bend as Sql
+import ./sqlite/sqlite.bend as Sql
 import 0xaa99869ba421a12e3a77725fd6c81dfd/main.bend as E
 import 0xaa99869ba421a12e3a77725fd6c81dfd/src/shape.bend as S
 import 0xaa99869ba421a12e3a77725fd6c81dfd/src/number.bend as N

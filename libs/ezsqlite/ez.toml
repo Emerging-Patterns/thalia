@@ -2,8 +2,6 @@
 name = "ezsqlite"
 entry = "main.bend"
 [deps]
-[deps.bend-kit-sqlite]
-hub = "bend-kit-sqlite@0.1.1.0"
 [deps.ezjson]
 hub = "ezjson@1.14.0.0"
 [deps.ezschema]
