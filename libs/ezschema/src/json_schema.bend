@@ -29,18 +29,25 @@ def typed(name: String) -> Value.Json:
 def or.null(schema: Value.Json) -> Value.Json:
   Json.obj([("anyOf", Json.arr([schema, typed("null")]))])
 
-# a bound of a number, when it has one
-def bound(name: String, value: Maybe<&2, N.Int>) -> List<&2, Object.Member()>:
+# A bound of a number: its own, or else `reach`, how far a whole number goes,
+# past which one is refused (check.bend). The reach is written out, not made of
+# the U32: the checker would count up to it.
+def bound(
+  name: String,
+  value: Maybe<&2, N.Int>,
+  reach: String
+) -> Object.Member():
   match value:
     case None{}:
-      Nil{}
+      (name, Json.num(reach))
     case Some{value}:
-      [(name, Json.num(N.show(value)))]
+      (name, Json.num(N.show(value)))
 
 # the schema of a whole number
 def integer(low: Maybe<&2, N.Int>, high: Maybe<&2, N.Int>) -> Value.Json:
-  Object.object(("type", Json.str("integer")) <> List.append(&2,
-    Object.Member(), bound("minimum", low), bound("maximum", high)))
+  Object.object([("type", Json.str("integer")),
+    bound("minimum", low, "-4294967295"),
+    bound("maximum", high, "4294967295")])
 
 # a number from 0 up, as a bound
 def plus(value: Maybe<&2, U32>) -> Maybe<&2, N.Int>:

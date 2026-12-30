@@ -4,13 +4,13 @@ import ezjson@1.10.0.0/main.bend as Json
 import ezjson@1.10.0.0/src/value.bend as Value
 import ../../src/number.bend as N
 
-# a bound's digits, when there is one
-def digits_of(bound: Maybe<&2, N.Int>) -> Maybe<&2, String>:
+# a bound's digits, or `other` when there is none
+def digits_or(bound: Maybe<&2, N.Int>, other: String) -> String:
   match bound:
     case None{}:
-      None{}
+      other
     case Some{bound}:
-      Some{N.show(bound)}
+      N.show(bound)
 
 # the schema of a whole number, by the digits of its bounds
 def whole(low: Maybe<&2, String>, high: Maybe<&2, String>) -> Value.Json:
