@@ -42,12 +42,15 @@ T.make(echoed())("length", 2, "text", "hi")
 - observed : TheNextFieldIs<"text", "length">
 ```
 
-So is a route whose path and inputs don't agree, one at `/openapi.json`, where
-the document is, one with a brace that is not around a whole `{name}` or with an
-empty name, a path input with a `?`, `#`, `:`, `!` or `[` in its name, which the
-document can't have, a shape named `ValidationError` or `HTTPValidationError`,
-which the document's own shapes of a 422 are called, a shape whose name is empty or has more than letters, digits,
-`.`, `-` and `_`, and a handler of other types than its route's:
+So is a route:
+
+- whose path and inputs don't agree
+- at `/openapi.json`, where the document is
+- with a brace that is not around a whole `{name}`, or with an empty name
+- with a path input that has a `?`, `#`, `:`, `!` or `[` in its name, which the document can't have
+- with a shape named `ValidationError` or `HTTPValidationError`, as the document's own shapes of a 422 are
+- with a shape whose name is empty or has more than letters, digits, `.`, `-` and `_`
+- whose handler is of other types than its own:
 
 ```
 T.get("/echo/{words}", "echo", "", [T.path(T.field("text", T.text()))], echoed(), echo)
