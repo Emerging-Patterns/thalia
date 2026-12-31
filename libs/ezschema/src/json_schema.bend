@@ -59,7 +59,9 @@ def plus(value: Maybe<&2, U32>) -> Maybe<&2, N.Int>:
       Some{N.Plus{value}}
 
 # whether it may be missing shows beside a schema, except that one that may is
-# null or that, and one with something to stand in for it says what
+# null or that, and one with something to stand in for it says what. It is given
+# the presence its member is read by (`S.sent`): a shape that may be null says
+# so itself, and null is said once
 def shown(presence: S.Presence, schema: Value.Json) -> Value.Json:
   match presence:
     case S.Needed{}:
@@ -138,9 +140,10 @@ def json_schema(+refs: String, shape: S.Shape) -> Value.Json:
     case S.End{}:
       Json.obj([("type", Json.str("object")), ("properties", Json.obj(Nil{})),
         ("required", Json.arr(Nil{}))])
-    case S.Row{name, says, +presence, of, rest}:
+    case S.Row{name, says, +presence, +of, rest}:
       with.field(name, is_needed(presence),
-        Object.extend(shown(presence, json_schema(refs, of)), said(says)),
+        Object.extend(shown(S.sent(presence, of), json_schema(refs, of)),
+          said(says)),
         json_schema(refs, rest))
 
 # the named shapes in a shape, each with its schema

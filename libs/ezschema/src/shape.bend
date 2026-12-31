@@ -226,8 +226,9 @@ def nullable(shape: Shape) -> Bool:
     case _:
       False{}
 
-# the presence a field's member is read by: a null in an optional field is its
-# value when the shape may be null, and none at all when it may not
+# the presence a field's member is read and told of by: a null in an optional
+# field is its value when the shape may be null, and none at all when it may
+# not
 def sent(presence: Presence, +of: Shape) -> Presence:
   match presence:
     case Optional{}:

@@ -18,7 +18,8 @@ law field_told:
   for +shape: S.Shape
   for +more: List<&2, S.Field>
   {J.with.field(name, J.is_needed(presence),
-    Object.extend(J.shown(presence, J.json_schema(refs, shape)),
+    Object.extend(J.shown(S.sent(presence, shape),
+      J.json_schema(refs, shape)),
       J.said(says)),
     Defs.record_of(refs, more, Value.JNil{}))
     == Defs.record_of(refs, S.Field{name, says, presence, shape} <> more,
@@ -51,8 +52,8 @@ def record_told(refs, fields):
       %Equal.sym(Value.Json, J.json_schema(refs, S.record(more)),
         Defs.record_of(refs, more, Value.JNil{}), record_told(refs, more)) :
         {J.with.field(name, J.is_needed(presence),
-          Object.extend(J.shown(presence, J.json_schema(refs, shape)),
-      J.said(says)), _)
+          Object.extend(J.shown(S.sent(presence, shape),
+            J.json_schema(refs, shape)), J.said(says)), _)
           == Defs.record_of(refs, S.Field{name, says, presence, shape} <> more,
             Value.JNil{}) : Value.Json}
       field_told(refs, presence, name, says, shape, more)

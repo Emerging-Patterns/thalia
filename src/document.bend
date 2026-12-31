@@ -3,11 +3,11 @@ import Base
 import ezhttp@0.54.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/number.bend as N
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/shape.bend as S
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/object.bend as Object
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/json_schema.bend as J
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/declared.bend as Shapes
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/number.bend as N
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/object.bend as Object
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/json_schema.bend as J
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/declared.bend as Shapes
 import ./input.bend as I
 import ./declared.bend as Declared
 
@@ -52,11 +52,12 @@ def answered(status: String, says: String, shape: S.Shape) -> Object.Member():
 # an input that is not in the body
 def parameter(place: I.Place, field: S.Field) -> Value.Json:
   match field:
-    case S.Field{name, says, +presence, shape}:
+    case S.Field{name, says, +presence, +shape}:
       Object.extend(Json.obj([("name", Json.str(name)),
         ("in", Json.str(I.place.name(place))),
         ("required", Json.bool(J.is_needed(presence))),
-        ("schema", J.shown(presence, J.json_schema(shapes(), shape)))]),
+        ("schema", J.shown(S.sent(presence, shape),
+          J.json_schema(shapes(), shape)))]),
         J.said(says))
 
 # those that are not in the body

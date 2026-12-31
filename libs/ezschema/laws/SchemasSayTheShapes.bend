@@ -3,7 +3,8 @@
 # that has none of
 # its own has how far a number goes, 4294967295, so a schema promises no more
 # than is read), what is in a list, `anyOf` null for what
-# may be null, a record's fields with those that have to be there as `required`,
+# may be null, said once also where the field that holds it may be missing, a
+# record's fields with those that have to be there as `required`,
 # and a `$ref` for a shape by name, which is described once, wherever `refs`
 # says.
 #
@@ -17,6 +18,7 @@ import ./defs/Schemas.bend as Defs
 import ../src/number.bend as N
 import ../src/shape.bend as S
 import ../src/json_schema.bend as J
+import ../src/object.bend as Object
 import ../main.bend as E
 import ../src/facts/defs/objects.bend as Objects
 import ../src/facts/defs/schemas.bend as Records
@@ -111,6 +113,34 @@ law default_said:
       Json.arr([J.typed(name), J.typed("null")]))]) : Value.Json}
     & {J.shown(S.Or{default}, J.typed(name)) == Json.obj([("type",
       Json.str(name)), ("default", default)]) : Value.Json})
+
+# LAW: a field that may be missing and whose shape may be null says null once:
+# its schema is the shape's, which has it
+law null_once:
+  for +refs: String
+  for +name: String
+  for +says: String
+  for +of: S.Shape
+  for +null: {S.nullable(of) == True{} : Bool}
+  {J.json_schema(refs, S.record([S.Field{name, says, S.Optional{}, of}]))
+    == Json.obj([("type", Json.str("object")),
+      ("properties", Value.JObj{Value.JPair{name,
+        Object.extend(J.json_schema(refs, of), J.said(says)), Value.JNil{}}}),
+      ("required", Json.arr(Nil{}))]) : Value.Json}
+
+# LAW: one whose shape may not be null has it added
+law null_added:
+  for +refs: String
+  for +name: String
+  for +says: String
+  for +of: S.Shape
+  for +plain: {S.nullable(of) == False{} : Bool}
+  {J.json_schema(refs, S.record([S.Field{name, says, S.Optional{}, of}]))
+    == Json.obj([("type", Json.str("object")),
+      ("properties", Value.JObj{Value.JPair{name,
+        Object.extend(J.or.null(J.json_schema(refs, of)), J.said(says)),
+        Value.JNil{}}}),
+      ("required", Json.arr(Nil{}))]) : Value.Json}
 
 # LAW: only a field that has to be there is needed: not an optional, nor one with
 # a default

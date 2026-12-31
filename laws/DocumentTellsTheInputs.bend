@@ -13,9 +13,9 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/shape.bend as S
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/check.bend as Check
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/json_schema.bend as J
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/check.bend as Check
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/json_schema.bend as J
 import ./defs/Documents.bend as Defs
 import ../src/input.bend as I
 import ../src/document.bend as D
@@ -67,6 +67,18 @@ law parameter_required:
   {Check.member(D.parameter(place, S.Field{name, says, presence, shape}),
     "required") == Some{Json.bool(J.is_needed(presence))}
     : Maybe<&2, Value.Json>}
+
+# LAW: its schema is that of its shape, shown by the presence it is read by, so
+# that one that may be null and may be missing says null once
+law parameter_schema:
+  for +place: I.Place
+  for +name: String
+  for +says: String
+  for +presence: S.Presence
+  for +shape: S.Shape
+  {Check.member(D.parameter(place, S.Field{name, says, presence, shape}),
+    "schema") == Some{J.shown(S.sent(presence, shape),
+      J.json_schema(D.shapes(), shape))} : Maybe<&2, Value.Json>}
 
 # LAW: the body has the inputs in it as its properties, those that are needed as
 # required, and no others; without any there is no body

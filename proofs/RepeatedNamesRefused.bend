@@ -4,13 +4,13 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.54.0.0/src/http.bend as Http
 import ezhttp@0.54.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/check.bend as Check
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/declared.bend as Declared
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/check.bend as Check
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/declared.bend as Declared
 import ../laws/RepeatedNamesRefused.bend as Laws
 import ../src/input.bend as I
 import ./lemmas/WalkedGiven.bend as Walked
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/bools.bend as Bools
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/text.bend as Text
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/bools.bend as Bools
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/text.bend as Text
 
 # nothing after a list
 law append_nil:
