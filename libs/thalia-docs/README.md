@@ -4,6 +4,8 @@ Plugins for [thalia](https://github.com/Emerging-Patterns/thalia) that serve [Sc
 
 Each page is a few lines of HTML. The browser loads Scalar or Swagger UI from [jsDelivr](https://www.jsdelivr.com/), at one version, and runs it only if its hash is the one written in the page. So opening a page tells jsDelivr of it, and the page needs the internet, unless [you serve the files yourself](docs/reference.md#serving-the-files-yourself).
 
+An API with many routes can also have `openapi.json` [made once](docs/reference.md#keeping-the-document) instead of at each request.
+
 See [docs/reference.md](docs/reference.md) for the full API.
 
 ## Install
