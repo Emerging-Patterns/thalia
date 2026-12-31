@@ -37,7 +37,7 @@ E.record([E.omittable("title", "", E.text.between(1, 200))])
 {"title":null}      Fail, string_type
 ```
 
-A `record` that is nested in another lets members it has no field for pass. A `record.strict` refuses them as `extra_forbidden`, at the way to each, wherever it stands, and the schema says `additionalProperties: false`. It costs more to read, as a body that has one goes through its JSON value: 17% more instructions for the request in one measurement, a POST of two numbers and a strict record of one flag.
+A `record` that is nested in another lets members it has no field for pass. A `record.strict` refuses them as `extra_forbidden`, at the way to each, wherever it stands, and the schema says `additionalProperties: false`.
 
 ```
 E.field("article", E.record.strict([E.field("title", E.text())]))
