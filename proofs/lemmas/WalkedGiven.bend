@@ -626,6 +626,8 @@ def all_bodies(
       not_both({bodies(I.Input{I.Query{}, field} <> more) == True{} : Bool}, all)
     case Con{I.Input{I.Header{}, +field}, +more}:
       not_both({bodies(I.Input{I.Header{}, field} <> more) == True{} : Bool}, all)
+    case Con{I.Input{I.Cookie{}, +field}, +more}:
+      not_both({bodies(I.Input{I.Cookie{}, field} <> more) == True{} : Bool}, all)
 
 # the names looked for in the body are the record's
 def known_names(
@@ -647,6 +649,9 @@ def known_names(
     case Con{I.Input{I.Header{}, +field}, +more}:
       not_both({I.names(I.Body{}, I.Input{I.Header{}, field} <> more)
         == Shapes.names(I.body.shape(I.Input{I.Header{}, field} <> more)) : List<&2, String>}, bodies)
+    case Con{I.Input{I.Cookie{}, +field}, +more}:
+      not_both({I.names(I.Body{}, I.Input{I.Cookie{}, field} <> more)
+        == Shapes.names(I.body.shape(I.Input{I.Cookie{}, field} <> more)) : List<&2, String>}, bodies)
 
 # a record declared right names no field twice
 def names_once(
@@ -830,6 +835,10 @@ def gathered(
       not_both({I.gather(I.Input{I.Header{}, field} <> more, I.Asked{path, query, headers, Some{json}})
         == Check.Good{I.body.given(I.Input{I.Header{}, field} <> more, value)}
         : Check.Read<I.Given(I.Input{I.Header{}, field} <> more)>}, bodies)
+    case Con{I.Input{I.Cookie{}, +field}, +more} +value:
+      not_both({I.gather(I.Input{I.Cookie{}, field} <> more, I.Asked{path, query, headers, Some{json}})
+        == Check.Good{I.body.given(I.Input{I.Cookie{}, field} <> more, value)}
+        : Check.Read<I.Given(I.Input{I.Cookie{}, field} <> more)>}, bodies)
 
 # what a closed object of the inputs' record has
 def only_of(
@@ -1012,6 +1021,9 @@ def body_for(
         == Check.Good{json} : Check.Read<Value.Json>}, all)
     case Con{I.Input{I.Header{}, +field}, +more}:
       not_both({I.body.for(I.names(I.Body{}, I.Input{I.Header{}, field} <> more), Bytes.Bytes{len, Held.held(tree)})
+        == Check.Good{json} : Check.Read<Value.Json>}, all)
+    case Con{I.Input{I.Cookie{}, +field}, +more}:
+      not_both({I.body.for(I.names(I.Body{}, I.Input{I.Cookie{}, field} <> more), Bytes.Bytes{len, Held.held(tree)})
         == Check.Good{json} : Check.Read<Value.Json>}, all)
 
 # a reading whose value there is, is good

@@ -37,6 +37,14 @@ asked '{"detail":[{"type":"extra_forbidden","loc":["body","c"],"msg":"Extra inpu
 asked '"hi bend" 200' -X PUT "${json[@]}" -d '{"word":"hi"}' $at/greeting/bend
 asked '"hello bend" 200' -X PATCH "${json[@]}" -d '{}' $at/greeting/bend
 asked '"yo bend" 200' -X PATCH "${json[@]}" -d '{"word":"yo"}' $at/greeting/bend
+# a cookie, among others and from several `Cookie` headers, and its default
+asked '"light" 200' $at/theme
+asked '"dark" 200' -H 'Cookie: a=1; theme=dark; b=2' $at/theme
+asked '"dark" 200' -H 'cookie: a=1' -H 'COOKIE: theme=dark; theme=light' $at/theme
+asked '"light" 200' -H 'Cookie: Theme=dark; xtheme=dark' $at/theme
+# quotes are part of the value
+curl -s -m 5 -H 'Cookie: theme="dark"' $at/theme |
+  jq -e '.detail[0].loc == ["cookie", "theme"]' > "$dir/head"
 # curl's -d says a form's type on its own, which a page may send without asking
 unsaid='{"detail":"Send the body with Content-Type: application/json"} 415'
 asked "$unsaid" -d '{"a":7,"b":2}' $at/divide
@@ -68,7 +76,8 @@ grep -qix $'allow: HEAD, GET\r' "$dir/head"
 asked '{"detail":"Not Found"} 404' $at/nothing
 curl -s -m 5 $at/openapi.json | jq -e '
   (.paths | keys) == ["/count", "/divide", "/echo/{text}", "/greeting/{name}",
-    "/language", "/less"]
+    "/language", "/less", "/theme"]
+  and .paths["/theme"].get.parameters[0].in == "cookie"
   and (.paths["/greeting/{name}"] | keys) == ["delete", "patch", "put"]
   and (.paths["/greeting/{name}"].delete.responses["204"] | has("content") | not)
   and (.paths["/divide"].post.responses | has("415"))

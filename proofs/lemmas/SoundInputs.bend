@@ -75,6 +75,8 @@ def one_field(place, presence, shape, name, path, query, headers, body):
       {==}
     case I.Header{}:
       {==}
+    case I.Cookie{}:
+      {==}
     case I.Body{}:
       quick_back(I.Body{}, presence, shape, name,
         I.Asked{path, query, headers, Some{body}})

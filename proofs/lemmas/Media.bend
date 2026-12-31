@@ -25,6 +25,8 @@ def takes(inputs):
       takes(more)
     case Con{I.Input{I.Header{}, _}, more}:
       takes(more)
+    case Con{I.Input{I.Cookie{}, _}, more}:
+      takes(more)
 
 # the blanks at the start
 law lead:

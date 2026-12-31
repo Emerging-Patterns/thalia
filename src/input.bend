@@ -10,6 +10,7 @@ import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/check.bend as Check
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/quick.bend as Quick
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/walk.bend as Walk
+import ./cookies.bend as Cookies
 import ./unicode.bend as Unicode
 
 # where in a request an input is
@@ -17,6 +18,7 @@ type Place is Data:
   Path{}
   Query{}
   Header{}
+  Cookie{}
   Body{}
 
 # an input of a route
@@ -72,6 +74,8 @@ def place.name(place: Place) -> String:
       "query"
     case Header{}:
       "header"
+    case Cookie{}:
+      "cookie"
     case Body{}:
       "body"
 
@@ -83,6 +87,8 @@ def same(one: Place, two: Place) -> Bool:
     case Query{} Query{}:
       True{}
     case Header{} Header{}:
+      True{}
+    case Cookie{} Cookie{}:
       True{}
     case Body{} Body{}:
       True{}
@@ -147,6 +153,30 @@ def in.query(
     case _:
       text(Qs.get(pairs, name))
 
+# the first of some values
+def head(found: List<&2, Value.Json>) -> Maybe<&2, Value.Json>:
+  match found:
+    case Nil{}:
+      None{}
+    case Con{value, _}:
+      Some{value}
+
+# what the cookies give for a name: its first value, or for a list all of them
+def in.cookie(
+  shape: S.Shape,
+  +pairs: List<&2, Qs.Kv()>,
+  +name: String
+) -> Maybe<&2, Value.Json>:
+  match shape:
+    case S.Many{_}:
+      some.list(every(pairs, name))
+    case S.Named{_, of}:
+      in.cookie(of, pairs, name)
+    case S.Opt{of}:
+      in.cookie(of, pairs, name)
+    case _:
+      head(every(pairs, name))
+
 # headers with their names in small letters, as those are the same in any
 def small(headers: List<&2, Http.Header>) -> List<&2, Qs.Kv()>:
   match headers:
@@ -180,11 +210,13 @@ def look(
       in.query(shape, query, name)
     case Header{} Asked{_, _, headers, _}:
       in.query(shape, small(headers), String.to_lower(name))
+    case Cookie{} Asked{_, _, headers, _}:
+      in.cookie(shape, Cookies.cookies(headers), name)
     case Body{} Asked{_, _, _, body}:
       in.body(body, name)
 
 # what an input was looked for in, as pydantic tells it: the body, and nothing
-# for a query or a header
+# for a query, a header or a cookie
 def source(place: Place, asked: Asked) -> Value.Json:
   match place asked:
     case Body{} Asked{_, _, _, Some{body}}:
@@ -277,7 +309,7 @@ def doubled(
 
 # an input's value. In a body that is no object it isn't looked for: that has
 # been told of. A body's JSON mostly fits as it is, so it is read quickly; what
-# is in a path, a query or a header is a text
+# is in a path, a query, a header or a cookie is a text
 def one(
   place: Place,
   +presence: S.Presence,

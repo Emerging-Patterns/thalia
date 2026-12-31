@@ -77,6 +77,18 @@ def language(+wanted: String) -> IO(T.Reply<String>):
   IO.pure(T.Reply<String>,
     T.with_headers(String, [("Content-Language", wanted)], T.Ok{wanted}))
 
+# --- theme ---
+
+# the theme the request's cookie asks for
+def theme(+name: String) -> IO(T.Reply<String>):
+  IO.pure(T.Reply<String>, T.Ok{name})
+
+# keeps a theme in a cookie
+def keep(+name: String) -> IO(T.Reply<String>):
+  IO.pure(T.Reply<String>, T.with_headers(String,
+    [("Set-Cookie", "theme=" ++ name ++ "; Path=/; Secure; SameSite=Lax")],
+    T.Ok{name}))
+
 # --- divide ---
 
 # how often one number is in another, and what is left
@@ -140,6 +152,13 @@ def routes() -> List<&1, T.Route()>:
       T.get("/language", "language", "The language that is asked for.",
         [T.header(T.or("Accept-Language", "", T.text(), "en"))], T.text(),
         language)),
+    T.get("/theme", "theme", "The theme of the cookie.",
+      [T.cookie(T.or("theme", "", T.one_of(["light", "dark"]), "light"))],
+      T.text(), theme),
+    T.sends([(200, "Set-Cookie", "The theme, for later requests.")],
+      T.put("/theme", "keep_theme", "Keeps a theme.",
+        [T.body(T.field("theme", T.one_of(["light", "dark"])))], T.text(),
+        keep)),
     T.sends([(400, "Cache-Control", "no-store: don't keep a refusal.")],
       T.refuses([(400, "b is 0.")],
         T.post("/divide", "divide", "a by b.",

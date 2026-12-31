@@ -241,6 +241,8 @@ def Laws.input_renamed(
       {==}
     case I.Header{}:
       {==}
+    case I.Cookie{}:
+      {==}
     case I.Body{}:
       {==}
 

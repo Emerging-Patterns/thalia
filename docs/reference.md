@@ -106,9 +106,66 @@ The status of a `route` is 200 to 599. A handler refuses with `T.No{status, why}
 | `path(field)` | `{name}` in the route's path |
 | `query(field)` | a name in the query |
 | `header(field)` | a header, its name in small letters or capitals |
+| `cookie(field)` | a [cookie](#cookies), its name letter for letter |
 | `body(field)` | a member of the JSON object in the body |
 
-A name that comes twice in the query or the headers gives its last value, or all of them when the field is a `list`.
+A name that comes twice in the query or the headers gives its last value, or all of them when the field is a `list`. A cookie that comes twice gives its first.
+
+### Cookies
+
+`T.cookie(field)` reads one cookie of the request's `Cookie` headers. It is an
+input as a header is: it may be optional or have a default, it is checked by its
+shape, the error says `["cookie", name]`, and the document says `in: cookie`. A
+name no cookie can have, one that is no token of RFC 9110 (empty, or with a
+blank, `;` or `=` in it), doesn't compile.
+
+The headers' pairs are one list. Each is cut at `;`, then at its first `=`, and
+the blanks around the name and the value go. A piece with no `=` is no cookie.
+The value is otherwise as it was sent: nothing is percent-decoded, and quotes
+stay, since a browser keeps them as part of the value. Starlette, and so
+FastAPI, takes them off.
+
+When a name comes twice, a field that is not a list gets the first value, as
+most servers give it (Starlette gives the last), and a `list` gets all of them.
+A browser sends the cookie with the longer path first, so no order keeps out a
+cookie that another host of your domain set: it can give its cookie a longer
+path than yours. A name that starts with `__Host-` does keep it out, as a
+browser takes such a cookie only from the host itself, with `Secure` and
+`Path=/`.
+
+A login in a cookie, set, read and cleared (`Ok` of `Unit` with status 204 is
+[an answer with no body](#routes)):
+
+```
+def login(+name: String, +password: String) -> IO(T.Reply<Unit>):
+  IO.pure(T.Reply<Unit>, T.with_headers(Unit,
+    [("Set-Cookie", "__Host-session=" ++ session_for(name, password) ++
+      "; Path=/; Secure; HttpOnly; SameSite=Lax")],
+    T.Ok{Unit{}}))
+
+def me(+session: String) -> IO(T.Reply<String>):
+  IO.pure(T.Reply<String>, T.Ok{owner_of(session)})
+
+def logout(+_session: String) -> IO(T.Reply<Unit>):
+  IO.pure(T.Reply<Unit>, T.with_headers(Unit,
+    [("Set-Cookie",
+      "__Host-session=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax")],
+    T.Ok{Unit{}}))
+
+def session() -> T.Input():
+  T.cookie(T.field("__Host-session", T.text()))
+
+def routes() -> List<&1, T.Route()>:
+  [T.route("POST", "/login", "login", "",
+      [T.body(T.field("name", T.text())),
+        T.body(T.field("password", T.text()))], 204, T.record([]), login),
+    T.get("/me", "me", "", [session()], T.text(), me),
+    T.route("POST", "/logout", "logout", "", [session()], 204, T.record([]),
+      logout)]
+```
+
+`session_for` and `owner_of` are yours: thalia makes no session and checks
+none. Clearing a cookie takes the same name, `Path` and `Domain` as setting it.
 
 A request to a route with a body input, whose body isn't empty, must say that
 it is JSON, with a `Content-Type` of `application/json` or
@@ -203,11 +260,9 @@ T.with_headers(T.Of(note()), [
 thalia makes no cookies: `Secure` keeps one off plain HTTP, `HttpOnly` from the
 page's scripts, `SameSite` from other sites' requests.
 
-A handler reads the cookies a request brings from its `cookie` header, declared
-as any other: `T.header(T.optional("cookie", "", T.text()))`. It gets the
-header's text, `name=value` pairs with `; ` between them, and takes it apart
-itself. A page's script can't set that header, and never sees an `HttpOnly`
-cookie: the browser sends it.
+A handler reads the cookies a request brings by [`T.cookie`](#cookies). A page's
+script can't set the `cookie` header, and never sees an `HttpOnly` cookie: the
+browser sends it.
 
 The headers are sent after `content-type`, in their order, and a name that comes
 twice is sent twice. `T.then` keeps those of an earlier step, before those of a
@@ -452,8 +507,7 @@ Limits:
 - A handler's own refusals, such as its 404, are in the document only when the
   route [declares them](#refusals-in-the-document), and nothing checks that the
   handler keeps to them.
-- An input in the query or the headers is a single value or a list of them. A
-  body is a JSON object. There are no forms or streams, and no input of its own
-  for a cookie: a handler takes the `cookie` header as text.
+- An input in the query, the headers or the cookies is a single value or a list
+  of them. A body is a JSON object. There are no forms or streams.
 - Each header line is one value: one that holds several with commas between them
   isn't split.

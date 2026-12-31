@@ -1,5 +1,5 @@
 # What the document says of a route's inputs is what the route does: every input
-# in the path, the query or the headers is one of the `parameters`, by its name and where it
+# in the path, the query, the headers or the cookies is one of the `parameters`, by its name and where it
 # is, and every one in the body is one of the body's `properties`; nothing else
 # is. `required` is said of exactly those that a request can't do without: a
 # missing one is refused, any other is None or its default

@@ -6,6 +6,7 @@ import ./proofs/AllowNamesTheMethods.bend as PAllowNamesTheMethods
 import ./proofs/AnswersFitTheirShape.bend as PAnswersFitTheirShape
 import ./proofs/BadTextIsRefused.bend as PBadTextIsRefused
 import ./proofs/BodiesAreObjects.bend as PBodiesAreObjects
+import ./proofs/CookiesAreReadAsSent.bend as PCookiesAreReadAsSent
 import ./proofs/DocumentHoldsTheRoutes.bend as PDocumentHoldsTheRoutes
 import ./proofs/DocumentTellsTheAnswers.bend as PDocumentTellsTheAnswers
 import ./proofs/DocumentTellsTheInputs.bend as PDocumentTellsTheInputs

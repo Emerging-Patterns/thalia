@@ -9,7 +9,7 @@ import Base
 def policy() -> String:  # noqa: L001 a constant of the page's
   String.join([
     "default-src 'none'",
-    "script-src 'sha256-SbBh8gY6SgiMBmutxFR4o9d+UX6IO9mg1bQ6HpwE61g='",
+    "script-src 'sha256-ICLr/rORh4MSNbJQNk8jlszFcDDZ0LKnnOiiNcrz4n8='",
     "style-src 'sha256-U2xLEcwvYRBPqmMwXdmNN0Zq33VoWiGCmrgxWSNyank='",
     "connect-src 'self'",
     "img-src data:",
@@ -207,6 +207,12 @@ def after() -> List<&2, String>:  # noqa: L001 the page's text
     "\n",
     "// the field of an input, and how to read the lines it gives\n",
     "function field(p) {\n",
+    "  if (p.in === \"cookie\") {\n",
+    "    const why = \"(cookie): a page cannot set one. The browser sends those it has for this site\";",
+    "\n",
+    "    return {p, values: () => [], node: el(\"div\", {}, p.name + \" \",\n",
+    "      el(\"span\", {className: \"dim\"}, why))};\n",
+    "  }\n",
     "  const [at] = follow(p.schema);\n",
     "  const real = follow([].concat(at.anyOf || at.oneOf || []).find(x => obj(x).type !== \"null\") ||",
     " at)[0];\n",

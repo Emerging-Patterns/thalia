@@ -177,6 +177,11 @@ function pretty(text) {
 
 // the field of an input, and how to read the lines it gives
 function field(p) {
+  if (p.in === "cookie") {
+    const why = "(cookie): a page cannot set one. The browser sends those it has for this site";
+    return {p, values: () => [], node: el("div", {}, p.name + " ",
+      el("span", {className: "dim"}, why))};
+  }
   const [at] = follow(p.schema);
   const real = follow([].concat(at.anyOf || at.oneOf || []).find(x => obj(x).type !== "null") || at)[0];
   const list = real.type === "array";

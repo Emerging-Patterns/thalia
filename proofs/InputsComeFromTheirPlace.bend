@@ -9,6 +9,7 @@ import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
 import ../laws/InputsComeFromTheirPlace.bend as Laws
 import ../laws/defs/Places.bend as Defs
 import ../src/input.bend as I
+import ../src/cookies.bend as Cookies
 import ./lemmas/SoundInputs.bend as SoundInputs
 
 # a text there may be is the same JSON
@@ -143,6 +144,90 @@ def Laws.from_header(shape, name, _path, _query, headers, _body):
         Defs.as_text(Qs.get(_, String.to_lower(name)))) : Maybe<&2, Value.Json>}
   query_as(shape, I.small(headers), String.to_lower(name))
 
+# the first of some values is the law's
+law head_is:
+  for +values: List<&2, Value.Json>
+  {I.head(values) == Defs.first_of(values) : Maybe<&2, Value.Json>}
+
+def head_is(values):
+  match values:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
+# so of the same values it is the same
+law head_as:
+  for +values: List<&2, Value.Json>
+  for +same: List<&2, Value.Json>
+  for +equal: {values == same : List<&2, Value.Json>}
+  {I.head(values) == Defs.first_of(same) : Maybe<&2, Value.Json>}
+
+def head_as(values, same, equal):
+  %equal : {I.head(values) == Defs.first_of(_) : Maybe<&2, Value.Json>}
+  head_is(values)
+
+# what the cookies give
+law cookie_as:
+  for +shape: S.Shape
+  for +pairs: List<&2, Qs.Kv()>
+  for +name: String
+  {I.in.cookie(shape, pairs, name)
+    == Bool.pick(Maybe<&2, Value.Json>, Defs.is_list(shape),
+      Defs.as_list(Defs.all_named(pairs, name)),
+      Defs.first_of(Defs.all_named(pairs, name))) : Maybe<&2, Value.Json>}
+
+def cookie_as(shape, pairs, name):
+  match shape:
+    case S.Many{_}:
+      Equal.trans(Maybe<&2, Value.Json>, I.some.list(I.every(pairs, name)),
+        Defs.as_list(I.every(pairs, name)),
+        Defs.as_list(Defs.all_named(pairs, name)),
+        list_as(I.every(pairs, name)),
+        Equal.cong(List<&2, Value.Json>, Maybe<&2, Value.Json>,
+          xx => Defs.as_list(xx), I.every(pairs, name),
+          Defs.all_named(pairs, name), every_as(pairs, name)))
+    case S.Named{_, +of}:
+      cookie_as(of, pairs, name)
+    case S.Opt{+of}:
+      cookie_as(of, pairs, name)
+    case S.Str{}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+    case S.One{_}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+    case S.Formed{_}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+    case S.Whole{_, _}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+    case S.Signed{_, _}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+    case S.Dec{}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+    case S.Flag{}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+    case S.Obj{}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+    case S.Any{}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+    case S.End{}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+    case S.Row{_, _, _, _, _}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+
+def Laws.from_cookie(shape, name, _path, _query, headers, _body):
+  cookie_as(shape, Cookies.cookies(headers), name)
+
 def Laws.from_body(_shape, _name, _path, _query, _headers, _body):
   {==}
 
@@ -165,6 +250,8 @@ def Laws.place_names(place):
     case I.Query{}:
       {==}
     case I.Header{}:
+      {==}
+    case I.Cookie{}:
       {==}
     case I.Body{}:
       {==}

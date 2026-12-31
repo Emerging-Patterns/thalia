@@ -16,6 +16,8 @@ def called(place: I.Place) -> String:
       "query"
     case I.Header{}:
       "header"
+    case I.Cookie{}:
+      "cookie"
     case I.Body{}:
       "body"
 
@@ -48,6 +50,14 @@ def all_named(pairs: List<&2, Qs.Kv()>, +name: String) -> List<&2, Value.Json>:
       +rest = all_named(more, name)
       Bool.pick(List<&2, Value.Json>, String.eq(key, name),
         Json.str(value) <> rest, rest)
+
+# the first of some values
+def first_of(values: List<&2, Value.Json>) -> Maybe<&2, Value.Json>:
+  match values:
+    case Nil{}:
+      None{}
+    case Con{value, _}:
+      Some{value}
 
 # those values as a list, or none when there are none
 def as_list(values: List<&2, Value.Json>) -> Maybe<&2, Value.Json>:
