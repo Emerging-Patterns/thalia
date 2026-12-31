@@ -12,6 +12,10 @@ import ../../main.bend as Cors
 def greet(+name: String) -> IO(T.Reply<String>):
   IO.pure(T.Reply<String>, T.Ok{"hello " ++ name})
 
+# who may ask: the plugin and the server's own replies go by the same
+def cfg() -> Cors.Cfg():
+  Cors.allow(["https://app.example"])
+
 # every route
 def routes() -> List<&1, T.Route()>:
   [T.get("/greet/{name}", "greet", "A greeting.",
@@ -21,8 +25,8 @@ def routes() -> List<&1, T.Route()>:
 def handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
   Server.Raw{method, target, headers, body} = req
   IO.bind(Msg.Reply, Server.Answer,
-    T.serve_with([Cors.plugin(Cors.allow(["https://app.example"]))], "demo",
-      "1.0.0", routes(), method, target, headers, body), Server.server.text)
+    T.serve_with([Cors.plugin(cfg())], "demo", "1.0.0", routes(), method,
+      target, headers, body), Server.server.text)
 
 # the port to serve on, 8000 unless one is given
 def port(args: List<String>) -> U32:
@@ -32,8 +36,9 @@ def port(args: List<String>) -> U32:
     case _:
       8000
 
-# serve until stopped
+# serve until stopped, a body of over 1000000 octets refused. The plugin sees
+# none of the server's own replies, so `adorn` gives them the headers
 @unsafe def main() -> IO(Unit):
   IO.bind(List<String>, Unit, IO.args(),
-    args => Http.http.serve_forever_octets(~Unit, ~handle, Unit{}, "127.0.0.1",
-      port(args), 0, 60000))
+    args => Http.http.serve_forever_octets_adorned(~Unit, ~handle,
+      ~Cors.adorn(cfg()), Unit{}, "127.0.0.1", port(args), 0, 60000, 1000000))

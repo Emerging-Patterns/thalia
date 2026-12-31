@@ -41,6 +41,10 @@ import 0x.../main.bend as Cors  # the line ez add printed for thalia-cors
 def items() -> IO(T.Reply<String>):
   IO.pure(T.Reply<String>, T.Ok{"an item"})
 
+# who may ask
+def cfg() -> Cors.Cfg():
+  Cors.allow(["https://app.example"])
+
 # every route
 def routes() -> List<&1, T.Route()>:
   [T.get("/items", "items", "The items.", [], T.text(), items())]
@@ -49,14 +53,14 @@ def routes() -> List<&1, T.Route()>:
 def handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
   Server.Raw{method, target, headers, body} = req
   IO.bind(Msg.Reply, Server.Answer,
-    T.serve_with([Cors.plugin(Cors.allow(["https://app.example"]))],
+    T.serve_with([Cors.plugin(cfg())],
       "demo", "1.0", routes(), method, target, headers, body),
     Server.server.text)
 
-# serve on 127.0.0.1:8000 until stopped
+# serve on 127.0.0.1:8000 until stopped, a body of over 1000000 octets refused
 @unsafe def main() -> IO(Unit):
-  Http.http.serve_forever_octets(~Unit, ~handle, Unit{}, "127.0.0.1", 8000, 0,
-    60000)
+  Http.http.serve_forever_octets_adorned(~Unit, ~handle, ~Cors.adorn(cfg()),
+    Unit{}, "127.0.0.1", 8000, 0, 60000, 1000000)
 ```
 
 ```bash
@@ -66,4 +70,8 @@ ez build
 ./bin/myapp.out
 ```
 
-A browser's preflight is answered by the plugin, and no route is asked. Any other request is answered as before, with the headers of the protocol when its origin is allowed. See [examples/demo/main.bend](examples/demo/main.bend) for a whole server.
+A browser's preflight is answered by the plugin, and no route is asked. Any other request is answered as before, with the headers of the protocol when its origin is allowed.
+
+ezhttp's server writes some replies itself (400, 408, 413, 431), which no plugin sees. `~Cors.adorn(cfg())` gives them the same headers, so that a page can read those errors too.
+
+See [examples/demo/main.bend](examples/demo/main.bend) for a whole server.
