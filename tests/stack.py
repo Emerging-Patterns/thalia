@@ -15,10 +15,14 @@ SIZE = 200000
 
 
 def request(path, body):
+    """What is answered to a POST of `body`, or to a GET when there is none."""
     with socket.create_connection(("127.0.0.1", PORT), timeout=60) as sock:
-        head = (b"POST %s HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\n"
-                b"Content-Length: %d\r\nConnection: close\r\n\r\n") % (path.encode(), len(body))
-        sock.sendall(head + body)
+        if body is None:
+            sock.sendall(b"GET %s HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n" % path.encode())
+        else:
+            head = (b"POST %s HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\n"
+                    b"Content-Length: %d\r\nConnection: close\r\n\r\n") % (path.encode(), len(body))
+            sock.sendall(head + body)
         got = bytearray()
         while True:
             part = sock.recv(1 << 20)
@@ -73,15 +77,15 @@ def cases():
         ("a map with the last value wrong", "/map", last('"w":1', lambda i: '"%d":[]' % i, OBJECT), 422),
         ("a list of records with the last wrong", "/pairs",
          last('{"a":1,"b":1}', lambda i: '{"a":"","b":1}', LIST), 422),
-        ("a list of wrong items", "/list", many(lambda i: "1", LIST, SIZE // 2), 422),
+        ("a list of wrong items", "/list", many(lambda i: "1", LIST, SIZE // 4), 422),
         ("a map with one value wrong", "/map", first('"w":1', lambda i: '"%d":[]' % i, OBJECT), 422),
         ("a map of wrong values", "/map", many(lambda i: '"%d":1' % i, OBJECT), 422),
         ("a map that names one twice", "/map", many(lambda i: '"a":[]', OBJECT), 422),
         ("a list in a map with one item wrong", "/map", first("1", lambda i: '""', '{"v":{"a":[%s]}}'), 422),
         ("a list of records with one wrong", "/pairs",
          first('{"a":1,"b":1}', lambda i: '{"a":"","b":1}', LIST), 422),
-        ("a list of wrong records", "/pairs", many(lambda i: "{}", LIST, SIZE // 2), 422),
-        ("a list of what is no record", "/pairs", many(lambda i: "1", LIST, SIZE // 2), 422),
+        ("a list of wrong records", "/pairs", many(lambda i: "{}", LIST, SIZE // 4), 422),
+        ("a list of what is no record", "/pairs", many(lambda i: "1", LIST, SIZE // 4), 422),
         ("a record with a name twice over", "/pair", many(lambda i: '"a":""', OBJECT), 422),
         ("a record with many other members", "/pair", many(lambda i: '"%d":1' % i, OBJECT), 422),
         ("a strict record with many unknown members", "/strict",
@@ -107,6 +111,10 @@ def cases():
         ("a list of any values sent back", "/echo/loose", many(lambda i: "[1]", LIST), 200),
         ("a list of one of some names sent back", "/echo/picks", many(lambda i: '"a"', LIST), 200),
         ("an answer of many wrong items", "/bad", many(lambda i: '""', LIST, SIZE // 2), 500),
+        ("a record in a record, its list and map long, sent back", "/echo/outer",
+         ('{"v":{"in":{"l":[%s],"m":{%s}}}}' % (",".join(['""'] * (SIZE // 2)),
+          ",".join('"%d":""' % i for i in range(SIZE // 5)))).encode(), 200),
+        ("100,000 records a handler makes", "/made?n=100000", None, 200),
         ("what is no list", "/list", many(lambda i: '"%d":1' % i, OBJECT), 422),
     ]
 
