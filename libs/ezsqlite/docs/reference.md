@@ -8,8 +8,8 @@ Parameters and rows are records of ezschema's [shapes](../../ezschema/docs/refer
 
 | Shape | In a column |
 | :-- | :-- |
-| `text()`, `one_of(names)` | the text |
-| `whole()`, `integer()`, `decimal()` | the number |
+| `text()`, `text.between(1, 200)`, `date_time()`, `one_of(names)` | the text |
+| `whole()`, `between(1, 50)`, `integer()`, `integer.between(..)`, `decimal()` | the number |
 | `flag()` | 1 or 0 |
 | `list(shape)`, `record(fields)`, `object()`, `any()` | JSON in a text |
 | `nullable(shape)`, or a field that is `optional` | as `shape`, or NULL |

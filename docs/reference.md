@@ -164,6 +164,10 @@ def routes() -> List<&1, T.Route()>:
       logout)]
 ```
 
+A request without the cookie is answered 422, as any missing input is, and the
+handler doesn't run. To answer 401 or send the reader to a login page, make the
+cookie `optional` and refuse in the handler.
+
 `session_for` and `owner_of` are yours: thalia makes no session and checks
 none. Clearing a cookie takes the same name, `Path` and `Domain` as setting it.
 
@@ -396,8 +400,11 @@ The 8 seconds are set by `Http.http.stop.within(ms)` before serving (`0` turns t
 
 ## One thread
 
-The server runs on one thread. A handler that computes for long, or a query that
-runs for long, holds up every other request until it is done.
+The server runs on one thread. A handler that computes for long holds up every
+other request until it is done. A slow query of
+[ezsqlite](../libs/ezsqlite/docs/reference.md#while-a-query-runs) doesn't, in a
+native binary: it runs beside the server's thread, and holds up only the steps
+that wait for its connection.
 
 ## Plugins
 

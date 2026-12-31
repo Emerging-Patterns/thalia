@@ -79,6 +79,14 @@ def Of(shape: S.Shape) -> Data:  # noqa: L001 ezschema's
 def text() -> S.Shape:  # noqa: L001 ezschema's
   E.text()
 
+# a text of `low` to `high` characters: `Db.text.between(1, 200)`
+def text.between(low: U32, high: U32) -> S.Shape:
+  E.text.between(low, high)
+
+# a text that is an RFC 3339 date-time, `2026-12-30T18:00:00Z`
+def date_time() -> S.Shape:  # noqa: L001 ezschema's
+  E.date_time()
+
 # one of these texts
 def one_of(names: List<&2, String>) -> S.Shape:  # noqa: L001 ezschema's
   E.one_of(names)
