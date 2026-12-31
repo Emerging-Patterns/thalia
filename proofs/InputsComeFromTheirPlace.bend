@@ -1,7 +1,7 @@
 # proofs of laws/InputsComeFromTheirPlace.bend
 import Base
-import ezhttp@0.50.0.0/src/http.bend as Http
-import ezhttp@0.50.0.0/src/qs.bend as Qs
+import ezhttp@0.51.0.0/src/http.bend as Http
+import ezhttp@0.51.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/check.bend as Check
