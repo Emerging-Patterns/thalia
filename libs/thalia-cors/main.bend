@@ -6,8 +6,8 @@
 # and, for the replies ezhttp's server writes itself, `~Cors.adorn(cfg)` to
 # http.serve_forever_octets_adorned
 import Base
-import ezhttp@0.54.0.0/src/cors.bend as Rules
-import ezhttp@0.54.0.0/src/http.bend as Http
+import ezhttp@0.57.0.0/src/cors.bend as Rules
+import ezhttp@0.57.0.0/src/http.bend as Http
 
 # who may ask, with what, and what they may read. With `*` among the origins,
 # `credentials` counts as `False{}`

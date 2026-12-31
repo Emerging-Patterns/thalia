@@ -11,7 +11,7 @@
 For anything else fill in ezhttp's `Cfg` yourself:
 
 ```
-import ezhttp@0.54.0.0/src/cors.bend as Rules
+import ezhttp@0.57.0.0/src/cors.bend as Rules
 
 Rules.Cfg{origins, methods, headers, credentials, max_age, expose}
 ```

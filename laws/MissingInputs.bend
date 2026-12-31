@@ -3,8 +3,8 @@
 # sent. That is so in a path, a query and a body alike; of a body that is no
 # object, that is told instead (laws/HandlersGetOnlyWhatFits.bend).
 import Base
-import ezhttp@0.54.0.0/src/http.bend as Http
-import ezhttp@0.54.0.0/src/qs.bend as Qs
+import ezhttp@0.57.0.0/src/http.bend as Http
+import ezhttp@0.57.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/defs/values.bend as Values
