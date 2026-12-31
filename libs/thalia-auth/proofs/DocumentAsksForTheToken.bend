@@ -496,9 +496,9 @@ def Laws.set_in_place(name, value, one, old, more, same):
       : List<&2, Value.Member()>}
   {==}
 
-def Laws.told_left(open, members, told):
+def Laws.told_left(walk, members, told):
   %Equal.sym(Bool, Openapi.has("security", members), True{}, told) :
-    {Openapi.document.at(_, open, members) == None{}
+    {Openapi.document.at(_, walk, members) == None{}
       : Maybe<&2, Value.Json>}
   {==}
 
@@ -510,10 +510,10 @@ def unless(holds: Bool, goal: Type) -> Type:
     case False{}:
       goal
 
-def Laws.no_object_left(open, value, other):
+def Laws.no_object_left(walk, value, other):
   match value:
     case Value.JObj{pairs}:
-      %other : unless(_, {Openapi.document(open, Value.JObj{pairs}) == None{}
+      %other : unless(_, {Openapi.document(walk, Value.JObj{pairs}) == None{}
         : Maybe<&2, Value.Json>})
       Unit{}
     case Value.JNull{}:
@@ -540,30 +540,30 @@ def Laws.no_object_left(open, value, other):
 def Laws.left_as_sent(old):
   {==}
 
-def Laws.unread_left(open, text, unread):
+def Laws.unread_left(walk, text, unread):
   %Equal.sym(Maybe<&2, Value.Json>, Json.parse(text), None{}, unread) :
-    {Openapi.read(_, open, text) == text : String}
+    {Openapi.read(_, walk, text) == text : String}
   {==}
 
-def Laws.other_status(open, status, headers, text, other):
+def Laws.other_status(walk, status, headers, text, other):
   %Equal.sym(Bool, U32.is_eq(status, 200), False{}, other) :
-    {Openapi.answered(_, open, status, headers, text)
+    {Openapi.answered(_, walk, status, headers, text)
       == Http.Reply{status, headers, text} : Http.Reply}
   {==}
 
-def Laws.only_body(open, headers, text):
+def Laws.only_body(walk, headers, text):
   {==}
 
 def Laws.other_request(open, asked, answer, other):
   %Equal.sym(Bool, Auth.for_document(asked), False{}, other) :
-    {Auth.told(_, open, answer) == answer(Unit{}) : IO(Http.Reply)}
+    {Auth.told(_, members => Openapi.paths(open, members), answer) == answer(Unit{}) : IO(Http.Reply)}
   {==}
 
 def Laws.document_request(open, asked, answer, wanted):
   %Equal.sym(Bool, Auth.for_document(asked), True{}, wanted) :
-    {Auth.told(_, open, answer)
+    {Auth.told(_, members => Openapi.paths(open, members), answer)
       == IO.bind(Http.Reply, Http.Reply, answer(Unit{}),
-        reply => IO.pure(Http.Reply, Openapi.shown(open, reply)))
+        reply => IO.pure(Http.Reply, Openapi.shown(members => Openapi.paths(open, members), reply)))
       : IO(Http.Reply)}
   {==}
 
@@ -579,22 +579,22 @@ def Laws.operation_object(pairs):
 def Laws.item_object(open, path, pairs):
   {==}
 
-def Laws.silent_read(open, pairs, silent):
+def Laws.silent_read(walk, pairs, silent):
   %Equal.sym(Bool, Openapi.has("security", Json.members(Value.JObj{pairs})),
     False{}, silent) :
-    {Openapi.document.at(_, open, Json.members(Value.JObj{pairs}))
+    {Openapi.document.at(_, walk, Json.members(Value.JObj{pairs}))
       == Openapi.with_paths(
-        Openapi.find("paths", Json.members(Value.JObj{pairs})), open,
+        Openapi.find("paths", Json.members(Value.JObj{pairs})), walk,
         Json.members(Value.JObj{pairs})) : Maybe<&2, Value.Json>}
   {==}
 
-def Laws.both_set(open, pairs, members, got, understood):
+def Laws.both_set(walk, pairs, members, got, understood):
   %Equal.sym(Maybe<&2, Value.Json>, Openapi.components(Maybe.default(&2,
     Value.Json, Openapi.find("components", members), Openapi.object([]))),
     Some{got}, understood) :
-    {Openapi.made(_, open, Value.JObj{pairs}, members)
+    {Openapi.made(_, walk, Value.JObj{pairs}, members)
       == Some{Openapi.object(Openapi.put("components", got,
-        Openapi.put("paths", Openapi.object(Openapi.paths(open,
+        Openapi.put("paths", Openapi.object(walk(
           Json.members(Value.JObj{pairs}))), members)))}
       : Maybe<&2, Value.Json>}
   {==}
@@ -608,24 +608,25 @@ def Laws.components_set(got, members):
 def Laws.schemes_object(pairs):
   {==}
 
-def Laws.made_sent(open, value, got, old, understood):
-  %Equal.sym(Maybe<&2, Value.Json>, Openapi.document(open, value), Some{got},
+def Laws.made_sent(walk, value, got, old, understood):
+  %Equal.sym(Maybe<&2, Value.Json>, Openapi.document(walk, value), Some{got},
     understood) : {Openapi.printed(_, old) == Json.print(got) : String}
   {==}
 
-def Laws.no_paths_left(open, members):
+def Laws.no_paths_left(walk, members):
   {==}
 
-def Laws.odd_components_left(open, value, members):
+def Laws.odd_components_left(walk, value, members):
   {==}
 
 def Laws.no_schemes_left(members):
   {==}
 
-def Laws.odd_paths_left(open, found, members, other):
+def Laws.odd_paths_left(walk, found, members, other):
   match found:
     case Value.JObj{pairs}:
-      %other : unless(_, {Openapi.with_paths(Some{Value.JObj{pairs}}, open, members) == None{}
+      %other : unless(_, {Openapi.with_paths(Some{Value.JObj{pairs}}, walk, members)
+        == None{}
         : Maybe<&2, Value.Json>})
       Unit{}
     case Value.JNull{}:

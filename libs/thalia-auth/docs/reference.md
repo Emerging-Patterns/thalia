@@ -4,6 +4,10 @@
 | :-- | :-- |
 | `bearer(open, is_good)` | the plugin, for `T.serve_with`: `open` lists [what needs no token](#what-is-open), `is_good` is a `String -> IO(Bool)` that says whether a token is good |
 | `documented(open)` | a plugin that has `/openapi.json` say which operations need a token; `open` is that of `bearer`. It asks for none itself |
+| `bearer_for(asked, open, pages, is_good)` | the plugin that opens [routes by their ids](#open-by-route): `asked` is `T.asked(routes())`, `open` the ids, `pages` what is read without a token and is no route |
+| `documented_for(asked, open)` | `documented` for `bearer_for`; give it the same `asked` and `open` |
+
+Use `bearer_for` when the app has routes with path inputs to open, or an open and a closed part: it opens what a route answers, however the request writes its path. Use `bearer` for a few fixed paths, or to open what no id names, such as every method of a path.
 
 | A request | Answer |
 | :-- | :-- |
@@ -27,6 +31,37 @@ The body of a 401 is `{"detail":"Not authenticated"}`.
 - A malformed entry opens nothing that a client would send: two blanks, a blank before the method, a tab in place of the blank, `"GET items"` or `"GET/items"`. Nothing warns of it: the requests it was meant for get a 401.
 
 With [thalia-cors](../../thalia-cors/), list that first: a browser sends a preflight without the token.
+
+## Open by route
+
+```bend
+def open() -> List<&2, String>:
+  ["list_items", "show_item"]
+
+T.serve_with([Auth.bearer_for(T.asked(routes()), open(), ["/openapi.json"],
+      is_good), Auth.documented_for(T.asked(routes()), open())],
+  "demo", "1.0", routes(), method, target, headers, body)
+```
+
+`open` lists the `id` of each route that needs no token, the second part of `T.get("/items/{id}", "show_item", ..)`. thalia's `T.asked` says which route a request is for by the lookup that answers it, so there is nothing to match twice: `/items/{id}` is open for every value of `id`, `/items/%65xport` is the route that `/items/export` is, and a route that is added later is closed until it is listed.
+
+| A request | Without a good token |
+| :-- | :-- |
+| for a listed route, and `HEAD` for a listed `GET` one | the route's answer |
+| for any other route | 401 |
+| `OPTIONS`, a 404 or a 405 | 401, as with `bearer`: a stranger isn't told which paths there are |
+| `GET` or `HEAD` of a path in `pages` that no route answers | what is there |
+
+- Give `T.asked` the list of routes that is served. Another list, or the same in another order, says other routes than those that answer.
+- A route listed before another takes its requests: with `GET /items/export` before `GET /items/{id}`, `export` stays closed while `show_item` is open. In the other order `/items/export` is a request for `show_item`, and is open with it.
+- `pages` are paths, letter for letter, for what is no route: `/openapi.json`, and [thalia-docs](../../thalia-docs/)' page. An entry never opens a route.
+- An id that no route has, a typo for one, opens nothing, and nothing says so: the route you meant stays a 401.
+- An id that two routes have opens neither. Give each route its own.
+- A route in a [group](../../../docs/reference.md#groups-and-files) is listed by its own id, as any other: a group has none, and can't be opened as a whole.
+- A plugin that answers in place of a route has no id. When a listed route's path takes its path too, as `/{page}` takes `/docs`, it is open with that route.
+- List only one of `bearer` and `bearer_for`: each refuses on its own, so two of them open only what both open.
+
+With `documented_for`, the `security` and the 401 are on every operation whose request is for a route that isn't listed, templates included: `get /items/{id}` asks for no token when `show_item` is listed.
 
 ## The OpenAPI document
 
@@ -143,11 +178,13 @@ ntp:
 | | Law |
 | :-- | :-- |
 | Only a request with a good token gets to the routes, or one that is open | [OnlyGoodTokensGoOn](../laws/OnlyGoodTokensGoOn.bend) |
+| With `bearer_for`, a request for a route whose id isn't listed never gets to it without a good token, and a page opens no route | [OnlyListedRoutesAreOpen](../laws/OnlyListedRoutesAreOpen.bend), with thalia's [AskedRouteIsTheOneThatAnswers](../../../laws/AskedRouteIsTheOneThatAnswers.bend) |
+| With `documented_for`, the document asks for the token on every operation whose route isn't listed, by the rule that the plugin goes by | [DocumentAsksByRoute](../laws/DocumentAsksByRoute.bend) |
 | With `documented`, the document asks for the token on every operation that isn't open, nothing else in it changes, and no other reply does | [DocumentAsksForTheToken](../laws/DocumentAsksForTheToken.bend) |
 | An entry that names a method opens that method of its path only (`GET` also `HEAD`), one that doesn't opens every method, and what no entry names needs a token | [OpenEntryNamesItsMethod](../laws/OpenEntryNamesItsMethod.bend) |
 | The token is that of the one `Authorization: Bearer` header there is, after one or more spaces | [TokenIsTheOneShown](../laws/TokenIsTheOneShown.bend) |
 
-- A path is open when the request has it letter for letter as the entry does, up to the `?`: `//items`, `/items/` or `/it%65ms` need a token. There are no patterns: `/files/{name}` can't be opened.
+- A path is open when the request has it letter for letter as the entry does, up to the `?`: `//items`, `/items/` or `/it%65ms` need a token. There are no patterns: `/files/{name}` can't be opened with `bearer`; [open it by its route](#open-by-route).
 - `/openapi.json` needs a token too, unless the list opens it.
 - The OpenAPI document says that a token is needed only with `documented`, which is given the list itself: give both plugins one list.
 - With `documented`, each request for `/openapi.json` reads the document and writes it again.

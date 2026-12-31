@@ -822,6 +822,15 @@ These come with thalia:
 | [thalia-docs](../libs/thalia-docs/) | serves a page where a person reads the endpoints and tries them, and keeps the document of a large API |
 | [thalia-log](../libs/thalia-log/) | writes a line for each request answered |
 
+### Which route a request is for
+
+`T.asked(routes())` is a function that says, without serving them, which route each of some requests is for. It takes a list of `(method, target)` pairs, as they were sent, and answers for each, in their order, the `id` of the route that `T.serve` would ask. None is a request that no route answers: a 404, a 405 or `/openapi.json`. `Some{""}` is a route that has no id of its own, as another has the same one. A plugin needs nothing of thalia's to take it: [thalia-auth](../libs/thalia-auth/docs/reference.md#open-by-route) opens routes by it.
+
+```bend
+T.asked(routes())([("GET", "/items/7"), ("POST", "/nowhere")])
+# [Some{"show_item"}, None{}]
+```
+
 ## Example
 
 [examples/demo](../examples/demo/main.bend) has an input in the path, the query, the headers and the body, behind ezhttp's server, and [test.bend](../examples/demo/test.bend) beside it [asks it without one](#testing). `T.serve` takes a body as the octets that arrived, which is what `http.serve_octets` hands on:
@@ -921,6 +930,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | A group names its routes in it, and changes nothing else | [DocumentTellsTheGroups](../laws/DocumentTellsTheGroups.bend) |
 | It has exactly a route's inputs, and says `required` of exactly those that are | [DocumentTellsTheInputs](../laws/DocumentTellsTheInputs.bend) |
 | No name is in an object twice | [NamesComeOnce](../libs/ezschema/laws/NamesComeOnce.bend) |
+| `T.asked` names the route that `serve` would ask, and no route for two that share an id | [AskedRouteIsTheOneThatAnswers](../laws/AskedRouteIsTheOneThatAnswers.bend) |
 | It has the status and the schema of every answer | [DocumentTellsTheAnswers](../laws/DocumentTellsTheAnswers.bend) |
 | It has each refusal a route declares, and is else the same | [RefusalsAreTold](../laws/RefusalsAreTold.bend) |
 | The schema of each shape, word for word | [SchemasSayTheShapes](../libs/ezschema/laws/SchemasSayTheShapes.bend) |

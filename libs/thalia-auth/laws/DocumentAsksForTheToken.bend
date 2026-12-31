@@ -287,18 +287,18 @@ law set_in_place:
 
 # LAW: a document that says who may ask for all of it is left
 law told_left:
-  for +open: List<&2, String>
+  for walk: Openapi.Walk()
   for +members: List<&2, Value.Member()>
   for +told: {Openapi.has("security", members) == True{} : Bool}
-  {Openapi.document.at(Openapi.has("security", members), open, members)
+  {Openapi.document.at(Openapi.has("security", members), walk, members)
     == None{} : Maybe<&2, Value.Json>}
 
 # LAW: so is what is no object
 law no_object_left:
-  for +open: List<&2, String>
+  for walk: Openapi.Walk()
   for +value: Value.Json
   for +other: {Json.is_obj(value) == False{} : Bool}
-  {Openapi.document(open, value) == None{} : Maybe<&2, Value.Json>}
+  {Openapi.document(walk, value) == None{} : Maybe<&2, Value.Json>}
 
 # LAW: what was left keeps its text
 law left_as_sent:
@@ -307,10 +307,10 @@ law left_as_sent:
 
 # LAW: as does a body that isn't JSON
 law unread_left:
-  for +open: List<&2, String>
+  for walk: Openapi.Walk()
   for +text: String
   for +unread: {Json.parse(text) == None{} : Maybe<&2, Value.Json>}
-  {Openapi.body(open, text) == text : String}
+  {Openapi.body(walk, text) == text : String}
 
 # --- that each step is in the next ---
 
@@ -348,28 +348,28 @@ law item_object:
 
 # LAW: a document that says nothing of who may ask is read for its paths
 law silent_read:
-  for +open: List<&2, String>
+  for walk: Openapi.Walk()
   for +pairs: Value.Json
   for +silent: {Openapi.has("security", Json.members(Value.JObj{pairs}))
     == False{} : Bool}
-  {Openapi.document(open, Value.JObj{pairs})
+  {Openapi.document(walk, Value.JObj{pairs})
     == Openapi.with_paths(
-      Openapi.find("paths", Json.members(Value.JObj{pairs})), open,
+      Openapi.find("paths", Json.members(Value.JObj{pairs})), walk,
       Json.members(Value.JObj{pairs})) : Maybe<&2, Value.Json>}
 
 # LAW: it gets the paths and components that are told of the token, and every
 # other member stays
 law both_set:
-  for +open: List<&2, String>
+  for walk: Openapi.Walk()
   for +pairs: Value.Json
   for +members: List<&2, Value.Member()>
   for +got: Value.Json
   for +understood: {Openapi.components(Maybe.default(&2, Value.Json,
     Openapi.find("components", members), Openapi.object([])))
     == Some{got} : Maybe<&2, Value.Json>}
-  {Openapi.with_paths(Some{Value.JObj{pairs}}, open, members)
+  {Openapi.with_paths(Some{Value.JObj{pairs}}, walk, members)
     == Some{Openapi.object(Openapi.put("components", got,
-      Openapi.put("paths", Openapi.object(Openapi.paths(open,
+      Openapi.put("paths", Openapi.object(walk(
         Json.members(Value.JObj{pairs}))), members)))}
     : Maybe<&2, Value.Json>}
 
@@ -401,36 +401,36 @@ law schemes_object:
 
 # LAW: what is made of a document is what is sent
 law made_sent:
-  for +open: List<&2, String>
+  for walk: Openapi.Walk()
   for +value: Value.Json
   for +got: Value.Json
   for old: String
-  for +understood: {Openapi.document(open, value) == Some{got}
+  for +understood: {Openapi.document(walk, value) == Some{got}
     : Maybe<&2, Value.Json>}
-  {Openapi.read(Some{value}, open, old) == Json.print(got) : String}
+  {Openapi.read(Some{value}, walk, old) == Json.print(got) : String}
 
 # LAW: a document without `paths` is left
 law no_paths_left:
-  for +open: List<&2, String>
+  for walk: Openapi.Walk()
   for +members: List<&2, Value.Member()>
-  {Openapi.with_paths(None{}, open, members) == None{}
+  {Openapi.with_paths(None{}, walk, members) == None{}
     : Maybe<&2, Value.Json>}
 
 # LAW: so is one whose `paths` is no object
 law odd_paths_left:
-  for +open: List<&2, String>
+  for walk: Openapi.Walk()
   for +found: Value.Json
   for +members: List<&2, Value.Member()>
   for +other: {Json.is_obj(found) == False{} : Bool}
-  {Openapi.with_paths(Some{found}, open, members) == None{}
+  {Openapi.with_paths(Some{found}, walk, members) == None{}
     : Maybe<&2, Value.Json>}
 
 # LAW: and one whose `components` isn't understood
 law odd_components_left:
-  for +open: List<&2, String>
+  for walk: Openapi.Walk()
   for value: Value.Json
   for +members: List<&2, Value.Member()>
-  {Openapi.made(None{}, open, value, members) == None{}
+  {Openapi.made(None{}, walk, value, members) == None{}
     : Maybe<&2, Value.Json>}
 
 # LAW: as `components` is when it is no object
@@ -469,21 +469,21 @@ law odd_item:
 
 # LAW: a reply that isn't 200 is handed on
 law other_status:
-  for +open: List<&2, String>
+  for walk: Openapi.Walk()
   for +status: U32
   for headers: List<&2, Http.Header>
   for text: String
   for +other: {U32.is_eq(status, 200) == False{} : Bool}
-  {Openapi.shown(open, Http.Reply{status, headers, text})
+  {Openapi.shown(walk, Http.Reply{status, headers, text})
     == Http.Reply{status, headers, text} : Http.Reply}
 
 # LAW: of a 200 only the body changes
 law only_body:
-  for +open: List<&2, String>
+  for walk: Openapi.Walk()
   for headers: List<&2, Http.Header>
   for text: String
-  {Openapi.shown(open, Http.Reply{200, headers, text})
-    == Http.Reply{200, headers, Openapi.body(open, text)} : Http.Reply}
+  {Openapi.shown(walk, Http.Reply{200, headers, text})
+    == Http.Reply{200, headers, Openapi.body(walk, text)} : Http.Reply}
 
 # LAW: any other request is answered as it would be without the plugin
 law other_request:
@@ -501,5 +501,6 @@ law document_request:
   for +wanted: {Auth.for_document(asked) == True{} : Bool}
   {Auth.documented(open)(asked)(answer)
     == IO.bind(Http.Reply, Http.Reply, answer(Unit{}),
-      reply => IO.pure(Http.Reply, Openapi.shown(open, reply)))
+      reply => IO.pure(Http.Reply,
+        Openapi.shown(members => Openapi.paths(open, members), reply)))
     : IO(Http.Reply)}

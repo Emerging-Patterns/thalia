@@ -365,6 +365,138 @@ def answer(
 def verb(+method: String) -> String:
   Bool.pick(String, String.eq(method, "HEAD"), "GET", method)
 
+# --- which route a request is for ---
+#
+# For whoever has to know it before the route is asked, as a plugin that lets
+# some routes be asked without a token. It reads what is told of the routes, of
+# which there can be any number of readers, and picks as `find` does: a route
+# with the path and the method, the first one listed
+# (laws/AskedRouteIsTheOneThatAnswers.bend).
+
+# what is told of each route, those of a group in the group's place, before
+# these: the order `find.then` looks in
+def told(
+  routes: List<&1, Route<Sound{}>>,
+  rest: List<&2, D.Doc>
+) -> List<&2, D.Doc>:
+  match routes:
+    case Nil{}:
+      rest
+    case Con{Route{doc, _}, more}:
+      doc <> told(more, rest)
+    case Con{Group{_, inner}, more}:
+      told(inner, told(more, rest))
+    case Con{Never{gone, _}, _}:
+      match gone:
+
+# the name of this one when it has the path and the method, else what is found
+# after it
+def chosen.at(
+  slots: Maybe<&2, List<&2, Qs.Kv()>>,
+  same: Bool,
+  id: String,
+  rest: Unit -> Maybe<&2, String>
+) -> Maybe<&2, String>:
+  match slots same:
+    case Some{_} True{}:
+      Some{id}
+    case _ _:
+      rest(Unit{})
+
+# the name of the first route of this path and method, None when there is none
+def chosen(
+  docs: List<&2, D.Doc>,
+  +verb: String,
+  +parts: List<&2, String>
+) -> Maybe<&2, String>:
+  match docs:
+    case Nil{}:
+      None{}
+    case Con{D.Doc{of, path, id, _, _, _, _, _, _, _}, more}:
+      chosen.at(matched(path, parts), String.eq(of, verb), id,
+        _u => chosen(more, verb, parts))
+
+# whether a route has this name
+def named(+id: String, docs: List<&2, D.Doc>) -> Bool:
+  match docs:
+    case Nil{}:
+      False{}
+    case Con{D.Doc{_, _, one, _, _, _, _, _, _, _}, more}:
+      Bool.or(String.eq(one, id), named(id, more))
+
+# whether another route after this one has its name, when this is the first
+# that has it; else what is said of the routes after
+def shared.at(
+  hit: Bool,
+  id: String,
+  more: List<&2, D.Doc>,
+  rest: Unit -> Bool
+) -> Bool:
+  match hit:
+    case True{}:
+      named(id, more)
+    case False{}:
+      rest(Unit{})
+
+# whether two routes have it, the list walked once
+def shared(+id: String, docs: List<&2, D.Doc>) -> Bool:
+  match docs:
+    case Nil{}:
+      False{}
+    case Con{D.Doc{_, _, one, _, _, _, _, _, _, _}, +more}:
+      shared.at(String.eq(one, id), id, more, _u => shared(id, more))
+
+# a route's name as it is given: "" when another route has it too, so that
+# what is said of one is not taken to be said of the other
+def own(
+  docs: List<&2, D.Doc>,
+  found: Maybe<&2, String>
+) -> Maybe<&2, String>:
+  match found:
+    case None{}:
+      None{}
+    case Some{+id}:
+      Some{Bool.pick(String, shared(id, docs), "", id)}
+
+# the name of the route that a request is for. There is none where the document
+# is served, which no route answers
+def asked.on(
+  is_document: Bool,
+  +docs: List<&2, D.Doc>,
+  method: String,
+  target: String
+) -> Maybe<&2, String>:
+  match is_document:
+    case True{}:
+      None{}
+    case False{}:
+      own(docs, chosen(docs, verb(method),
+        parts(String.split(Qs.target.path(target), '/'))))
+
+# that of a request of this method and target
+def asked(
+  docs: List<&2, D.Doc>,
+  method: String,
+  +target: String
+) -> Maybe<&2, String>:
+  asked.on(String.eq(Qs.target.path(target), "/openapi.json"), docs, method,
+    target)
+
+# a request's method and target, as data that may be read more than once
+def Line() -> Data:
+  Sigma<&2, &2, String, _ => String>
+
+# that of each of these, in their order
+def asked.each(
+  +docs: List<&2, D.Doc>,
+  requests: List<&2, Line()>
+) -> List<&2, Maybe<&2, String>>:
+  match requests:
+    case Nil{}:
+      Nil{}
+    case Con{(method, target), more}:
+      asked(docs, method, target) <> asked.each(docs, more)
+
 # the document, which `told` makes of what is told of the routes, or what the
 # route that is found answers, each answer written by `render`
 def serve.on(

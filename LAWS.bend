@@ -10,6 +10,7 @@
 import Base
 import ./laws/AllowNamesTheMethods.bend as AllowNamesTheMethods
 import ./laws/AnswersFitTheirShape.bend as AnswersFitTheirShape
+import ./laws/AskedRouteIsTheOneThatAnswers.bend as AskedRouteIsTheOneThatAnswers
 import ./laws/BadTextIsRefused.bend as BadTextIsRefused
 import ./laws/BodiesAreObjects.bend as BodiesAreObjects
 import ./laws/CookiesAreReadAsSent.bend as CookiesAreReadAsSent
