@@ -754,7 +754,7 @@ On a server open to the public, set both: the `0` before `60000` is `max`, the m
 
 A program that names ezhttp or ezjson too takes the versions in [ez.toml](../ez.toml), so that the types agree: `ez add ezhttp@<version>`.
 
-Shapes, fields and values are [ezschema](../libs/ezschema/)'s: what is declared with it, or for [ezsqlite](../libs/ezsqlite/), is taken here as it is, when all of them hold the same ezschema. Each package of this repository has tags of its own, and `ez add` takes each at its newest, which may not be of one commit. To have them from one, give each the same tag of thalia:
+Shapes, fields and values are [ezschema](../libs/ezschema/)'s: what is declared with it, or for [ezsqlite](../libs/ezsqlite/), is taken here as it is, when all of them hold the same ezschema. Each package of this repository has tags of its own. To have them all from one commit, give each the same tag of thalia:
 
 ```bash
 ez add Emerging-Patterns/thalia vX.Y.Z

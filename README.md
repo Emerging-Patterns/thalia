@@ -24,8 +24,6 @@ ez add Emerging-Patterns/thalia
 ez add ezhttp@0.60.0.0
 ```
 
-For each package `ez add` prints the line that imports it, `import 0x<hash>/main.bend as Main`. The hash is that of the version you added, so there is no name that stays the same: copy the line, and give it your own name after `as`. `ez lock --upgrade` rewrites these lines when you move to a newer version.
-
 ## Usage
 
 Put this in `main.bend`, with the lines `ez add` printed in place of those with `0x...`:
