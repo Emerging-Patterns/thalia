@@ -377,6 +377,23 @@ is taken apart. [ezsqlite's examples/api](../libs/ezsqlite/examples/api/main.ben
 is a whole program of this kind. A server that keeps nothing gives `~Unit` and
 `Unit{}`.
 
+## Stopping
+
+On Linux, `Http.http.serve_forever_octets` returns after `SIGTERM` or `SIGINT`: it takes no new connections, answers the requests it has begun, ends the connections that wait for one, and comes back. What the program does next is the place to close what it opened:
+
+```
+do IO<Unit>:
+  Http.http.serve_forever_octets(~Db.Db, ~handle, db, "127.0.0.1", 8000, 0, 60000)
+  got : Db.Reply(Unit) <- Db.close(db)
+  closed(got)
+```
+
+`db` is used twice, so it is bound as `+db`. A plugin's work for a request, such as thalia-log's line, is done before the reply is sent, and so is a handler's write to the database: what was answered is there.
+
+A request can still be lost. One not answered within 8 seconds is cut off, with no reply or part of one, and its write may or may not have happened. One sent just as a waiting connection is ended is never read. And under load, a connection that is being set up as the listener closes can be reset: ezhttp saw it in 10 of 270 stops under 50 busy clients, never more than one request in a stop, and more often the more new connections a second there are.
+
+The 8 seconds are set by `Http.http.stop.within(ms)` before serving (`0` turns the clean stop off). The serve has returned half a second after them, and 1 second after them the process is ended, with status 0, if it still runs: what comes after the serve has to be quick. On macOS and in JS builds a signal ends the process at once, and nothing after the serve runs. ezhttp's [reference](https://github.com/Emerging-Patterns/ezhttp/blob/main/docs/reference.md#stopping) has the rest.
+
 ## One thread
 
 The server runs on one thread. A handler that computes for long, or a query that

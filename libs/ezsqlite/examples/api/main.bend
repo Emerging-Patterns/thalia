@@ -6,10 +6,13 @@
 #   POST /notes        a new note, answered 201
 #   GET  /notes        every note
 #   GET  /notes/{id}   one note, or 404
+#
+# On SIGTERM or SIGINT it answers the requests it has begun and closes the
+# file (Linux).
 import Base
-import ezhttp@0.54.0.0/main.bend as Http
-import ezhttp@0.54.0.0/src/http.bend as Msg
-import ezhttp@0.54.0.0/src/server.bend as Server
+import ezhttp@0.57.0.0/main.bend as Http
+import ezhttp@0.57.0.0/src/http.bend as Msg
+import ezhttp@0.57.0.0/src/server.bend as Server
 import ../../../../main.bend as T
 import ../../main.bend as Db
 
@@ -129,14 +132,25 @@ def file(args: List<String>) -> String:
     case _:
       "notes.db"
 
-# serves, once the file is open
+# says so when the file did not close
+def closed(got: Db.Reply(Unit)) -> IO(Unit):
+  match got:
+    case Done{_}:
+      IO.pure(Unit, Unit{})
+    case Fail{refusal}:
+      IO.print("not closed: " ++ Db.why(refusal))
+
+# serves, once the file is open, and closes it when the serve is told to stop
 @unsafe def with(args: List<String>, opened: Db.Reply(Db.Db)) -> IO(Unit):
   match opened:
     case Fail{refusal}:
       IO.print("not open: " ++ Db.why(refusal))
-    case Done{db}:
-      Http.http.serve_forever_octets(~Db.Db, ~handle, db, "127.0.0.1",
-        port(args), 0, 60000)
+    case Done{+db}:
+      do IO<Unit>:
+        Http.http.serve_forever_octets(~Db.Db, ~handle, db, "127.0.0.1",
+          port(args), 0, 60000)
+        got : Db.Reply(Unit) <- Db.close(db)
+        closed(got)
 
 # opens the file and serves until stopped
 @unsafe def main() -> IO(Unit):

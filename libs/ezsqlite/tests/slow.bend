@@ -2,9 +2,9 @@
 # tests/served.sh asks them side by side. It serves on 127.0.0.1:18768, with
 # slow.db in the directory it runs in.
 import Base
-import ezhttp@0.54.0.0/main.bend as Http
-import ezhttp@0.54.0.0/src/http.bend as Msg
-import ezhttp@0.54.0.0/src/server.bend as Server
+import ezhttp@0.57.0.0/main.bend as Http
+import ezhttp@0.57.0.0/src/http.bend as Msg
+import ezhttp@0.57.0.0/src/server.bend as Server
 import ../../../main.bend as T
 import ../main.bend as Db
 

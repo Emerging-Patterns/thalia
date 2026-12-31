@@ -11,9 +11,9 @@
 #   PUT, PATCH and DELETE /greeting/{name}
 #                       a greeting of a name said, changed and taken back
 import Base
-import ezhttp@0.54.0.0/main.bend as Http
-import ezhttp@0.54.0.0/src/http.bend as Msg
-import ezhttp@0.54.0.0/src/server.bend as Server
+import ezhttp@0.57.0.0/main.bend as Http
+import ezhttp@0.57.0.0/src/http.bend as Msg
+import ezhttp@0.57.0.0/src/server.bend as Server
 import ../../main.bend as T
 
 # --- echo ---

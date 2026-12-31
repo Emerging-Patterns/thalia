@@ -1,6 +1,6 @@
 # whether a reply allows no cookies and names no origin but `*`
 import Base
-import ezhttp@0.54.0.0/src/http.bend as Http
+import ezhttp@0.57.0.0/src/http.bend as Http
 
 # whether a header is one such a reply may have: `credit` says that it allows
 # cookies, `origin` that it names an origin and `star` that this is `*`
