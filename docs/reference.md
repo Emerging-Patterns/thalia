@@ -82,6 +82,8 @@ Errors have the form pydantic's have: under `detail` a list, each with its `type
 | `T.delete(path, id, says, inputs, handler)` | DELETE | 204 |
 | `T.route(method, path, id, says, inputs, status, answer, handler)` | the one given | the one given |
 
+One list literal holds about 240 of them. Past that the build fails with `an arity over 247`, so more routes go in several lists, joined with `List.append`.
+
 | Argument | |
 | :-- | :-- |
 | `method` | the method, in capitals |
