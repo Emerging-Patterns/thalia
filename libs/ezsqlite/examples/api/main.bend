@@ -44,61 +44,48 @@ def one() -> Db.Query():
 
 # --- the handlers ---
 
-# what a step answered, as a handler's answer. Why the database refused goes to
-# stderr, as a line that is dropped if it can't be written; the client gets only
-# the status, since that text can hold values of a row
-def answered(-A: Data, got: Db.Reply(A)) -> IO(T.Reply<A>):
-  match got:
-    case Done{value}:
-      IO.pure(T.Reply<A>, T.Ok{value})
-    case Fail{+refusal}:
-      IO.bind(Unit, T.Reply<A>, Log.log.err(Db.why(refusal)), _u =>
-        IO.pure(T.Reply<A>,
-          T.No{Db.status(refusal), "the database refused"}))
+# what a step answered, as a handler's answer. A step that stopped gives its
+# status and message. When the database can't do it the client gets a status
+# only, as its text can hold values of a row, and why goes to stderr, as a line
+# that is dropped if it can't be written
+def answer(-A: Data, step: IO(Db.Reply(A))) -> IO(T.Reply<A>):
+  Db.answer(A, T.Reply<A>, step, Log.log.err, value => T.Ok{value},
+    status => _at => msg => T.No{status, msg})
 
-# runs a step and answers it
-def told(-A: Data, step: IO(Db.Reply(A))) -> IO(T.Reply<A>):
-  IO.bind(Db.Reply(A), T.Reply<A>, step, got => answered(A, got))
-
-# a row that may not be there
-def found(got: Maybe<&2, T.Of(note())>) -> T.Reply<T.Of(note())>:
+# the row of an id, when there is one
+def there(got: Maybe<&2, T.Of(note())>) -> IO(Db.Reply(T.Of(note()))):
   match got:
     case None{}:
-      T.No{404, "no such note"}
+      Db.stop(T.Of(note()), 404, [], "no such note")
     case Some{row}:
-      T.Ok{row}
-
-# adds a note
-def create(+db: Db.Db, +text: String) -> IO(T.Reply<List<&2, T.Of(note())>>):
-  told(List<&2, T.Of(note())>,
-    Db.write(List<&2, T.Of(note())>, db, conn =>
-      Db.all(add(), conn)("text", text)))
+      IO.pure(Db.Reply(T.Of(note())), Done{row})
 
 # the one row an insert gives
-def first(rows: List<&2, T.Of(note())>) -> T.Reply<T.Of(note())>:
+def first(rows: List<&2, T.Of(note())>) -> IO(Db.Reply(T.Of(note()))):
   match rows:
     case Nil{}:
-      T.No{500, "nothing was added"}
+      Db.stop(T.Of(note()), 500, [], "nothing was added")
     case Con{row, _}:
-      T.Ok{row}
+      IO.pure(Db.Reply(T.Of(note())), Done{row})
+
+# adds a note and answers its row
+def added(+db: Db.Db, +text: String) -> IO(T.Reply<T.Of(note())>):
+  answer(T.Of(note()),
+    Db.write(T.Of(note()), db, conn =>
+      Db.then(List<&2, T.Of(note())>, T.Of(note()),
+        Db.all(add(), conn)("text", text), rows => first(rows))))
 
 # every note
 def list(+db: Db.Db) -> IO(T.Reply<List<&2, T.Of(note())>>):
-  told(List<&2, T.Of(note())>,
+  answer(List<&2, T.Of(note())>,
     Db.read(List<&2, T.Of(note())>, db, conn => Db.all(every(), conn)))
 
 # one note
 def show(+db: Db.Db, +id: U32) -> IO(T.Reply<T.Of(note())>):
-  T.then(Maybe<&2, T.Of(note())>, T.Of(note()),
-    told(Maybe<&2, T.Of(note())>,
-      Db.read(Maybe<&2, T.Of(note())>, db, conn =>
-        Db.first(one(), conn)("id", id))),
-    got => IO.pure(T.Reply<T.Of(note())>, found(got)))
-
-# adds a note and answers its row
-def added(+db: Db.Db, +text: String) -> IO(T.Reply<T.Of(note())>):
-  T.then(List<&2, T.Of(note())>, T.Of(note()), create(db, text),
-    rows => IO.pure(T.Reply<T.Of(note())>, first(rows)))
+  answer(T.Of(note()),
+    Db.read(T.Of(note()), db, conn =>
+      Db.then(Maybe<&2, T.Of(note())>, T.Of(note()),
+        Db.first(one(), conn)("id", id), got => there(got))))
 
 # --- the API ---
 

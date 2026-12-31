@@ -71,7 +71,14 @@ law the_rest_is_other:
   for +unnamed: {named(U32.and(code, 255)) == False{} : Bool}
   {Rows.reason(code) == R.Other{} : R.Reason}
 
-# LAW: the status of each reason
+# LAW: a stop keeps the status it was given
+law stop_keeps_status:
+  for +status: U32
+  for +at: List<&2, String>
+  for +why: String
+  {R.status(R.Refusal{R.Told{status, at}, why}) == status : U32}
+
+# LAW: the status of each other reason
 law status_by_reason:
   for +why: String
   ({R.status(R.Refusal{R.Busy{}, why}) == 503 : U32}

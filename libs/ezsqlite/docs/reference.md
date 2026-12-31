@@ -60,11 +60,13 @@ Db.then(A, B, first, a => second(a))
 
 The `conn` of a step is a `Db.Conn`. A function that runs queries takes it as an argument, `+conn: Db.Conn`.
 
-`Db.refuse(A, why)` is an answer, a `Db.Reply(A)`, and not a step. In a step give it with `IO.pure`:
+A step says no with `Db.stop(A, status, at, msg)`: the status a client is to get, where in what it sent the fault is (`[]` for no place) and what it is told. Nothing the step wrote is kept.
 
 ```
-IO.pure(Db.Reply(A), Db.refuse(A, "no such note"))
+Db.stop(U32, 409, ["email"], "has already been taken")
 ```
+
+`Db.refuse(A, why)` is the answer of a step that refuses with a text only, a `Db.Reply(A)` and not a step: in a step give it with `IO.pure`.
 
 Writing steps take turns on one connection. Reading steps have two others, so they go on beside each other and beside a write. A reading step sees what was committed when it began: after a `write` has answered, every step that begins sees it, and one that began earlier doesn't.
 
@@ -132,7 +134,7 @@ Every call answers a `Db.Reply(A)`, which is Base's `Result`: `Done{value}`, or 
 | :-- | :-- |
 | `is_busy(refusal)` | another program kept the database busy for longer than `patience` |
 | `is_constraint(refusal)` | a constraint: UNIQUE, NOT NULL, CHECK, a foreign key, `RAISE(ABORT, ..)` |
-| `is_own(refusal)` | the step refused by itself, with `Db.refuse(A, "no such note")` |
+| `is_own(refusal)` | the step refused by itself, with `Db.stop` or `Db.refuse` |
 | `is_full(refusal)` | no room for what was to be written: the disk is full, or the database is at `max_page_count` |
 | `is_readonly(refusal)` | the database can't be written: the file or its directory is read-only |
 | `is_io(refusal)` | reading or writing its files failed |
@@ -146,12 +148,20 @@ SQLite tells some failed reads (EIO) as `database disk image is malformed`, so `
 
 ### Behind a server
 
-Log `Db.why(refusal)` for whoever runs the server, and keep it from the client: it can name tables and columns, quote a `CHECK`, and a row that isn't as declared is told with its values. `Db.status(refusal)` is the status to answer with, 503 while the database is busy, full, read-only or closed, and 500 else. ezhttp's `log.err` writes a line that is dropped when stderr can't take it, where `IO.print_err` would end the server. [examples/api](../examples/api/main.bend) does it so:
+`Db.answer(A, R, step, log, ok, no)` runs a step and makes of it what a client is answered, of whatever type `R` the server has:
+
+| The step gave | The answer | `log` |
+| :-- | :-- | :-- |
+| `Done{value}` | `ok(value)` | |
+| a `Db.stop` | `no(status, at, msg)`, its own three | |
+| anything else, a `Db.refuse` too | `no(Db.status(refusal), [], "the database refused")` | is given `Db.why(refusal)` |
+
+`Db.why` can name tables and columns, quote a `CHECK`, and a row that isn't as declared is told with its values, so it is for whoever runs the server and not for the client. `Db.status(refusal)` is 503 while the database is busy, full, read-only or closed and 500 else, and a stop's own status. `ok : A -> R`, `no : U32 -> List<&2, String> -> String -> R` and `log : String -> IO(Unit)` are the server's. ezhttp's `log.err` writes a line that is dropped when stderr can't take it, where `IO.print_err` would end the server. With thalia, [examples/api](../examples/api/main.bend) writes it once:
 
 ```
-case Fail{+refusal}:
-  IO.bind(Unit, T.Reply<A>, Log.log.err(Db.why(refusal)), _u =>
-    IO.pure(T.Reply<A>, T.No{Db.status(refusal), "the database refused"}))
+def answer(-A: Data, step: IO(Db.Reply(A))) -> IO(T.Reply<A>):
+  Db.answer(A, T.Reply<A>, step, Log.log.err, value => T.Ok{value},
+    status => _at => msg => T.No{status, msg})
 ```
 
 ## What doesn't compile
@@ -183,6 +193,7 @@ Db.at(note(), "txet", row)
 - a reading step that gets its turn while the WAL is being emptied gives it back and runs nothing with it, so the emptying waits only for the steps already running
 - queries after each other stop at the first that is refused, and a refusal is one of those above
 - an error of SQLite's gets its reason from its number, and every number not named there is none of them
+- a step that stops is refused with the status, place and message it was given, and they are what `Db.answer` answers with; whatever else is refused is logged once and answered by its reason alone
 - upgrades run once and in order
 
 That SQLite does what it says of transactions and JSON is trusted, as is the C that runs a statement off the loop ([sqlite/CHANGES.md](../sqlite/CHANGES.md)); [tests/](../tests) run it on real files, with several programs at once and with programs killed at any moment.
