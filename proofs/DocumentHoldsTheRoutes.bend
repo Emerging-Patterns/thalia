@@ -87,10 +87,12 @@ def Laws.listed_exactly(docs):
         Defs.placed(more), Laws.listed_exactly(more))
 
 def Laws.paths_there(title, version, docs):
-  %Paths.keyed_paths(D.once_ids(D.listed(docs), Nil{}),
-    D.once_ids(D.listed(docs), Nil{})) :
+  %Paths.unique(D.listed(docs)) :
     {Check.member(D.document(title, version, docs), "paths")
-      == Some{Object.object(_)} : Maybe<&2, Value.Json>}
+      == Some{Object.object(D.paths(_, _))} : Maybe<&2, Value.Json>}
+  %Paths.pathed(D.unique(D.listed(docs))) :
+    {Check.member(D.document(title, version, docs), "paths")
+      == Some{_} : Maybe<&2, Value.Json>}
   {==}
 
 # a member that is there or not, before others

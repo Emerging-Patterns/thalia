@@ -413,7 +413,8 @@ def in.path(docs: List<&2, Doc>, +path: String) -> List<&2, Object.Member()>:
         in.path(more, path))
 
 # every path with its operations: paths that are alike are one, the first of
-# them; `object` leaves out one that comes again
+# them; `object` leaves out one that comes again. This and `once_ids` are what
+# the laws speak of; `pathed` and `unique` make the same, proved, in less
 def paths(docs: List<&2, Doc>, +all: List<&2, Doc>) -> List<&2, Object.Member()>:
   match docs:
     case Nil{}:
@@ -422,70 +423,240 @@ def paths(docs: List<&2, Doc>, +all: List<&2, Doc>) -> List<&2, Object.Member()>
       +key = told_as(all, path)
       (key, Object.object(in.path(all, key))) <> paths(more, all)
 
-# --- the same, without reading every path for every other ---
+# --- the same, reading little of the routes passed by ---
 
-# a route and its path without the names of its inputs, which is worked out
-# once
-def Keyed() -> Data:
-  Sigma<&2, &2, String, _ => Doc>
+# a text's hash. Two that are one have one hash, so a text with another is told
+# apart without being read
+def hash(text: String, acc: U32) -> U32:
+  match text:
+    case SNil{}:
+      acc
+    case SCon{Chr{c}, more}:
+      hash(more, U32.add(U32.mul(acc, 31), c))
 
-# each route with it
-def keyed(docs: List<&2, Doc>) -> List<&2, Keyed()>:
+# whether two texts are one, once it is known whether their hashes are
+def same(hit: Bool, one: String, other: String) -> Bool:
+  match hit:
+    case True{}:
+      String.eq(one, other)
+    case False{}:
+      False{}
+
+# a route with its path without the names of its inputs, which is worked out
+# once, that one's hash and the route's place among all. The route is in a list
+# of its own, so that one passed by is not opened
+type Keyed is Data:
+  Keyed{mark: U32, bare: String, place: Nat, held: List<&2, Doc>}
+
+# each route with them, the first at this place
+def keyed(docs: List<&2, Doc>, +place: Nat) -> List<&2, Keyed>:
   match docs:
     case Nil{}:
       Nil{}
     case Con{Doc{verb, +path, id, says, inputs, status, answer, refused, sends}, more}:
-      (unnamed(path), Doc{verb, path, id, says, inputs, status, answer, refused, sends})
-        <> keyed(more)
+      +bare = unnamed(path)
+      Keyed{hash(bare, 0), bare, place,
+        [Doc{verb, path, id, says, inputs, status, answer, refused, sends}]}
+        <> keyed(more, 1n+place)
 
-# `first_alike`, of the path that is this one without names
-def keyed.first(routes: List<&2, Keyed()>, +bare: String) -> Maybe<&2, String>:
+# the path of the route in this list, "" when it has none
+def path_in(held: List<&2, Doc>) -> String:
+  match held:
+    case Con{Doc{_, at, _, _, _, _, _, _, _}, _}:
+      at
+    case Nil{}:
+      ""
+
+# a route's place and path
+type Spot is Data:
+  Spot{place: Nat, path: String}
+
+# the spot of this route, when it is the one, else what comes after
+def keyed.spot(
+  hit: Bool,
+  place: Nat,
+  held: List<&2, Doc>,
+  rest: Unit -> Maybe<&2, Spot>
+) -> Maybe<&2, Spot>:
+  match hit:
+    case True{}:
+      Some{Spot{place, path_in(held)}}
+    case False{}:
+      rest(Unit{})
+
+# the spot of the first route with this path without names
+def keyed.first(
+  routes: List<&2, Keyed>,
+  +mark: U32,
+  +bare: String
+) -> Maybe<&2, Spot>:
   match routes:
     case Nil{}:
       None{}
-    case Con{(was, Doc{_, at, _, _, _, _, _, _, _}), more}:
-      or_else(Maybe<&2, String>, String.eq(was, bare), Some{at},
-        _u => keyed.first(more, bare))
+    case Con{Keyed{was, name, place, held}, more}:
+      keyed.spot(same(U32.is_eq(was, mark), name, bare), place, held,
+        _u => keyed.first(more, mark, bare))
 
 # a route's operation before others, when it is told of under this path. It is
 # made only then
 def keyed.one(
   hit: Bool,
   path: String,
-  doc: Doc,
+  held: List<&2, Doc>,
   rest: List<&2, Object.Member()>
 ) -> List<&2, Object.Member()>:
-  match hit doc:
-    case True{} Doc{+verb, at, id, says, inputs, status, answer, refused, sends}:
+  match hit held:
+    case True{} Con{Doc{+verb, at, id, says, inputs, status, answer, refused, sends}, _}:
       (String.to_lower(verb), operation(under(path,
         Doc{verb, at, id, says, inputs, status, answer, refused, sends}))) <> rest
-    case False{} _:
+    case _ _:
       rest
 
 # `in.path`, of the path that is this one without names
 def keyed.in(
-  routes: List<&2, Keyed()>,
+  routes: List<&2, Keyed>,
+  +mark: U32,
   +bare: String,
   +path: String
 ) -> List<&2, Object.Member()>:
   match routes:
     case Nil{}:
       Nil{}
-    case Con{(was, doc), more}:
-      keyed.one(String.eq(was, bare), path, doc, keyed.in(more, bare, path))
+    case Con{Keyed{was, name, _, held}, more}:
+      keyed.one(same(U32.is_eq(was, mark), name, bare), path, held,
+        keyed.in(more, mark, bare, path))
 
-# `paths`, of these routes among all of them
+# --- routes by their hash ---
+
+# routes, halved by the bits of their hashes, so that a path is looked for among
+# few
+type Tree is Data:
+  Leaf{routes: List<&2, Keyed>}
+  Fork{low: Tree, high: Tree}
+
+# whether a hash has this bit, a power of two
+def has_bit(mark: U32, +bit: U32) -> Bool:
+  U32.is_eq(U32.and(mark, bit), bit)
+
+# a route before others, when it is on this side of the bit
+def part.one(
+  keep: Bool,
+  route: Keyed,
+  rest: List<&2, Keyed>
+) -> List<&2, Keyed>:
+  match keep:
+    case True{}:
+      route <> rest
+    case False{}:
+      rest
+
+# the routes on this side of the bit
+def part(
+  routes: List<&2, Keyed>,
+  +bit: U32,
+  +side: Bool
+) -> List<&2, Keyed>:
+  match routes:
+    case Nil{}:
+      Nil{}
+    case Con{Keyed{+mark, bare, place, held}, more}:
+      part.one(Bool.not(Bool.xor(has_bit(mark, bit), side)),
+        Keyed{mark, bare, place, held}, part(more, bit, side))
+
+# the routes halved this many times, from this bit up
+def grow(depth: Nat, +bit: U32, +routes: List<&2, Keyed>) -> Tree:
+  match depth:
+    case 0n:
+      Leaf{routes}
+    case 1n+ +less:
+      Fork{grow(less, U32.mul(bit, 2), part(routes, bit, False{})),
+        grow(less, U32.mul(bit, 2), part(routes, bit, True{}))}
+
+# one of two
+def side(high: Bool, low: Tree, other: Tree) -> Tree:
+  match high:
+    case True{}:
+      other
+    case False{}:
+      low
+
+# the routes of the leaf where those of this hash are
+def leaf(depth: Nat, tree: Tree, +bit: U32, +mark: U32) -> List<&2, Keyed>:
+  match depth tree:
+    case _ Leaf{routes}:
+      routes
+    case 1n+less Fork{low, high}:
+      leaf(less, side(has_bit(mark, bit), low, high), U32.mul(bit, 2), mark)
+    case 0n Fork{_, _}:
+      Nil{}
+
+# how often to halve these many routes: a few are read as fast as they are
+# parted
+def depth(+routes: Nat) -> Nat:
+  Bool.pick(Nat, Nat.is_lt(routes, 9n), 0n,
+    Bool.pick(Nat, Nat.is_lt(routes, 33n), 2n, 4n))
+
+# --- the paths ---
+
+# a path with its operations before others, once it is known whether its route
+# is the first under it
+def keyed.path(
+  first: Bool,
+  +path: String,
+  routes: List<&2, Keyed>,
+  mark: U32,
+  bare: String,
+  rest: List<&2, Object.Member()>
+) -> List<&2, Object.Member()>:
+  match first:
+    case True{}:
+      (path, Object.object(keyed.in(routes, mark, bare, path))) <> rest
+    case False{}:
+      rest
+
+# the same, of the first spot there is for this route: a later one's path is
+# there already
+def keyed.fresh(
+  spot: Maybe<&2, Spot>,
+  +place: Nat,
+  routes: List<&2, Keyed>,
+  mark: U32,
+  +bare: String,
+  rest: List<&2, Object.Member()>
+) -> List<&2, Object.Member()>:
+  match spot:
+    case None{}:
+      rest
+    case Some{Spot{first, +path}}:
+      keyed.path(Nat.is_eq(first, place), path, routes, mark, bare, rest)
+
+# `paths`, of these routes among those of the tree, each path once
 def keyed.paths(
-  routes: List<&2, Keyed()>,
-  +all: List<&2, Keyed()>
+  routes: List<&2, Keyed>,
+  +deep: Nat,
+  +tree: Tree
 ) -> List<&2, Object.Member()>:
   match routes:
     case Nil{}:
       Nil{}
-    case Con{(was, Doc{_, path, _, _, _, _, _, _, _}), more}:
-      +key = Maybe.default(&2, String, keyed.first(all, was), path)
-      (key, Object.object(keyed.in(all, unnamed(key), key)))
-        <> keyed.paths(more, all)
+    case Con{Keyed{+mark, +bare, place, _}, more}:
+      +near = leaf(deep, tree, 1, mark)
+      keyed.fresh(keyed.first(near, mark, bare), place, near, mark, bare,
+        keyed.paths(more, deep, tree))
+
+# an object of these members, whose names are known to differ: none is looked
+# for among those before it
+def distinct(members: List<&2, Object.Member()>) -> Value.Json:
+  match members:
+    case Nil{}:
+      Value.JNil{}
+    case Con{(name, value), more}:
+      Value.JPair{name, value, distinct(more)}
+
+# the object of the paths of these routes
+def pathed(+routes: List<&2, Keyed>) -> Value.Json:
+  +deep = depth(List.length(&2, Keyed, routes))
+  Value.JObj{distinct(keyed.paths(routes, deep, grow(deep, 1, routes)))}
 
 # the named shapes in the inputs
 def inputs.named(inputs: List<&2, I.Input>) -> List<&2, Object.Member()>:
@@ -539,15 +710,56 @@ def once_ids(docs: List<&2, Doc>, seen: List<&2, String>) -> List<&2, Doc>:
       Doc{verb, path, Bool.pick(String, Shapes.has(id, had), "", id), says,
         inputs, status, answer, refused, sends} <> once_ids(more, id <> had)
 
+# --- the same, with a name looked for among few ---
+
+# each route by its name for programs, to be looked for as a path is
+def ids.keyed(docs: List<&2, Doc>, +place: Nat) -> List<&2, Keyed>:
+  match docs:
+    case Nil{}:
+      Nil{}
+    case Con{Doc{_, _, +id, _, _, _, _, _, _}, more}:
+      Keyed{hash(id, 0), id, place, Nil{}} <> ids.keyed(more, 1n+place)
+
+# the name a route keeps, given the first that has it
+def ids.kept(spot: Maybe<&2, Spot>, place: Nat, id: String) -> String:
+  match spot:
+    case None{}:
+      id
+    case Some{Spot{first, _}}:
+      Bool.pick(String, Nat.is_eq(first, place), id, "")
+
+# `once_ids`, of these routes, the first at this place among those of the tree
+def ids.once(
+  docs: List<&2, Doc>,
+  +place: Nat,
+  +deep: Nat,
+  +tree: Tree
+) -> List<&2, Doc>:
+  match docs:
+    case Nil{}:
+      Nil{}
+    case Con{Doc{verb, path, +id, says, inputs, status, answer, refused, sends}, more}:
+      +mark = hash(id, 0)
+      Doc{verb, path,
+        ids.kept(keyed.first(leaf(deep, tree, 1, mark), mark, id), place, id),
+        says, inputs, status, answer, refused, sends}
+        <> ids.once(more, 1n+place, deep, tree)
+
+# these routes, a name for programs left to the first that has it
+def unique(+docs: List<&2, Doc>) -> List<&2, Doc>:
+  +names = ids.keyed(docs, 0n)
+  +deep = depth(List.length(&2, Keyed, names))
+  ids.once(docs, 0n, deep, grow(deep, 1, names))
+
 # the document of these routes
 def document(
   title: String,
   version: String,
   +docs: List<&2, Doc>
 ) -> Value.Json:
-  +told = keyed(once_ids(listed(docs), Nil{}))
+  +told = keyed(unique(listed(docs)), 0n)
   Json.obj([("openapi", Json.str("3.1.0")),
     ("info", Json.obj([("title", Json.str(title)),
       ("version", Json.str(version))])),
-    ("paths", Object.object(keyed.paths(told, told))),
+    ("paths", pathed(told)),
     ("components", Json.obj([("schemas", Object.object(components(docs)))]))])
