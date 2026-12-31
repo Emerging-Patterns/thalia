@@ -14,6 +14,7 @@
 | `list(shape)` | `List<&2, E.Of(shape)>` |
 | `nullable(shape)` | `Maybe<&2, E.Of(shape)>` |
 | `record(fields)`, `named(name, shape)` | `E.Of(shape)`, made with `E.make` |
+| `record.strict(fields)` | as `record(fields)`, and no other member |
 | `object()`, `any()` | ezjson's `Json` |
 
 `text.between(least, most)` counts characters (code points), as JSON Schema's `minLength` and `maxLength` do, so `é` is one and an emoji is one, while a letter with a combining accent is two. A text that is too short is told as `string_too_short` with `ctx` `{"min_length": 1}`, one that is too long as `string_too_long` with `max_length`. Nothing is trimmed. Bounds the wrong way round compile, as those of `between` do, and no text fits them.
@@ -34,6 +35,14 @@ E.record([E.omittable("title", "", E.text.between(1, 200))])
 {}                  Done, title is None
 {"title":"Dune"}    Done, title is Some{"Dune"}
 {"title":null}      Fail, string_type
+```
+
+A `record` that is nested in another lets members it has no field for pass. A `record.strict` refuses them as `extra_forbidden`, at the way to each, wherever it stands, and the schema says `additionalProperties: false`. It costs more to read, as a body that has one goes through its JSON value: 17% more instructions for the request in one measurement, a POST of two numbers and a strict record of one flag.
+
+```
+E.field("article", E.record.strict([E.field("title", E.text())]))
+{"article":{"title":"Dune"}}            read
+{"article":{"title":"Dune","titel":1}}  extra_forbidden at ["article", "titel"]
 ```
 
 A record's value is a tuple of its fields' values in their order, with `Unit{}` at the end: `(title, (pages, (lent, Unit{})))`.

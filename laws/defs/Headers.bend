@@ -4,8 +4,8 @@ import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/safe.bend as Safe
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/number.bend as N
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/object.bend as Object
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/number.bend as N
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/object.bend as Object
 import ../../main.bend as T
 import ../../src/route.bend as R
 

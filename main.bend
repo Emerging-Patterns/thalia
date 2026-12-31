@@ -25,11 +25,11 @@ import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x79cd39890be47efdf555c25c8fdbfe55/main.bend as E
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/number.bend as N
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/check.bend as Check
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/sure.bend as Sure
+import 0xe874da84a0dd8fc9b3f85409223eca65/main.bend as E
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/number.bend as N
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/shape.bend as S
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/check.bend as Check
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/sure.bend as Sure
 import ./src/input.bend as I
 import ./src/media.bend as Media
 import ./src/declared.bend as Declared
@@ -112,6 +112,10 @@ def any() -> S.Shape:  # noqa: L001 ezschema's
 # an object with these fields
 def record(fields: List<&2, S.Field>) -> S.Shape:
   E.record(fields)
+
+# an object with these fields and no other, wherever it stands
+def record.strict(fields: List<&2, S.Field>) -> S.Shape:
+  E.record.strict(fields)
 
 # --- fields ---
 

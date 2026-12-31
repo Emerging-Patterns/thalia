@@ -4,8 +4,8 @@ import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ./reply.bend as R
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/check.bend as Check
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/shape.bend as S
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/check.bend as Check
 import ./text.bend as Text
 import ./query.bend as Q
 
@@ -100,6 +100,8 @@ def field(
 def record(+gives: S.Shape, cells: List<&2, Cell>) -> Check.Read<S.Of(gives)>:
   match gives cells:
     case S.Named{_, +of} cells:
+      record(of, cells)
+    case S.Strict{+of} cells:
       record(of, cells)
     case S.Row{name, _, +presence, +of, +rest} Con{cell, more}:
       Check.both(S.Held(presence, S.Of(of)), S.Of(rest),

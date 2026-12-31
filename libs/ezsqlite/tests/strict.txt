@@ -1,0 +1,6 @@
+one: [{"title":"one"}]
+two at once: 2
+every: [{"title":"one"},{"title":"full","pages":412,"cover":{"colour":"red"}},{"title":"empty"}]
+with a red cover: [{"title":"full","pages":412,"cover":{"colour":"red"}}]
+spoiled: 3
+every, spoiled: refused other, a row is not as declared: [{"type":"extra_forbidden","loc":["cover","size"],"msg":"Extra inputs are not permitted","input":3}]

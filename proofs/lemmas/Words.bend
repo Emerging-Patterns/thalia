@@ -1,6 +1,6 @@
 # that looking through a body's words is looking through its octets
 import Base
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/bools.bend as Bools
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/bools.bend as Bools
 
 # equal bits, likewise
 def bit(ab: Bool, bb: Bool, e: {Cmp.is_eq(Bool.cmp(ab, bb)) == True{} : Bool}) -> {ab == bb : Bool}:

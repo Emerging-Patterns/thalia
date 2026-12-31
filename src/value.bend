@@ -5,7 +5,7 @@
 # ezschema.
 import Base
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/shape.bend as S
 
 # where a value stands: by itself, in the chain of an array's items, or in that
 # of an object's members
@@ -57,6 +57,8 @@ def loose(shape: S.Shape) -> Bool:
     case S.Opt{of}:
       loose(of)
     case S.Named{_, of}:
+      loose(of)
+    case S.Strict{of}:
       loose(of)
     case S.Row{_, _, _, of, rest}:
       Bool.or(loose(of), loose(rest))

@@ -55,9 +55,9 @@
 # Not here: blobs (JSON has none; a query for one is refused).
 import Base
 import ./sqlite/sqlite.bend as Sql
-import 0x79cd39890be47efdf555c25c8fdbfe55/main.bend as E
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/number.bend as N
+import 0xe874da84a0dd8fc9b3f85409223eca65/main.bend as E
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/shape.bend as S
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/number.bend as N
 import ./src/reply.bend as R
 import ./src/text.bend as Text
 import ./src/query.bend as Q
@@ -143,6 +143,10 @@ def any() -> S.Shape:  # noqa: L001 ezschema's
 # an object with these fields
 def record(fields: List<&2, S.Field>) -> S.Shape:  # noqa: L001 ezschema's
   E.record(fields)
+
+# an object with these fields and no other, wherever it stands
+def record.strict(fields: List<&2, S.Field>) -> S.Shape:
+  E.record.strict(fields)
 
 # --- fields ---
 

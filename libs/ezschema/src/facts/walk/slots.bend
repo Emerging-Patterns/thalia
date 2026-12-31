@@ -52,6 +52,8 @@ def Picked(  # noqa: L001,S010
       Empty
     case S.Named{_, _} _ _:
       Empty
+    case S.Strict{_} _ _:
+      Empty
     case S.Obj{} _ _:
       Empty
     case S.Any{} _ _:
@@ -88,6 +90,8 @@ def unfilled(shape: S.Shape, slots: Walk.Slots(shape)) -> List<&2, String>:  # n
       []
     case S.Named{_, _} _:
       []
+    case S.Strict{_} _:
+      []
     case S.Obj{} _:
       []
     case S.Any{} _:
@@ -122,6 +126,8 @@ def unfilled_unread(
     case S.Opt{_}:
       {==}
     case S.Named{_, _}:
+      {==}
+    case S.Strict{_}:
       {==}
     case S.Obj{}:
       {==}
@@ -273,6 +279,8 @@ def picked_finish(  # noqa: L001 only proofs read it
       none_some(S.Of(S.Opt{a}), v, equal)
     case S.Named{+a, +b} _ +v:
       none_some(S.Of(S.Named{a, b}), v, equal)
+    case S.Strict{+b} _ +v:
+      none_some(S.Of(S.Strict{b}), v, equal)
     case S.Obj{} _ +v:
       none_some(S.Of(S.Obj{}), v, equal)
     case S.Any{} _ +v:
@@ -414,6 +422,8 @@ def picked_skip(  # noqa: L001,S009,S010 only proofs read it
       got
     case S.Named{+a, +b} _ _:
       got
+    case S.Strict{+b} _ _:
+      got
     case S.Obj{} _ _:
       got
     case S.Any{} _ _:
@@ -490,6 +500,10 @@ def picked_reads(
       Empty.absurd({Quick.read.turns(S.Named{a, b}, Value.JObj{Sh.chain(ms)} <> vs, record)
         == Quick.cons(S.Of(S.Named{a, b}), Some{value}, Quick.read.turns(S.Named{a, b}, vs, record)) : Maybe<&2,
           List<&2, S.Of(S.Named{a, b})>>}, got)
+    case S.Strict{+b} _:
+      Empty.absurd({Quick.read.turns(S.Strict{b}, Value.JObj{Sh.chain(ms)} <> vs, record)
+        == Quick.cons(S.Of(S.Strict{b}), Some{value}, Quick.read.turns(S.Strict{b}, vs, record)) : Maybe<&2,
+          List<&2, S.Of(S.Strict{b})>>}, got)
     case S.Obj{} _:
       Empty.absurd({Quick.read.turns(S.Obj{}, Value.JObj{Sh.chain(ms)} <> vs, record)
         == Quick.cons(S.Of(S.Obj{}), Some{value}, Quick.read.turns(S.Obj{}, vs, record)) : Maybe<&2, List<&2,

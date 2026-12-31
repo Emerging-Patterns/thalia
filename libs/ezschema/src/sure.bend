@@ -19,6 +19,8 @@ def never_null(shape: S.Shape) -> Bool:
       False{}
     case S.Named{_, of}:
       never_null(of)
+    case S.Strict{of}:
+      never_null(of)
     case S.Row{_, _, _, _, rest}:
       never_null(rest)
     case _:
@@ -57,6 +59,8 @@ def free(shape: S.Shape) -> Bool:
     case S.Many{of}:
       free(of)
     case S.Named{_, of}:
+      free(of)
+    case S.Strict{of}:
       free(of)
     case S.Opt{+of}:
       Bool.and(never_null(of), free(of))

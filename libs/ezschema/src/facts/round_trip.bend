@@ -13,6 +13,7 @@ import ./cells.bend as Cells
 import ./leaves.bend as Leaves
 import ./reads.bend as Reads
 import ./rows.bend as Rows
+import ./strict.bend as Strict
 import ./text.bend as Text
 import ./turns.bend as Turns
 import ./writes.bend as Writes
@@ -520,6 +521,9 @@ def aside(shape, value, way, name, values, obj, record, proper, alone, hold):
     case S.Named{+label, +of} +value:
       Empty.absurd(Reads.Reads(S.Named{label, of}, [value],
         [Check.At{way, S.put(name, values, obj)}]), Bools.impossible(record))
+    case S.Strict{+of} +value:
+      Empty.absurd(Reads.Reads(S.Strict{of}, [value],
+        [Check.At{way, S.put(name, values, obj)}]), Bools.impossible(record))
     case S.Obj{} +value:
       Empty.absurd(Reads.Reads(S.Obj{}, [value],
         [Check.At{way, S.put(name, values, obj)}]), Bools.impossible(record))
@@ -611,6 +615,8 @@ def reads_nothing(shape):
       Unit{}
     case S.Named{_, _}:
       Unit{}
+    case S.Strict{_}:
+      Unit{}
     case S.Obj{}:
       Unit{}
     case S.Any{}:
@@ -649,6 +655,8 @@ def write_more(shape, value, more):
     case S.Opt{_} _:
       {==}
     case S.Named{_, _} _:
+      {==}
+    case S.Strict{_} _:
       {==}
     case S.Obj{} _:
       {==}
@@ -915,6 +923,35 @@ def written(shape, values, ats, proper, fit, plain, same):
             Values.plain(S.Named{name, of}, more), plain),
           rest_same(json, S.json(of, value), values.of(ats),
             S.write(S.Named{name, of}, more), same)))
+    case S.Strict{+of} Con{+value, +more} Con{Check.At{+way, +json},
+      +ats}:
+      +this = first_same(json, S.json(of, value), values.of(ats),
+        S.write(S.Strict{of}, more), same)
+      +record = Bools.left(Declared.is_record(of), Declared.proper(of), proper)
+      +sound = Bools.right(Declared.is_record(of), Declared.proper(of), proper)
+      (Equal.trans(Bool, Check.known(json, Declared.names(of)),
+          Check.known(S.json(of, value), Declared.names(of)), True{},
+          Equal.cong(Value.Json, Bool, xx => Check.known(xx, Declared.names(of)), json,
+            S.json(of, value), this),
+          Strict.writes_known(of, value, record, sound)),
+        written(of, [value], [Check.At{way, json}], sound,
+          Bools.left(Values.fit(of, [value]),
+            Values.fit(S.Strict{of}, more), fit),
+          Bools.left(Values.plain(of, [value]),
+            Values.plain(S.Strict{of}, more), plain),
+          Equal.trans(List<&2, Value.Json>, [json], [S.json(of, value)],
+            S.write(of, [value]),
+            Equal.cong(Value.Json, List<&2, Value.Json>, xx => [xx], json,
+              S.json(of, value), this),
+            Equal.sym(List<&2, Value.Json>, S.write(of, [value]),
+              [S.json(of, value)], Writes.write_one(of, value)))),
+        written(S.Strict{of}, more, ats, proper,
+          Bools.right(Values.fit(of, [value]),
+            Values.fit(S.Strict{of}, more), fit),
+          Bools.right(Values.plain(of, [value]),
+            Values.plain(S.Strict{of}, more), plain),
+          rest_same(json, S.json(of, value), values.of(ats),
+            S.write(S.Strict{of}, more), same)))
     case S.End{} Con{_, +more} Con{Check.At{+way, +json}, +ats}:
       (Equal.cong(Value.Json, List<&2, Value.Json>,
           xx => Check.not.record(Check.At{way, xx}), json, Json.obj(Nil{}),

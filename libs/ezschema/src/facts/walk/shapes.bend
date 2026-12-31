@@ -516,6 +516,8 @@ def turns_nil(
       {==}
     case S.Named{_, _}:
       {==}
+    case S.Strict{_}:
+      {==}
     case S.Obj{}:
       {==}
     case S.Any{}:
@@ -593,6 +595,11 @@ def null_reads(
       (None{}, ({==}, opt_null(y)))
     case S.Named{+name, +y}:
       named_reads(name, y, null_reads(y, okay))
+    case S.Strict{y}:
+      Empty.absurd(&u: S.Of(S.Strict{y}) -> {S.unsent(S.Strict{y}) == Some{u} : Maybe<&2, S.Of(S.Strict{y})>} &
+        {Quick.read.turns(S.Strict{y}, [Value.JNull{}], S.Strict{y}) == Some{[u]}
+          : Maybe<&2, List<&2, S.Of(S.Strict{y})>>},
+        Bools.impossible(okay))
     case S.Str{}:
       Empty.absurd(&u: S.Of(S.Str{}) -> {S.unsent(S.Str{}) == Some{u} : Maybe<&2, S.Of(S.Str{})>} &
         {Quick.read.turns(S.Str{}, [Value.JNull{}], S.Str{}) == Some{[u]} : Maybe<&2, List<&2, S.Of(S.Str{})>>},
@@ -658,6 +665,8 @@ def never_unsent(
         Bools.impossible(Equal.sym(Bool, True{}, False{}, hh)))
     case S.Named{_, +y}:
       never_unsent(y, hh)
+    case S.Strict{_}:
+      {==}
     case S.Str{}:
       {==}
     case S.One{_}:
@@ -1403,6 +1412,11 @@ def passed_by(
       Empty.absurd({Quick.read.turns(S.Named{x, y}, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)
         == Quick.read.turns(S.Named{x, y}, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2,
           S.Of(S.Named{x, y})>>},
+        Bools.impossible(record_is))
+    case S.Strict{+y}:
+      Empty.absurd({Quick.read.turns(S.Strict{y}, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)
+        == Quick.read.turns(S.Strict{y}, Value.JObj{chain(ms)} <> vs, record) : Maybe<&2, List<&2,
+          S.Of(S.Strict{y})>>},
         Bools.impossible(record_is))
     case S.Obj{}:
       Empty.absurd({Quick.read.turns(S.Obj{}, Value.JObj{Value.JPair{key, val, chain(ms)}} <> vs, record)

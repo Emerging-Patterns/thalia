@@ -7,6 +7,7 @@ import ../check.bend as Check
 import ../number.bend as N
 import ../quick.bend as Quick
 import ../shape.bend as S
+import ../declared.bend as Declared
 import ./bools.bend as Bools
 import ./leaves.bend as Leaves
 import ./reads.bend as Reads
@@ -683,6 +684,8 @@ def none_read(shape):
       {==}
     case S.Named{_, _}:
       {==}
+    case S.Strict{_}:
+      {==}
     case S.End{}:
       {==}
     case S.Row{_, _, _, _, _}:
@@ -737,6 +740,10 @@ def some_read(shape, json, more, hh):
     case S.Named{+name, +of}:
       cons_some(S.Of(of), Quick.first(S.Of(of), Quick.read(of, [json])),
         Quick.read(S.Named{name, of}, more), hh)
+    case S.Strict{+of}:
+      cons_some(S.Of(of), Quick.when(S.Of(of), Check.known(json, Declared.names(of)),
+          Quick.first(S.Of(of), Quick.read(of, [json]))),
+        Quick.read(S.Strict{of}, more), hh)
     case S.End{}:
       cons_some(Unit, Quick.when(Unit, Json.is_obj(json), Some{Unit{}}),
         Quick.read(S.End{}, more), hh)
@@ -1166,6 +1173,21 @@ def quick_reads(shape, ats, values, hh):
         first_back(S.Of(of), Quick.read(of, [json]), value, one)),
         quick_reads(S.Named{name, of}, ats, more,
         cons_more(S.Of(of), this, rest_of, value, more, hh)))
+    case S.Strict{+of} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +known = {Check.known(json, Declared.names(of)) : Bool}
+      +first = {Quick.first(S.Of(of), Quick.read(of, [json])) : Maybe<&2, S.Of(of)>}
+      +this = {Quick.when(S.Of(of), known, first) : Maybe<&2, S.Of(of)>}
+      +rest_of = {Quick.read(S.Strict{of}, left)
+        : Maybe<&2, List<&2, S.Of(of)>>}
+      +one = cons_one(S.Of(of), this, rest_of, value, more, hh)
+      (when_so(S.Of(of), known, first, value, one),
+        (quick_reads(of, [Check.At{way, json}], [value],
+          first_back(S.Of(of), Quick.read(of, [json]), value,
+            when_got(S.Of(of), known, first, value, one))),
+        quick_reads(S.Strict{of}, ats, more,
+          cons_more(S.Of(of), this, rest_of, value, more, hh))))
     case S.End{} Con{Check.At{+way, +json}, +ats}
       Con{Unit{}, +more}:
       +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}

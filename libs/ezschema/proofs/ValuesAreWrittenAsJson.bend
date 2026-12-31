@@ -37,6 +37,8 @@ def first_written(shape, value, more):
       {==}
     case S.Named{_, _} _:
       {==}
+    case S.Strict{_} _:
+      {==}
     case S.Obj{} _:
       {==}
     case S.Any{} _:

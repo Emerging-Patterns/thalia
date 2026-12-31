@@ -201,6 +201,10 @@ def items.apart(shape, at, more):
       items.first_cons(S.Of(of),
         Check.first(S.Of(of), Check.read(of, [at])),
         Check.read(S.Named{name, of}, more))
+    case S.Strict{+of}:
+      items.first_cons(S.Of(of),
+        Check.strict(S.Of(of), Check.first(S.Of(of), Check.read(of, [at])), Declared.names(of), at),
+        Check.read(S.Strict{of}, more))
     case S.End{}:
       items.first_cons(Unit,
         Check.after(Unit, Check.not.record(at), Check.Good{Unit{}}),
@@ -249,6 +253,8 @@ def items.none(shape):
     case S.Opt{_}:
       {==}
     case S.Named{_, _}:
+      {==}
+    case S.Strict{_}:
       {==}
     case S.End{}:
       {==}
@@ -722,6 +728,8 @@ def quick_field(presence, shape, way, got, input):
       items.whole(presence, S.Opt{of}, way, got, input)
     case S.Named{+name, +of} +got:
       items.whole(presence, S.Named{name, of}, way, got, input)
+    case S.Strict{+of} +got:
+      items.whole(presence, S.Strict{of}, way, got, input)
     case S.Obj{} +got:
       items.whole(presence, S.Obj{}, way, got, input)
     case S.Any{} +got:

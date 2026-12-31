@@ -20,6 +20,8 @@ def takes(shape: S.Shape) -> Bool:
       True{}
     case S.Named{_, of}:
       takes(of)
+    case S.Strict{of}:
+      takes(of)
     case _:
       False{}
 

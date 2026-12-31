@@ -38,6 +38,7 @@ type Shape is Data:
   End{}
   Row{name: String, says: String, presence: Presence, shape: Shape,
     rest: Shape}
+  Strict{of: Shape}
 
 # a field of a record: its name and what it says of itself
 type Field is Data:
@@ -88,6 +89,8 @@ def Of(shape: Shape) -> Data:
       Maybe<&2, Of(of)>
     case Named{_, of}:
       Of(of)
+    case Strict{of}:
+      Of(of)
     case Obj{}:
       Value.Json
     case Any{}:
@@ -132,6 +135,8 @@ def Makes(shape: Shape, R: Type) -> Type:
   match shape:
     case Named{_, of}:
       Makes(of, R)
+    case Strict{of}:
+      Makes(of, R)
     case End{}:
       R
     case Row{+name, _, presence, shape, rest}:
@@ -144,6 +149,8 @@ def Makes(shape: Shape, R: Type) -> Type:
 def make.on(shape: Shape, -R: Type, done: Of(shape) -> R) -> Makes(shape, R):
   match shape:
     case Named{_, of}:
+      make.on(of, R, done)
+    case Strict{of}:
       make.on(of, R, done)
     case End{}:
       done(Unit{})
@@ -294,6 +301,8 @@ def write(
       head(write(of, some(Of(of), value))) <> write(Opt{of}, more)
     case Named{+name, +of} Con{value, more}:
       head(write(of, [value])) <> write(Named{name, of}, more)
+    case Strict{+of} Con{value, more}:
+      head(write(of, [value])) <> write(Strict{of}, more)
     case End{} Con{_, more}:
       Json.obj(Nil{}) <> write(End{}, more)
     case Row{+name, +says, +presence, +of, +rest} Con{(value, others), more}:

@@ -13,6 +13,7 @@ import ./proofs/QuickReadingIsReading.bend as PQuickReadingIsReading
 import ./proofs/ReadValuesFit.bend as PReadValuesFit
 import ./proofs/RecordsFilledByName.bend as PRecordsFilledByName
 import ./proofs/SchemasSayTheShapes.bend as PSchemasSayTheShapes
+import ./proofs/StrictRecordsRefuseOthers.bend as PStrictRecordsRefuseOthers
 import ./proofs/SureShapesReadBack.bend as PSureShapesReadBack
 import ./proofs/TextsAreParsed.bend as PTextsAreParsed
 import ./proofs/TextsAreReadAsNumbers.bend as PTextsAreReadAsNumbers

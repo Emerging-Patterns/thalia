@@ -2,9 +2,9 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/number.bend as N
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/bools.bend as Bools
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/number.bend as N
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/shape.bend as S
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/bools.bend as Bools
 import ../../laws/OnlyJsonIsSent.bend as Laws
 import ../../main.bend as T
 import ../../src/route.bend as R
@@ -234,6 +234,10 @@ def written(shape, values, plain):
       before(S.head(S.write(of, [value])), S.write(S.Named{name, of}, more),
         first(S.write(of, [value]), written(of, [value], plain)),
         written(S.Named{name, of}, more, plain))
+    case S.Strict{+of} Con{+value, +more}:
+      before(S.head(S.write(of, [value])), S.write(S.Strict{of}, more),
+        first(S.write(of, [value]), written(of, [value], plain)),
+        written(S.Strict{of}, more, plain))
     case S.End{} Con{+value, +more}:
       written(S.End{}, more, plain)
     case S.Row{+name, +says, +presence, +of, +rest} Con{(+value, +others), +more}:

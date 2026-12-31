@@ -1,6 +1,6 @@
 # A field of a record by its name: `make` the other way.
 import Base
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/shape.bend as S
 
 # nothing is of this type: the compiler shows it for a name that is not there
 type NoFieldNamed<-name: String> is Data:  # noqa: L001 only the compiler shows it
@@ -18,6 +18,8 @@ def Pick(one: Bool, A: Data, B: Data) -> Data:  # noqa: L001 its type says which
 def At(shape: S.Shape, +name: String) -> Data:  # noqa: L001 its type says which field it is
   match shape:
     case S.Named{_, of}:
+      At(of, name)
+    case S.Strict{of}:
       At(of, name)
     case S.Row{other, _, presence, of, rest}:
       Pick(String.eq(other, name), S.Held(presence, S.Of(of)), At(rest, name))
@@ -40,6 +42,8 @@ def at(  # noqa: L001 its type says which field it is
 ) -> At(shape, name):
   match shape value:
     case S.Named{_, of} value:
+      at(of, name, value)
+    case S.Strict{of} value:
       at(of, name, value)
     case S.Row{other, _, presence, of, rest} row:
       (value, more) = row

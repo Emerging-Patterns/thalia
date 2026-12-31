@@ -51,6 +51,8 @@ def names_in(shape: S.Shape) -> List<&2, String>:
       names_in(of)
     case S.Named{name, of}:
       name <> names_in(of)
+    case S.Strict{of}:
+      names_in(of)
     case S.Row{_, _, _, of, rest}:
       List.append(&2, String, names_in(of), names_in(rest))
     case _:

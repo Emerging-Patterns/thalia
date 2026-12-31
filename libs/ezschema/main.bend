@@ -100,6 +100,11 @@ def any() -> S.Shape:  # noqa: L001 the S.Any constructor
 def record(fields: List<&2, S.Field>) -> S.Shape:  # noqa: L001 re-export of S.record
   S.record(fields)
 
+# an object with these fields and no other: a member that no field names is
+# refused, wherever the record stands
+def record.strict(fields: List<&2, S.Field>) -> S.Shape:
+  S.Strict{S.record(fields)}
+
 # --- fields ---
 
 # a field of a record
