@@ -1,7 +1,10 @@
 # With `documented`, /openapi.json says that a token is needed. Of a document
 # it understands, `components.securitySchemes` gets `HTTPBearer`, and every
 # operation that isn't said open gets `security` for it and, in its
-# `responses`, a 401 unless it has one. An operation is said open when `bearer`
+# `responses`, a 401. One that has a 401 already, as a route's need or a
+# declared refusal gives, keeps it and its description, and the schema of its
+# JSON becomes `anyOf` what it was and the plugin's refusal: so it admits the
+# plugin's own reply and all that it admitted before. An operation is said open when `bearer`
 # opens its method and path (laws/OpenEntryNamesItsMethod.bend: the two ask one
 # function) and the path is written only with characters that a client sends as
 # they are: a template such as `/users/{id}` needs a token even when a path that
@@ -11,8 +14,9 @@
 # same path written another way, with `%`, needs a token
 # (laws/OnlyGoodTokensGoOn.bend).
 #
-# Nothing that was there is taken out, changed or moved: what is added is added
-# at the end of the object that gets it. A document is left as it is, to the
+# Nothing that was there is taken out or moved, and only that schema is changed,
+# by being wrapped: what is added is added at the end of the object that gets
+# it. A document is left as it is, to the
 # last byte, when it isn't JSON, isn't an object, has no object `paths`, says
 # `security` for all of it, or has `components` or `securitySchemes` that is no
 # object or has `HTTPBearer` already; so is an operation that has `security`,
@@ -26,6 +30,7 @@ import ezjson@1.14.0.0/src/value.bend as Value
 import ../main.bend as Auth
 import ../src/openapi.bend as Openapi
 import ./defs/Names.bend as Names
+import ./defs/Offered.bend as Offered
 
 # --- which paths are said open ---
 
@@ -103,17 +108,61 @@ law member_kept:
 # LAW: answers that have no 401 get one, after the others
 law refusal_added:
   for +members: List<&2, Value.Member()>
-  for +none: {Openapi.has("401", members) == False{} : Bool}
-  {Openapi.added(Openapi.has("401", members), "401", Openapi.unauthorized(),
-    members) == List.append(&2, Value.Member(), members,
-      [("401", Openapi.unauthorized())]) : List<&2, Value.Member()>}
+  for +none: {Openapi.find("401", members) == None{}
+    : Maybe<&2, Value.Json>}
+  {Openapi.refusing(members) == List.append(&2, Value.Member(), members,
+    [("401", Openapi.unauthorized())]) : List<&2, Value.Member()>}
 
-# LAW: answers that have one are as they were
-law refusal_kept:
+# LAW: a 401 that is there stays in its place, told of the plugin's body
+law refusal_joined:
   for +members: List<&2, Value.Member()>
-  for +there: {Openapi.has("401", members) == True{} : Bool}
-  {Openapi.added(Openapi.has("401", members), "401", Openapi.unauthorized(),
-    members) == members : List<&2, Value.Member()>}
+  for +old: Value.Json
+  for +there: {Openapi.find("401", members) == Some{old}
+    : Maybe<&2, Value.Json>}
+  {Openapi.refusing(members) == Openapi.put("401", Openapi.response(old),
+    members) : List<&2, Value.Member()>}
+
+# LAW: its schema becomes one that offers what it was and the plugin's refusal
+law either_offers:
+  for +old: Value.Json
+  {Offered.any_of(Openapi.either(old))
+    == [old, Openapi.refusal()] : List<&2, Value.Json>}
+
+# LAW: that is the schema the 401's JSON has afterwards
+law joined_schema:
+  for +answer: Value.Json
+  for +content: Value.Json
+  for +media: Value.Json
+  for +old: Value.Json
+  for +body: {Offered.member("content", Value.JObj{answer})
+    == Some{Value.JObj{content}} : Maybe<&2, Value.Json>}
+  for +json: {Offered.member("application/json", Value.JObj{content})
+    == Some{Value.JObj{media}} : Maybe<&2, Value.Json>}
+  for +shaped: {Offered.member("schema", Value.JObj{media}) == Some{old}
+    : Maybe<&2, Value.Json>}
+  {Offered.schema(Openapi.response(Value.JObj{answer}))
+    == Some{Openapi.either(old)} : Maybe<&2, Value.Json>}
+
+# LAW: a 401 with a body that isn't JSON gets the refusal as its JSON
+law json_added:
+  for +answer: Value.Json
+  for +content: Value.Json
+  for +body: {Offered.member("content", Value.JObj{answer})
+    == Some{Value.JObj{content}} : Maybe<&2, Value.Json>}
+  for +none: {Offered.member("application/json", Value.JObj{content})
+    == None{} : Maybe<&2, Value.Json>}
+  {Offered.schema(Openapi.response(Value.JObj{answer}))
+    == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+
+# LAW: one that says nothing of its body admits any, and is as it was
+law silent_body:
+  for +members: List<&2, Value.Member()>
+  {Openapi.response.at(None{}, members) == members : List<&2, Value.Member()>}
+
+# LAW: so is JSON without a schema
+law unshaped_body:
+  for +members: List<&2, Value.Member()>
+  {Openapi.media.at(None{}, members) == members : List<&2, Value.Member()>}
 
 # LAW: of a path item's members only the operations change
 law other_member_kept:
@@ -277,9 +326,8 @@ law responses_refusing:
 law answers_object:
   for +pairs: Value.Json
   {Openapi.answers(Value.JObj{pairs})
-    == Openapi.object(Openapi.added(
-      Openapi.has("401", Json.members(Value.JObj{pairs})), "401",
-      Openapi.unauthorized(), Json.members(Value.JObj{pairs}))) : Value.Json}
+    == Openapi.object(Openapi.refusing(Json.members(Value.JObj{pairs})))
+    : Value.Json}
 
 # LAW: an operation is secured
 law operation_object:
