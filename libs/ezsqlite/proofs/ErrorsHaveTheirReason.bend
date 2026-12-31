@@ -153,3 +153,6 @@ def Laws.the_rest_is_other(code, unnamed):
 
 def Laws.status_by_reason(_why):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))))
+
+def Laws.stop_keeps_status(_status, _at, _why):
+  {==}

@@ -481,6 +481,7 @@ An app meets these names:
 | :-- | :-- |
 | `import ezhttp@0.60.0.0/main.bend as Http` | `Http.http.serve_forever_octets`, the server |
 | `import ezhttp@0.60.0.0/src/http.bend as Msg` | `Header` and `H`, `Request`, `Reply` |
+| `import ezhttp@0.60.0.0/src/log.bend as Log` | `log.err`, a line to stderr |
 | `import ezhttp@0.60.0.0/src/server.bend as Server` | `Raw`, the request a server's handler gets, `Answer`, `server.text` |
 | `import ezhttp@0.60.0.0/src/wirespec.bend as Wire` | `wire.octets` |
 | `import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes` | `Bytes`, to name the type of a body |
@@ -597,44 +598,36 @@ A step, `Db.read` or `Db.write`, hands its function a `Db.Conn`, the connection
 to query with. A function that runs queries takes it as an argument,
 `+conn: Db.Conn`, and it is used only inside that step.
 
-`Db.refuse(A, why)` is not a step but a step's answer, a `Db.Reply(A)`: give it
-with `IO.pure`. The step stops there and nothing it wrote is kept. The handler
-gets `Fail{refusal}`, and makes its own `T.Reply` of it:
+A step says no with `Db.stop(A, status, at, msg)`: the status a client is to
+get, where in what it sent the fault is (`[]` for no place) and what it is
+told. The step stops there and nothing it wrote is kept. `Db.answer` makes the
+handler's reply of a step, so an app writes this once:
 
 ```bend
-# the row, or the step's own refusal, which undoes the whole step
-def there(got: Maybe<&2, Db.Of(note())>) -> IO(Db.Reply(Db.Of(note()))):
+# what a step answered, as a handler's answer
+def answer(-A: Data, step: IO(Db.Reply(A))) -> IO(T.Reply<A>):
+  Db.answer(A, T.Reply<A>, step, Log.log.err, value => T.Ok{value},
+    status => _at => msg => T.No{status, msg})
+
+# the row of an id, when there is one
+def there(got: Maybe<&2, T.Of(note())>) -> IO(Db.Reply(T.Of(note()))):
   match got:
     case None{}:
-      IO.pure(Db.Reply(Db.Of(note())),
-        Db.refuse(Db.Of(note()), "no such note"))
+      Db.stop(T.Of(note()), 404, [], "no such note")
     case Some{row}:
-      IO.pure(Db.Reply(Db.Of(note())), Done{row})
-
-def found(+conn: Db.Conn, +id: U32) -> IO(Db.Reply(Db.Of(note()))):
-  Db.then(Maybe<&2, Db.Of(note())>, Db.Of(note()),
-    Db.first(one(), conn)("id", id), got => there(got))
-
-# what the handler makes of a refusal: its own is a 404, any other a 500
-def refused(own: Bool, why: String) -> T.Reply<T.Of(note())>:
-  match own:
-    case True{}:
-      T.No{404, why}
-    case False{}:
-      T.No{500, "the database refused"}
-
-def answered(got: Db.Reply(Db.Of(note()))) -> T.Reply<T.Of(note())>:
-  match got:
-    case Done{row}:
-      T.Ok{row}
-    case Fail{+refusal}:
-      refused(Db.is_own(refusal), Db.why(refusal))
+      IO.pure(Db.Reply(T.Of(note())), Done{row})
 
 def show(+db: Db.Db, +id: U32) -> IO(T.Reply<T.Of(note())>):
-  IO.bind(Db.Reply(Db.Of(note())), T.Reply<T.Of(note())>,
-    Db.read(Db.Of(note()), db, +conn => found(conn, id)),
-    got => IO.pure(T.Reply<T.Of(note())>, answered(got)))
+  answer(T.Of(note()),
+    Db.read(T.Of(note()), db, conn =>
+      Db.then(Maybe<&2, T.Of(note())>, T.Of(note()),
+        Db.first(one(), conn)("id", id), got => there(got))))
 ```
+
+`Log` is ezhttp's `src/log.bend`. When the database can't do a step, its `why`
+goes to the log and the client gets a status and "the database refused". To
+name the field that is at fault, answer with a problem instead:
+`status => at => msg => T.Wrong{status, [T.Problem{"value_error", at, msg}]}`.
 
 Here `note()` is a row's shape and `one()` the query for one id, as in
 [ezsqlite's examples/api](../libs/ezsqlite/examples/api/main.bend). `show(db)`

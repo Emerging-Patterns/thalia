@@ -245,6 +245,30 @@ def Reply(-A: Data) -> Data:  # noqa: L001 re-export of the type R.Reply
 def refuse(-A: Data, why: String) -> Reply(A):  # noqa: L001 re-export of R.refuse
   R.refuse(A, why)
 
+# a step that says no with a status, a place (`[]` for none) and a message, all
+# of which the client is told by `answer`. Nothing the step wrote is kept
+def stop(  # noqa: L001 re-export of R.stop
+  -A: Data,
+  status: U32,
+  at: List<&2, String>,
+  msg: String
+) -> IO(Reply(A)):
+  R.stop(A, status, at, msg)
+
+# what a step answered, as what a client is answered: `ok(value)`, or
+# `no(status, at, msg)`. A `stop` gives its own three. Anything else, a `refuse`
+# too, has its `why` given to `log` and gives `status(refusal)`, `[]` and "the
+# database refused"
+def answer(  # noqa: L001 re-export of R.answer
+  -A: Data,
+  -R: Data,
+  step: IO(Reply(A)),
+  log: String -> IO(Unit),
+  ok: A -> R,
+  no: U32 -> List<&2, String> -> String -> R
+) -> IO(R):
+  R.answer(A, R, step, log, ok, no)
+
 # what a refusal says to people
 def why(refusal: R.Refusal) -> String:  # noqa: L001 re-export of R.why
   R.why(refusal)
@@ -257,7 +281,7 @@ def is_busy(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_busy
 def is_constraint(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_constraint
   R.is_constraint(refusal)
 
-# whether a step refused by itself (`refuse`)
+# whether a step refused by itself (`refuse`, `stop`)
 def is_own(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_own
   R.is_own(refusal)
 
@@ -281,8 +305,8 @@ def is_corrupt(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_corr
 def is_closed(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_closed
   R.is_closed(refusal)
 
-# the status a server answers a refusal with: 503 for busy, full, read-only or
-# closed, 500 else
+# the status a server answers a refusal with: a `stop`'s own, 503 for busy,
+# full, read-only or closed, 500 else
 def status(refusal: R.Refusal) -> U32:  # noqa: L001 re-export of R.status
   R.status(refusal)
 

@@ -5,7 +5,8 @@ import Base
 # why there is no value: another connection has the lock, what was written
 # breaks a constraint, the step itself said no, there is no room, nothing may be
 # written, the disk failed, the file is no sound database, it has been closed, or
-# anything else
+# anything else. `Told` is the step's own no too (`stop`): the status a client is
+# to get and where in what it sent the fault is
 type Reason is Data:
   Busy{}
   Broken{}
@@ -16,6 +17,7 @@ type Reason is Data:
   Corrupt{}
   Closed{}
   Other{}
+  Told{status: U32, at: List<&2, String>}
 
 # the reason, and what it says to people
 type Refusal is Data:
@@ -41,10 +43,12 @@ def is_constraint(refusal: Refusal) -> Bool:
     case _:
       False{}
 
-# whether a step said no by itself (`refuse`)
+# whether a step said no by itself (`refuse`, `stop`)
 def is_own(refusal: Refusal) -> Bool:
   match refusal:
     case Refusal{Own{}, _}:
+      True{}
+    case Refusal{Told{_, _}, _}:
       True{}
     case _:
       False{}
@@ -93,10 +97,18 @@ def is_closed(refusal: Refusal) -> Bool:
 # the status of a server that could not do as asked: 503 while the database is
 # busy, has no room, can't be written or is closed, as by a server that stops:
 # the same request may do later. 500 else
-def status(+refusal: Refusal) -> U32:
+def status.of(+refusal: Refusal) -> U32:
   Bool.pick(U32, Bool.or(is_busy(refusal),
     Bool.or(is_full(refusal),
       Bool.or(is_readonly(refusal), is_closed(refusal)))), 503, 500)
+
+# the status to answer a refusal with: a `stop`'s own, else by its reason
+def status(refusal: Refusal) -> U32:
+  match refusal:
+    case Refusal{Told{status, _}, _}:
+      status
+    case Refusal{reason, why}:
+      status.of(Refusal{reason, why})
 
 # what it says to people
 def why(refusal: Refusal) -> String:
@@ -106,6 +118,57 @@ def why(refusal: Refusal) -> String:
 # the refusal of a step by itself
 def refuse(-A: Data, why: String) -> Reply(A):
   Fail{Refusal{Own{}, why}}
+
+# a step that says no, with the status and the place a client is to be told
+def stop(
+  -A: Data,
+  status: U32,
+  at: List<&2, String>,
+  msg: String
+) -> IO(Reply(A)):
+  IO.pure(Reply(A), Fail{Refusal{Told{status, at}, msg}})
+
+# what a client is told of a refusal, made by `no`. A `stop` says its own status,
+# place and message. Any other has its `why` logged and says none of it
+def refused(
+  -R: Data,
+  refusal: Refusal,
+  log: String -> IO(Unit),
+  no: U32 -> List<&2, String> -> String -> R
+) -> IO(R):
+  match refusal:
+    case Refusal{Told{status, at}, msg}:
+      IO.pure(R, no(status, at, msg))
+    case Refusal{reason, +why}:
+      IO.bind(Unit, R, log(why), _u =>
+        IO.pure(R, no(status(Refusal{reason, why}), [],
+          "the database refused")))
+
+def answer.on(
+  -A: Data,
+  -R: Data,
+  got: Reply(A),
+  log: String -> IO(Unit),
+  ok: A -> R,
+  no: U32 -> List<&2, String> -> String -> R
+) -> IO(R):
+  match got:
+    case Done{value}:
+      IO.pure(R, ok(value))
+    case Fail{refusal}:
+      refused(R, refusal, log, no)
+
+# what a step answered, as whatever a client is answered: `ok` makes it of a
+# value and `no` of a status, a place and a message
+def answer(
+  -A: Data,
+  -R: Data,
+  step: IO(Reply(A)),
+  log: String -> IO(Unit),
+  ok: A -> R,
+  no: U32 -> List<&2, String> -> String -> R
+) -> IO(R):
+  IO.bind(Reply(A), R, step, got => answer.on(A, R, got, log, ok, no))
 
 def then.on(
   -A: Data,
