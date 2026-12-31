@@ -16,6 +16,9 @@ import ./facts/bools.bend as Bools
 import ./facts/turns.bend as Turns
 import ./facts/quick.bend as QuickFacts
 import ./facts/spread.bend as Spread
+import ./flat.bend as Flat
+import ./facts/flat.bend as FlatFacts
+import ./facts/quickflat.bend as Loops
 import ./facts/reads.bend as Reading
 import ./facts/round_trip.bend as RoundTrip
 import ./facts/sound_values.bend as Sound
@@ -99,11 +102,35 @@ def quick_value.at(shape, way, json, read, agreed):
           x => Quick.first(S.Of(shape), x), Quick.read(shape, [json]),
           Some{values}, agreed))
 
+# the same, when what is not read quickly is read by `Check.read`
+law quick_value.same:
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +json: Value.Json
+  {Quick.else(S.Of(shape), Quick.first(S.Of(shape), Quick.by.loop(Declared.proper(shape), shape, [json])),
+      _u => Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}])))
+    == Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}]))
+    : Check.Read<S.Of(shape)>}
+
 # by whether it was read quickly
+def quick_value.same(shape, way, json):
+  +by = {Quick.read.by(Declared.proper(shape), shape, [json]) : Maybe<&2, List<&2, S.Of(shape)>>}
+  %Equal.sym(Maybe<&2, List<&2, S.Of(shape)>>, Quick.by.loop(Declared.proper(shape), shape, [json]), by,
+      Loops.by_same(Declared.proper(shape), shape, [json]))
+    : {Quick.else(S.Of(shape), Quick.first(S.Of(shape), _),
+        _u => Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}])))
+      == Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}])) : Check.Read<S.Of(shape)>}
+  quick_value.at(shape, way, json, by, Turns.read_by_agrees(Declared.proper(shape), shape, [json], {==}))
+
+# by `quick_value.same`, and the loop that reads what `Check.read` does
 def quick_value(shape, way, json):
-  quick_value.at(shape, way, json,
-    Quick.read.by(Declared.proper(shape), shape, [json]),
-    Turns.read_by_agrees(Declared.proper(shape), shape, [json], {==}))
+  +at = {[Check.At{way, json}] : List<&2, Check.At>}
+  %Equal.sym(Check.Read<List<&2, S.Of(shape)>>, Flat.read(shape, at), Check.read(shape, at),
+      FlatFacts.read_same(shape, at))
+    : {Quick.else(S.Of(shape), Quick.first(S.Of(shape), Quick.by.loop(Declared.proper(shape), shape, [json])),
+        _u => Check.first(S.Of(shape), _))
+      == Check.first(S.Of(shape), Check.read(shape, at)) : Check.Read<S.Of(shape)>}
+  quick_value.same(shape, way, json)
 
 # --- a list, one value at a time ---
 
@@ -317,8 +344,8 @@ def items.tried(try, of, way, value):
   match try:
     case True{}:
       items.known(of, Quick.first(S.Of(of),
-        Quick.read.by(Declared.proper(of), of, [value])), way, value,
-        quick_value(of, way, value))
+        Quick.by.loop(Declared.proper(of), of, [value])), way, value,
+        quick_value.same(of, way, value))
     case False{}:
       Unit{}
 
@@ -683,11 +710,21 @@ law items.whole:
     == Check.field(presence, shape, way, got, input)
     : Check.Read<S.Held(presence, S.Of(shape))>}
 
-# by `quick_field.whole`
+# by `quick_field.whole`, and the loops that read what the readers do
 def items.whole(presence, shape, way, got, input):
   +values = {Quick.given(S.sent(presence, shape), got) : List<&2, Value.Json>}
-  quick_field.whole(presence, shape, way, got, input,
-    Quick.read.by(Declared.proper(shape), shape, values),
+  +by = {Quick.read.by(Declared.proper(shape), shape, values) : Maybe<&2, List<&2, S.Of(shape)>>}
+  +field = {Check.field(presence, shape, way, got, input) : Check.Read<S.Held(presence, S.Of(shape))>}
+  %Equal.sym(Check.Read<S.Held(presence, S.Of(shape))>, Flat.field(presence, shape, way, got, input), field,
+      FlatFacts.field_same(presence, shape, way, got, input))
+    : {Quick.else(S.Held(presence, S.Of(shape)),
+        Quick.held(presence, S.Of(shape), Quick.by.loop(Declared.proper(shape), shape, values)), _u => _)
+      == field : Check.Read<S.Held(presence, S.Of(shape))>}
+  %Equal.sym(Maybe<&2, List<&2, S.Of(shape)>>, Quick.by.loop(Declared.proper(shape), shape, values), by,
+      Loops.by_same(Declared.proper(shape), shape, values))
+    : {Quick.else(S.Held(presence, S.Of(shape)), Quick.held(presence, S.Of(shape), _), _u => field)
+      == field : Check.Read<S.Held(presence, S.Of(shape))>}
+  quick_field.whole(presence, shape, way, got, input, by,
     Turns.read_by_agrees(Declared.proper(shape), shape, values, {==}))
 
 # a list's field, by whether it is an array
@@ -707,6 +744,17 @@ law items.many:
 def items.many(array, presence, of, way, value, input, array_is):
   match array:
     case True{}:
+      +values = {Json.items(value) : List<&2, Value.Json>}
+      +items = {Quick.items(of, Declared.proper(of), values, way, 0, True{}) : Check.Read<List<&2, S.Of(of)>>}
+      +looped = {Quick.items.loop(of, Declared.proper(of), values, way, 0, True{}, Check.Good{Nil{}})
+        : Check.Read<List<&2, S.Of(of)>>}
+      +same = {Equal.trans(Check.Read<List<&2, S.Of(of)>>, looped, FlatFacts.join(S.Of(of), Check.Good{Nil{}}, items),
+          items, Loops.items_loop(of, Declared.proper(of), values, way, 0, True{}, Check.Good{Nil{}}),
+          FlatFacts.join_none(S.Of(of), items)) : {looped == items : Check.Read<List<&2, S.Of(of)>>}}
+      %Equal.sym(Check.Read<List<&2, S.Of(of)>>, looped, items, same)
+        : {Check.held(presence, List<&2, S.Of(of)>, Check.cons(List<&2, S.Of(of)>, _, Check.Good{Nil{}}))
+          == Check.field(presence, S.Many{of}, way, Some{value}, input)
+          : Check.Read<S.Held(presence, List<&2, S.Of(of)>)>}
       items.field(presence, of, way, value, input, array_is)
     case False{}:
       items.whole(presence, S.Many{of}, way, Some{value}, input)
@@ -774,6 +822,13 @@ def items.keyed(object, presence, of, way, value, input, object_is):
         Quick.each(of, Declared.proper(of), Json.members(value), Some{Nil{}})))
         : Maybe<&2, List<&2, S.Of(S.Dict{of})>>}
       +given = {Quick.given(S.sent(presence, S.Dict{of}), Some{value}) : List<&2, Value.Json>}
+      +field = {Check.field(presence, S.Dict{of}, way, Some{value}, input)
+        : Check.Read<S.Held(presence, S.Of(S.Dict{of}))>}
+      %Equal.sym(Check.Read<S.Held(presence, S.Of(S.Dict{of}))>,
+          Flat.field(presence, S.Dict{of}, way, Some{value}, input), field,
+          FlatFacts.field_same(presence, S.Dict{of}, way, Some{value}, input))
+        : {Quick.else(S.Held(presence, S.Of(S.Dict{of})), Quick.held(presence, S.Of(S.Dict{of}), read), _u => _)
+          == field : Check.Read<S.Held(presence, S.Of(S.Dict{of}))>}
       agreed = {Spread.keyed_agrees(of, value)
         : Turns.Agrees(List<&2, S.Of(S.Dict{of})>, read, Quick.read(S.Dict{of}, [value]))}
       quick_field.whole(presence, S.Dict{of}, way, Some{value}, input, read,

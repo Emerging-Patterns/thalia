@@ -4,13 +4,16 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/declared.bend as Declared
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/declared.bend as Declared
 import ../laws/RepeatedNamesRefused.bend as Laws
 import ../src/input.bend as I
 import ./lemmas/WalkedGiven.bend as Walked
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/bools.bend as Bools
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/text.bend as Text
+import ./lemmas/Flattened.bend as Flattened
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/flat.bend as Flat
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/flat.bend as FlatFacts
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/bools.bend as Bools
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/text.bend as Text
 
 # nothing after a list
 law append_nil:
@@ -76,15 +79,28 @@ def before_told(A, got, extra, told):
       Equal.sym(List<&2, Value.Json>,
         List.append(&2, Value.Json, more, Nil{}), more, append_nil(more))
     case Check.Wrong{+more} Nil{} Con{+x, +xs}:
+      %Equal.sym(List<&2, Value.Json>, Flat.append(Value.Json, more, x <> xs),
+          List.append(&2, Value.Json, more, x <> xs), FlatFacts.append_same(Value.Json, more, x <> xs)) :
+        {_ == List.append(&2, Value.Json, List.append(&2, Value.Json, more, Nil{}), x <> xs) : List<&2, Value.Json>}
       append_assoc(more, Nil{}, x <> xs)
     case Check.Wrong{+more} Con{+x, +xs} +told:
+      +all = {x <> List.append(&2, Value.Json, xs, told) : List<&2, Value.Json>}
+      %Equal.sym(List<&2, Value.Json>, Flat.append(Value.Json, more, all),
+          List.append(&2, Value.Json, more, all), FlatFacts.append_same(Value.Json, more, all)) :
+        {_ == List.append(&2, Value.Json, List.append(&2, Value.Json, more, x <> xs), told) : List<&2, Value.Json>}
       append_assoc(more, x <> xs, told)
 
 def Laws.repeats_told(inputs, path, query, headers, body, known):
   +got = {I.gather(inputs, I.Asked{path, query, headers, Some{body}})
     : Check.Read<I.Given(inputs)>}
-  (List.append(&2, Value.Json, Check.errors.of(I.Given(inputs), got),
-      I.strays(body, known)),
+  +both = {List.append(&2, Value.Json, I.strays(body, known), I.doubled(body, known)) : List<&2, Value.Json>}
+  +before = {List.append(&2, Value.Json, Check.errors.of(I.Given(inputs), got), I.strays(body, known))
+    : List<&2, Value.Json>}
+  %Equal.sym(List<&2, Value.Json>, I.beyond(body, known), both, Flattened.beyond_same(body, known)) :
+    Sigma<&2, &2, List<&2, Value.Json>, earlier =>
+      {Check.errors.of(I.Given(inputs), I.before(I.Given(inputs), got, _))
+        == List.append(&2, Value.Json, earlier, I.doubled(body, known)) : List<&2, Value.Json>}>
+  (before,
     before_told(I.Given(inputs), got, I.strays(body, known),
       I.doubled(body, known)))
 
@@ -199,6 +215,13 @@ def Laws.none_read(
       Laws.repeats_told(inputs, path, query, headers, body, known)))
 
 def Laws.once_as_before(inputs, path, query, headers, body, known, once):
+  %Equal.sym(List<&2, Value.Json>, I.beyond(body, known),
+      List.append(&2, Value.Json, I.strays(body, known), I.doubled(body, known)),
+      Flattened.beyond_same(body, known)) :
+    {I.before(I.Given(inputs), I.gather(inputs, I.Asked{path, query, headers, Some{body}}), _)
+      == I.before(I.Given(inputs), I.gather(inputs,
+        I.Asked{path, query, headers, Some{body}}), I.strays(body, known))
+      : Check.Read<I.Given(inputs)>}
   %Equal.sym(List<&2, Value.Json>, I.doubled(body, known),
       Nil{}, once) :
     {I.before(I.Given(inputs), I.gather(inputs,

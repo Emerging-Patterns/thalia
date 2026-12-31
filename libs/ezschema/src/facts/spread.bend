@@ -12,6 +12,7 @@ import ../declared.bend as Declared
 import ./bools.bend as Bools
 import ./quick.bend as QuickFacts
 import ./turns.bend as Turns
+import ./quickflat.bend as Loops
 
 # --- a list is read a value at a time ---
 
@@ -161,7 +162,7 @@ def none_stays(of, proper, members):
     case Nil{}:
       {==}
     case Con{Tuple{+name, +value}, +more}:
-      +got = {Quick.first(S.Of(of), Quick.read.by(proper, of, [value])) : Maybe<&2, S.Of(of)>}
+      +got = {Quick.first(S.Of(of), Quick.by.loop(proper, of, [value])) : Maybe<&2, S.Of(of)>}
       %Equal.sym(Maybe<&2, List<&2, S.Named.value(S.Of(of))>>,
           Quick.added(S.Of(of), name, got, None{}), None{}, nothing_added(S.Of(of), name, got))
         : {Quick.each(of, proper, more, _) == None{} : Maybe<&2, List<&2, S.Named.value(S.Of(of))>>}
@@ -236,15 +237,23 @@ law read.one:
   for +of: S.Shape
   for +value: Value.Json
   for +one: S.Of(of)
-  for +got: {Quick.first(S.Of(of), Quick.read.by(Declared.proper(of), of, [value])) == Some{one}
+  for +got: {Quick.first(S.Of(of), Quick.by.loop(Declared.proper(of), of, [value])) == Some{one}
     : Maybe<&2, S.Of(of)>}
   {Quick.read(of, [value]) == Some{[one]} : Maybe<&2, List<&2, S.Of(of)>>}
 
 # as `read.by` agrees with `read`
 def read.one(of, value, one, got):
-  agreed(List<&2, S.Of(of)>, Quick.read.by(Declared.proper(of), of, [value]), Quick.read(of, [value]), [one],
+  +by = {Quick.read.by(Declared.proper(of), of, [value]) : Maybe<&2, List<&2, S.Of(of)>>}
+  +turned = {Equal.trans(Maybe<&2, S.Of(of)>, Quick.first(S.Of(of), by),
+      Quick.first(S.Of(of), Quick.by.loop(Declared.proper(of), of, [value])), Some{one},
+      Equal.cong(Maybe<&2, List<&2, S.Of(of)>>, Maybe<&2, S.Of(of)>, x => Quick.first(S.Of(of), x), by,
+        Quick.by.loop(Declared.proper(of), of, [value]),
+        Equal.sym(Maybe<&2, List<&2, S.Of(of)>>, Quick.by.loop(Declared.proper(of), of, [value]), by,
+          Loops.by_same(Declared.proper(of), of, [value]))),
+      got) : {Quick.first(S.Of(of), by) == Some{one} : Maybe<&2, S.Of(of)>}}
+  agreed(List<&2, S.Of(of)>, by, Quick.read(of, [value]), [one],
     Turns.read_by_agrees(Declared.proper(of), of, [value], {==}),
-    QuickFacts.first_back(S.Of(of), Quick.read.by(Declared.proper(of), of, [value]), one, got))
+    QuickFacts.first_back(S.Of(of), by, one, turned))
 
 # what is known of the members after one, once it was read
 def Next(  # noqa: L001 only proofs read it
@@ -264,7 +273,7 @@ def each.one(  # noqa: S009,S010 the steps of one induction, which travel togeth
   +value: Value.Json,
   +more: List<&2, Dict.Member()>,
   got: Maybe<&2, S.Of(of)>,
-  +was: {Quick.first(S.Of(of), Quick.read.by(Declared.proper(of), of, [value])) == got : Maybe<&2, S.Of(of)>},
+  +was: {Quick.first(S.Of(of), Quick.by.loop(Declared.proper(of), of, [value])) == got : Maybe<&2, S.Of(of)>},
   +before: List<&2, S.Named.value(S.Of(of))>,
   +out: List<&2, S.Named.value(S.Of(of))>,
   +turned_out: Ran(of, more, Quick.added(S.Of(of), name, got, Some{before}), out),
@@ -322,7 +331,7 @@ def each_reads(of, members, before, out, turned_out):
       turned_out
     case Con{Tuple{+name, +value}, +more}:
       each.one(of, name, value, more,
-        Quick.first(S.Of(of), Quick.read.by(Declared.proper(of), of, [value])), {==}, before, out, turned_out,
+        Quick.first(S.Of(of), Quick.by.loop(Declared.proper(of), of, [value])), {==}, before, out, turned_out,
         one => rest => each_reads(of, more, (name, one) <> before, out, rest))
 
 # --- a map's field ---

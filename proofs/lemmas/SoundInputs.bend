@@ -7,20 +7,23 @@ import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/quick.bend as Quick
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts.bend as Facts
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/bools.bend as Bools
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/sound.bend as Sound
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/sound_leaves.bend as Leaves
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/sound_values.bend as Values
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/declared.bend as Shapes
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/defs/reads.bend as Reads
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/quick.bend as Quick
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts.bend as Facts
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/bools.bend as Bools
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/sound.bend as Sound
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/sound_leaves.bend as Leaves
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/sound_values.bend as Values
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/declared.bend as Shapes
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/defs/reads.bend as Reads
 import ../../laws/defs/Fits.bend as Defs
 import ../../src/input.bend as I
 import ../../src/unicode.bend as U
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/flat.bend as Flat
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/flat.bend as FlatFacts
 import ./WalkedGiven.bend as Walked
+import ./Flattened.bend as Flattened
 import ../../src/declared.bend as Declared
 
 # a field that is read quickly is the one that is read
@@ -49,6 +52,32 @@ def quick_back(place, presence, shape, name, asked):
     Check.field(presence, shape, way, got, input),
     Facts.quick_field(presence, shape, way, got, input))
 
+# a field looked for elsewhere is read by a loop, which reads what `Check.field` does
+law by_loop:
+  for +place: I.Place
+  for +presence: S.Presence
+  for +shape: S.Shape
+  for +name: String
+  for +asked: I.Asked
+  {Check.field(presence, shape,
+      [Json.str(name), Json.str(I.place.name(place))],
+      I.look(place, asked, shape, name), I.source(place, asked))
+    == Flat.field(presence, shape,
+      [Json.str(name), Json.str(I.place.name(place))],
+      I.look(place, asked, shape, name), I.source(place, asked))
+    : Check.Read<S.Held(presence, S.Of(shape))>}
+
+# by ezschema's field_same
+def by_loop(place, presence, shape, name, asked):
+  +way = {[Json.str(name), Json.str(I.place.name(place))]
+    : List<&2, Value.Json>}
+  +got = {I.look(place, asked, shape, name) : Maybe<&2, Value.Json>}
+  +input = {I.source(place, asked) : Value.Json}
+  Equal.sym(Check.Read<S.Held(presence, S.Of(shape))>,
+    Flat.field(presence, shape, way, got, input),
+    Check.field(presence, shape, way, got, input),
+    FlatFacts.field_same(presence, shape, way, got, input))
+
 # an input is a field, wherever it is, when the body is an object
 law one_field:
   for +place: I.Place
@@ -70,13 +99,13 @@ law one_field:
 def one_field(place, presence, shape, name, path, query, headers, body):
   match place:
     case I.Path{}:
-      {==}
+      by_loop(I.Path{}, presence, shape, name, I.Asked{path, query, headers, Some{body}})
     case I.Query{}:
-      {==}
+      by_loop(I.Query{}, presence, shape, name, I.Asked{path, query, headers, Some{body}})
     case I.Header{}:
-      {==}
+      by_loop(I.Header{}, presence, shape, name, I.Asked{path, query, headers, Some{body}})
     case I.Cookie{}:
-      {==}
+      by_loop(I.Cookie{}, presence, shape, name, I.Asked{path, query, headers, Some{body}})
     case I.Body{}:
       quick_back(I.Body{}, presence, shape, name,
         I.Asked{path, query, headers, Some{body}})
@@ -124,6 +153,16 @@ def gather_sound(inputs, path, query, headers, body, proper):
     case Nil{}:
       {==}
     case Con{I.Input{+place, S.Field{+name, +says, +presence, +shape}}, +more}:
+      +head = {I.one(place, presence, shape, name, I.Asked{path, query, headers, Some{body}})
+        : Check.Read<S.Held(presence, S.Of(shape))>}
+      +tail = {I.gather(more, I.Asked{path, query, headers, Some{body}}) : Check.Read<I.Given(more)>}
+      %Equal.sym(Check.Read<Sigma<&2, &2, S.Held(presence, S.Of(shape)), _ => I.Given(more)>>,
+          Flat.both(S.Held(presence, S.Of(shape)), I.Given(more), head, tail),
+          Check.both(S.Held(presence, S.Of(shape)), I.Given(more), head, tail),
+          FlatFacts.both_same(S.Held(presence, S.Of(shape)), I.Given(more), head, tail)) :
+        {Reads.sound(I.Given(I.Input{place, S.Field{name, says, presence, shape}} <> more),
+          xx => Defs.fit.all(I.Input{place, S.Field{name, says, presence, shape}} <> more, xx), _)
+          == True{} : Bool}
       Sound.both_sound(S.Held(presence, S.Of(shape)), I.Given(more),
         xx => Reads.fit.held(presence, shape, xx),
         xx => Defs.fit.all(more, xx),
@@ -178,6 +217,9 @@ def before_sound(A, pa, got, errors, hh):
     case Check.Good{_} Con{_, _}:
       {==}
     case Check.Wrong{+had} Con{+error, +more}:
+      %Equal.sym(List<&2, Value.Json>, Flat.append(Value.Json, had, error <> more),
+          List.append(&2, Value.Json, had, error <> more), FlatFacts.append_same(Value.Json, had, error <> more)) :
+        {Reads.told(_) == True{} : Bool}
       Sound.told_more(had, error <> more, hh)
 
 # the values of all inputs, whatever was read of the body
@@ -200,6 +242,11 @@ def take_sound(inputs, path, query, headers, body, known, proper, hh):
       Sound.after_told(I.Given(inputs), xx => Defs.fit.all(inputs, xx), errors,
         I.gather(inputs, I.Asked{path, query, headers, None{}}), hh)
     case Check.Good{+body}:
+      %Equal.sym(List<&2, Value.Json>, I.beyond(body, known),
+          List.append(&2, Value.Json, I.strays(body, known), I.doubled(body, known)),
+          Flattened.beyond_same(body, known)) :
+        {Reads.sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
+          I.before(I.Given(inputs), I.gather(inputs, I.Asked{path, query, headers, Some{body}}), _)) == True{} : Bool}
       before_sound(I.Given(inputs), xx => Defs.fit.all(inputs, xx),
         I.gather(inputs, I.Asked{path, query, headers, Some{body}}),
         List.append(&2, Value.Json, I.strays(body, known),

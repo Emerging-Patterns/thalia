@@ -6,10 +6,11 @@ import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/quick.bend as Quick
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/walk.bend as Walk
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/quick.bend as Quick
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/walk.bend as Walk
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/flat.bend as Flat
 import ./cookies.bend as Cookies
 import ./unicode.bend as Unicode
 
@@ -386,6 +387,28 @@ def strays(body: Value.Json, +known: List<&2, String>) -> List<&2, Value.Json>:
     case _:
       Nil{}
 
+# `strays` as a loop, after those found, which are the last first: a body may
+# have any number of members
+def strays.loop(
+  body: Value.Json,
+  +known: List<&2, String>,
+  done: List<&2, Value.Json>
+) -> List<&2, Value.Json>:
+  match body:
+    case Value.JObj{members}:
+      strays.loop(members, known, done)
+    case Value.JPair{+key, value, more}:
+      strays.loop(more, known, with(Value.Json,
+        Bool.not(List.contains(~String, ~String.eq, known, key)),
+        stray(key, value), done))
+    case Value.JBind{src, n, value, more}:
+      +key = Value.span.text(src, n)
+      strays.loop(more, known, with(Value.Json,
+        Bool.not(List.contains(~String, ~String.eq, known, key)),
+        stray(key, value), done))
+    case _:
+      List.reverse(&2, Value.Json, done)
+
 # what is told of the body inputs whose names the body has twice
 def doubled(
   +body: Value.Json,
@@ -398,6 +421,10 @@ def doubled(
       List.append(&2, Value.Json,
         Check.repeated([Json.str(name), Json.str("body")], body, name),
         doubled(body, more))
+
+# what a body has too much: the names of no input, then those that came twice
+def beyond(+body: Value.Json, +known: List<&2, String>) -> List<&2, Value.Json>:
+  Flat.append(Value.Json, strays.loop(body, known, Nil{}), doubled(body, known))
 
 # --- reading them ---
 
@@ -419,7 +446,7 @@ def one(
         [Json.str(name), Json.str(place.name(Body{}))],
         look(Body{}, asked, shape, name), source(Body{}, asked))
     case +place +asked:
-      Check.field(presence, shape,
+      Flat.field(presence, shape,
         [Json.str(name), Json.str(place.name(place))],
         look(place, asked, shape, name), source(place, asked))
 
@@ -435,7 +462,7 @@ def before(
     case Check.Good{_} errors:
       Check.Wrong{errors}
     case Check.Wrong{more} errors:
-      Check.Wrong{List.append(&2, Value.Json, more, errors)}
+      Check.Wrong{Flat.append(Value.Json, more, errors)}
 
 # the values of the inputs, or all that is wrong with them
 def gather(
@@ -446,7 +473,7 @@ def gather(
     case Nil{}:
       Check.Good{Unit{}}
     case Con{Input{place, S.Field{+name, _, +presence, +shape}}, +more}:
-      Check.both(S.Held(presence, S.Of(shape)), Given(more),
+      Flat.both(S.Held(presence, S.Of(shape)), Given(more),
         one(place, presence, shape, name, asked), gather(more, asked))
 
 # the values of the inputs with the body that was read, or all that is wrong
@@ -467,7 +494,7 @@ def take(
     case Check.Good{+body}:
       before(Given(inputs),
         gather(inputs, Asked{path, query, headers, Some{body}}),
-        List.append(&2, Value.Json, strays(body, known), doubled(body, known)))
+        beyond(body, known))
 
 # --- a body walked ---
 

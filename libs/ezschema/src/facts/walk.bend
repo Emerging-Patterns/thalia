@@ -11,6 +11,9 @@ import ezjson@1.14.0.0/src/value.bend as Value
 import ezjson@1.14.0.0/src/facts/octets.bend as Facts
 import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
 import ./defs/walked.bend as Walked
+import ../flat.bend as Flat
+import ./flat.bend as FlatFacts
+import ./quickflat.bend as Loops
 import ../check.bend as Check
 import ../declared.bend as Declared
 import ./bools.bend as Bools
@@ -230,6 +233,17 @@ def read_back(
 ) -> {Walked.reading(shape, way, Some{json}) == Some{value} : Maybe<&2, S.Of(shape)>}:
   %Equal.sym(Bool, Walked.closed(shape, json), True{}, closed) :
     {Walked.of(_, shape, way, json) == Some{value} : Maybe<&2, S.Of(shape)>}
+  +at = {[Check.At{way, json}] : List<&2, Check.At>}
+  +by = {Quick.read.by(Declared.proper(shape), shape, [json]) : Maybe<&2, List<&2, S.Of(shape)>>}
+  %Equal.sym(Maybe<&2, List<&2, S.Of(shape)>>, Quick.by.loop(Declared.proper(shape), shape, [json]), by,
+      Loops.by_same(Declared.proper(shape), shape, [json])) :
+    {Walked.good(S.Of(shape), Quick.else(S.Of(shape), Quick.first(S.Of(shape), _),
+        _u => Check.first(S.Of(shape), Flat.read(shape, at)))) == Some{value} : Maybe<&2, S.Of(shape)>}
+  %Equal.sym(Check.Read<List<&2, S.Of(shape)>>, Flat.read(shape, at), Check.read(shape, at),
+      FlatFacts.read_same(shape, at)) :
+    {Walked.good(S.Of(shape), Quick.else(S.Of(shape),
+        Quick.first(S.Of(shape), Quick.read.by(Declared.proper(shape), shape, [json])),
+        _u => Check.first(S.Of(shape), _))) == Some{value} : Maybe<&2, S.Of(shape)>}
   %Equal.sym(Bool, Declared.proper(shape), True{}, proper) :
     {Walked.good(S.Of(shape), Quick.else(S.Of(shape),
         Quick.first(S.Of(shape), Quick.read.by(_, shape, [json])),

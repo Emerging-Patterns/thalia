@@ -5,7 +5,7 @@ import ezhttp@0.60.0.0/src/http.bend as Http
 import ../../laws/defs/Media.bend as Defs
 import ../../src/input.bend as I
 import ../../src/media.bend as M
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/text.bend as Text
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/text.bend as Text
 
 # whether a route takes a body
 law takes:
