@@ -5,7 +5,8 @@
 # A column of texts holds a text by being it, and null is nothing in any column.
 # In the column of a field that is optional and nullable it is that null,
 # Some{None}: a column is always there, so such a field of a row is never None
-# (laws/defs/Columns.bend, `stored`).
+# (laws/defs/Columns.bend, `stored`). A field that may be left out is read from
+# its column as an optional one is: NULL is how a row leaves it out.
 # Every other holds a value by its JSON, however that is spelled.
 #
 # also rests on: ezschema's laws/WrittenValuesReadBack.bend; for a column of
@@ -18,8 +19,8 @@
 import Base
 import ezjson@1.14.0.0/src/value.bend as Value
 import ../src/reply.bend as R
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/declared.bend as Declared
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/declared.bend as Declared
 import ../src/query.bend as Q
 import ../src/rows.bend as Rows
 import ./defs/Columns.bend as Columns

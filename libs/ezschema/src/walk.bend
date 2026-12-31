@@ -795,6 +795,8 @@ def absent(presence: S.Presence, +of: S.Shape) -> Maybe<&2, S.Held(presence, S.O
       None{}
     case S.Or{+value}:
       Quick.first(S.Of(of), Quick.read.turns(of, [value], of))
+    case S.Omittable{}:
+      Some{None{}}
 
 # a field's value, as read or as what stands for none
 def filled(
@@ -1194,6 +1196,8 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
       walk(f, Then{S.Optional{}, of, rest, record, skips, False{}, walk(f, Opted{of, perhaps(next(st))})})
     case 1n+(+f) Field{_, _, S.Or{value}, +of, +rest, record, skips, _, Try{st, True{}}}:
       walk(f, Then{S.Or{value}, of, rest, record, skips, False{}, walk(f, Val{of, st})})
+    case 1n+(+f) Field{_, _, S.Omittable{}, +of, +rest, record, skips, _, Try{st, True{}}}:
+      walk(f, Then{S.Omittable{}, of, rest, record, skips, False{}, just(S.Of(of), walk(f, Val{of, st}))})
     case 1n+f Field{name, says, presence, of, rest, +record, +skips, +first, Try{st, False{}}}:
       walk(f, Miss{name, says, presence, of, rest, record, skips, first, skip.member(skips, record, first, st)})
     case 1n+f Miss{name, says, presence, of, rest, record, skips, _, Skipped{st, True{}}}:
@@ -1203,6 +1207,8 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
     case 1n+f Miss{_, _, S.Or{+value}, +of, +rest, record, skips, first, Skipped{st, False{}}}:
       walk(f, Then{S.Or{value}, of, rest, record, skips, first,
         Out{st, Quick.first(S.Of(of), Quick.read.turns(of, [value], of))}})
+    case 1n+f Miss{_, _, S.Omittable{}, +of, +rest, record, skips, first, Skipped{st, False{}}}:
+      walk(f, Then{S.Omittable{}, of, rest, record, skips, first, Out{st, Some{None{}}}})
     case 1n+f Then{+presence, +of, +rest, record, skips, first, Out{st, Some{value}}}:
       pair(S.Held(presence, S.Of(of)), S.Of(rest), value, walk(f, Fields{rest, record, skips, first, st}))
     case 1n+f Pick{shape, _, _, slots, Past{st, True{}}}:
@@ -1226,6 +1232,8 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
       stored(Maybe<&2, S.Of(of)>, Slots(rest), walk(f, Opted{of, perhaps(next(st))}), others)
     case 1n+(+f) Hit{S.Or{_}, +of, rest, others, Try{st, True{}}}:
       stored(S.Of(of), Slots(rest), walk(f, Val{of, st}), others)
+    case 1n+(+f) Hit{S.Omittable{}, +of, rest, others, Try{st, True{}}}:
+      stored(Maybe<&2, S.Of(of)>, Slots(rest), just(S.Of(of), walk(f, Val{of, st})), others)
     case 1n+f Hit{presence, of, rest, others, Try{st, False{}}}:
       pair(Maybe<&2, S.Held(presence, S.Of(of))>, Slots(rest), None{}, walk(f, Put{rest, others, Past{st, True{}}}))
     case 1n+f Miss{_, _, S.Needed{}, +of, +rest, _, _, _, Skipped{st, False{}}}:

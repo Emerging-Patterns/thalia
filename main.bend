@@ -25,11 +25,11 @@ import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xc5e55043351cdf0f8efa120da1a9b207/main.bend as E
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/number.bend as N
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/check.bend as Check
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/sure.bend as Sure
+import 0x79cd39890be47efdf555c25c8fdbfe55/main.bend as E
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/number.bend as N
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/check.bend as Check
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/sure.bend as Sure
 import ./src/input.bend as I
 import ./src/media.bend as Media
 import ./src/declared.bend as Declared
@@ -130,6 +130,10 @@ def field(name: String, shape: S.Shape) -> S.Field:  # noqa: L001 ezschema's
 # a field that may be missing or null, a Maybe
 def optional(name: String, says: String, shape: S.Shape) -> S.Field:  # noqa: L001 ezschema's
   E.optional(name, says, shape)
+
+# a field that may be left out, a Maybe, but that is never read from a null
+def omittable(name: String, says: String, shape: S.Shape) -> S.Field:  # noqa: L001 ezschema's
+  E.omittable(name, says, shape)
 
 # a field that `value` stands in for when it is missing
 def or(  # noqa: L001 ezschema's

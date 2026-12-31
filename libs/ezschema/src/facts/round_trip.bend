@@ -154,6 +154,15 @@ def none_given(nullable, way, got, none):
       Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
         xx => values.of(Check.given(S.Optional{}, way, xx)), got, None{}, none)
 
+# the same of a field that may be left out, which a null doesn't leave out
+def left_given(
+  +way: List<&2, Value.Json>,
+  got: Maybe<&2, Value.Json>,
+  none: {got == None{} : Maybe<&2, Value.Json>}
+) -> {values.of(Check.given(S.Omittable{}, way, got)) == Nil{} : List<&2, Value.Json>}:
+  Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
+    xx => values.of(Check.given(S.Omittable{}, way, xx)), got, None{}, none)
+
 # what an optional field has is read, a null too when it may be one
 law optional_given:
   for +nullable: Bool
@@ -204,6 +213,13 @@ def given_same(presence, of, way, name, values, members, short, told, there, pas
   match presence values:
     case S.Optional{} Nil{}:
       none_given(S.nullable(of), way, Cells.lookup(members, name), past)
+    case S.Omittable{} Nil{}:
+      left_given(way, Cells.lookup(members, name), past)
+    case S.Omittable{} Con{+value, Nil{}}:
+      Equal.cong(Maybe<&2, Value.Json>, List<&2, Value.Json>,
+        xx => values.of(Check.given(S.Omittable{}, way, xx)),
+        Cells.lookup(Value.JPair{name, value, members}, name), Some{value},
+        Cells.member_here(name, value, members))
     case S.Needed{} Nil{}:
       Empty.absurd({values.of(Check.given(S.Needed{}, way,
         Cells.lookup(members, name))) == Nil{} : List<&2, Value.Json>},
@@ -249,6 +265,10 @@ law not_lacking:
 def not_lacking(presence, way, name, values, members, there):
   match presence values:
     case S.Optional{} Nil{}:
+      {==}
+    case S.Omittable{} Nil{}:
+      {==}
+    case S.Omittable{} Con{_, _}:
       {==}
     case S.Needed{} Nil{}:
       Empty.absurd({Defs.lacking.in(S.Needed{}, name,
@@ -300,6 +320,10 @@ def lacking_same(presence, way, isobj, got, one, two, hh):
     case S.Optional{} True{} None{}:
       {==}
     case S.Optional{} True{} Some{_}:
+      {==}
+    case S.Omittable{} True{} None{}:
+      {==}
+    case S.Omittable{} True{} Some{_}:
       {==}
     case S.Or{_} True{} None{}:
       {==}

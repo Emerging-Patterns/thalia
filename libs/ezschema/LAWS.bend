@@ -10,6 +10,7 @@
 import ./laws/RepeatedNamesAreRefused.bend as RepeatedNamesAreRefused
 import Base
 import ./laws/ErrorsSayWhatIsWrong.bend as ErrorsSayWhatIsWrong
+import ./laws/LeftOutIsNotNull.bend as LeftOutIsNotNull
 import ./laws/LongNumbersAreWhole.bend as LongNumbersAreWhole
 import ./laws/MissingFields.bend as MissingFields
 import ./laws/NamesComeOnce.bend as NamesComeOnce

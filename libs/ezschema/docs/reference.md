@@ -22,9 +22,19 @@
 
 A field is `field(name, shape)`, or `needed(name, says, shape)` with a text for
 the schema, `optional(name, says, shape)`, a `Maybe`, or
-`or(name, says, shape, value)` with the value that stands in for a missing one.
+`or(name, says, shape, value)` with the value that stands in for a missing one,
+or `omittable(name, says, shape)`, a `Maybe` that no `null` is read as.
 
 A missing `optional` is `None`. A `null` in one is `None` too, unless its shape is `nullable`: then it is `Some{None}`, so that `{}` and `{"due":null}` are told apart. It is written back the same way: `None` is left out, and `Some{None}` written as `null`.
+
+An `omittable` field may be left out, and then it is `None`, but what is sent is read by its shape as it is: `{"title":null}` for `omittable("title", "", text())` is a `string_type` error, not a missing title. Its schema doesn't require it and has no `null`. Only `nullable` and `any()` take one. For a change that leaves alone what it doesn't name:
+
+```
+E.record([E.omittable("title", "", E.text.between(1, 200))])
+{}                  Done, title is None
+{"title":"Dune"}    Done, title is Some{"Dune"}
+{"title":null}      Fail, string_type
+```
 
 A record's value is a tuple of its fields' values in their order, with `Unit{}` at the end: `(title, (pages, (lent, Unit{})))`.
 

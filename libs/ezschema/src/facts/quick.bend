@@ -310,6 +310,8 @@ def held_back(presence, A, got, value, hh):
       first_back(A, got, value, hh)
     case S.Or{_}:
       first_back(A, got, value, hh)
+    case S.Omittable{}:
+      perhaps_back(A, got, value, hh)
 
 # --- single values ---
 
@@ -884,6 +886,10 @@ def given_same(presence, way, got):
       {==}
     case S.Or{_} None{}:
       {==}
+    case S.Omittable{} Some{_}:
+      {==}
+    case S.Omittable{} None{}:
+      {==}
     case S.Optional{} None{}:
       {==}
     case S.Needed{} None{}:
@@ -912,6 +918,10 @@ def not_lacking(presence, shape, way, got, input, value, hh):
     case S.Or{_} Some{_}:
       {==}
     case S.Or{_} None{}:
+      {==}
+    case S.Omittable{} Some{_}:
+      {==}
+    case S.Omittable{} None{}:
       {==}
     case S.Optional{} None{}:
       {==}

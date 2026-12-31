@@ -22,9 +22,18 @@
 
 A field is `field(name, shape)`, or `needed(name, says, shape)` with a text for
 the document, `optional(name, says, shape)`, a `Maybe`, or
-`or(name, says, shape, value)` with the value that stands in for a missing one.
+`or(name, says, shape, value)` with the value that stands in for a missing one,
+or `omittable(name, says, shape)`, a `Maybe` that no `null` is read as.
 
 A missing `optional` is `None`. A `null` in one is `None` too, unless its shape is `nullable`: then it is `Some{None}`. So `optional("due", "", nullable(text()))` gives `None` for `{}`, `Some{None}` for `{"due":null}` and `Some{Some{..}}` for a text, and a PATCH can clear a field or leave it alone. An answer writes them back the same way: `None` is left out, `Some{None}` written as `null`. A query or a header has no `null`: there such a field is `None` or `Some{Some{..}}`.
+
+An `omittable` field is `None` when left out, but a `null` in it is read by its shape, so it is a 422 unless the shape takes one (`nullable`, `any`). The document has it as not required, with no `null`. For a PATCH where `null` must not mean "leave it alone":
+
+```
+T.body(T.omittable("title", "", T.text.between(1, 200)))
+{}                  200, the handler gets None
+{"title":null}      422, string_type at ["body", "title"]
+```
 
 A record's value is a tuple of its fields' values in the order they are
 declared, with `Unit{}` at the end. A field is read by taking the tuple apart.

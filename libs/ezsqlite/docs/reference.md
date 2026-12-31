@@ -14,7 +14,7 @@ Parameters and rows are records of ezschema's [shapes](../../ezschema/docs/refer
 | `list(shape)`, `record(fields)`, `object()`, `any()` | JSON in a text |
 | `nullable(shape)`, or a field that is `optional` | as `shape`, or NULL |
 
-A NULL in a column whose field is `optional` of a `nullable` shape is `Some{None}`: the column is there and holds nothing. In any other `optional` field it is `None`.
+A NULL in a column whose field is `optional` of a `nullable` shape is `Some{None}`: the column is there and holds nothing. In any other `optional` field it is `None`. An `omittable` field that is left out is NULL in its column, and a NULL there gives the handler `None`, or `Some{None}` where the shape is `nullable`, as in an `optional` column.
 
 A row that isn't as declared is refused with what is wrong, never guessed at.
 Blobs are refused too.

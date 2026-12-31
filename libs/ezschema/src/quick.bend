@@ -81,6 +81,8 @@ def held(
       first(A, got)
     case S.Or{_}:
       first(A, got)
+    case S.Omittable{}:
+      perhaps(A, got)
 
 # --- single values ---
 
@@ -183,6 +185,10 @@ def given(
       [value]
     case S.Or{value} None{}:
       [value]
+    case S.Omittable{} Some{value}:
+      [value]
+    case S.Omittable{} None{}:
+      Nil{}
     case S.Optional{} None{}:
       Nil{}
     case S.Needed{} None{}:

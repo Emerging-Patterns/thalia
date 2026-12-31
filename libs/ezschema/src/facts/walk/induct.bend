@@ -1057,6 +1057,34 @@ def follows(  # noqa: L001,S010 only proofs read it
                 R.next_blanked(tree, left, at, Read.Start{}, []), Mem.rested(tree, left, at))))),
             Sh.proper_rest(name, of, rest, proper), Sh.record_of(name, of, rest, proper),
             within_rest(name, rest, record, within))))
+    case 1n+(+fn) Walk.Field{+name, +says, S.Omittable{}, +of, +rest, +record, +skips, +first,
+      Walk.Try{Walk.Cur{words, +left, +at}, True{}}}:
+      (same, (proper0, within)) = pre
+      +proper = {proper0 : {Declared.proper(S.Row{name, says, S.Omittable{}, of, rest}) == True{} : Bool}}
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        M.Claim(tree, Walk.Field{name, says, S.Omittable{}, of, rest, record, skips, first,
+          Walk.Try{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+fn,
+          Walk.Field{name, says, S.Omittable{}, of, rest, record, skips, first,
+          Walk.Try{Walk.Cur{_, left, at}, True{}}}))
+      M.present_claim(tree, name, S.Omittable{}, of, rest, record, skips, left, at,
+        Walk.just(S.Of(of), Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}})),
+        M.slots_omittable(tree, name, of, left, at, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+          follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree,
+            ({==}, Sh.proper_of(name, of, rest, proper)))),
+        Walk.walk(fn, Walk.Then{S.Omittable{}, of, rest, record, skips, False{},
+          Walk.just(S.Of(of), Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}))}),
+        follows(fn, Walk.Then{S.Omittable{}, of, rest, record, skips, False{},
+          Walk.just(S.Of(of), Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}))}, tree,
+          then_pre(tree, S.Omittable{}, of, rest, record, skips, False{},
+            Walk.just(S.Of(of), Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}})),
+            _v => _l => _a => Unit,
+            M.just_done(S.Of(of), tree, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+              v => l => a => @+pl: F.Place -> @+more: List<&2,
+                Parse.Frame> -> M.ValSpec(tree, pl, more, of, left, at, v, l, a),
+              follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree,
+                ({==}, Sh.proper_of(name, of, rest, proper)))),
+            Sh.proper_rest(name, of, rest, proper), Sh.record_of(name, of, rest, proper),
+            within_rest(name, rest, record, within))))
     case 1n+(+fn) Walk.Field{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
       Walk.Try{Walk.Cur{words, +left, +at}, True{}}}:
       (same, (proper0, within)) = pre
@@ -1137,6 +1165,35 @@ def follows(  # noqa: L001,S010 only proofs read it
             miss_pre(tree, name, says, S.Optional{}, of, rest, record, skips, first, left, at, proper, within,
               Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
               Mem.skip_member(skips, first, tree, left, at, record, V.JNil{}, [])))))
+    case 1n+(+fn) Walk.Field{+name, +says, S.Omittable{}, +of, +rest, +record, +skips, +first,
+      Walk.Try{Walk.Cur{words, +left, +at}, False{}}}:
+      (same, (proper0, within0)) = pre
+      +proper = {proper0 : {Declared.proper(S.Row{name, says, S.Omittable{}, of, rest}) == True{} : Bool}}
+      +within = {within0 : {Sh.within(Declared.names(S.Row{name, says, S.Omittable{}, of, rest}),
+        Declared.names(record))
+        == True{} : Bool}}
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        M.Claim(tree, Walk.Field{name, says, S.Omittable{}, of, rest, record, skips, first,
+          Walk.Try{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+fn,
+          Walk.Field{name, says, S.Omittable{}, of, rest, record, skips, first,
+          Walk.Try{Walk.Cur{_, left, at}, False{}}}))
+      M.skipped_fields(tree, S.Row{name, says, S.Omittable{}, of, rest}, record, skips, first, left, at,
+        Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
+        Mem.skip_member(skips, first, tree, left, at, record, V.JNil{}, []),
+        more => pairs => Mem.skip_member(skips, first, tree, left, at, record, pairs, more),
+        e => later => skip_stops(skips, record, first, tree, left, at, e, later),
+        e => M.went_skips(skips, record, first, left, at, Held.held(tree), e), {==}, proper, within,
+        Walk.walk(fn, Walk.Miss{name, says, S.Omittable{}, of, rest, record, skips, first,
+          Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}),
+        miss_claim(tree, name, says, S.Omittable{}, of, rest, record, skips, first,
+          Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
+          Walk.walk(fn, Walk.Miss{name, says, S.Omittable{}, of, rest, record, skips, first,
+            Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}),
+          follows(fn, Walk.Miss{name, says, S.Omittable{}, of, rest, record, skips, first,
+            Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at})}, tree,
+            miss_pre(tree, name, says, S.Omittable{}, of, rest, record, skips, first, left, at, proper, within,
+              Walk.skip.member(skips, record, first, Walk.Cur{Held.held(tree), left, at}),
+              Mem.skip_member(skips, first, tree, left, at, record, V.JNil{}, [])))))
     case 1n+(+fn) Walk.Field{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
       Walk.Try{Walk.Cur{words, +left, +at}, False{}}}:
       (same, (proper0, within0)) = pre
@@ -1185,6 +1242,16 @@ def follows(  # noqa: L001,S010 only proofs read it
           Walk.Skipped{Walk.Cur{_, left, at}, True{}}}))
       follows(fn, Walk.Fields{S.Row{name, says, S.Optional{}, of, rest}, record, skips, False{},
         Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, (proper, ({==}, within))))
+    case 1n+(+fn) Walk.Miss{+name, +says, S.Omittable{}, +of, +rest, +record, +skips, +first,
+      Walk.Skipped{Walk.Cur{words, +left, +at}, True{}}}:
+      (same, (proper, within)) = pre
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        M.Claim(tree, Walk.Miss{name, says, S.Omittable{}, of, rest, record, skips, first,
+          Walk.Skipped{Walk.Cur{_, left, at}, True{}}}, Walk.walk(1n+fn,
+          Walk.Miss{name, says, S.Omittable{}, of, rest, record, skips, first,
+          Walk.Skipped{Walk.Cur{_, left, at}, True{}}}))
+      follows(fn, Walk.Fields{S.Row{name, says, S.Omittable{}, of, rest}, record, skips, False{},
+        Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, (proper, ({==}, within))))
     case 1n+(+fn) Walk.Miss{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
       Walk.Skipped{Walk.Cur{words, +left, +at}, True{}}}:
       (same, (proper, within)) = pre
@@ -1212,6 +1279,27 @@ def follows(  # noqa: L001,S010 only proofs read it
           Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{None{}}}}),
         follows(fn, Walk.Then{S.Optional{}, of, rest, record, skips, first,
           Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{None{}}}}, tree,
+          ({==}, (Sh.proper_rest(name, of, rest, proper), (Sh.record_of(name, of, rest, proper),
+            within_rest(name, rest, record, within))))))
+    case 1n+(+fn) Walk.Miss{+name, +says, S.Omittable{}, +of, +rest, +record, +skips, +first,
+      Walk.Skipped{Walk.Cur{words, +left, +at}, False{}}}:
+      (same, (proper0, within0)) = pre
+      +proper = {proper0 : {Declared.proper(S.Row{name, says, S.Omittable{}, of, rest}) == True{} : Bool}}
+      +within = {within0 : {Sh.within(Declared.names(S.Row{name, says, S.Omittable{}, of, rest}),
+        Declared.names(record))
+        == True{} : Bool}}
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        M.Claim(tree, Walk.Miss{name, says, S.Omittable{}, of, rest, record, skips, first,
+          Walk.Skipped{Walk.Cur{_, left, at}, False{}}}, Walk.walk(1n+fn,
+          Walk.Miss{name, says, S.Omittable{}, of, rest, record, skips, first,
+          Walk.Skipped{Walk.Cur{_, left, at}, False{}}}))
+      M.absent_claim(tree, name, says, S.Omittable{}, of, rest, record, skips, first, left, at,
+        Some{None{}}, proper, within,
+        M.omittable_holds(of), Walk.walk(fn, Walk.Then{S.Omittable{}, of, rest, record, skips, first,
+          Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{None{}}}}),
+        follows(fn, Walk.Then{S.Omittable{}, of, rest, record, skips, first,
+          Walk.Out{Walk.Cur{Held.held(tree), left, at}, Some{None{}}}},
+          tree,
           ({==}, (Sh.proper_rest(name, of, rest, proper), (Sh.record_of(name, of, rest, proper),
             within_rest(name, rest, record, within))))))
     case 1n+(+fn) Walk.Miss{+name, +says, S.Or{+value}, +of, +rest, +record, +skips, +first,
@@ -1530,6 +1618,16 @@ def follows(  # noqa: L001,S010 only proofs read it
             follows(fn, Walk.Null{of, Walk.perhaps(Walk.next(Walk.Cur{Held.held(tree), left, at}))}, tree,
               null_pre(tree, of, proper, left, at, Walk.next(Walk.Cur{Held.held(tree), left, at}),
                 R.next_blanked(tree, left, at, Read.Start{}, []), Mem.rested(tree, left, at))))))
+    case 1n+(+fn) Walk.Hit{S.Omittable{}, +of, +rest, +others, Walk.Try{Walk.Cur{words, +left, +at}, True{}}}:
+      (same, (proper0, _)) = pre
+      +proper = {proper0 : {Declared.proper(of) == True{} : Bool}}
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        M.Claim(tree, Walk.Hit{S.Omittable{}, of, rest, others, Walk.Try{Walk.Cur{_, left, at}, True{}}},
+          Walk.walk(1n+fn, Walk.Hit{S.Omittable{}, of, rest, others, Walk.Try{Walk.Cur{_, left, at}, True{}}}))
+      A.hit_yes(tree, S.Omittable{}, of, rest, others, left, at,
+        Walk.just(S.Of(of), Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}})),
+        A.value_omittable(tree, of, left, at, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
+          follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper))))
     case 1n+(+fn) Walk.Hit{S.Or{+value}, +of, +rest, +others, Walk.Try{Walk.Cur{words, +left, +at}, True{}}}:
       (same, (proper0, _)) = pre
       +proper = {proper0 : {Declared.proper(of) == True{} : Bool}}
@@ -1557,6 +1655,16 @@ def follows(  # noqa: L001,S010 only proofs read it
         M.Claim(tree, Walk.Hit{S.Optional{}, of, rest, others, Walk.Try{Walk.Cur{_, left, at}, False{}}},
           Walk.walk(1n+fn, Walk.Hit{S.Optional{}, of, rest, others, Walk.Try{Walk.Cur{_, left, at}, False{}}}))
       A.hit_no(tree, S.Optional{}, of, rest, others, left, at,
+        Walk.walk(fn, Walk.Put{rest, others, Walk.Past{Walk.Cur{Held.held(tree), left, at}, True{}}}),
+        follows(fn, Walk.Put{rest, others, Walk.Past{Walk.Cur{Held.held(tree), left, at}, True{}}}, tree,
+          ({==}, proper)))
+    case 1n+(+fn) Walk.Hit{S.Omittable{}, +of, +rest, +others, Walk.Try{Walk.Cur{words, +left, +at}, False{}}}:
+      (same, (_, proper0)) = pre
+      +proper = {proper0 : {Declared.proper(rest) == True{} : Bool}}
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        M.Claim(tree, Walk.Hit{S.Omittable{}, of, rest, others, Walk.Try{Walk.Cur{_, left, at}, False{}}},
+          Walk.walk(1n+fn, Walk.Hit{S.Omittable{}, of, rest, others, Walk.Try{Walk.Cur{_, left, at}, False{}}}))
+      A.hit_no(tree, S.Omittable{}, of, rest, others, left, at,
         Walk.walk(fn, Walk.Put{rest, others, Walk.Past{Walk.Cur{Held.held(tree), left, at}, True{}}}),
         follows(fn, Walk.Put{rest, others, Walk.Past{Walk.Cur{Held.held(tree), left, at}, True{}}}, tree,
           ({==}, proper)))

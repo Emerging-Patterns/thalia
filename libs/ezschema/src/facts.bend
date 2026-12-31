@@ -414,6 +414,8 @@ def quick_field.whole(presence, shape, way, got, input, read, agreed):
       {==}
     case S.Or{_} None{}:
       {==}
+    case S.Omittable{} None{}:
+      {==}
     case +presence Some{+values}:
       QuickFacts.field_same.at(presence, shape, way, got, input,
         Quick.held(presence, S.Of(shape), Some{values}),
@@ -554,6 +556,36 @@ def items.field(presence, of, way, value, input, array):
           Check.read(of, Check.numbered(Json.items(value), way, 0)),
           items.same(of, Json.items(value), way, 0, True{})),
         items.put(S.Optional{}, of, Check.read(of, Check.numbered(Json.items(value), way, 0))))
+    case S.Omittable{}:
+      %Equal.sym(List<&2, Value.Json>, Check.not.list(Check.At{way, value}), Nil{},
+          QuickFacts.list_told(value, way, array))
+        : {Check.held(S.Omittable{}, List<&2, S.Of(of)>,
+        Check.cons(List<&2, S.Of(of)>,
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.Good{Nil{}}))
+          == Check.after(S.Held(S.Omittable{}, List<&2, S.Of(of)>), Nil{},
+            Check.held(S.Omittable{}, List<&2, S.Of(of)>, Check.cons(List<&2, S.Of(of)>,
+              Check.after(List<&2, S.Of(of)>, _, Check.read(of, Check.numbered(Json.items(value), way, 0))),
+                Check.Good{Nil{}})))
+          : Check.Read<S.Held(S.Omittable{}, List<&2, S.Of(of)>)>}
+      Equal.trans(Check.Read<S.Held(S.Omittable{}, List<&2, S.Of(of)>)>,
+        Check.held(S.Omittable{}, List<&2, S.Of(of)>,
+        Check.cons(List<&2, S.Of(of)>,
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.Good{Nil{}})),
+        Check.held(S.Omittable{}, List<&2, S.Of(of)>,
+          Check.cons(List<&2, S.Of(of)>, Check.read(of, Check.numbered(Json.items(value), way, 0)), Check.Good{Nil{}})),
+        Check.after(S.Held(S.Omittable{}, List<&2, S.Of(of)>), Nil{},
+          Check.held(S.Omittable{}, List<&2, S.Of(of)>, Check.cons(List<&2, S.Of(of)>,
+            Check.after(List<&2, S.Of(of)>, Nil{}, Check.read(of, Check.numbered(Json.items(value), way, 0))),
+              Check.Good{Nil{}}))),
+        Equal.cong(Check.Read<List<&2, S.Of(of)>>, Check.Read<S.Held(S.Omittable{}, List<&2, S.Of(of)>)>,
+          x => Check.held(S.Omittable{}, List<&2, S.Of(of)>,
+            Check.cons(List<&2, S.Of(of)>, x, Check.Good{Nil{}})),
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.read(of, Check.numbered(Json.items(value), way, 0)),
+          items.same(of, Json.items(value), way, 0, True{})),
+        items.put(S.Omittable{}, of, Check.read(of, Check.numbered(Json.items(value), way, 0))))
     case S.Needed{}:
       %Equal.sym(List<&2, Value.Json>, Check.not.list(Check.At{way, value}), Nil{},
           QuickFacts.list_told(value, way, array))

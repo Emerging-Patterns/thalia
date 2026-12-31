@@ -16,9 +16,9 @@ import Base
 import ezhttp@0.60.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/check.bend as Check
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/declared.bend as Shapes
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/check.bend as Check
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/declared.bend as Shapes
 import ./defs/Headers.bend as Defs
 import ../main.bend as T
 import ../src/route.bend as R

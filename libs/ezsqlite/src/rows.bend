@@ -4,8 +4,8 @@ import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ./reply.bend as R
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/check.bend as Check
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/check.bend as Check
 import ./text.bend as Text
 import ./query.bend as Q
 
@@ -55,6 +55,25 @@ def said(kept: Q.Kept, cell: Cell) -> Maybe<&2, Value.Json>:
     case _ Has{txt}:
       Json.parse(txt)
 
+# what a column says, read as its field. A table has no way to leave a column
+# out, so NULL is how a row leaves out a field that may be: it is read as an
+# optional one is
+def column(
+  +presence: S.Presence,
+  +of: S.Shape,
+  +way: List<&2, Value.Json>,
+  value: Value.Json
+) -> Check.Read<S.Held(presence, S.Of(of))>:
+  match presence:
+    case S.Omittable{}:
+      Check.field(S.Optional{}, of, way, Some{value}, Json.null())
+    case S.Needed{}:
+      Check.field(S.Needed{}, of, way, Some{value}, Json.null())
+    case S.Optional{}:
+      Check.field(S.Optional{}, of, way, Some{value}, Json.null())
+    case S.Or{+other}:
+      Check.field(S.Or{other}, of, way, Some{value}, Json.null())
+
 def field.on(
   +presence: S.Presence,
   +of: S.Shape,
@@ -66,7 +85,7 @@ def field.on(
       Check.refuse(S.Held(presence, S.Of(of)), "string_type",
         "a text, not a number or a blob", Check.At{way, Json.null()})
     case Some{value}:
-      Check.field(presence, of, way, Some{value}, Json.null())
+      column(presence, of, way, value)
 
 # a field, by its column
 def field(

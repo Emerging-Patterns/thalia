@@ -201,6 +201,8 @@ def tells_told(presence, shape, values, tells):
       {==}
     case S.Or{_}:
       {==}
+    case S.Omittable{}:
+      {==}
 
 # --- values ---
 

@@ -3693,6 +3693,26 @@ def slot_or(  # noqa: L001,S009 only proofs read it
   (json, (Equal.cong(Maybe<&2, List<&2, S.Of(of)>>, Maybe<&2, S.Of(of)>, g => Quick.first(S.Of(of), g),
     Quick.read.turns(of, [json], of), Some{[x]}, Sh.reads_alone(of, json, x, reads)), chain))
 
+# and a field that may be left out, whose member is there
+def slot_omittable(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  +name: String,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  +x: S.Of(of),
+  +l: Nat,
+  +a: U32,
+  +more: List<&2, Parse.Frame>,
+  +pairs: V.Json,
+  spec: ValSpec(tree, F.Member{pairs, name}, more, of, left0, at0, x, l, a)
+) -> Slot(tree, name, S.Omittable{}, of, left0, at0, Some{x}, l, a, more, pairs):
+  (+json, p) = spec
+  (reads, p2) = p
+  (_, chain) = p2
+  (json, (Equal.cong(Maybe<&2, List<&2, S.Of(of)>>, Maybe<&2, Maybe<&2, S.Of(of)>>, g => Quick.perhaps(S.Of(of), g),
+    Quick.read.turns(of, [json], of), Some{[x]}, Sh.reads_alone(of, json, x, reads)), chain))
+
 # where there is no none, what was read is kept as it is
 def kept(
   +of: S.Shape,
@@ -4024,6 +4044,40 @@ def slots_optional(  # noqa: L001 only proofs read it
       (same, more => pairs => slot_optional(tree, name, of, left0, at0, v, l, a, more, pairs,
         spec(F.Member{pairs, name}, more)))
 
+# a value kept as one that may be missing leaves the words as they were
+def just_done(  # noqa: L001 only proofs read it
+  -A: Data,
+  +tree: Held.Tree,
+  out: Walk.Out<A>,
+  -spec: A -> Nat -> U32 -> Type,
+  done: Done(A, tree, out, spec)
+) -> Done(Maybe<&2, A>, tree, Walk.just(A, out), _x => _l => _a => Unit):
+  match out:
+    case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
+      done
+    case Walk.Out{Walk.Cur{words, +l, +a}, Some{+v}}:
+      (same, _) = done
+      (same, Unit{})
+
+# the walk's result for a field that may be left out
+def slots_omittable(  # noqa: L001 only proofs read it
+  +tree: Held.Tree,
+  +name: String,
+  +of: S.Shape,
+  +left0: Nat,
+  +at0: U32,
+  out: Walk.Out<S.Of(of)>,
+  done: Done(S.Of(of), tree, out, v => l => a => @+pl: F.Place -> @+more: List<&2,  # noqa: S003 a premise over one line
+    Parse.Frame> -> ValSpec(tree, pl, more, of, left0, at0, v, l, a))
+) -> Slots(tree, name, S.Omittable{}, of, left0, at0, Walk.just(S.Of(of), out)):
+  match out:
+    case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
+      done
+    case Walk.Out{Walk.Cur{words, +l, +a}, Some{+v}}:
+      (same, spec) = done
+      (same, more => pairs => slot_omittable(tree, name, of, left0, at0, v, l, a, more, pairs,
+        spec(F.Member{pairs, name}, more)))
+
 # a field's member before the members read for the fields after it
 def present_rest(  # noqa: L001,S009 only proofs read it
   +tree: Held.Tree,
@@ -4318,6 +4372,15 @@ def absent_claim(  # noqa: L001,S009 only proofs read it
     v => l => a => spec => absent_at(tree, name, says, presence, of, rest, record, skips, first, left, at, got, v, l, a,
       proper, within, holds, spec),
     done)
+
+# so does one that may be left out
+def omittable_holds(
+  +of: S.Shape
+) -> {Quick.held(S.Omittable{}, S.Of(of), Quick.read.turns(of, Quick.given(S.sent(S.Omittable{}, of), None{}), of))
+  == Some{None{}} : Maybe<&2, Maybe<&2, S.Of(of)>>}:
+  %Equal.sym(Maybe<&2, List<&2, S.Of(of)>>, Quick.read.turns(of, [], of), Some{[]}, Sh.turns_nil(of, of)) :
+    {Quick.perhaps(S.Of(of), _) == Some{None{}} : Maybe<&2, Maybe<&2, S.Of(of)>>}
+  {==}
 
 # a field that may be missing holds no value when it is
 def optional_holds(

@@ -125,6 +125,8 @@ def short_held(shape, presence, value):
   match presence value:
     case S.Optional{} value:
       short_some(shape, value)
+    case S.Omittable{} value:
+      short_some(shape, value)
     case S.Needed{} +value:
       Equal.cong(List<&2, Value.Json>, Bool, xx => short(xx),
         S.write(shape, [value]), [S.json(shape, value)],
@@ -138,6 +140,8 @@ def short_held(shape, presence, value):
 def there(presence: S.Presence, values: List<&2, Value.Json>) -> Bool:  # noqa: L001 only proofs read it
   match presence values:
     case S.Optional{} _:
+      True{}
+    case S.Omittable{} _:
       True{}
     case _ Nil{}:
       False{}
@@ -157,6 +161,19 @@ def there_may(values):
     case Con{_, _}:
       {==}
 
+# nor has one that may be left out
+law there_left:
+  for +values: List<&2, Value.Json>
+  {there(S.Omittable{}, values) == True{} : Bool}
+
+# by the cases of values
+def there_left(values):
+  match values:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
 # there is, when it is written
 law held_there:
   for +shape: S.Shape
@@ -170,6 +187,8 @@ def held_there(shape, presence, value):
   match presence value:
     case S.Optional{} value:
       there_may(S.write(shape, S.some(S.Of(shape), value)))
+    case S.Omittable{} value:
+      there_left(S.write(shape, S.some(S.Of(shape), value)))
     case S.Needed{} +value:
       Equal.cong(List<&2, Value.Json>, Bool, xx => there(S.Needed{}, xx),
         S.write(shape, [value]), [S.json(shape, value)],

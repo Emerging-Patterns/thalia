@@ -149,6 +149,12 @@ def held_good(presence, A, value, got, ee):
     case S.Optional{} Some{+value}:
       Equal.cong(Check.Read<List<&2, A>>, Check.Read<Maybe<&2, A>>,
         xx => Check.perhaps(A, xx), got, Check.Good{[value]}, ee)
+    case S.Omittable{} None{}:
+      Equal.cong(Check.Read<List<&2, A>>, Check.Read<Maybe<&2, A>>,
+        xx => Check.perhaps(A, xx), got, Check.Good{Nil{}}, ee)
+    case S.Omittable{} Some{+value}:
+      Equal.cong(Check.Read<List<&2, A>>, Check.Read<Maybe<&2, A>>,
+        xx => Check.perhaps(A, xx), got, Check.Good{[value]}, ee)
     case S.Needed{} value:
       Equal.cong(Check.Read<List<&2, A>>, Check.Read<A>,
         xx => Check.first(A, xx), got, Check.Good{[value]}, ee)
