@@ -1,0 +1,26 @@
+# Authelia for a try on one machine: users in a file, one factor. The three
+# secrets are given in the environment.
+server:
+  address: 'tcp://127.0.0.1:19091/'
+log:
+  level: 'warn'
+authentication_backend:
+  file:
+    path: 'users.yml'
+access_control:
+  default_policy: 'deny'
+  rules:
+    - domain: 'notes.example.localhost'
+      policy: 'one_factor'
+session:
+  cookies:
+    - domain: 'example.localhost'
+      authelia_url: 'https://auth.example.localhost:18443'
+storage:
+  local:
+    path: 'db.sqlite3'
+notifier:
+  filesystem:
+    filename: 'notification.txt'
+ntp:
+  disable_startup_check: true

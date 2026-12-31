@@ -2,5 +2,12 @@
 { pkgs, tested }:
 {
   # examples/demo as a server that is asked. Not evidence for any guarantee.
-  checks.smoke = tested "tests/smoke.sh" { tools = [ pkgs.curl ]; };
+  checks = {
+    smoke = tested "tests/smoke.sh" { tools = [ pkgs.curl ]; };
+  } // pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
+    # examples/forwarded behind Caddy and Authelia. Not evidence either.
+    forwarded = tested "tests/forwarded.sh" {
+      tools = [ pkgs.curl pkgs.caddy pkgs.authelia ];
+    };
+  };
 }
