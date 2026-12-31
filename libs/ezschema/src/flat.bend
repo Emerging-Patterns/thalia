@@ -342,51 +342,127 @@ def names(-A: Data, members: List<&2, S.Named.value(A)>, done: List<&2, String>)
     case Con{Tuple{name, _}, more}:
       names(A, more, name <> done)
 
-# as `S.write`: each value written by itself and added to those before
-def wrote(
+# The writer takes a value in as many lists as `lists` says: none for the one
+# value of a shape, one for the values of a list. So one function writes both,
+# and no value is put in a list of its own to be written.
+
+# a value of `A` in so many lists
+def Listed(lists: Nat, A: Data) -> Data:
+  match lists:
+    case 0n:
+      A
+    case 1n+inner:
+      List<&2, Listed(inner, A)>
+
+# what is written of it: the JSON value in as many lists
+def Written(lists: Nat) -> Data:
+  match lists:
+    case 0n:
+      Value.Json
+    case 1n+inner:
+      List<&2, Written(inner)>
+
+# what a list has written so far, the last first; one value keeps nothing
+def Sofar(lists: Nat) -> Data:
+  match lists:
+    case 0n:
+      Unit
+    case 1n+inner:
+      List<&2, Written(inner)>
+
+# nothing written yet
+def unwritten(lists: Nat) -> Sofar(lists):
+  match lists:
+    case 0n:
+      Unit{}
+    case 1n+_:
+      Nil{}
+
+# `S.put` of one value: an object with one more member, before the others
+def member(name: String, value: Value.Json, obj: Value.Json) -> Value.Json:
+  match obj:
+    case Value.JObj{members}:
+      Value.JObj{Value.JPair{name, value, members}}
+    case obj:
+      obj
+
+# as `S.write`, of one value or a list of them; a list is written by a loop
+def put(
   +shape: S.Shape,
-  left: List<&2, S.Of(shape)>,
-  done: List<&2, Value.Json>
-) -> List<&2, Value.Json>:
-  match shape left:
-    case _ Nil{}:
-      List.reverse(&2, Value.Json, done)
-    case S.Str{} Con{value, more}:
-      wrote(S.Str{}, more, Json.str(value) <> done)
-    case S.One{+names} Con{value, more}:
-      wrote(S.One{names}, more, Json.str(value) <> done)
-    case S.Formed{+form} Con{value, more}:
-      wrote(S.Formed{form}, more, Json.str(value) <> done)
-    case S.Whole{+low, +high} Con{value, more}:
-      wrote(S.Whole{low, high}, more, Json.num(N.digits(value)) <> done)
-    case S.Signed{+low, +high} Con{value, more}:
-      wrote(S.Signed{low, high}, more, Json.num(N.show(value)) <> done)
-    case S.Dec{} Con{S.Decimal{digits}, more}:
-      wrote(S.Dec{}, more, Json.num(digits) <> done)
-    case S.Flag{} Con{value, more}:
-      wrote(S.Flag{}, more, Json.bool(value) <> done)
-    case S.Obj{} Con{value, more}:
-      wrote(S.Obj{}, more, value <> done)
-    case S.Any{} Con{value, more}:
-      wrote(S.Any{}, more, value <> done)
-    case S.Many{+of} Con{value, more}:
-      wrote(S.Many{of}, more, Json.arr(wrote(of, value, Nil{})) <> done)
-    case S.Opt{+of} Con{value, more}:
-      wrote(S.Opt{of}, more, S.head(wrote(of, S.some(S.Of(of), value), Nil{})) <> done)
-    case S.Named{+name, +of} Con{value, more}:
-      wrote(S.Named{name, of}, more, S.head(wrote(of, [value], Nil{})) <> done)
-    case S.Strict{+of} Con{value, more}:
-      wrote(S.Strict{of}, more, S.head(wrote(of, [value], Nil{})) <> done)
-    case S.Dict{+of} Con{+value, more}:
-      wrote(S.Dict{of}, more, Value.JObj{paired(names(S.Of(of), value, Nil{}),
-        wrote(of, values(S.Of(of), value, Nil{}), Nil{}))} <> done)
-    case S.End{} Con{_, more}:
-      wrote(S.End{}, more, Json.obj(Nil{}) <> done)
-    case S.Row{+name, +says, +presence, +of, +rest} Con{(value, others), more}:
-      wrote(S.Row{name, says, presence, of, rest}, more,
-        S.put(name, wrote(of, S.held(presence, S.Of(of), value), Nil{}),
-          S.head(wrote(rest, [others], Nil{}))) <> done)
+  +lists: Nat,
+  value: Listed(lists, S.Of(shape)),
+  done: Sofar(lists)
+) -> Written(lists):
+  match shape lists value:
+    case shape 1n+inner Nil{}:
+      List.reverse(&2, Written(inner), done)
+    # a list of values with no parts takes no call for each
+    case S.Str{} 1n+0n Con{value, more}:
+      put(S.Str{}, 1n, more, Json.str(value) <> done)
+    case S.One{+names} 1n+0n Con{value, more}:
+      put(S.One{names}, 1n, more, Json.str(value) <> done)
+    case S.Formed{+form} 1n+0n Con{value, more}:
+      put(S.Formed{form}, 1n, more, Json.str(value) <> done)
+    case S.Whole{+low, +high} 1n+0n Con{value, more}:
+      put(S.Whole{low, high}, 1n, more, Json.num(N.digits(value)) <> done)
+    case S.Signed{+low, +high} 1n+0n Con{value, more}:
+      put(S.Signed{low, high}, 1n, more, Json.num(N.show(value)) <> done)
+    case S.Dec{} 1n+0n Con{S.Decimal{digits}, more}:
+      put(S.Dec{}, 1n, more, Json.num(digits) <> done)
+    case S.Flag{} 1n+0n Con{value, more}:
+      put(S.Flag{}, 1n, more, Json.bool(value) <> done)
+    case S.Obj{} 1n+0n Con{value, more}:
+      put(S.Obj{}, 1n, more, value <> done)
+    case S.Any{} 1n+0n Con{value, more}:
+      put(S.Any{}, 1n, more, value <> done)
+    case +shape 1n+(+inner) Con{value, more}:
+      put(shape, 1n+inner, more, put(shape, inner, value, unwritten(inner)) <> done)
+    case S.Str{} 0n value:
+      Json.str(value)
+    case S.One{_} 0n value:
+      Json.str(value)
+    case S.Formed{_} 0n value:
+      Json.str(value)
+    case S.Whole{_, _} 0n value:
+      Json.num(N.digits(value))
+    case S.Signed{_, _} 0n value:
+      Json.num(N.show(value))
+    case S.Dec{} 0n S.Decimal{digits}:
+      Json.num(digits)
+    case S.Flag{} 0n value:
+      Json.bool(value)
+    case S.Obj{} 0n value:
+      value
+    case S.Any{} 0n value:
+      value
+    case S.Many{of} 0n value:
+      Json.arr(put(of, 1n, value, Nil{}))
+    case S.Opt{_} 0n None{}:
+      Json.null()
+    case S.Opt{of} 0n Some{value}:
+      put(of, 0n, value, Unit{})
+    case S.Named{_, of} 0n value:
+      put(of, 0n, value, Unit{})
+    case S.Strict{of} 0n value:
+      put(of, 0n, value, Unit{})
+    case S.Dict{+of} 0n +value:
+      Value.JObj{paired(names(S.Of(of), value, Nil{}),
+        put(of, 1n, values(S.Of(of), value, Nil{}), Nil{}))}
+    case S.End{} 0n _:
+      Json.obj(Nil{})
+    case S.Row{name, _, S.Needed{}, of, rest} 0n Tuple{value, others}:
+      member(name, put(of, 0n, value, Unit{}), put(rest, 0n, others, Unit{}))
+    case S.Row{name, _, S.Or{_}, of, rest} 0n Tuple{value, others}:
+      member(name, put(of, 0n, value, Unit{}), put(rest, 0n, others, Unit{}))
+    case S.Row{_, _, S.Optional{}, _, rest} 0n Tuple{None{}, others}:
+      put(rest, 0n, others, Unit{})
+    case S.Row{name, _, S.Optional{}, of, rest} 0n Tuple{Some{value}, others}:
+      member(name, put(of, 0n, value, Unit{}), put(rest, 0n, others, Unit{}))
+    case S.Row{_, _, S.Omittable{}, _, rest} 0n Tuple{None{}, others}:
+      put(rest, 0n, others, Unit{})
+    case S.Row{name, _, S.Omittable{}, of, rest} 0n Tuple{Some{value}, others}:
+      member(name, put(of, 0n, value, Unit{}), put(rest, 0n, others, Unit{}))
 
 # as `S.json`
 def json(+shape: S.Shape, value: S.Of(shape)) -> Value.Json:
-  S.head(wrote(shape, [value], Nil{}))
+  put(shape, 0n, value, Unit{})

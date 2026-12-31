@@ -1,16 +1,16 @@
 # Paths that differ in the names of their inputs at most.
 import Base
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/facts/bools.bend as Bools
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/facts/text.bend as Text
+import 0x378b2040883422522511f5be27114c6b/src/facts/bools.bend as Bools
+import 0x378b2040883422522511f5be27114c6b/src/facts/text.bend as Text
 import ../../laws/defs/Documents.bend as Defs
 import ../../src/input.bend as I
 import ../../src/document.bend as D
 import ../../src/declared.bend as Declared
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/declared.bend as Shapes
+import 0x378b2040883422522511f5be27114c6b/src/declared.bend as Shapes
 import ezjson@1.15.0.0/src/value.bend as Value
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/facts/digits.bend as Digits
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/object.bend as Object
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/shape.bend as S
+import 0x378b2040883422522511f5be27114c6b/src/facts/digits.bend as Digits
+import 0x378b2040883422522511f5be27114c6b/src/object.bend as Object
+import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
 
 # the code's parts without names are the laws'
 law bare_same:

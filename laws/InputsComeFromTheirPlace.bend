@@ -13,8 +13,8 @@ import ezhttp@0.61.0.0/src/http.bend as Http
 import ezhttp@0.61.0.0/src/qs.bend as Qs
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/shape.bend as S
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/check.bend as Check
+import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
+import 0x378b2040883422522511f5be27114c6b/src/check.bend as Check
 import ./defs/Places.bend as Defs
 import ../src/input.bend as I
 import ../src/cookies.bend as Cookies

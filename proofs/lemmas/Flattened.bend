@@ -1,8 +1,8 @@
 # The loops of src/input.bend find what the functions they stand for do.
 import Base
 import ezjson@1.15.0.0/src/value.bend as Value
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/flat.bend as Flat
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/facts/flat.bend as FlatFacts
+import 0x378b2040883422522511f5be27114c6b/src/flat.bend as Flat
+import 0x378b2040883422522511f5be27114c6b/src/facts/flat.bend as FlatFacts
 import ../../src/input.bend as I
 
 # a member more is found before those after it, whether it is one or not
