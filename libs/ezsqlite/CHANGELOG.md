@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.29.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.28.0...ezsqlite-v0.29.0) (2026-12-31)
+
+
+### Features
+
+* ezsqlite says why the database refused, and with which status to answer ([#131](https://github.com/Emerging-Patterns/thalia/issues/131)) ([b90029e](https://github.com/Emerging-Patterns/thalia/commit/b90029e34decd842820979bb6beb26169b4a53a8))
+* ezsqlite's Db.stop says no with a status, and Db.answer makes the reply ([#134](https://github.com/Emerging-Patterns/thalia/issues/134)) ([7dd97b6](https://github.com/Emerging-Patterns/thalia/commit/7dd97b6f6d5593a4ba3718dee5eee5ec9bcace89))
+* ezsqlite's on_unique and on_foreign make a stop of a taken value or a foreign key ([#142](https://github.com/Emerging-Patterns/thalia/issues/142)) ([f7d212f](https://github.com/Emerging-Patterns/thalia/commit/f7d212f9aa9e6936e051f8d6644c544a50aa863d))
+
+
+### Bug Fixes
+
+* a JavaScript build lives through long answers and deep values ([#144](https://github.com/Emerging-Patterns/thalia/issues/144)) ([45c2ccc](https://github.com/Emerging-Patterns/thalia/commit/45c2ccc730851cc9de09f8220ef1c34945442b8c))
+
+
+### Performance Improvements
+
+* on ezhttp 0.61, which reads a request's headers in one pass ([#139](https://github.com/Emerging-Patterns/thalia/issues/139)) ([8a3dd9a](https://github.com/Emerging-Patterns/thalia/commit/8a3dd9a2275a6977868232f8607c78dc98b45721))
+
 ## [0.28.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.27.0...ezsqlite-v0.28.0) (2026-12-31)
 
 

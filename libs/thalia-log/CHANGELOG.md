@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-log-v0.12.0...thalia-log-v0.13.0) (2026-12-31)
+
+
+### Performance Improvements
+
+* on ezhttp 0.61, which reads a request's headers in one pass ([#139](https://github.com/Emerging-Patterns/thalia/issues/139)) ([8a3dd9a](https://github.com/Emerging-Patterns/thalia/commit/8a3dd9a2275a6977868232f8607c78dc98b45721))
+
 ## [0.12.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-log-v0.11.0...thalia-log-v0.12.0) (2026-12-31)
 
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.16.0...thalia-auth-v0.17.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* thalia-auth's 401 is in the document beside a route's own ([#140](https://github.com/Emerging-Patterns/thalia/issues/140)) ([94f3b2f](https://github.com/Emerging-Patterns/thalia/commit/94f3b2f55623f44b6f6f75837d67a702de77ce5d))
+
+
+### Performance Improvements
+
+* on ezhttp 0.61, which reads a request's headers in one pass ([#139](https://github.com/Emerging-Patterns/thalia/issues/139)) ([8a3dd9a](https://github.com/Emerging-Patterns/thalia/commit/8a3dd9a2275a6977868232f8607c78dc98b45721))
+
 ## [0.16.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.15.0...thalia-auth-v0.16.0) (2026-12-31)
 
 

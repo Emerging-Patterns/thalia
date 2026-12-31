@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.13.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.12.0...thalia-docs-v0.13.0) (2026-12-31)
+
+
+### Features
+
+* thalia-docs keeps the OpenAPI document, made once ([#138](https://github.com/Emerging-Patterns/thalia/issues/138)) ([52b71d1](https://github.com/Emerging-Patterns/thalia/commit/52b71d1ea22cb4ce212e496cda3af72caa31f879))
+
+
+### Performance Improvements
+
+* on ezhttp 0.61, which reads a request's headers in one pass ([#139](https://github.com/Emerging-Patterns/thalia/issues/139)) ([8a3dd9a](https://github.com/Emerging-Patterns/thalia/commit/8a3dd9a2275a6977868232f8607c78dc98b45721))
+
 ## [0.12.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.11.0...thalia-docs-v0.12.0) (2026-12-31)
 
 

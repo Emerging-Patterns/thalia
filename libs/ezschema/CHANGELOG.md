@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.17.0...ezschema-v0.18.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* a JavaScript build lives through long answers and deep values ([#144](https://github.com/Emerging-Patterns/thalia/issues/144)) ([45c2ccc](https://github.com/Emerging-Patterns/thalia/commit/45c2ccc730851cc9de09f8220ef1c34945442b8c))
+
 ## [0.17.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.16.0...ezschema-v0.17.0) (2026-12-31)
 
 
