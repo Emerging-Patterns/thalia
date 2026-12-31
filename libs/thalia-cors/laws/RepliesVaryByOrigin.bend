@@ -46,7 +46,8 @@ law shared_vary:
   for +headers: List<&2, Http.Header>
   for +sent: String
   for +reply: Http.Reply
-  for +shared: {String.eq(Rules.cors.acao(origins, credentials,
+  for +shared: {String.eq(Rules.cors.acao(origins,
+    Bool.and(credentials, Bool.not(Rules.cors.star(origins))),
     Http.headers.find(headers, "origin")), "*") == False{} : Bool}
   {varies(Cors.replied(
       Rules.Cfg{origins, methods, allowed, credentials, max_age, expose},
@@ -68,7 +69,8 @@ law refused_only_vary:
   for +status: U32
   for +had: List<&2, Http.Header>
   for +body: String
-  for +none: {String.is_empty(Rules.cors.acao(origins, credentials,
+  for +none: {String.is_empty(Rules.cors.acao(origins,
+    Bool.and(credentials, Bool.not(Rules.cors.star(origins))),
     Http.headers.find(headers, "origin"))) == True{} : Bool}
   {Cors.replied(
       Rules.Cfg{origins, methods, allowed, credentials, max_age, expose},

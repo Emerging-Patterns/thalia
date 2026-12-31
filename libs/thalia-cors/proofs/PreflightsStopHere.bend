@@ -8,7 +8,7 @@ import ../main.bend as Cors
 def Laws.preflight_here(cfg, asked, answer, preflight):
   %Equal.sym(Bool, Rules.cors.is_preflight(asked), True{}, preflight) :
     {Cors.answered(_, cfg, asked, answer)
-      == IO.pure(Http.Reply, Rules.cors.preflight_req(cfg, asked))
+      == IO.pure(Http.Reply, Rules.cors.preflight_req(Cors.opened(cfg), asked))
       : IO(Http.Reply)}
   {==}
 

@@ -18,7 +18,7 @@ Rules.Cfg{origins, methods, headers, credentials, max_age, expose}
 
 | Field | Type | |
 | :-- | :-- | :-- |
-| `origins` | `List<&2, String>` | such as `https://app.example`, compared exactly; `*` for any |
+| `origins` | `List<&2, String>` | such as `https://app.example`, compared exactly; `*` for any, without cookies |
 | `methods` | `List<&2, String>` | what a preflight allows |
 | `headers` | `List<&2, String>` | the headers a page may send |
 | `credentials` | `Bool` | whether a page's script may read the reply to a request with the user's cookies, and whether such a request that needs a preflight is sent at all. One that needs none, such as a form's `POST`, brings the cookies and runs whatever this says: `False{}` is no protection against other sites |
@@ -36,10 +36,12 @@ def cfg() -> Cors.Cfg():
 
 The page asks with `fetch(url, {credentials: "include"})`.
 
-**Don't give `["*"]` with `credentials`.** A browser refuses the `*` for a
-request with cookies, so the reply names whatever origin asked: every site the
-user opens can then ask the API with the user's cookies and read what it
-answers. Name the origins.
+With `*` among the origins, `credentials` counts as `False{}`, for the origins
+named beside it too: every origin is answered `*` and no reply allows cookies, so
+a browser keeps a page that sent them from reading it, while public requests go
+on as before. For a login in a cookie, name the origins and leave `*` out.
+ezhttp's own `Rules.cors` functions, used without this plugin, don't do this:
+they answer such a `cfg` by naming whatever origin asked.
 
 List it first among the plugins, so that a reply another plugin gives has the headers too.
 
@@ -63,6 +65,7 @@ For a head that never ended, many 400s and some 431s the server has no headers o
 | | Law |
 | :-- | :-- |
 | `exposing` adds names to what a page may read and changes nothing else | [ExposingAddsNames](../laws/ExposingAddsNames.bend) |
+| With `*` among the origins no reply allows cookies or names an origin; a `cfg` without it is answered as it is given | [StarSendsNoCookies](../laws/StarSendsNoCookies.bend) |
 | A preflight is answered here and no route is asked; any other request is answered as it would be, with the headers added | [PreflightsStopHere](../laws/PreflightsStopHere.bend) |
 | Every reply to a request that is no preflight says `Vary: Origin`, unless all get `*`: also one without an `Origin` or with one that isn't allowed, so that a cache doesn't hand it to another origin | [RepliesVaryByOrigin](../laws/RepliesVaryByOrigin.bend) |
 | A reply has each header of the protocol once, the plugin's, whatever a handler or another plugin put there; its other headers are kept | [OneOfEachHeader](../laws/OneOfEachHeader.bend) |

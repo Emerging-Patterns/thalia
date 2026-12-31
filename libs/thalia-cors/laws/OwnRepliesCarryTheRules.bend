@@ -3,10 +3,10 @@
 # of an allowed origin can read them. It says of them what the plugin says of
 # any other reply, and nothing but headers changes. Where the server has no
 # headers of the request to give (a head that never ended, many 400s), no origin
-# is known and none is made up: the reply gets `*` when any origin may ask without
-# credentials, which is what every reply gets then, and only `Vary: Origin`
-# otherwise. That ezhttp's server hands `adorn` its own replies, and keeps their
-# status and framing, is its law OwnRepliesAdorned.
+# is known and none is made up: the reply gets `*` when any origin may ask, which
+# is what every reply gets then, and only `Vary: Origin` otherwise. That ezhttp's
+# server hands `adorn` its own replies, and keeps their status and framing, is
+# its law OwnRepliesAdorned.
 #
 # also rests on: ezhttp's laws by `Cors` (which origins get which headers)
 import Base
@@ -50,6 +50,11 @@ def vary_unless(
     case False{}:
       Http.H{"Vary", "Origin"} <> rest
 
+# whether cookies are allowed: asked for, and no `*` among the origins
+# (laws/StarSendsNoCookies.bend)
+def sent(origins: List<&2, String>, credentials: Bool) -> Bool:
+  Bool.and(credentials, Bool.not(Rules.cors.star(origins)))
+
 # the headers a reply gets when its origin is answered `acao`, "" for one that
 # gets none
 def fields(
@@ -67,7 +72,7 @@ def fields(
         List.is_empty(&2, String, expose))))
 
 # the headers a reply gets when no origin is known: `any` says that every
-# origin may ask, without credentials
+# origin may ask
 def unknown(
   any: Bool,
   +expose: List<&2, String>
@@ -97,10 +102,10 @@ law given:
       headers)(Http.Reply{status, had, body})
     == Http.Reply{status, List.append(&2, Http.Header,
       fields(
-        Rules.cors.acao(origins, credentials,
+        Rules.cors.acao(origins, sent(origins, credentials),
           Http.headers.find(headers, "origin")),
-        credentials, expose,
-        String.is_empty(Rules.cors.acao(origins, credentials,
+        sent(origins, credentials), expose,
+        String.is_empty(Rules.cors.acao(origins, sent(origins, credentials),
           Http.headers.find(headers, "origin")))),
       Owned.others(had)), body}
     : Http.Reply}
@@ -123,8 +128,7 @@ law no_origin:
       Rules.Cfg{origins, methods, allowed, credentials, max_age, expose})(
       headers)(Http.Reply{status, had, body})
     == Http.Reply{status, List.append(&2, Http.Header,
-      unknown(Bool.and(Rules.cors.star(origins), Bool.not(credentials)),
-        expose),
+      unknown(Rules.cors.star(origins), expose),
       Owned.others(had)), body}
     : Http.Reply}
 
@@ -139,7 +143,7 @@ law own_vary:
   for +expose: List<&2, String>
   for +headers: List<&2, Http.Header>
   for +reply: Http.Reply
-  for +shared: {String.eq(Rules.cors.acao(origins, credentials,
+  for +shared: {String.eq(Rules.cors.acao(origins, sent(origins, credentials),
     Http.headers.find(headers, "origin")), "*") == False{} : Bool}
   {Vary.varies(Cors.adorn(
       Rules.Cfg{origins, methods, allowed, credentials, max_age, expose})(

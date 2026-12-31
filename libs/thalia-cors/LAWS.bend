@@ -8,3 +8,4 @@ import ./laws/OneOfEachHeader.bend as OneOfEachHeader
 import ./laws/OwnRepliesCarryTheRules.bend as OwnRepliesCarryTheRules
 import ./laws/PreflightsStopHere.bend as PreflightsStopHere
 import ./laws/RepliesVaryByOrigin.bend as RepliesVaryByOrigin
+import ./laws/StarSendsNoCookies.bend as StarSendsNoCookies
