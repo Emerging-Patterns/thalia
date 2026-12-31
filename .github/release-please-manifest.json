@@ -1,7 +1,7 @@
 {
   ".": "0.35.0",
   "libs/ezschema": "0.19.0",
-  "libs/ezsqlite": "0.30.0",
+  "libs/ezsqlite": "0.31.0",
   "libs/thalia-cors": "0.20.0",
   "libs/thalia-auth": "0.18.0",
   "libs/thalia-log": "0.14.0",
