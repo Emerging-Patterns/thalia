@@ -28,11 +28,12 @@ import ezhttp@0.61.0.0/src/http.bend as Http
 import ezhttp@0.61.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x88ca80229914d32ca7fe373fd1d1be7c/main.bend as E
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/number.bend as N
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/sure.bend as Sure
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/main.bend as E
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/number.bend as N
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/shape.bend as S
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/flat.bend as Flat
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/check.bend as Check
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/sure.bend as Sure
 import ./src/input.bend as I
 import ./src/media.bend as Media
 import ./src/declared.bend as Declared
@@ -319,7 +320,7 @@ def held(
       R.Said{status, sends}
     case False{}:
       sent(List<&2, S.Of(answer)>, status, sends,
-        Check.read(answer, [Check.At{[Json.str("response")], sends}]))
+        Flat.read(answer, [Check.At{[Json.str("response")], sends}]))
 
 # what `held` says of an answer in JSON, when it is a JSON value at all
 def judged(
@@ -338,7 +339,7 @@ def judged(
 
 # the answer a handler's value is, under this status when it fits its shape
 def answered(+status: U32, +answer: S.Shape, value: S.Of(answer)) -> R.Said:
-  +sends = S.json(answer, value)
+  +sends = Flat.json(answer, value)
   judged(V.fit(V.loose(answer), sends), status, answer, sends)
 
 # the same ready for headers, unless it was made a 500: it was asked for under

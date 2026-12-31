@@ -5,7 +5,7 @@
 # ezschema.
 import Base
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/shape.bend as S
 
 # where a value stands: by itself, in the chain of an array's items, or in that
 # of an object's members
@@ -44,6 +44,37 @@ def is_value(json: Value.Json, part: Part) -> Bool:
     case _ _:
       False{}
 
+# `is_value` as a loop along a chain, after what was found so far: a list or
+# an object may have any number of members
+def is_value.loop(json: Value.Json, part: Part, so: Bool) -> Bool:
+  match json part:
+    case Value.JArr{items} Whole{}:
+      is_value.loop(items, Items{}, so)
+    case Value.JObj{members} Whole{}:
+      is_value.loop(members, Members{}, so)
+    case Value.JCons{head, tail} Items{}:
+      is_value.loop(tail, Items{}, is_value.loop(head, Whole{}, so))
+    case Value.JPair{_, value, more} Members{}:
+      is_value.loop(more, Members{}, is_value.loop(value, Whole{}, so))
+    case Value.JBind{_, _, value, more} Members{}:
+      is_value.loop(more, Members{}, is_value.loop(value, Whole{}, so))
+    case Value.JNum{raw} Whole{}:
+      Bool.and(so, Value.num.ok(raw))
+    case Value.JNull{} Whole{}:
+      so
+    case Value.JBool{_} Whole{}:
+      so
+    case Value.JStr{_} Whole{}:
+      so
+    case Value.JSpan{_, _} Whole{}:
+      so
+    case Value.JNil{} Items{}:
+      so
+    case Value.JNil{} Members{}:
+      so
+    case _ _:
+      False{}
+
 # whether a shape has an `any()` or an `object()` in it, however deep: only then
 # can a value of its type be written as something that is no JSON
 def loose(shape: S.Shape) -> Bool:
@@ -72,6 +103,6 @@ def loose(shape: S.Shape) -> Bool:
 def fit(open: Bool, json: Value.Json) -> Bool:
   match open:
     case True{}:
-      is_value(json, Whole{})
+      is_value.loop(json, Whole{}, True{})
     case False{}:
       True{}

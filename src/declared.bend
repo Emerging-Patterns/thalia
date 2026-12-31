@@ -3,9 +3,9 @@
 import Base
 import ./headers.bend as Headers
 import ezhttp@0.61.0.0/src/safe.bend as Safe
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/declared.bend as Shapes
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/defs/schemas.bend as Names
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/shape.bend as S
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/declared.bend as Shapes
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/defs/schemas.bend as Names
 import ./input.bend as I
 import ./value.bend as V
 

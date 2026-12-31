@@ -2,7 +2,7 @@
 import Base
 import ezhttp@0.61.0.0/src/http.bend as Http
 import ezhttp@0.61.0.0/src/qs.bend as Qs
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/bools.bend as Bools
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/bools.bend as Bools
 import ../laws/CookiesAreReadAsSent.bend as Laws
 import ../laws/defs/Cookies.bend as Defs
 import ../src/cookies.bend as C

@@ -40,13 +40,13 @@ def start(program):
     sys.exit("the server did not start")
 
 
-def many(part, frame):
+def many(part, frame, size=0):
     """As many of `part(i)` as make a body of at most SIZE, in `frame`."""
     parts, length, i = [], len(frame), 0
     while True:
         next_part = part(i)
         length += len(next_part) + 1
-        if length > SIZE:
+        if length > (size or SIZE):
             return (frame % ",".join(parts)).encode()
         parts.append(next_part)
         i += 1
@@ -73,15 +73,15 @@ def cases():
         ("a map with the last value wrong", "/map", last('"w":1', lambda i: '"%d":[]' % i, OBJECT), 422),
         ("a list of records with the last wrong", "/pairs",
          last('{"a":1,"b":1}', lambda i: '{"a":"","b":1}', LIST), 422),
-        ("a list of wrong items", "/list", many(lambda i: "1", LIST), 422),
+        ("a list of wrong items", "/list", many(lambda i: "1", LIST, SIZE // 2), 422),
         ("a map with one value wrong", "/map", first('"w":1', lambda i: '"%d":[]' % i, OBJECT), 422),
         ("a map of wrong values", "/map", many(lambda i: '"%d":1' % i, OBJECT), 422),
         ("a map that names one twice", "/map", many(lambda i: '"a":[]', OBJECT), 422),
         ("a list in a map with one item wrong", "/map", first("1", lambda i: '""', '{"v":{"a":[%s]}}'), 422),
         ("a list of records with one wrong", "/pairs",
          first('{"a":1,"b":1}', lambda i: '{"a":"","b":1}', LIST), 422),
-        ("a list of wrong records", "/pairs", many(lambda i: "{}", LIST), 422),
-        ("a list of what is no record", "/pairs", many(lambda i: "1", LIST), 422),
+        ("a list of wrong records", "/pairs", many(lambda i: "{}", LIST, SIZE // 2), 422),
+        ("a list of what is no record", "/pairs", many(lambda i: "1", LIST, SIZE // 2), 422),
         ("a record with a name twice over", "/pair", many(lambda i: '"a":""', OBJECT), 422),
         ("a record with many other members", "/pair", many(lambda i: '"%d":1' % i, OBJECT), 422),
         ("a strict record with many unknown members", "/strict",
@@ -96,6 +96,17 @@ def cases():
         ("a body that names one member over and over", "/list", first('"v":[]', lambda i: '"a":1', "{%s}"), 422),
         ("a body that names its field over and over", "/list", many(lambda i: '"v":[]', "{%s}"), 422),
         ("a body of many members, one of them wrong", "/list", first('"v":1', lambda i: '"%d":1' % i, "{%s}"), 422),
+        ("a list of texts sent back", "/echo/texts", many(lambda i: '""', LIST), 200),
+        ("a map of texts sent back", "/echo/words", many(lambda i: '"%d":""' % i, OBJECT, 5 * SIZE), 200),
+        ("a list of records sent back", "/echo/rows", many(lambda i: '{"a":"","b":1}', LIST, 5 * SIZE), 200),
+        ("a list of texts and nulls sent back", "/echo/maybes",
+         many(lambda i: '""' if i % 2 else "null", LIST), 200),
+        ("a map of records and nulls sent back", "/echo/holes",
+         many(lambda i: '"%d":%s' % (i, "null" if i % 2 else '{"a":"","b":1}'), OBJECT, 5 * SIZE),
+         200),
+        ("a list of any values sent back", "/echo/loose", many(lambda i: "[1]", LIST), 200),
+        ("a list of one of some names sent back", "/echo/picks", many(lambda i: '"a"', LIST), 200),
+        ("an answer of many wrong items", "/bad", many(lambda i: '""', LIST, SIZE // 2), 500),
         ("what is no list", "/list", many(lambda i: '"%d":1' % i, OBJECT), 422),
     ]
 

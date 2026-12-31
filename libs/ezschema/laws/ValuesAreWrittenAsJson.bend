@@ -11,6 +11,7 @@ import ../src/form.bend as Form
 import ../src/number.bend as N
 import ../src/shape.bend as S
 import ../main.bend as E
+import ../src/flat.bend as Flat
 
 # LAW: a text, and one of some names, is a string
 law text_written:
@@ -138,3 +139,9 @@ law text_printed:
   for +shape: S.Shape
   for +value: S.Of(shape)
   {E.print(shape, value) == Json.print(S.json(shape, value)) : String}
+
+# LAW: a loop writes the same, so an answer may have any number of items
+law looped_written:
+  for +shape: S.Shape
+  for +value: S.Of(shape)
+  {Flat.json(shape, value) == S.json(shape, value) : Value.Json}

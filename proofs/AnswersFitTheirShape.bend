@@ -1,10 +1,14 @@
 # proofs of laws/AnswersFitTheirShape.bend
 import Base
 import ezjson@1.14.0.0/main.bend as Json
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts.bend as Facts
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/sure.bend as Sure
+import ezjson@1.14.0.0/src/value.bend as Value
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/shape.bend as S
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/check.bend as Check
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts.bend as Facts
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/sure.bend as Sure
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/flat.bend as Flat
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/flat.bend as FlatFacts
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/wrote.bend as Wrote
 import ../laws/AnswersFitTheirShape.bend as Laws
 import ../main.bend as T
 import ../src/route.bend as R
@@ -26,6 +30,11 @@ law held_read:
 def held_read(sure, status, answer, value, same):
   match sure:
     case False{}:
+      +at = {[Check.At{[Json.str("response")], S.json(answer, value)}] : List<&2, Check.At>}
+      %Equal.sym(Check.Read<List<&2, S.Of(answer)>>, Flat.read(answer, at), Check.read(answer, at),
+          FlatFacts.read_same(answer, at)) :
+        {T.sent(List<&2, S.Of(answer)>, status, S.json(answer, value), _)
+          == T.sent(List<&2, S.Of(answer)>, status, S.json(answer, value), Check.read(answer, at)) : R.Said}
       {==}
     case True{}:
       %Equal.sym(Check.Read<List<&2, S.Of(answer)>>, Check.read(answer,
@@ -52,6 +61,9 @@ law said_read:
 
 # from held_read
 def said_read(status, answer, value, read, same, json):
+  %Equal.sym(Value.Json, Flat.json(answer, value), S.json(answer, value), Wrote.json_same(answer, value)) :
+    {T.judged(V.fit(V.loose(answer), _), status, answer, _)
+      == T.sent(List<&2, S.Of(answer)>, status, S.json(answer, value), read) : R.Said}
   %Equal.sym(Bool, V.fit(V.loose(answer), S.json(answer, value)), True{},
     json) : {T.judged(_, status, answer, S.json(answer, value))
     == T.sent(List<&2, S.Of(answer)>, status, S.json(answer, value), read)

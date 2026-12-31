@@ -6,6 +6,7 @@ import ../laws/ValuesAreWrittenAsJson.bend as Laws
 import ../src/facts/defs/values.bend as Defs
 import ../src/shape.bend as S
 import ../src/facts/writes.bend as Writes
+import ../src/facts/wrote.bend as Wrote
 
 # values are written one by one
 law each_written:
@@ -106,3 +107,6 @@ def Laws.put_first(_name, _value, _members):
 
 def Laws.text_printed(_shape, _value):
   {==}
+
+def Laws.looped_written(shape, value):
+  Wrote.json_same(shape, value)

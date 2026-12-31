@@ -33,6 +33,30 @@ def in.stricts(+v: T.Of(T.list(one()))) -> IO(T.Reply<String>):  # noqa: U001
 def in.object(+v: T.Of(T.object())) -> IO(T.Reply<String>):  # noqa: U001
   IO.pure(T.Reply<String>, T.Ok{"ok"})
 
+def echo.texts(+v: T.Of(T.list(T.text()))) -> IO(T.Reply<T.Of(T.list(T.text()))>):
+  IO.pure(T.Reply<T.Of(T.list(T.text()))>, T.Ok{v})
+
+def echo.words(+v: T.Of(T.map(T.text()))) -> IO(T.Reply<T.Of(T.map(T.text()))>):
+  IO.pure(T.Reply<T.Of(T.map(T.text()))>, T.Ok{v})
+
+def echo.rows(+v: T.Of(T.list(pair()))) -> IO(T.Reply<T.Of(T.list(pair()))>):
+  IO.pure(T.Reply<T.Of(T.list(pair()))>, T.Ok{v})
+
+def echo.maybes(+v: T.Of(T.list(T.nullable(T.text())))) -> IO(T.Reply<T.Of(T.list(T.nullable(T.text())))>):
+  IO.pure(T.Reply<T.Of(T.list(T.nullable(T.text())))>, T.Ok{v})
+
+def echo.holes(+v: T.Of(T.map(T.nullable(pair())))) -> IO(T.Reply<T.Of(T.map(T.nullable(pair())))>):
+  IO.pure(T.Reply<T.Of(T.map(T.nullable(pair())))>, T.Ok{v})
+
+def echo.loose(+v: T.Of(T.list(T.any()))) -> IO(T.Reply<T.Of(T.list(T.any()))>):
+  IO.pure(T.Reply<T.Of(T.list(T.any()))>, T.Ok{v})
+
+def echo.picks(+v: T.Of(T.list(T.one_of(["a", "b"])))) -> IO(T.Reply<T.Of(T.list(T.one_of(["a", "b"])))>):
+  IO.pure(T.Reply<T.Of(T.list(T.one_of(["a", "b"])))>, T.Ok{v})
+
+def in.bad(+v: T.Of(T.list(T.text()))) -> IO(T.Reply<T.Of(T.list(T.one_of(["a", "b"])))>):
+  IO.pure(T.Reply<T.Of(T.list(T.one_of(["a", "b"])))>, T.Ok{v})
+
 def routes() -> List<&1, T.Route()>:
   [T.post("/list", "list", "In.", [T.body(T.field("v", T.list(T.text())))], T.text(), in.list),
     T.post("/map", "map", "In.", [T.body(T.field("v", T.map(T.list(T.text()))))], T.text(), in.map),
@@ -40,7 +64,16 @@ def routes() -> List<&1, T.Route()>:
     T.post("/pair", "pair", "In.", [T.body(T.field("v", pair()))], T.text(), in.pair),
     T.post("/strict", "strict", "In.", [T.body(T.field("v", one()))], T.text(), in.strict),
     T.post("/stricts", "stricts", "In.", [T.body(T.field("v", T.list(one())))], T.text(), in.stricts),
-    T.post("/object", "object", "In.", [T.body(T.field("v", T.object()))], T.text(), in.object)]
+    T.post("/object", "object", "In.", [T.body(T.field("v", T.object()))], T.text(), in.object),
+    T.post("/echo/texts", "echo_texts", "In.", [T.body(T.field("v", T.list(T.text())))], T.list(T.text()), echo.texts),
+    T.post("/echo/words", "echo_words", "In.", [T.body(T.field("v", T.map(T.text())))], T.map(T.text()), echo.words),
+    T.post("/echo/rows", "echo_rows", "In.", [T.body(T.field("v", T.list(pair())))], T.list(pair()), echo.rows),
+    T.post("/echo/maybes", "echo_maybes", "In.", [T.body(T.field("v", T.list(T.nullable(T.text()))))], T.list(T.nullable(T.text())), echo.maybes),
+    T.post("/echo/holes", "echo_holes", "In.", [T.body(T.field("v", T.map(T.nullable(pair()))))], T.map(T.nullable(pair())), echo.holes),
+    T.post("/echo/loose", "echo_loose", "In.", [T.body(T.field("v", T.list(T.any())))], T.list(T.any()), echo.loose),
+    T.post("/echo/picks", "echo_picks", "In.", [T.body(T.field("v", T.list(T.one_of(["a", "b"]))))], T.list(T.one_of(["a", "b"])), echo.picks),
+    T.post("/bad", "bad", "In.", [T.body(T.field("v", T.list(T.text())))], T.list(T.one_of(["a", "b"])),
+      in.bad)]
 
 def handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
   Server.Raw{method, target, headers, body} = req

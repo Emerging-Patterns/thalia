@@ -3,11 +3,13 @@ import Base
 import ezhttp@0.61.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/defs/values.bend as Values
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/declared.bend as Shapes
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/shape.bend as S
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/check.bend as Check
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/defs/values.bend as Values
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/declared.bend as Shapes
 import ../laws/defs/Headers.bend as Defs
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/flat.bend as Flat
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/wrote.bend as Wrote
 import ../laws/HandlersHeadersAreSent.bend as Laws
 import ../laws/AnswersFitTheirShape.bend as Answers
 import ./AnswersFitTheirShape.bend as Proved
@@ -289,6 +291,9 @@ def Laws.unfit_bare(headers, status, answer, value, errors, wrong, json):
 
 def Laws.no_json_bare(_headers, status, answer, value, none):
   +sends = S.json(answer, value)
+  %Equal.sym(Value.Json, Flat.json(answer, value), sends, Wrote.json_same(answer, value)) :
+    {T.worn(_headers, T.settled(status, T.judged(V.fit(V.loose(answer), _), 0, answer, _)))
+      == T.judged(V.fit(V.loose(answer), _), status, answer, _) : R.Said}
   %Equal.sym(Bool, V.fit(V.loose(answer), sends), False{}, none) :
     {T.worn(_headers, T.settled(status, T.judged(_, 0, answer, sends)))
       == T.judged(_, status, answer, sends) : R.Said}

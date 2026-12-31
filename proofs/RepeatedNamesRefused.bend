@@ -4,16 +4,16 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.61.0.0/src/http.bend as Http
 import ezhttp@0.61.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/declared.bend as Declared
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/check.bend as Check
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/declared.bend as Declared
 import ../laws/RepeatedNamesRefused.bend as Laws
 import ../src/input.bend as I
 import ./lemmas/WalkedGiven.bend as Walked
 import ./lemmas/Flattened.bend as Flattened
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/flat.bend as Flat
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/flat.bend as FlatFacts
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/bools.bend as Bools
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/text.bend as Text
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/flat.bend as Flat
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/flat.bend as FlatFacts
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/bools.bend as Bools
+import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/text.bend as Text
 
 # nothing after a list
 law append_nil:

@@ -307,3 +307,86 @@ def field(
 ) -> Check.Read<S.Held(presence, S.Of(shape))>:
   Check.after(S.Held(presence, S.Of(shape)), Check.lacking(presence, way, got, input),
     Check.held(presence, S.Of(shape), read(shape, Check.given(S.sent(presence, shape), way, got))))
+
+# --- writing ---
+
+# names, each with its value, the last first: `S.paired`, on the way there
+def pairs(
+  names: List<&2, String>,
+  values: List<&2, Value.Json>,
+  done: List<&2, Sigma<&2, &2, String, _ => Value.Json>>
+) -> List<&2, Sigma<&2, &2, String, _ => Value.Json>>:
+  match names values:
+    case Con{name, more} Con{value, others}:
+      pairs(more, others, (name, value) <> done)
+    case _ _:
+      done
+
+# the members those make before these
+def members(done: List<&2, Sigma<&2, &2, String, _ => Value.Json>>, after: Value.Json) -> Value.Json:
+  match done:
+    case Nil{}:
+      after
+    case Con{Tuple{name, value}, more}:
+      members(more, Value.JPair{name, value, after})
+
+# as `S.paired`
+def paired(names: List<&2, String>, values: List<&2, Value.Json>) -> Value.Json:
+  members(pairs(names, values, Nil{}), Value.JNil{})
+
+# as `S.keys`, of a map's value, after those done
+def names(-A: Data, members: List<&2, S.Named.value(A)>, done: List<&2, String>) -> List<&2, String>:
+  match members:
+    case Nil{}:
+      List.reverse(&2, String, done)
+    case Con{Tuple{name, _}, more}:
+      names(A, more, name <> done)
+
+# as `S.write`: each value written by itself and added to those before
+def wrote(
+  +shape: S.Shape,
+  left: List<&2, S.Of(shape)>,
+  done: List<&2, Value.Json>
+) -> List<&2, Value.Json>:
+  match shape left:
+    case _ Nil{}:
+      List.reverse(&2, Value.Json, done)
+    case S.Str{} Con{value, more}:
+      wrote(S.Str{}, more, Json.str(value) <> done)
+    case S.One{+names} Con{value, more}:
+      wrote(S.One{names}, more, Json.str(value) <> done)
+    case S.Formed{+form} Con{value, more}:
+      wrote(S.Formed{form}, more, Json.str(value) <> done)
+    case S.Whole{+low, +high} Con{value, more}:
+      wrote(S.Whole{low, high}, more, Json.num(N.digits(value)) <> done)
+    case S.Signed{+low, +high} Con{value, more}:
+      wrote(S.Signed{low, high}, more, Json.num(N.show(value)) <> done)
+    case S.Dec{} Con{S.Decimal{digits}, more}:
+      wrote(S.Dec{}, more, Json.num(digits) <> done)
+    case S.Flag{} Con{value, more}:
+      wrote(S.Flag{}, more, Json.bool(value) <> done)
+    case S.Obj{} Con{value, more}:
+      wrote(S.Obj{}, more, value <> done)
+    case S.Any{} Con{value, more}:
+      wrote(S.Any{}, more, value <> done)
+    case S.Many{+of} Con{value, more}:
+      wrote(S.Many{of}, more, Json.arr(wrote(of, value, Nil{})) <> done)
+    case S.Opt{+of} Con{value, more}:
+      wrote(S.Opt{of}, more, S.head(wrote(of, S.some(S.Of(of), value), Nil{})) <> done)
+    case S.Named{+name, +of} Con{value, more}:
+      wrote(S.Named{name, of}, more, S.head(wrote(of, [value], Nil{})) <> done)
+    case S.Strict{+of} Con{value, more}:
+      wrote(S.Strict{of}, more, S.head(wrote(of, [value], Nil{})) <> done)
+    case S.Dict{+of} Con{+value, more}:
+      wrote(S.Dict{of}, more, Value.JObj{paired(names(S.Of(of), value, Nil{}),
+        wrote(of, values(S.Of(of), value, Nil{}), Nil{}))} <> done)
+    case S.End{} Con{_, more}:
+      wrote(S.End{}, more, Json.obj(Nil{}) <> done)
+    case S.Row{+name, +says, +presence, +of, +rest} Con{(value, others), more}:
+      wrote(S.Row{name, says, presence, of, rest}, more,
+        S.put(name, wrote(of, S.held(presence, S.Of(of), value), Nil{}),
+          S.head(wrote(rest, [others], Nil{}))) <> done)
+
+# as `S.json`
+def json(+shape: S.Shape, value: S.Of(shape)) -> Value.Json:
+  S.head(wrote(shape, [value], Nil{}))
