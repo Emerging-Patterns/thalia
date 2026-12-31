@@ -1,9 +1,9 @@
 # 100 routes in one list: tests/many.sh builds it. A list of about 30 didn't
 # build when the parts of a route were each kept apart (src/route.bend).
 import Base
-import ezhttp@0.51.0.0/main.bend as Http
-import ezhttp@0.51.0.0/src/http.bend as Msg
-import ezhttp@0.51.0.0/src/server.bend as Server
+import ezhttp@0.53.0.0/main.bend as Http
+import ezhttp@0.53.0.0/src/http.bend as Msg
+import ezhttp@0.53.0.0/src/server.bend as Server
 import ../main.bend as T
 
 # the id in the path

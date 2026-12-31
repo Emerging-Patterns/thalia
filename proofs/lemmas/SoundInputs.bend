@@ -2,8 +2,8 @@
 # told what is wrong.
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezhttp@0.51.0.0/src/http.bend as Http
-import ezhttp@0.51.0.0/src/qs.bend as Qs
+import ezhttp@0.53.0.0/src/http.bend as Http
+import ezhttp@0.53.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ezjson@1.14.0.0/src/facts/octets/held.bend as Held

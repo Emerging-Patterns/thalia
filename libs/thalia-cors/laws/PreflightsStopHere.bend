@@ -5,8 +5,8 @@
 # (laws/CorsAllowedPreflightIs200.bend, laws/CorsRefusedLeavesReply.bend and
 # the others by Cors).
 import Base
-import ezhttp@0.51.0.0/src/cors.bend as Rules
-import ezhttp@0.51.0.0/src/http.bend as Http
+import ezhttp@0.53.0.0/src/cors.bend as Rules
+import ezhttp@0.53.0.0/src/http.bend as Http
 import ../main.bend as Cors
 
 # LAW: a preflight is answered by the rules, and what answers isn't asked

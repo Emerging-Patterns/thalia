@@ -7,9 +7,9 @@
 #   GET  /notes        every note
 #   GET  /notes/{id}   one note, or 404
 import Base
-import ezhttp@0.51.0.0/main.bend as Http
-import ezhttp@0.51.0.0/src/http.bend as Msg
-import ezhttp@0.51.0.0/src/server.bend as Server
+import ezhttp@0.53.0.0/main.bend as Http
+import ezhttp@0.53.0.0/src/http.bend as Msg
+import ezhttp@0.53.0.0/src/server.bend as Server
 import ../../../../main.bend as T
 import ../../main.bend as Db
 

@@ -6,7 +6,7 @@
 # backslash, so what is escaped can be told from what was sent. A field without
 # any of these is written as it is.
 import Base
-import ezhttp@0.51.0.0/src/http.bend as Http
+import ezhttp@0.53.0.0/src/http.bend as Http
 import ../src/line.bend as Line
 import ./defs/Text.bend as Text
 
