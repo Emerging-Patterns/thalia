@@ -202,6 +202,10 @@ def absent_held(
       %Equal.sym(Maybe<&2, List<&2, S.Of(of)>>, Quick.read.turns(of, [], of), Some{[]}, Sh.turns_nil(of, of)) :
         {Quick.perhaps(S.Of(of), _) == Some{h} : Maybe<&2, Maybe<&2, S.Of(of)>>}
       e
+    case S.Omittable{}:
+      %Equal.sym(Maybe<&2, List<&2, S.Of(of)>>, Quick.read.turns(of, [], of), Some{[]}, Sh.turns_nil(of, of)) :
+        {Quick.perhaps(S.Of(of), _) == Some{h} : Maybe<&2, Maybe<&2, S.Of(of)>>}
+      e
     case S.Needed{}:
       Empty.absurd({Quick.first(S.Of(of), Quick.read.turns(of, [], of)) == Some{h} : Maybe<&2, S.Of(of)>},
         none_some(S.Of(of), h, e))

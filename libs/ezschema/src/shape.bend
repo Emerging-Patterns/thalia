@@ -12,11 +12,13 @@ type Decimal is Data:
   Decimal{digits: String}
 
 # whether a field has to be there: it has to; it may be missing or null, and is
-# a Maybe; or this value stands in for a missing one
+# a Maybe; this value stands in for a missing one; or it may be left out, and is
+# a Maybe, but a null in it is read as its shape reads one
 type Presence is Data:
   Needed{}
   Optional{}
   Or{value: Value.Json}
+  Omittable{}
 
 # A record is a chain of rows, because Bend has no function that recurses over
 # a list inside a tree; `record` makes one from a list.
@@ -60,6 +62,8 @@ def Held(presence: Presence, A: Data) -> Data:
       A
     case Or{_}:
       A
+    case Omittable{}:
+      Maybe<&2, A>
 
 # the type of a shape's values
 def Of(shape: Shape) -> Data:
@@ -237,6 +241,8 @@ def sent(presence: Presence, +of: Shape) -> Presence:
       Needed{}
     case Or{value}:
       Or{value}
+    case Omittable{}:
+      Omittable{}
 
 # what there is of a field's value
 def held(
@@ -251,6 +257,8 @@ def held(
       [value]
     case Or{_}:
       [value]
+    case Omittable{}:
+      some(A, value)
 
 # Every value of a list, all of one shape. It takes a list because a function
 # may only call itself on a part of what it got: a list, a value that may be

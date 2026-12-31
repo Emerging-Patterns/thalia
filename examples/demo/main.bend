@@ -167,7 +167,7 @@ def routes() -> List<&1, T.Route()>:
     T.put("/greeting/{name}", "greet", "A greeting of a name.",
       [name(), T.body(T.field("word", T.text()))], T.text(), greeted),
     T.patch("/greeting/{name}", "regreet", "Another word for it.",
-      [name(), T.body(T.optional("word", "hello when missing", T.text()))],
+      [name(), T.body(T.omittable("word", "hello when missing", T.text()))],
       T.text(), regreeted),
     T.delete("/greeting/{name}", "ungreet", "No greeting any more.", [name()],
       ungreeted)]

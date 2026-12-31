@@ -118,6 +118,11 @@ def field(name: String, shape: S.Shape) -> S.Field:  # noqa: L001 the S.Field co
 def optional(name: String, says: String, shape: S.Shape) -> S.Field:  # noqa: L001 the S.Field constructor
   S.Field{name, says, S.Optional{}, shape}
 
+# a field that may be left out, a Maybe, but that is never read from a null:
+# only a shape that takes null does, `nullable` or `any`
+def omittable(name: String, says: String, shape: S.Shape) -> S.Field:  # noqa: L001 the S.Field constructor
+  S.Field{name, says, S.Omittable{}, shape}
+
 # a field that `value` stands in for when it is missing
 def or(  # noqa: L001 the S.Field constructor
   name: String,

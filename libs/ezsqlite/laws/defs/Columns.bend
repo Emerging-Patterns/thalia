@@ -2,9 +2,9 @@
 # from instead of SQLite.
 import Base
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/defs/values.bend as Values
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/defs/values.bend as Values
 import ../../src/reply.bend as R
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
 import ../../src/query.bend as Q
 import ../../src/rows.bend as Rows
 
@@ -81,11 +81,17 @@ def json(
   S.head(S.write(of, S.held(presence, S.Of(of), value)))
 
 # whether a column can hold what is written of a field's value: nothing written
-# is no value of an optional field that may be null
+# is no value of an optional field that may be null; and in the column of one
+# that may be left out, whose shape isn't nullable, NULL is nothing, so its
+# value is no null
 def full(nullable: Bool, presence: S.Presence, values: List<&2, Value.Json>) -> Bool:
   match nullable presence values:
     case True{} S.Optional{} Nil{}:
       False{}
+    case True{} S.Omittable{} Nil{}:
+      False{}
+    case False{} S.Omittable{} values:
+      Values.told(values)
     case _ _ _:
       True{}
 

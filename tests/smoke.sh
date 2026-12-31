@@ -37,6 +37,9 @@ asked '{"detail":[{"type":"extra_forbidden","loc":["body","c"],"msg":"Extra inpu
 asked '"hi bend" 200' -X PUT "${json[@]}" -d '{"word":"hi"}' $at/greeting/bend
 asked '"hello bend" 200' -X PATCH "${json[@]}" -d '{}' $at/greeting/bend
 asked '"yo bend" 200' -X PATCH "${json[@]}" -d '{"word":"yo"}' $at/greeting/bend
+# a field that may be left out is not one that may be null
+asked '{"detail":[{"type":"string_type","loc":["body","word"],"msg":"Input should be a valid string","input":null}]} 422' \
+  -X PATCH "${json[@]}" -d '{"word":null}' $at/greeting/bend
 # a cookie, among others and from several `Cookie` headers, and its default
 asked '"light" 200' $at/theme
 asked '"dark" 200' -H 'Cookie: a=1; theme=dark; b=2' $at/theme

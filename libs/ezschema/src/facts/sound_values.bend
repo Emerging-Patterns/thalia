@@ -167,6 +167,18 @@ def field_sound(presence, shape, way, got, input, ih):
   match presence got:
     case S.Optional{} _:
       optional_field(S.nullable(shape), shape, way, got, input, ih)
+    case S.Omittable{} None{}:
+      +at = {Check.At{way, input} : Check.At}
+      Sound.after_sound(Maybe<&2, S.Of(shape)>,
+        xx => Defs.fit.held(S.Omittable{}, shape, xx), Nil{},
+        Check.perhaps(S.Of(shape), Check.read(shape, Nil{})),
+        optional_sound(shape, True{}, at, Check.read(shape, Nil{}), ih))
+    case S.Omittable{} Some{+value}:
+      +at = {Check.At{way, value} : Check.At}
+      Sound.after_sound(Maybe<&2, S.Of(shape)>,
+        xx => Defs.fit.held(S.Omittable{}, shape, xx), Nil{},
+        Check.perhaps(S.Of(shape), Check.read(shape, [at])),
+        optional_sound(shape, False{}, at, Check.read(shape, [at]), ih))
     case S.Needed{} None{}:
       Sound.after_told(S.Of(shape), xx => Defs.fit.held(S.Needed{}, shape, xx),
         [Check.missing(way, input)],

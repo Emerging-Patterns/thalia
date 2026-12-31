@@ -1717,6 +1717,25 @@ def value_or(  # noqa: L001 only proofs read it
       spec(Fr.Member{pairs, name}, more)),
     done)
 
+# the value of a field that may be left out
+def value_omittable(  # noqa: L001 only proofs read it
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  out: Walk.Out<S.Of(of)>,
+  done: F.Done(S.Of(of), tree, out, v => l => a => @+pl: Fr.Place -> @+more: List<&2,  # noqa: S003
+    Parse.Frame> -> F.ValSpec(tree, pl, more, of, left, at, v, l, a))
+) -> F.Done(Maybe<&2, S.Of(of)>, tree, Walk.just(S.Of(of), out), v => l => a => @+name: String -> @+more: List<&2,
+  Parse.Frame> -> @+pairs: V.Json -> F.Slot(tree, name, S.Omittable{}, of, left, at, v, l, a, more, pairs)):
+  match out:
+    case Walk.Out{Walk.Cur{words, +l, +a}, None{}}:
+      done
+    case Walk.Out{Walk.Cur{words, +l, +a}, Some{+v}}:
+      (same, spec) = done
+      (same, name => more => pairs => F.slot_omittable(tree, name, of, left, at, v, l, a, more, pairs,
+        spec(Fr.Member{pairs, name}, more)))
+
 # the value of a field that may be missing
 def value_optional(  # noqa: L001 only proofs read it
   +tree: Held.Tree,

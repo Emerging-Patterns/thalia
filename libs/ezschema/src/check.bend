@@ -535,6 +535,10 @@ def given(
       [At{way, value}]
     case S.Or{value} None{}:
       [At{way, value}]
+    case S.Omittable{} Some{value}:
+      [At{way, value}]
+    case S.Omittable{} None{}:
+      Nil{}
     case S.Optional{} None{}:
       Nil{}
     case S.Needed{} None{}:
@@ -566,6 +570,8 @@ def held(
       first(A, got)
     case S.Or{_}:
       first(A, got)
+    case S.Omittable{}:
+      perhaps(A, got)
 
 # a member's value when it has the name looked for, else what the others have
 def member.on(

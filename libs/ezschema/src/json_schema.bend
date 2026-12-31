@@ -70,6 +70,8 @@ def shown(presence: S.Presence, schema: Value.Json) -> Value.Json:
       or.null(schema)
     case S.Or{value}:
       Object.extend(schema, [("default", value)])
+    case S.Omittable{}:
+      schema
 
 # whether a field has to be there
 def is_needed(presence: S.Presence) -> Bool:

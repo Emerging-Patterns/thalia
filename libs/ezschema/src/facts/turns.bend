@@ -931,6 +931,8 @@ def some_held(presence, A, got, hh):
       some_first(A, got, hh)
     case S.Or{_}:
       some_first(A, got, hh)
+    case S.Omittable{}:
+      some_perhaps(A, got, hh)
 
 # what was taken only when something holds, holds
 law some_when:

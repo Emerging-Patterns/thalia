@@ -1,6 +1,6 @@
 # that what `Unicode.holds` takes is what some good pieces say
 import Base
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/bools.bend as Bools
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/bools.bend as Bools
 import ../../laws/defs/Characters.bend as C
 import ../../src/unicode.bend as U
 import ./Characters.bend as Chars

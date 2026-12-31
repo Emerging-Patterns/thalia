@@ -55,9 +55,9 @@
 # Not here: blobs (JSON has none; a query for one is refused).
 import Base
 import ./sqlite/sqlite.bend as Sql
-import 0xc5e55043351cdf0f8efa120da1a9b207/main.bend as E
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/number.bend as N
+import 0x79cd39890be47efdf555c25c8fdbfe55/main.bend as E
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/number.bend as N
 import ./src/reply.bend as R
 import ./src/text.bend as Text
 import ./src/query.bend as Q
@@ -161,6 +161,10 @@ def field(name: String, shape: S.Shape) -> S.Field:  # noqa: L001 ezschema's
 # a field that may be missing or NULL, a Maybe
 def optional(name: String, says: String, shape: S.Shape) -> S.Field:  # noqa: L001 ezschema's
   E.optional(name, says, shape)
+
+# a field that may be left out, a Maybe, NULL in its column as in an optional one
+def omittable(name: String, says: String, shape: S.Shape) -> S.Field:  # noqa: L001 ezschema's
+  E.omittable(name, says, shape)
 
 # a field that `value` stands in for when it is missing
 def or(  # noqa: L001 ezschema's

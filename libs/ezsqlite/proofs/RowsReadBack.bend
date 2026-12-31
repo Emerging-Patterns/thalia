@@ -2,16 +2,16 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/defs/values.bend as Values
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/defs/values.bend as Values
 import ../src/reply.bend as R
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/check.bend as Check
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/declared.bend as Declared
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/bools.bend as Bools
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/reads.bend as Reads
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/round_trip.bend as RoundTrip
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/rows.bend as Fields
-import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/writes.bend as Writes
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/check.bend as Check
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/declared.bend as Declared
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/bools.bend as Bools
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/reads.bend as Reads
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/round_trip.bend as RoundTrip
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/rows.bend as Fields
+import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/writes.bend as Writes
 import ../src/query.bend as Q
 import ../src/rows.bend as Rows
 import ../laws/RowsReadBack.bend as Laws
@@ -58,7 +58,16 @@ def optional_same(nullable, way, values, short, told, full):
       Empty.absurd({[value] == value <> next <> more : List<&2, Value.Json>},
         Bools.impossible(short))
 
-# what is given for a field is what was written of it, null for nothing
+# whether a presence is that of a field that may be left out
+def left(presence: S.Presence) -> Bool:
+  match presence:
+    case S.Omittable{}:
+      True{}
+    case _:
+      False{}
+
+# what is given for a field is what was written of it, null for nothing, in a
+# presence that a column is read by
 law given_same:
   for +presence: S.Presence
   for +of: S.Shape
@@ -68,11 +77,15 @@ law given_same:
   for +told: {Values.told.in(presence, of, values) == True{} : Bool}
   for +there: {Writes.there(presence, values) == True{} : Bool}
   for +full: {Columns.full(S.nullable(of), presence, values) == True{} : Bool}
+  for +read: {left(presence) == False{} : Bool}
   {RoundTrip.values.of(Check.given(S.sent(presence, of), way, Some{S.head(values)}))
     == values : List<&2, Value.Json>}
 
-def given_same(presence, of, way, values, short, told, there, full):
+def given_same(presence, of, way, values, short, told, there, full, read):
   match presence values:
+    case S.Omittable{} values:
+      Empty.absurd({RoundTrip.values.of(Check.given(S.Omittable{}, way, Some{S.head(values)})) == values
+        : List<&2, Value.Json>}, Bools.impossible(Equal.sym(Bool, True{}, False{}, read)))
     case S.Optional{} +values:
       optional_same(S.nullable(of), way, values, short, told, full)
     case S.Needed{} Con{_, Nil{}}:
@@ -108,6 +121,84 @@ def not_lacking(presence, way, value):
       {==}
     case S.Or{_}:
       {==}
+    case S.Omittable{}:
+      {==}
+
+# what a column holds of a field that may be left out, it holds of an optional one
+law left_told:
+  for +nullable: Bool
+  for +values: List<&2, Value.Json>
+  for +held: {Columns.full(nullable, S.Omittable{}, values) == True{} : Bool}
+  {Bool.or(nullable, Values.told(values)) == True{} : Bool}
+
+def left_told(nullable, values, held):
+  match nullable:
+    case True{}:
+      {==}
+    case False{}:
+      held
+
+law left_stored:
+  for +nullable: Bool
+  for +values: List<&2, Value.Json>
+  for +held: {Columns.full(nullable, S.Omittable{}, values) == True{} : Bool}
+  {Columns.full(nullable, S.Optional{}, values) == True{} : Bool}
+
+def left_stored(nullable, values, held):
+  match nullable values:
+    case True{} Nil{}:
+      held
+    case True{} Con{_, _}:
+      {==}
+    case False{} values:
+      {==}
+
+# a column that is read as its field gives its value
+law field_checked:
+  for +presence: S.Presence
+  for +of: S.Shape
+  for +name: String
+  for +value: S.Held(presence, S.Of(of))
+  for +cell: Rows.Cell
+  for +proper: {Declared.proper(of) == True{} : Bool}
+  for +fit: {Values.fit(of, S.held(presence, S.Of(of), value)) == True{} : Bool}
+  for +told: {Values.told.in(presence, of,
+    S.write(of, S.held(presence, S.Of(of), value))) == True{} : Bool}
+  for +stored: {Columns.stored(presence, of, value) == True{} : Bool}
+  for +plain: {Values.plain(of, S.held(presence, S.Of(of), value)) == True{}
+    : Bool}
+  for +says: {Rows.said(Q.kept(of), cell)
+    == Some{Columns.json(presence, of, value)} : Maybe<&2, Value.Json>}
+  for +on: {Rows.column(presence, of, [Json.str(name)], Columns.json(presence, of, value))
+    == Check.field(presence, of, [Json.str(name)], Some{Columns.json(presence, of, value)}, Json.null())
+    : Check.Read<S.Held(presence, S.Of(of))>}
+  for +read: {left(presence) == False{} : Bool}
+  {Rows.field(presence, of, name, cell) == Check.Good{value}
+    : Check.Read<S.Held(presence, S.Of(of))>}
+
+def field_checked(presence, of, name, value, cell, proper, fit, told, stored, plain, says, on, read):
+  +held = {S.held(presence, S.Of(of), value) : List<&2, S.Of(of)>}
+  +json = {Columns.json(presence, of, value) : Value.Json}
+  +way = {[Json.str(name)] : List<&2, Value.Json>}
+  +ats = {Check.given(S.sent(presence, of), way, Some{json}) : List<&2, Check.At>}
+  Equal.trans(Check.Read<S.Held(presence, S.Of(of))>,
+    Rows.field(presence, of, name, cell),
+    Check.field(presence, of, way, Some{json}, Json.null()), Check.Good{value},
+    Equal.trans(Check.Read<S.Held(presence, S.Of(of))>, Rows.field(presence, of, name, cell),
+      Rows.column(presence, of, way, json), Check.field(presence, of, way, Some{json}, Json.null()),
+      Equal.cong(Maybe<&2, Value.Json>, Check.Read<S.Held(presence, S.Of(of))>,
+        xx => Rows.field.on(presence, of, way, xx), Rows.said(Q.kept(of), cell),
+        Some{json}, says), on),
+    Reads.after_good(S.Held(presence, S.Of(of)),
+      Check.lacking(presence, way, Some{json}, Json.null()),
+      Check.held(presence, S.Of(of), Check.read(of, ats)), value,
+      not_lacking(presence, way, json),
+      Reads.held_good(presence, S.Of(of), value, Check.read(of, ats),
+        Reads.reads_good(of, ats, held,
+          RoundTrip.written(of, held, ats, proper, fit, plain,
+            given_same(presence, of, way, S.write(of, held),
+              Writes.short_held(of, presence, value), told,
+              Writes.held_there(of, presence, value), stored, read))))))
 
 # a field whose column says its value is read as it
 law field_back:
@@ -129,26 +220,29 @@ law field_back:
     : Check.Read<S.Held(presence, S.Of(of))>}
 
 def field_back(presence, of, name, value, cell, proper, fit, told, stored, plain, says):
-  +held = {S.held(presence, S.Of(of), value) : List<&2, S.Of(of)>}
-  +json = {Columns.json(presence, of, value) : Value.Json}
-  +way = {[Json.str(name)] : List<&2, Value.Json>}
-  +ats = {Check.given(S.sent(presence, of), way, Some{json}) : List<&2, Check.At>}
-  Equal.trans(Check.Read<S.Held(presence, S.Of(of))>,
-    Rows.field(presence, of, name, cell),
-    Check.field(presence, of, way, Some{json}, Json.null()), Check.Good{value},
-    Equal.cong(Maybe<&2, Value.Json>, Check.Read<S.Held(presence, S.Of(of))>,
-      xx => Rows.field.on(presence, of, way, xx), Rows.said(Q.kept(of), cell),
-      Some{json}, says),
-    Reads.after_good(S.Held(presence, S.Of(of)),
-      Check.lacking(presence, way, Some{json}, Json.null()),
-      Check.held(presence, S.Of(of), Check.read(of, ats)), value,
-      not_lacking(presence, way, json),
-      Reads.held_good(presence, S.Of(of), value, Check.read(of, ats),
-        Reads.reads_good(of, ats, held,
-          RoundTrip.written(of, held, ats, proper, fit, plain,
-            given_same(presence, of, way, S.write(of, held),
-              Writes.short_held(of, presence, value), told,
-              Writes.held_there(of, presence, value), stored))))))
+  match presence:
+    case S.Needed{}:
+      field_checked(S.Needed{}, of, name, value, cell, proper, fit, told, stored, plain, says, {==}, {==})
+    case S.Optional{}:
+      field_checked(S.Optional{}, of, name, value, cell, proper, fit, told, stored, plain, says, {==}, {==})
+    case S.Or{+other}:
+      field_checked(S.Or{other}, of, name, value, cell, proper, fit, told, stored, plain, says, {==}, {==})
+    case S.Omittable{}:
+      +said = {Rows.said(Q.kept(of), cell) : Maybe<&2, Value.Json>}
+      +json = {Columns.json(S.Omittable{}, of, value) : Value.Json}
+      +way = {[Json.str(name)] : List<&2, Value.Json>}
+      Equal.trans(Check.Read<Maybe<&2, S.Of(of)>>, Rows.field(S.Omittable{}, of, name, cell),
+        Rows.field.on(S.Optional{}, of, way, Some{json}), Check.Good{value},
+        Equal.cong(Maybe<&2, Value.Json>, Check.Read<Maybe<&2, S.Of(of)>>,
+          xx => Rows.field.on(S.Omittable{}, of, way, xx), said, Some{json}, says),
+        Equal.trans(Check.Read<Maybe<&2, S.Of(of)>>, Rows.field.on(S.Optional{}, of, way, Some{json}),
+          Rows.field(S.Optional{}, of, name, cell), Check.Good{value},
+          Equal.cong(Maybe<&2, Value.Json>, Check.Read<Maybe<&2, S.Of(of)>>,
+            xx => Rows.field.on(S.Optional{}, of, way, xx), Some{json}, said,
+            Equal.sym(Maybe<&2, Value.Json>, said, Some{json}, says)),
+          field_checked(S.Optional{}, of, name, value, cell, proper, fit,
+            left_told(S.nullable(of), S.write(of, S.some(S.Of(of), value)), stored),
+            left_stored(S.nullable(of), S.write(of, S.some(S.Of(of), value)), stored), plain, says, {==}, {==})))
 
 # --- a row ---
 

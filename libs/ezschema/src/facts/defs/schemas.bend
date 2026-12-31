@@ -29,6 +29,8 @@ def needed_of(fields: List<&2, S.Field>) -> Value.Json:
       needed_of(more)
     case Con{S.Field{_, _, S.Or{_}, _}, more}:
       needed_of(more)
+    case Con{S.Field{_, _, S.Omittable{}, _}, more}:
+      needed_of(more)
 
 # the schema of an object with these fields, and more to say of it
 def record_of(

@@ -34,6 +34,8 @@ def field_told(refs, presence, name, says, shape, more):
       {==}
     case S.Or{_}:
       {==}
+    case S.Omittable{}:
+      {==}
 
 # LAW: the schema of a record has its fields as its properties, those that have
 # to be there as required, and no others
