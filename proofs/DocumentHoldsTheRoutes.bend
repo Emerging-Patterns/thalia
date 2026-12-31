@@ -1,6 +1,6 @@
 # proofs of laws/DocumentHoldsTheRoutes.bend
 import Base
-import ezhttp@0.53.0.0/src/http.bend as Http
+import ezhttp@0.54.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/check.bend as Check
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/bools.bend as Bools

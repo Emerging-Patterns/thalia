@@ -6,7 +6,7 @@
 # method, the target and the headers as they came, and an empty body.
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezhttp@0.53.0.0/src/http.bend as Http
+import ezhttp@0.54.0.0/src/http.bend as Http
 import ../main.bend as T
 import ../src/plugin.bend as P
 import ../src/route.bend as R

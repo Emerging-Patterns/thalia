@@ -1,7 +1,7 @@
 # proofs of laws/DocumentAsksForTheToken.bend
 import Base
-import ezhttp@0.53.0.0/src/http.bend as Http
-import ezhttp@0.53.0.0/src/qs.bend as Qs
+import ezhttp@0.54.0.0/src/http.bend as Http
+import ezhttp@0.54.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ../laws/DocumentAsksForTheToken.bend as Laws

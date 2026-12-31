@@ -1,7 +1,7 @@
 # The headers a handler sets on its answer: which may be sent, and as what.
 import Base
-import ezhttp@0.53.0.0/src/http.bend as Http
-import ezhttp@0.53.0.0/src/safe.bend as Safe
+import ezhttp@0.54.0.0/src/http.bend as Http
+import ezhttp@0.54.0.0/src/safe.bend as Safe
 
 # a header of an answer: its name and its value
 def Field() -> Data:
