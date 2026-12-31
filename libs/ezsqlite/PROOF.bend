@@ -9,4 +9,5 @@ import ./proofs/RowsReadBack.bend as RowsReadBack
 import ./proofs/StepsAreWholeOrNothing.bend as StepsAreWholeOrNothing
 import ./proofs/StepsStopAtARefusal.bend as StepsStopAtARefusal
 import ./proofs/TextsAreCutWhole.bend as TextsAreCutWhole
+import ./proofs/TheWalIsBounded.bend as TheWalIsBounded
 import ./proofs/UpgradesRunOnceInOrder.bend as UpgradesRunOnceInOrder

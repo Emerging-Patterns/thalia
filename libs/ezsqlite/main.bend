@@ -34,7 +34,11 @@
 # Also trusted: that what a reader of SQLite's reads in WAL is what was committed
 # when its transaction began, so a step that begins after a write is answered
 # sees it; and that the native runtime names the computation that runs a step
-# (src/held.c), which refuses a step inside a step.
+# (src/held.c), which refuses a step inside a step; `open` refuses when it
+# doesn't.
+#
+# Also trusted: that the file SQLite hands out as its journal in WAL is the WAL,
+# whose size says when it is emptied.
 #
 # Also trusted, in C (sqlite/effs/sqlite.c): a step of SQLite's that is likely
 # to be long runs off Bend's event loop, on a helper thread, so the program's
@@ -358,10 +362,12 @@ def nothing() -> S.Shape:  # noqa: L001 the S.End constructor
 # --- a connection ---
 
 # a database that is open: the connection that writes, the channel its turn is
-# had from, the one a reading step's connection is had from, and how many
-# readers there are (none: it is the writer's channel)
+# had from, the one a reading step's connection is had from, how many readers
+# there are (none: it is the writer's channel), and the size of WAL at which it
+# is emptied next
 type Db is Data:  # noqa: L001 holds handles and channels (trusted above)
-  Db{handle: U32, writing: Chan(U32), reading: Chan(U32), readers: U32, tries: Nat}
+  Db{handle: U32, writing: Chan(U32), reading: Chan(U32), readers: U32, tries: Nat,
+    due: Chan(U32)}
 
 # a connection, which only a step has, and whether its step writes
 type Conn is Data:  # noqa: L001 holds a handle (trusted above)
@@ -669,13 +675,138 @@ def within(  # noqa: L001 talks to SQLite (trusted above)
 def shut(-A: Data) -> IO(Reply(A)):  # noqa: L001 talks to SQLite (trusted above)
   IO.pure(Reply(A), Fail{R.Refusal{R.Other{}, "the database is closed"}})
 
+# --- the WAL ---
+
+# gives a channel its connections
+def filled(handles: List<&2, U32>, +turns: Chan(U32)) -> IO(Unit):  # noqa: L001 talks to SQLite (trusted above)
+  match handles:
+    case Nil{}:
+      IO.pure(Unit, Unit{})
+    case Con{handle, more}:
+      IO.bind(Result<&1, &1, U32, Unit>, Unit, Chan.send(U32, turns, handle),
+        _s => filled(more, turns))
+
+# `go` with this one too, if it was had
+def gather.on(
+  got: Poll<&1, &1, Maybe<&1, U32>, Unit>,
+  had: List<&2, U32>,
+  go: List<&2, U32> -> IO(List<&2, U32>)
+) -> IO(List<&2, U32>):
+  match got:
+    case Ready{Some{handle}}:
+      go(handle <> had)
+    case _:
+      IO.pure(List<&2, U32>, had)
+
+# the readers had by `until`: each is taken once its step is over, so none
+# begins meanwhile
+def gathered(  # noqa: L001 talks to SQLite (trusted above)
+  count: Nat,
+  +turns: Chan(U32),
+  +until: Nat,
+  had: List<&2, U32>
+) -> IO(List<&2, U32>):
+  match count:
+    case 0n:
+      IO.pure(List<&2, U32>, had)
+    case 1n+count:
+      IO.bind(Nat, List<&2, U32>, IO.now(), now =>
+        IO.bind(Poll<&1, &1, Maybe<&1, U32>, Unit>, List<&2, U32>,
+          Chan.try_recv(U32, turns, U32.from_nat(Nat.max(Nat.sub(until, now), 1n))),
+          got => gather.on(got, had, all => gathered(count, turns, until, all))))
+
+# whether nothing was in the way
+def was.free(got: Reply(U32)) -> Bool:
+  match got:
+    case Done{busy}:
+      U32.is_eq(busy, 0)
+    case Fail{_}:
+      False{}
+
+# the WAL copied into the file and cut to nothing, unless it is in use: the
+# pragma's first number is 1 then
+def emptied(all: Bool, handle: U32) -> IO(Bool):  # noqa: L001 talks to SQLite (trusted above)
+  match all:
+    case False{}:
+      IO.pure(Bool, False{})
+    case True{}:
+      IO.bind(Reply(U32), Bool,
+        number(handle, "PRAGMA wal_checkpoint(TRUNCATE)"),
+        got => IO.pure(Bool, was.free(got)))
+
+# keeps a channel's one value
+def put(+chan: Chan(U32), value: U32) -> IO(Unit):  # noqa: L001 a send
+  IO.bind(Result<&1, &1, U32, Unit>, Unit, Chan.send(U32, chan, value),
+    _s => IO.pure(Unit, Unit{}))
+
+# holds reading steps up until the WAL is empty, for `patience` ms at most (1 s
+# if that is less), and then gives the writer its turn back
+def trim(  # noqa: L001 talks to SQLite (trusted above)
+  db: Db
+) -> IO(Unit):
+  Db{+handle, writing, +reading, +readers, tries, due} = db
+  do IO<Unit>:
+    now : Nat <- IO.now()
+    held : List<&2, U32> <- gathered(U32.to_nat(readers), reading,
+      Nat.add(now, Nat.max(Nat.mul(tries, 10n), 1000n)), Nil{})
+    +held : List<&2, U32> = held
+    free : Bool <- emptied(
+      Nat.is_eq(List.length(&2, U32, held), U32.to_nat(readers)), handle)
+    filled(held, reading)
+    size : U32 <- Sql.db.wal.size(handle)
+    put(due, Pool.tried(free, size))
+    put(writing, handle)
+
+# the writer's turn is given back now, or once the WAL is empty
+def settle.on(
+  over: Bool,
+  size: U32,
+  next: U32,
+  db: Db
+) -> IO(Unit):
+  match over:
+    case True{}:
+      IO.spawn(Unit, trim(db))
+    case False{}:
+      Db{handle, writing, _, _, _, due} = db
+      IO.bind(Unit, Unit, put(due, Pool.calm(size, next)),
+        _u => put(writing, handle))
+
+# by when the next try was due
+def settle(  # noqa: L001 talks to SQLite (trusted above)
+  got: Maybe<&1, U32>,
+  +size: U32,
+  +db: Db
+) -> IO(Unit):
+  match got:
+    case None{}:
+      IO.pure(Unit, Unit{})
+    case Some{+next}:
+      settle.on(Pool.over(size, next), size, next, db)
+
+# gives a step's connection back. A writer beside readers looks at the WAL first
+def back(  # noqa: L001 talks to SQLite (trusted above)
+  looks: Bool,
+  +handle: U32,
+  turns: Chan(U32),
+  +db: Db
+) -> IO(Unit):
+  match looks:
+    case False{}:
+      put(turns, handle)
+    case True{}:
+      Db{_, _, _, _, _, due} = db
+      IO.bind(U32, Unit, Sql.db.wal.size(handle), size =>
+        IO.bind(Maybe<&1, U32>, Unit, Chan.recv(U32, due),
+          got => settle(got, size, db)))
+
+# --- a step's turn ---
+
 # a step on the connection that the channel gave, given back after
 def on(  # noqa: L001 talks to SQLite (trusted above)
   -A: Data,
   got: Maybe<&1, U32>,
-  turns: Chan(U32),
-  reader: Bool,
-  tries: Nat,
+  +db: Db,
   +writes: Bool,
   act: Conn -> IO(Reply(A))
 ) -> IO(Reply(A)):
@@ -683,9 +814,13 @@ def on(  # noqa: L001 talks to SQLite (trusted above)
     case None{}:
       shut(A)
     case Some{+handle}:
+      Db{_, +writing, +reading, +readers, +tries, _} = db
+      +pooled : Bool = U32.is_lt(0, readers)
       do IO<Reply(A)>:
-        answer : Reply(A) <- within(A, reader, tries, handle, writes, act)
-        _back : Result<&1, &1, U32, Unit> <- Chan.send(U32, turns, handle)
+        answer : Reply(A) <- within(A, Bool.and(Bool.not(writes), pooled),
+          tries, handle, writes, act)
+        back(Bool.and(writes, pooled), handle,
+          Pool.lane(Chan(U32), writes, writing, reading), db)
         return answer
 
 # what a step inside a step of the same database is told
@@ -718,18 +853,25 @@ def alone(  # noqa: L001 talks to SQLite (trusted above)
   IO.bind(Bool, Reply(A), Held.enter(handle),
     got => entered(A, got, handle, go))
 
+# the database's handle
+def held.by(db: Db) -> U32:
+  Db{handle, _, _, _, _, _} = db
+  handle
+
+# the channel that a step waits at
+def turns(db: Db, writes: Bool) -> Chan(U32):  # noqa: L001 a field of Db
+  Db{_, writing, reading, _, _, _} = db
+  Pool.lane(Chan(U32), writes, writing, reading)
+
 # a step, on a writer or a reader as it writes or not
 def step(  # noqa: L001 talks to SQLite (trusted above)
   -A: Data,
-  db: Db,
+  +db: Db,
   +writes: Bool,
   act: Conn -> IO(Reply(A))
 ) -> IO(Reply(A)):
-  Db{handle, writing, reading, readers, tries} = db
-  +turns : Chan(U32) = Pool.lane(Chan(U32), writes, writing, reading)
-  +reader : Bool = Bool.and(Bool.not(writes), U32.is_lt(0, readers))
-  alone(A, handle, IO.bind(Maybe<&1, U32>, Reply(A), Chan.recv(U32, turns),
-    got => on(A, got, turns, reader, tries, writes, act)))
+  alone(A, held.by(db), IO.bind(Maybe<&1, U32>, Reply(A),
+    Chan.recv(U32, turns(db, writes)), got => on(A, got, db, writes, act)))
 
 # a step that changes the database: all of it is kept when it answers `Ok`,
 # nothing when it refuses. It is alone: other programs wait for it to end
@@ -780,7 +922,7 @@ def check(queries: List<&2, Q.Query>, +conn: Conn) -> IO(Reply(Unit)):  # noqa: 
 # this module's own (`wait`), as SQLite's would hold up the whole program
 def settings() -> List<&2, String>:  # noqa: L001 a list of texts
   ["PRAGMA busy_timeout = 0", "PRAGMA journal_mode = WAL",
-    "PRAGMA foreign_keys = ON"]
+    "PRAGMA foreign_keys = ON", "PRAGMA journal_size_limit = 67108864"]
 
 # whether the SQLite that was loaded is new enough. Any SELECT looks at the
 # file, so another program's lock is in its way too
@@ -866,15 +1008,6 @@ def opened.readers(
       IO.bind(Reply(U32), Reply(List<&2, U32>), reader(path), got =>
         more(got, had, all => opened.readers(count, path, all)))
 
-# gives a channel its connections
-def filled(handles: List<&2, U32>, +turns: Chan(U32)) -> IO(Unit):  # noqa: L001 talks to SQLite (trusted above)
-  match handles:
-    case Nil{}:
-      IO.pure(Unit, Unit{})
-    case Con{handle, more}:
-      IO.bind(Result<&1, &1, U32, Unit>, Unit, Chan.send(U32, turns, handle),
-        _s => filled(more, turns))
-
 # the database with its readers, when it has any
 def pooled(  # noqa: L001 talks to SQLite (trusted above)
   got: Reply(List<&2, U32>),
@@ -891,7 +1024,9 @@ def pooled(  # noqa: L001 talks to SQLite (trusted above)
       do IO<Reply(Db)>:
         +reading : Chan(U32) <- Chan.new(U32, count)
         filled(handles, reading)
-        return Done{Db{handle, writing, reading, count, tries}}
+        +due : Chan(U32) <- Chan.new(U32, 1)
+        put(due, Pool.limit())
+        return Done{Db{handle, writing, reading, count, tries, due}}
 
 # the readers, if there are to be any
 def readers.of(
@@ -904,7 +1039,8 @@ def readers.of(
 ) -> IO(Reply(Db)):
   match number:
     case 0n:
-      IO.pure(Reply(Db), Done{Db{handle, writing, writing, 0, tries}})
+      IO.bind(Chan(U32), Reply(Db), Chan.new(U32, 1), due =>
+        IO.pure(Reply(Db), Done{Db{handle, writing, writing, 0, tries, due}}))
     case 1n+more:
       IO.bind(Reply(List<&2, U32>), Reply(Db),
         opened.readers(1n+more, path, Nil{}),
@@ -951,25 +1087,42 @@ def opened(  # noqa: L001 talks to SQLite (trusted above)
       IO.bind(Res(Unit), Reply(Db), Sql.db.close(handle),
         _c => IO.pure(Reply(Db), Fail{refusal}))
 
-# `open`, with another number of readers than 4: 0 has every step take turns on
-# one connection
-def open_with(  # noqa: L001 talks to SQLite (trusted above)
+# opens it, on a runtime that src/held.c can trust
+def opening(  # noqa: L001 talks to SQLite (trusted above)
+  named: Bool,
   asked: U32,
   +path: String,
   patience: U32,
   +upgrades: List<&2, List<&2, String>>,
   +queries: List<&2, Q.Query>
 ) -> IO(Reply(Db)):
-  after(U32, Db, Sql.db.open(path), +handle =>
-    do IO<Reply(Db)>:
-      +writing : Chan(U32) <- Chan.new(U32, 1)
-      _s : Result<&1, &1, U32, Unit> <- Chan.send(U32, writing, handle)
-      +tries : Nat = U32.to_nat(U32.div(patience, 10))
-      got : Reply(Unit) <- then(Unit, Unit, set(tries, handle),
-        _u => write(Unit, Db{handle, writing, writing, 0, tries}, +conn =>
-          then(Unit, Unit, upgrade(upgrades, conn),
-            _u => check(queries, conn))))
-      opened(got, path, asked, handle, writing, tries))
+  match named:
+    case False{}:
+      IO.pure(Reply(Db), Fail{R.Refusal{R.Other{},
+        "this Bend's runtime doesn't name computations as ezsqlite needs (src/held.c)"}})
+    case True{}:
+      after(U32, Db, Sql.db.open(path), +handle =>
+        do IO<Reply(Db)>:
+          +writing : Chan(U32) <- Chan.new(U32, 1)
+          _s : Result<&1, &1, U32, Unit> <- Chan.send(U32, writing, handle)
+          +tries : Nat = U32.to_nat(U32.div(patience, 10))
+          got : Reply(Unit) <- then(Unit, Unit, set(tries, handle),
+            _u => write(Unit, Db{handle, writing, writing, 0, tries, writing}, +conn =>
+              then(Unit, Unit, upgrade(upgrades, conn),
+                _u => check(queries, conn))))
+          opened(got, path, asked, handle, writing, tries))
+
+# `open`, with another number of readers than 4: 0 has every step take turns on
+# one connection
+def open_with(  # noqa: L001 talks to SQLite (trusted above)
+  asked: U32,
+  path: String,
+  patience: U32,
+  upgrades: List<&2, List<&2, String>>,
+  queries: List<&2, Q.Query>
+) -> IO(Reply(Db)):
+  IO.bind(Bool, Reply(Db), Held.named(), named =>
+    opening(named, asked, path, patience, upgrades, queries))
 
 # the database of a file, brought up to these upgrades, when it takes all of
 # these queries. A step waits up to `patience` ms for other programs' writes
@@ -1014,5 +1167,5 @@ def closed(  # noqa: L001 talks to SQLite (trusted above)
 
 # closes it, once no step is running
 def close(db: Db) -> IO(Reply(Unit)):  # noqa: L001 talks to SQLite (trusted above)
-  Db{+handle, writing, reading, readers, _} = db
+  Db{+handle, writing, reading, readers, _, _} = db
   alone(Unit, handle, closed(handle, writing, reading, readers))

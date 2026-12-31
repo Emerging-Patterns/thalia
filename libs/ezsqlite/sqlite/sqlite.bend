@@ -25,6 +25,11 @@ def stmt.prepare.kept(db: U32, sql: String) -> IO(Result<&1, &1, U32 & String, U
   import "./effs/sqlite.c"
   import "./effs/sqlite.js"
 
+# The bytes of the WAL file, at most 2^32 - 1, and 0 when the database has none.
+def db.wal.size(db: U32) -> IO(U32):
+  import "./effs/sqlite.c"
+  import "./effs/sqlite.js"
+
 def stmt.finalize(stmt: U32) -> IO(Result<&1, &1, U32 & String, Unit>):
   import "./effs/sqlite.c"
   import "./effs/sqlite.js"

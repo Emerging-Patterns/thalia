@@ -1,0 +1,7 @@
+240 MB written beside readers, the WAL stayed short: yes
+readers done
+beside a step that never ends, writes go on and the WAL grows: yes
+once it has ended, the WAL is short again: yes
+beside another program's reading, writes go on and the WAL grows: yes
+once it has ended, the WAL is short again: yes
+closed

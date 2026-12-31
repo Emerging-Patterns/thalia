@@ -30,6 +30,27 @@ def lane(-A: Data, writes: Bool, writer: A, reader: A) -> A:
     case False{}:
       reader
 
+# how long the WAL may get before reading steps are held up to empty it: 64 MiB
+def limit() -> U32:
+  67108864
+
+# whether a WAL of this size is to be emptied, when the next try is due at `due`
+def over(size: U32, due: U32) -> Bool:
+  U32.is_ge(size, due)
+
+# when the next try is due, after one that emptied the WAL or didn't: at the
+# limit again, or a quarter of the limit further on
+def tried(emptied: Bool, +size: U32) -> U32:
+  match emptied:
+    case True{}:
+      limit()
+    case False{}:
+      U32.add(U32.min(size, 4278190079), 16777216)
+
+# and without one: a WAL that is within the limit again puts it back there
+def calm(+size: U32, due: U32) -> U32:
+  Bool.pick(U32, U32.is_le(size, limit()), limit(), due)
+
 # how many readers a database gets of those asked for, by its journal's mode:
 # only in WAL does a reader go on while another connection writes
 def readers(mode: String, asked: U32) -> U32:

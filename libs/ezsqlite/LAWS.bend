@@ -10,4 +10,5 @@ import ./laws/RowsReadBack.bend as RowsReadBack
 import ./laws/StepsAreWholeOrNothing.bend as StepsAreWholeOrNothing
 import ./laws/StepsStopAtARefusal.bend as StepsStopAtARefusal
 import ./laws/TextsAreCutWhole.bend as TextsAreCutWhole
+import ./laws/TheWalIsBounded.bend as TheWalIsBounded
 import ./laws/UpgradesRunOnceInOrder.bend as UpgradesRunOnceInOrder

@@ -59,9 +59,20 @@ Writing steps take turns on one connection. Reading steps have four others (`ope
 
 A query that changes (`change`, `insert`, `insert_all`) is refused in a `read` step, with a message that says to use `write`.
 
-A database has readers only in WAL, which `open` puts a file into. `:memory:`, a temporary database and a file system without WAL have none, and there all steps take turns. In WAL the `-wal` file is only started over when no step is reading it, so reading steps that overlap without a pause keep it growing.
+A database has readers only in WAL, which `open` puts a file into. `:memory:`, a temporary database and a file system without WAL have none, and there all steps take turns. SQLite only starts its `-wal` file over when no step is reading it, so reading steps that overlap without a pause would keep it growing. Once it is over 64 MiB, a writing step has it emptied: after its answer is given, new reading steps wait, those running end, and the file is cut to nothing. The next writes wait meanwhile. This takes tens of milliseconds and as long as the longest reading step still running, but no longer than `patience` (1 s if that is less). A step that runs longer than that, or another program that reads the file, keeps it from being emptied: then writing goes on, the file grows, and it is tried again 16 MiB later, so such a program, if it never stops reading, grows the file without end. Once nothing is in the way the file is cut back to 64 MiB or less.
 
 A step can't start another on the same database, nor close it: that is refused, as it would wait for itself. A program built to JavaScript, and a computation that a step forks and waits for, are not told so and wait for ever. Use a `Conn` only inside its step, one query after the other: kept or forked, its queries would run outside the transaction, or hold up the whole program.
+
+## What changed
+
+For a program written for the version with one connection:
+
+- A change (`change`, `insert`, `insert_all`) in a `read` step is refused. Use `write`.
+- A step inside a step of the same database is refused, where it waited for ever.
+- What a step sets on its connection stays on the writer: `PRAGMA` settings, `ATTACH`, and temp tables, views and triggers. A `read` step runs on another connection and doesn't see them. Those that change what a read gives are `case_sensitive_like`, `reverse_unordered_selects` and `trusted_schema`, and with `ATTACH` or a temp object a read that names it is refused as `no such table`. `PRAGMA locking_mode = EXCLUSIVE` shuts the other connections out: steps are refused as busy.
+- A database in WAL has five connections.
+
+`open_with(0, path, ..)` goes back to one connection, where reads see all of the above. The two refusals stay.
 
 ## While a query runs
 

@@ -1,7 +1,14 @@
 // Which computation is in a step of which database. Everything here runs on the event loop.
 //
-// Trusted: the IoWork that an effect is handed is the computation's own for as long as it lives, so
-// it names the one that asks. Bend doesn't document that.
+// Trusted, of Bend's native runtime, which documents none of it: the third argument of an effect,
+// IoWork* w, is the record of the computation that asks (io_step). It has one address for every
+// effect of that computation, over its waits too, and no other computation that lives has it.
+//
+// The assert fails the build of a Bend that registers effects of another type. That the address
+// still names the computation is no type, so held.bend's `named` asks at every `open`, which
+// refuses when it doesn't.
+_Static_assert(_Generic(&io_eff, void (*)(u32, Term (*)(Env, Term*, IoWork*)): 1, default: 0),
+  "held.c needs effects as in bend 2.0.41");
 
 typedef struct { IoWork* who; u32 db; } EzHeld;
 static EzHeld* ez_held;
@@ -50,6 +57,19 @@ Term ez_leave_run(Env e, Term* f, IoWork* w) {
 
 static void __attribute__((constructor)) ez_leave_use(void) {
   io_eff(CID(leave), ez_leave_run);
+}
+
+#endif
+
+#ifdef CID(tells)
+
+// The native runtime is one that names computations.
+Term ez_tells_run(Env e, Term* f, IoWork* w) {
+  return term_pak(CID(True), 0);
+}
+
+static void __attribute__((constructor)) ez_tells_use(void) {
+  io_eff(CID(tells), ez_tells_run);
 }
 
 #endif

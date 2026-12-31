@@ -77,12 +77,15 @@
 #define stmt_column_int_use ez_stmt_column_int_use
 #define stmt_column_blob_run ez_stmt_column_blob_run
 #define stmt_column_blob_use ez_stmt_column_blob_use
+#define EzIo               ez_EzIo
+#define db_wal_size_run    ez_db_wal_size_run
+#define db_wal_size_use    ez_db_wal_size_use
 
 #if defined(CID(db.open)) || defined(CID(db.close)) || defined(CID(stmt.prepare)) || defined(CID(stmt.finalize)) \
   || defined(CID(stmt.bind.text)) || defined(CID(stmt.bind.int)) || defined(CID(stmt.bind.null))                 \
   || defined(CID(stmt.bind.blob)) || defined(CID(stmt.step)) || defined(CID(stmt.reset))                          \
   || defined(CID(stmt.column.kind)) || defined(CID(stmt.column.text)) || defined(CID(stmt.column.int))            \
-  || defined(CID(stmt.column.blob)) || defined(CID(stmt.prepare.kept))
+  || defined(CID(stmt.column.blob)) || defined(CID(stmt.prepare.kept)) || defined(CID(db.wal.size))
 #include <dlfcn.h>
 #include <time.h>
 
@@ -121,6 +124,7 @@ static struct {
   void*       (*db_mutex)(void*);
   void        (*mutex_enter)(void*);
   void        (*mutex_leave)(void*);
+  int         (*file_control)(void*, const char*, int, void*);
 } sqlite_lib;
 
 static bool sqlite_load(void) {
@@ -161,12 +165,13 @@ static bool sqlite_load(void) {
   sqlite_lib.db_mutex     = dlsym(h, "sqlite3_db_mutex");
   sqlite_lib.mutex_enter  = dlsym(h, "sqlite3_mutex_enter");
   sqlite_lib.mutex_leave  = dlsym(h, "sqlite3_mutex_leave");
+  sqlite_lib.file_control = dlsym(h, "sqlite3_file_control");
   bool ok = sqlite_lib.open && sqlite_lib.close && sqlite_lib.errmsg && sqlite_lib.errstr && sqlite_lib.prepare
     && sqlite_lib.finalize && sqlite_lib.reset && sqlite_lib.step && sqlite_lib.bind_text && sqlite_lib.bind_int
     && sqlite_lib.bind_null && sqlite_lib.bind_blob && sqlite_lib.bind_count && sqlite_lib.column_count
     && sqlite_lib.column_type && sqlite_lib.column_text && sqlite_lib.column_blob && sqlite_lib.column_bytes
     && sqlite_lib.column_int && sqlite_lib.db_mutex && sqlite_lib.mutex_enter && sqlite_lib.mutex_leave
-    && sqlite_lib.clear_bindings;
+    && sqlite_lib.clear_bindings && sqlite_lib.file_control;
   sqlite_lib.state = ok ? 1 : -1;
   return ok;
 }
@@ -445,6 +450,40 @@ Term db_close_run(Env e, Term* f, IoWork* w) {
 
 static void __attribute__((constructor)) db_close_use(void) {
   io_eff(CID(db.close), db_close_run);
+}
+
+#endif
+
+#ifdef CID(db.wal.size)
+
+// The start of sqlite3_file and of its sqlite3_io_methods, as SQLite's headers have them.
+typedef struct EzIo {
+  const struct {
+    int version;
+    int (*close)(void*);
+    int (*read)(void*, void*, int, long long);
+    int (*write)(void*, const void*, int, long long);
+    int (*truncate)(void*, long long);
+    int (*sync)(void*, int);
+    int (*size)(void*, long long*);
+  }* methods;
+} EzIo;
+
+// The bytes of the WAL, at most 2^32 - 1; 0 when there is none or it can't be told. In WAL mode
+// SQLITE_FCNTL_JOURNAL_POINTER (28) hands out the WAL's file.
+Term db_wal_size_run(Env e, Term* f, IoWork* w) {
+  SqliteDb* d = sqlite_get(&sqlite_dbs, (u32)f[0]);
+  EzIo*     file = NULL;
+  long long size = 0;
+  if (d == NULL || sqlite_lib.file_control(d->db, "main", 28, &file) != 0 || file == NULL
+    || file->methods == NULL || file->methods->size(file, &size) != 0) {
+    size = 0;
+  }
+  return size > UINT32_MAX ? UINT32_MAX : (u32)size;
+}
+
+static void __attribute__((constructor)) db_wal_size_use(void) {
+  io_eff(CID(db.wal.size), db_wal_size_run);
 }
 
 #endif
@@ -969,5 +1008,8 @@ static void __attribute__((constructor)) stmt_column_blob_use(void) {
 #undef stmt_column_int_use
 #undef stmt_column_blob_run
 #undef stmt_column_blob_use
+#undef EzIo
+#undef db_wal_size_run
+#undef db_wal_size_use
 
 #endif
