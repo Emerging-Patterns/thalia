@@ -57,7 +57,7 @@ jobs:
               *) package=${tag%-v*} folder=libs/${tag%-v*} ;;
             esac
             name=$(jq -r --arg package "$package" '.[$package] // empty' .github/hub-names.json)
-            [ -n "$name" ] || { echo "::notice::$tag stays off the hub: $package has no name there"; continue; }
+            [ -n "$name" ] || { echo "::notice::$tag stays off the hub: $package has no name there" >&2; continue; }
             jq -cn --arg tag "$tag" --arg folder "$folder" --arg name "$name" '{$tag, $folder, $name}'
           done > "$RUNNER_TEMP/packages"
           jq -rs '
