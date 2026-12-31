@@ -185,6 +185,25 @@ def small(headers: List<&2, Http.Header>) -> List<&2, Qs.Kv()>:
     case Con{Http.H{name, value}, more}:
       (String.to_lower(name), value) <> small(more)
 
+# whether there is more than one of these
+def several(found: List<&2, Value.Json>) -> Bool:
+  match found:
+    case Con{_, Con{_, _}}:
+      True{}
+    case _:
+      False{}
+
+# whether a request has one of these inputs' headers twice, in any letters
+def twice(inputs: List<&2, Input>, +headers: List<&2, Http.Header>) -> Bool:
+  match inputs:
+    case Nil{}:
+      False{}
+    case Con{Input{Header{}, S.Field{name, _, _, _}}, more}:
+      Bool.or(several(every(small(headers), String.to_lower(name))),
+        twice(more, headers))
+    case Con{_, more}:
+      twice(more, headers)
+
 # what a body gives for a name
 def in.body(
   body: Maybe<&2, Value.Json>,

@@ -310,6 +310,28 @@ document already has it, with the errors' shape, and a handler's own 422 is not
 told of. Each status has to be one the compiler can work out. A description may
 be any text.
 
+## Routes that need something first
+
+`T.route_for` is a route whose handler also gets a value worked out from the request before it, such as who asks. A `T.Needs<A>` says how:
+
+```
+def signed_in() -> T.Needs<User>:
+  T.Needs{[T.header(T.field("X-Api-Key", T.text()))],
+    (401, "Not signed in."), [(403, "Not allowed.")],
+    key => user_of(key)}            # IO(T.Reply<User>)
+
+T.route_for(User, signed_in(), "GET", "/me", "me", "Who you are.", [], 200,
+  T.text(), user => me(user))
+```
+
+It is not tied to users: the same serves a tenant, an API key or a locale.
+
+The four parts of a `Needs` are its inputs (query, header and cookie ones), the refusal when one of them is missing or doesn't fit or one of its headers comes twice, the other refusals `find` gives, and `find`, which gets the inputs as a handler does and answers `T.Ok{value}` or a refusal. The need is read and refused before the route's own inputs are looked at, so a request without a user and with a bad body is a 401, not a 422. Headers that `find` puts on a refusal are sent; those it puts on a value are not. The route's handler takes the value first, so a handler that takes a `User` doesn't compile on `T.get` or `T.route`.
+
+With [`T.serve_errors`](#errors-in-your-own-shape) the need's refusals are in your shape, as a handler's are.
+
+The document has the need's inputs and refusals on each such route. A route whose only inputs are its need's is told of with a 422 that it never gives.
+
 ## Headers on an answer
 
 `T.with_headers(A, headers, reply)` puts headers on a reply, a refusal too.
@@ -554,6 +576,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | An answer that doesn't fit its shape is not sent, but 500 | [AnswersFitTheirShape](../laws/AnswersFitTheirShape.bend) |
 | An answer or a default that is no JSON value is never written | [OnlyJsonIsSent](../laws/OnlyJsonIsSent.bend) |
 | A handler stops at the first step that refuses | [StepsStopAtARefusal](../laws/StepsStopAtARefusal.bend) |
+| What a route needs is read and refused before anything else of the request | [NeedsComeFirst](../laws/NeedsComeFirst.bend) |
 | **Which route answers** | |
 | The first with the path and the method; 405 exactly when the path is known under another method only, else 404 | [FirstRouteAnswers](../laws/FirstRouteAnswers.bend) |
 | A 405 names the methods there are in `allow` | [AllowNamesTheMethods](../laws/AllowNamesTheMethods.bend) |

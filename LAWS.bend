@@ -23,6 +23,7 @@ import ./laws/HandlersGetOnlyWhatFits.bend as HandlersGetOnlyWhatFits
 import ./laws/HeadIsAnsweredAsGet.bend as HeadIsAnsweredAsGet
 import ./laws/InputsComeFromTheirPlace.bend as InputsComeFromTheirPlace
 import ./laws/MissingInputs.bend as MissingInputs
+import ./laws/NeedsComeFirst.bend as NeedsComeFirst
 import ./laws/OnlyJsonBodiesAreRead.bend as OnlyJsonBodiesAreRead
 import ./laws/HandlersHeadersAreSent.bend as HandlersHeadersAreSent
 import ./laws/DocumentTellsTheHeaders.bend as DocumentTellsTheHeaders

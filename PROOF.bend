@@ -17,6 +17,7 @@ import ./proofs/HandlersGetOnlyWhatFits.bend as PHandlersGetOnlyWhatFits
 import ./proofs/HeadIsAnsweredAsGet.bend as PHeadIsAnsweredAsGet
 import ./proofs/InputsComeFromTheirPlace.bend as PInputsComeFromTheirPlace
 import ./proofs/MissingInputs.bend as PMissingInputs
+import ./proofs/NeedsComeFirst.bend as PNeedsComeFirst
 import ./proofs/OnlyJsonBodiesAreRead.bend as POnlyJsonBodiesAreRead
 import ./proofs/HandlersHeadersAreSent.bend as PHandlersHeadersAreSent
 import ./proofs/DocumentTellsTheHeaders.bend as PDocumentTellsTheHeaders
