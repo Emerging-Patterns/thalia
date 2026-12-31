@@ -85,14 +85,14 @@ DELETE /echo/hi          405  {"detail":"Method Not Allowed"}
 
 <!-- benchmark -->
 
-Requests per second on one core of GitHub's runner (AMD EPYC 7763), for the JSON routes of [web-frameworks](https://github.com/the-benchmarker/web-frameworks/blob/master/SCENARIO.md):
+Requests per second on one core of GitHub's runner (AMD EPYC 9V45), for the JSON routes of [web-frameworks](https://github.com/the-benchmarker/web-frameworks/blob/master/SCENARIO.md):
 
 | | Dynamic routing | JSON serialization | JSON deserialization |
 | :-- | --: | --: | --: |
-| Axum (Rust) | 86,936 | 31,104 | 7,212 |
-| Gin (Go) | 44,001 | 13,359 | 3,405 |
-| Express (Node.js) | 16,415 | 11,455 | 5,531 |
-| **thalia (Bend)** | **11,145** | **4,599** | **1,123** |
-| FastAPI (Python) | 8,761 | 6,605 | 3,442 |
+| Axum (Rust) | 126,882 | 49,715 | 12,133 |
+| Gin (Go) | 84,239 | 26,964 | 7,165 |
+| Express (Node.js) | 56,080 | 39,365 | 15,218 |
+| **thalia (Bend)** | **26,293** | **7,819** | **4,043** |
+| FastAPI (Python) | 18,934 | 14,223 | 7,389 |
 
 <!-- /benchmark -->
