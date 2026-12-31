@@ -131,6 +131,13 @@ document has the 415 on each route with a body, and a route that
 [declares](#refusals-in-the-document) a 415 of its own is told of with its own
 words, once.
 
+That keeps other sites' pages off the routes that have a body input, and off
+no other. A route without one, such as a `POST` that only has a name in its
+path, runs for a form that any site sends, with the user's cookies. An API
+whose login is a cookie keeps such a cookie from other sites with `SameSite=Lax`
+or `Strict`, or, where it needs `SameSite=None`, has each route that changes
+something check the `origin` header.
+
 A body must be UTF-8, and a `\u` escape in it may not be half of a surrogate pair without its other half: a route with a body input refuses either with 422, as `json_invalid`, wherever in the body it stands. A text of thalia can't hold half a pair, so taking such a body would hand the handler something the client didn't send. U+FFFD that was sent, well formed, is taken like any character. In the path, the query and the headers, octets that are not UTF-8, sent raw or as `%` escapes, are not refused: they are read as U+FFFD.
 
 A JSON body may not have the name of a body input twice, and no record inside it the name of one of its fields: the second is refused with 422, as `duplicate_forbidden`, with the way to the name and its value. Names are compared as they are read, so `"a"` and `"\u0061"` are one. Without this thalia would take one value while a proxy in front of it may take the other. A name that nothing reads is treated as other such names are, however often it comes, and what a handler takes as raw JSON, `object()` or `any()`, is handed on as it came.
@@ -140,7 +147,9 @@ What `object()` and `any()` take is ezjson's `Json`, whose type also has the cel
 ```
 POST /divide {"a":7,"a":9,"b":1}
 422 {"detail":[{"type":"duplicate_forbidden","loc":["body","a"],"msg":"Duplicate inputs are not permitted","input":9}]}
-``` OpenAPI has tools ignore a header input named `Accept`, `Content-Type` or `Authorization`; the route is still given it.
+```
+
+OpenAPI has tools ignore a header input named `Accept`, `Content-Type` or `Authorization`; the route is still given it.
 
 ## Refusals in the document
 
@@ -191,8 +200,14 @@ T.with_headers(T.Of(note()), [
   T.Ok{made})
 ```
 
-thalia makes no cookies and reads none: `Secure` keeps one off plain HTTP,
-`HttpOnly` from the page's scripts, `SameSite` from other sites' requests.
+thalia makes no cookies: `Secure` keeps one off plain HTTP, `HttpOnly` from the
+page's scripts, `SameSite` from other sites' requests.
+
+A handler reads the cookies a request brings from its `cookie` header, declared
+as any other: `T.header(T.optional("cookie", "", T.text()))`. It gets the
+header's text, `name=value` pairs with `; ` between them, and takes it apart
+itself. A page's script can't set that header, and never sees an `HttpOnly`
+cookie: the browser sends it.
 
 The headers are sent after `content-type`, in their order, and a name that comes
 twice is sent twice. `T.then` keeps those of an earlier step, before those of a
@@ -438,6 +453,7 @@ Limits:
   route [declares them](#refusals-in-the-document), and nothing checks that the
   handler keeps to them.
 - An input in the query or the headers is a single value or a list of them. A
-  body is a JSON object. There are no cookies, forms or streams.
+  body is a JSON object. There are no forms or streams, and no input of its own
+  for a cookie: a handler takes the `cookie` header as text.
 - Each header line is one value: one that holds several with commas between them
   isn't split.
