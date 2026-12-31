@@ -2,10 +2,10 @@
 name = "ezsqlite"
 entry = "main.bend"
 [deps]
-# for tests/beside.bend only: the package itself has sqlite/
-[deps.bend-kit-sqlite]
-hub = "bend-kit-sqlite@0.1.1.0"
 [deps.ezjson]
 workspace = true
 [deps.ezschema]
 workspace = true
+# for tests/beside.bend only: the package itself has sqlite/
+[deps.bend-kit-sqlite]
+hub = "bend-kit-sqlite@0.1.2.0"

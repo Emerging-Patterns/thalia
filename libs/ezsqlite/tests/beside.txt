@@ -1,5 +1,6 @@
 ezsqlite: 7
 bend-kit-sqlite: 42 text
+bend-kit-sqlite, off the event loop: 42
 bend-kit-sqlite, ezsqlite's database: 21 bad handle
 ezsqlite's binding, bend-kit-sqlite's database: 21 bad handle
 ezsqlite: 7
