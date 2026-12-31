@@ -9,9 +9,9 @@
 #     errors-no      the same API, nothing kept
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezhttp@0.60.0.0/main.bend as Http
-import ezhttp@0.60.0.0/src/http.bend as Msg
-import ezhttp@0.60.0.0/src/server.bend as Server
+import ezhttp@0.61.0.0/main.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Msg
+import ezhttp@0.61.0.0/src/server.bend as Server
 import ../../../main.bend as T
 import ../../thalia-auth/main.bend as Auth
 import ../main.bend as Docs

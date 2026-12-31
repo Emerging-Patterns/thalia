@@ -1,6 +1,6 @@
 # The OpenAPI 3.1 document of a list of routes.
 import Base
-import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0x88ca80229914d32ca7fe373fd1d1be7c/src/number.bend as N

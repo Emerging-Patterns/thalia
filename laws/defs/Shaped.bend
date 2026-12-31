@@ -1,6 +1,6 @@
 # A reply without its body, to say that two differ in nothing else.
 import Base
-import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Http
 
 # the reply with its body emptied
 def bare(reply: Http.Reply) -> Http.Reply:

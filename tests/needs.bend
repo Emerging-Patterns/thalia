@@ -1,9 +1,9 @@
 # A route with a need, served with thalia's errors or, when the second argument
 # is `shaped`, with an app's own: tests/needs.sh asks it what each refusal is.
 import Base
-import ezhttp@0.60.0.0/main.bend as Http
-import ezhttp@0.60.0.0/src/http.bend as Msg
-import ezhttp@0.60.0.0/src/server.bend as Server
+import ezhttp@0.61.0.0/main.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Msg
+import ezhttp@0.61.0.0/src/server.bend as Server
 import ../main.bend as T
 
 # what a name is good for: "no" is refused with a header, "odd" with a problem
