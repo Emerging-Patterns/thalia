@@ -2547,6 +2547,8 @@ def closed_record(
       {==}
     case S.Named{_, _}:
       {==}
+    case S.Strict{_}:
+      {==}
     case S.Obj{}:
       {==}
     case S.Any{}:
@@ -2584,6 +2586,8 @@ def closed_other(
     case S.Opt{_}:
       {==}
     case S.Named{_, _}:
+      {==}
+    case S.Strict{_}:
       {==}
     case S.Obj{}:
       {==}
@@ -3869,6 +3873,8 @@ def never_none(
             Equal.sym(Maybe<&2, List<&2, S.Of(y)>>, Quick.read.turns(S.Named{name, y}, [], S.Named{name, y}), Some{[]},
               Sh.turns_nil(S.Named{name, y}, S.Named{name, y}))),
           reads))
+    case S.Strict{y}:
+      Empty.absurd({True{} == False{} : Bool}, Bools.impossible(okay))
     case S.Str{}:
       Empty.absurd({True{} == False{} : Bool}, Bools.impossible(okay))
     case S.One{a}:

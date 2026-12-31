@@ -335,6 +335,9 @@ def fine_once(shape, way, members, name, declared, hh):
     case S.Named{_, _}:
       Empty.absurd({Check.second(members, name) == None{}
         : Maybe<&2, Value.Json>}, Bools.impossible(declared))
+    case S.Strict{_}:
+      Empty.absurd({Check.second(members, name) == None{}
+        : Maybe<&2, Value.Json>}, Bools.impossible(declared))
     case S.Obj{}:
       Empty.absurd({Check.second(members, name) == None{}
         : Maybe<&2, Value.Json>}, Bools.impossible(declared))
@@ -596,6 +599,11 @@ def Laws.record_tells(shape, way, value, name, declared):
         Check.repeated(Value.JStr{name} <> way, value, name)),
         Bools.impossible(declared))
     case S.Named{_, _}:
+      Empty.absurd(Has(Check.errors.of(List<&2, S.Of(shape)>,
+          Check.read(shape, [Check.At{way, value}])),
+        Check.repeated(Value.JStr{name} <> way, value, name)),
+        Bools.impossible(declared))
+    case S.Strict{_}:
       Empty.absurd(Has(Check.errors.of(List<&2, S.Of(shape)>,
           Check.read(shape, [Check.At{way, value}])),
         Check.repeated(Value.JStr{name} <> way, value, name)),

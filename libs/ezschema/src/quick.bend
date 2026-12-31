@@ -245,6 +245,9 @@ def read(
     case S.Named{+name, +of} Con{value, more}:
       cons(S.Of(of), first(S.Of(of), read(of, [value])),
         read(S.Named{name, of}, more))
+    case S.Strict{+of} Con{+value, more}:
+      cons(S.Of(of), when(S.Of(of), Check.known(value, Declared.names(of)), first(S.Of(of), read(of, [value]))),
+        read(S.Strict{of}, more))
     case S.End{} Con{value, more}:
       cons(Unit, when(Unit, Json.is_obj(value), Some{Unit{}}),
         read(S.End{}, more))

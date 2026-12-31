@@ -51,6 +51,8 @@ def fit_none(shape):
       {==}
     case S.Named{_, _}:
       {==}
+    case S.Strict{_}:
+      {==}
     case S.Obj{}:
       {==}
     case S.Any{}:
@@ -311,6 +313,11 @@ def no_record(shape, at, record, proper, hh):
         Check.first(S.Of(S.Named{label, of}), Check.read(S.Named{label, of},
           [at])))
         == True{} : Bool}, Bools.impossible(record))
+    case S.Strict{+of} +at:
+      Empty.absurd({refused(S.Of(S.Strict{of}),
+        Check.first(S.Of(S.Strict{of}), Check.read(S.Strict{of},
+          [at])))
+        == True{} : Bool}, Bools.impossible(record))
     case S.Obj{} +at:
       Empty.absurd({refused(S.Of(S.Obj{}),
         Check.first(S.Of(S.Obj{}), Check.read(S.Obj{}, [at])))
@@ -514,6 +521,57 @@ def row_sound(
         xx => yy => e1 => e2 => Leaves.so_both(
           Defs.fit.held(presence, of, xx), Values.fit(rest, [yy]), e1, e2))
 
+# a strict record that is read was read so, and what is wrong with it is told
+law strict_sound:
+  for -A: Data
+  for -pa: A -> Bool
+  for +got: Check.Read<A>
+  for +names: List<&2, String>
+  for +at: Check.At
+  for +hh: {Defs.sound(A, pa, got) == True{} : Bool}
+  {Defs.sound(A, pa, Check.strict(A, got, names, at)) == True{} : Bool}
+
+# by the cases of got and the errors beside it
+def also_sound(
+  -A: Data,
+  -pa: A -> Bool,
+  got: Check.Read<A>,
+  errors: List<&2, Value.Json>,
+  +hh: {Defs.sound(A, pa, got) == True{} : Bool}
+) -> {Defs.sound(A, pa, Check.also(A, got, errors)) == True{} : Bool}:
+  match got errors:
+    case got Nil{}:
+      hh
+    case Check.Good{_} Con{_, _}:
+      {==}
+    case Check.Wrong{Nil{}} Con{_, _}:
+      {==}
+    case Check.Wrong{Con{_, _}} Con{_, _}:
+      {==}
+
+# by the cases of what is known, with also_sound
+def strict_sound.on(
+  -A: Data,
+  -pa: A -> Bool,
+  none: Bool,
+  got: Check.Read<A>,
+  +value: Value.Json,
+  +names: List<&2, String>,
+  +way: List<&2, Value.Json>,
+  +hh: {Defs.sound(A, pa, got) == True{} : Bool}
+) -> {Defs.sound(A, pa, Check.strict.on(A, none, got, value, names, way)) == True{} : Bool}:
+  match none:
+    case True{}:
+      hh
+    case False{}:
+      also_sound(A, pa, got, Check.strays(value, names, way), hh)
+
+# by strict_sound.on
+def strict_sound(A, pa, got, names, at, hh):
+  match at:
+    case Check.At{+way, +value}:
+      strict_sound.on(A, pa, Check.known(value, names), got, value, names, way, hh)
+
 # whatever is read fits, as many as there is JSON for; else something is told
 law read_sound:
   for +shape: S.Shape
@@ -655,6 +713,21 @@ def read_sound(shape, ats, proper):
         read_sound(S.Named{name, of}, ats, proper),
         xx => xs => e1 => e2 => one_more(Defs.as_many(S.Of(of), ats, xs),
           Values.fit(of, [xx]), Values.fit(S.Named{name, of}, xs), e1, e2))
+    case S.Strict{+of} Con{+at, +ats}:
+      +inner = Bools.right(Declared.is_record(of), Declared.proper(of), proper)
+      +got = {Check.first(S.Of(of), Check.read(of, [at])) : Check.Read<S.Of(of)>}
+      Sound.cons_sound(S.Of(of), xx => Values.fit(of, [xx]), xs => all_fit(ats,
+        S.Strict{of}, xs),
+        xs => all_fit(at <> ats, S.Strict{of}, xs),
+        Check.strict(S.Of(of), got, Declared.names(of), at),
+        Check.read(S.Strict{of}, ats),
+        strict_sound(S.Of(of), xx => Values.fit(of, [xx]), got, Declared.names(of), at,
+          Sound.first_sound(S.Of(of), xx => Values.fit(of, [xx]),
+            xx => Values.fit(of, xx), at, Check.read(of, [at]),
+            read_sound(of, [at], inner), _xx => ee => ee)),
+        read_sound(S.Strict{of}, ats, proper),
+        xx => xs => e1 => e2 => one_more(Defs.as_many(S.Of(of), ats, xs),
+          Values.fit(of, [xx]), Values.fit(S.Strict{of}, xs), e1, e2))
     case S.End{} Con{+at, +ats}:
       Sound.cons_sound(Unit, xx => Leaves.any(Unit, xx), xs => all_fit(ats,
         S.End{}, xs),

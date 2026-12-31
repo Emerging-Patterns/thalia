@@ -37,6 +37,8 @@ def filled_done(shape, R, done, value):
   match shape value:
     case S.Named{_, +of} value:
       filled_done(of, R, done, value)
+    case S.Strict{+of} value:
+      filled_done(of, R, done, value)
     case S.End{} Unit{}:
       {==}
     case S.Row{+name, _, +presence, +of, +rest} Tuple{+one, +others}:

@@ -45,6 +45,8 @@ def proper(shape: S.Shape) -> Bool:
       proper(of)
     case S.Named{_, of}:
       proper(of)
+    case S.Strict{+of}:
+      Bool.and(is_record(of), proper(of))
     case S.Row{+name, _, _, of, +rest}:
       Bool.and(Bool.and(is_record(rest), Bool.not(has(name, names(rest)))),
         Bool.and(proper(of), proper(rest)))

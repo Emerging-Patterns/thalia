@@ -80,6 +80,10 @@ def read_sent(shape, at):
     case S.Named{+name, +of}:
       one_read(of, S.Of(of), Check.first(S.Of(of), Check.read(of, [at])),
         Check.read(S.Named{name, of}, Nil{}), Reading.read_none(S.Named{name, of}))
+    case S.Strict{+of}:
+      one_read(of, S.Of(of),
+        Check.strict(S.Of(of), Check.first(S.Of(of), Check.read(of, [at])), Declared.names(of), at),
+        Check.read(S.Strict{of}, Nil{}), Reading.read_none(S.Strict{of}))
     case S.End{}:
       one_of(Unit, Check.after(Unit, Check.not.record(at), Check.Good{Unit{}}))
     case S.Row{+name, +says, +presence, +of, +rest}:
@@ -230,6 +234,8 @@ def record_takes(shape, ok):
       Empty.absurd({True{} == False{} : Bool}, Bools.impossible(ok))
     case S.Named{_, of}:
       Empty.absurd({Nulls.takes(of) == False{} : Bool}, Bools.impossible(ok))
+    case S.Strict{of}:
+      Empty.absurd({Nulls.takes(of) == False{} : Bool}, Bools.impossible(ok))
     case S.Obj{}:
       Empty.absurd({False{} == False{} : Bool}, Bools.impossible(ok))
     case S.Any{}:
@@ -285,6 +291,13 @@ def null_told(shape, way, takes, proper):
         first_refused(S.Of(of), Check.read(of, [Check.At{way, Value.JNull{}}]),
           null_told(of, way, takes, proper)),
         Reading.read_none(S.Named{name, of}))
+    case S.Strict{+of}:
+      refused_one(S.Of(of), Check.first(S.Of(of), Check.read(of, [Check.At{way, Value.JNull{}}])),
+        Check.read(S.Strict{of}, Nil{}),
+        first_refused(S.Of(of), Check.read(of, [Check.At{way, Value.JNull{}}]),
+          null_told(of, way, takes,
+            Bools.right(Declared.is_record(of), Declared.proper(of), proper))),
+        Reading.read_none(S.Strict{of}))
     case S.Row{+name, +says, +presence, +of, +rest}:
       +at = {Check.At{way, Value.JNull{}} : Check.At}
       +record = {Bools.left(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest))),

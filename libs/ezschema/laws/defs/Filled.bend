@@ -29,6 +29,8 @@ def Fills(
   match shape:
     case S.Named{_, of}:
       Fills(of, R, made, value, out)
+    case S.Strict{of}:
+      Fills(of, R, made, value, out)
     case S.End{}:
       {made == out : R}
     case S.Row{+name, _, presence, of, rest}:

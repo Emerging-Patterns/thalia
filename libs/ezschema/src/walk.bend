@@ -777,6 +777,8 @@ def unread(shape: S.Shape) -> Slots(shape):
       Unit{}
     case S.End{}:
       Unit{}
+    case S.Strict{_}:
+      Unit{}
 
 # a null that was passed, in an optional field
 def cleared.null(of: S.Shape, past: Past) -> Out<Maybe<&2, S.Of(of)>>:
@@ -854,6 +856,8 @@ def finish(shape: S.Shape, slots: Slots(shape)) -> Maybe<&2, S.Of(shape)>:
     case S.Obj{} _:
       None{}
     case S.Any{} _:
+      None{}
+    case S.Strict{_} _:
       None{}
 
 # failed at a member's name, which another order may explain: marked where the

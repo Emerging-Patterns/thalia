@@ -40,6 +40,10 @@ asked '"yo bend" 200' -X PATCH "${json[@]}" -d '{"word":"yo"}' $at/greeting/bend
 # a field that may be left out is not one that may be null
 asked '{"detail":[{"type":"string_type","loc":["body","word"],"msg":"Input should be a valid string","input":null}]} 422' \
   -X PATCH "${json[@]}" -d '{"word":null}' $at/greeting/bend
+# a strict record refuses a member it has no field for, wherever it stands
+asked '"hello! bend" 200' -X PATCH "${json[@]}" -d '{"voice":{"loud":true}}' $at/greeting/bend
+asked '{"detail":[{"type":"extra_forbidden","loc":["body","voice","lowd"],"msg":"Extra inputs are not permitted","input":true}]} 422' \
+  -X PATCH "${json[@]}" -d '{"voice":{"loud":true,"lowd":true}}' $at/greeting/bend
 # a cookie, among others and from several `Cookie` headers, and its default
 asked '"light" 200' $at/theme
 asked '"dark" 200' -H 'Cookie: a=1; theme=dark; b=2' $at/theme

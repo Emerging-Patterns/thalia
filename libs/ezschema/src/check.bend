@@ -9,6 +9,7 @@ import ./form.bend as Form
 import ./shape.bend as S
 import ./number.bend as N
 import ./long.bend as Long
+import ./declared.bend as Declared
 
 # what was read, or all that is wrong with it
 type Read<-A: Data> is Data:
@@ -688,6 +689,94 @@ def own.once(
   after(S.Held(presence, A), repeated(way, value.of(at), name),
     own(A, presence, way, got, at, one))
 
+# --- a strict record ---
+
+# whether every member of these has one of these names
+def known.in(members: Value.Json, +names: List<&2, String>) -> Bool:
+  match members:
+    case Value.JPair{key, _, more}:
+      Bool.and(Declared.has(key, names), known.in(more, names))
+    case Value.JBind{src, size, _, more}:
+      Bool.and(Declared.has(Value.span.text(src, size), names), known.in(more, names))
+    case _:
+      True{}
+
+# whether a value has no member but of these names; what is no object has none
+def known(value: Value.Json, names: List<&2, String>) -> Bool:
+  match value:
+    case Value.JObj{members}:
+      known.in(members, names)
+    case _:
+      True{}
+
+# a member of no field, when it is one, before what is told of the others
+def stray.on(
+  named: Bool,
+  way: List<&2, Value.Json>,
+  value: Value.Json,
+  more: List<&2, Value.Json>
+) -> List<&2, Value.Json>:
+  match named:
+    case True{}:
+      more
+    case False{}:
+      wrong("extra_forbidden", way, "Extra inputs are not permitted", value, Nil{}) <> more
+
+# what is told of the members that no name is for, each at the way to it
+def strays.in(
+  members: Value.Json,
+  +names: List<&2, String>,
+  +way: List<&2, Value.Json>
+) -> List<&2, Value.Json>:
+  match members:
+    case Value.JPair{+key, value, more}:
+      stray.on(Declared.has(key, names), Json.str(key) <> way, value, strays.in(more, names, way))
+    case Value.JBind{src, size, value, more}:
+      +key = Value.span.text(src, size)
+      stray.on(Declared.has(key, names), Json.str(key) <> way, value, strays.in(more, names, way))
+    case _:
+      Nil{}
+
+# what is told of an object's members that no name is for
+def strays(value: Value.Json, names: List<&2, String>, way: List<&2, Value.Json>) -> List<&2, Value.Json>:
+  match value:
+    case Value.JObj{members}:
+      strays.in(members, names, way)
+    case _:
+      Nil{}
+
+# what was read, with the errors found beside it told after its own
+def also(-A: Data, got: Read<A>, errors: List<&2, Value.Json>) -> Read<A>:
+  match got errors:
+    case got Nil{}:
+      got
+    case Good{_} errors:
+      Wrong{errors}
+    case Wrong{more} errors:
+      Wrong{List.append(&2, Value.Json, more, errors)}
+
+# a strict record's value, by whether it has no other member: when it has, each
+# is told of after what is told of its fields
+def strict.on(
+  -A: Data,
+  none: Bool,
+  got: Read<A>,
+  value: Value.Json,
+  names: List<&2, String>,
+  way: List<&2, Value.Json>
+) -> Read<A>:
+  match none:
+    case True{}:
+      got
+    case False{}:
+      also(A, got, strays(value, names, way))
+
+# a strict record's value, or what is wrong with it
+def strict(-A: Data, got: Read<A>, names: List<&2, String>, at: At) -> Read<A>:
+  At{way, +value} = at
+  +names = names
+  strict.on(A, known(value, names), got, value, names, way)
+
 # --- a value ---
 
 # every value of a list, all of one shape (why a list: shape.bend, `write`)
@@ -723,6 +812,9 @@ def read(+shape: S.Shape, ats: List<&2, At>) -> Read<List<&2, S.Of(shape)>>:  # 
     case S.Named{+name, +of} Con{at, more}:
       cons(S.Of(of), first(S.Of(of), read(of, [at])),
         read(S.Named{name, of}, more))
+    case S.Strict{+of} Con{+at, more}:
+      cons(S.Of(of), strict(S.Of(of), first(S.Of(of), read(of, [at])), Declared.names(of), at),
+        read(S.Strict{of}, more))
     case S.End{} Con{at, more}:
       cons(Unit, after(Unit, not.record(at), Good{Unit{}}), read(S.End{}, more))
     case S.Row{+name, +says, +presence, +of, +rest} Con{+at, more}:

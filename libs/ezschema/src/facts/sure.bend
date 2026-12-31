@@ -174,6 +174,9 @@ def never_told(shape, values, never):
     case S.Named{_, +of} Con{+value, _}:
       %Writes.write_one(of, value) : {Values.told(_) == True{} : Bool}
       never_told(of, [value], never)
+    case S.Strict{+of} Con{+value, _}:
+      %Writes.write_one(of, value) : {Values.told(_) == True{} : Bool}
+      never_told(of, [value], never)
     case S.Row{+name, _, +presence, +of, +rest} Con{(+value, +others), _}:
       %Equal.sym(Bool, Check.is_null(S.put(name,
         S.write(of, S.held(presence, S.Of(of), value)), S.json(rest, others))),
@@ -257,6 +260,9 @@ def free_fits(shape, values, free):
     case S.Named{+name, +of} Con{+value, +more}:
       Bools.both(Values.fit(of, [value]), Values.fit(S.Named{name, of}, more),
         free_fits(of, [value], free), free_fits(S.Named{name, of}, more, free))
+    case S.Strict{+of} Con{+value, +more}:
+      Bools.both(Values.fit(of, [value]), Values.fit(S.Strict{of}, more),
+        free_fits(of, [value], free), free_fits(S.Strict{of}, more, free))
     case S.Row{+name, +says, +presence, +of, +rest} Con{(+value, +others), +more}:
       +held = {S.held(presence, S.Of(of), value) : List<&2, S.Of(of)>}
       +row = {S.Row{name, says, presence, of, rest} : S.Shape}
@@ -319,6 +325,10 @@ def free_plain(shape, values, free):
       Bools.both(Values.plain(of, [value]),
         Values.plain(S.Named{name, of}, more), free_plain(of, [value], free),
         free_plain(S.Named{name, of}, more, free))
+    case S.Strict{+of} Con{+value, +more}:
+      Bools.both(Values.plain(of, [value]),
+        Values.plain(S.Strict{of}, more), free_plain(of, [value], free),
+        free_plain(S.Strict{of}, more, free))
     case S.Row{+name, +says, +presence, +of, +rest} Con{(+value, +others), +more}:
       +held = {S.held(presence, S.Of(of), value) : List<&2, S.Of(of)>}
       +row = {S.Row{name, says, presence, of, rest} : S.Shape}

@@ -134,6 +134,8 @@ def json_schema(+refs: String, shape: S.Shape) -> Value.Json:
       or.null(json_schema(refs, of))
     case S.Named{name, _}:
       Json.obj([("$ref", Json.str(refs ++ name))])
+    case S.Strict{of}:
+      Object.extend(json_schema(refs, of), [("additionalProperties", Json.bool(False{}))])
     case S.Obj{}:
       Json.obj([("type", Json.str("object")),
         ("additionalProperties", Json.bool(True{}))])
@@ -157,6 +159,8 @@ def named(+refs: String, shape: S.Shape) -> List<&2, Object.Member()>:
       named(refs, of)
     case S.Named{name, +of}:
       (name, json_schema(refs, of)) <> named(refs, of)
+    case S.Strict{of}:
+      named(refs, of)
     case S.Row{_, _, _, of, rest}:
       List.append(&2, Object.Member(), named(refs, of), named(refs, rest))
     case _:

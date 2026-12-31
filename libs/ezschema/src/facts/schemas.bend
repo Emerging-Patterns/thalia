@@ -116,6 +116,8 @@ def named_keys(refs, shape):
     case S.Named{+name, +of}:
       Equal.cong(List<&2, String>, List<&2, String>, xx => name <> xx,
         Objects.keys(J.named(refs, of)), Defs.names_in(of), named_keys(refs, of))
+    case S.Strict{+of}:
+      named_keys(refs, of)
     case S.Row{_, _, _, +of, +rest}:
       keys_both(J.named(refs, of), J.named(refs, rest), Defs.names_in(of),
         Defs.names_in(rest), named_keys(refs, of), named_keys(refs, rest))

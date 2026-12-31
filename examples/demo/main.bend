@@ -116,12 +116,25 @@ def divide(+a: U32, +b: U32) -> IO(T.Reply<T.Of(quotient())>):
 def greeted(+name: String, +word: String) -> IO(T.Reply<String>):
   IO.pure(T.Reply<String>, T.Ok{word ++ " " ++ name})
 
+# how a greeting is said: a member it doesn't have is refused
+def voice() -> T.Shape():
+  T.record.strict([T.field("loud", T.flag())])
+
+# the word, louder when that is asked for
+def said(word: String, voice: Maybe<&2, T.Of(voice())>) -> String:
+  match voice:
+    case Some{Tuple{True{}, _}}:
+      word ++ "!"
+    case _:
+      word
+
 # one with another word, when one is given
 def regreeted(
   +name: String,
-  +word: Maybe<&2, String>
+  +word: Maybe<&2, String>,
+  +voice: Maybe<&2, T.Of(voice())>
 ) -> IO(T.Reply<String>):
-  greeted(name, Maybe.default(&2, String, word, "hello"))
+  greeted(name, said(Maybe.default(&2, String, word, "hello"), voice))
 
 # none any more, which is answered 204
 def ungreeted(+_name: String) -> IO(T.Reply<Unit>):
@@ -167,7 +180,8 @@ def routes() -> List<&1, T.Route()>:
     T.put("/greeting/{name}", "greet", "A greeting of a name.",
       [name(), T.body(T.field("word", T.text()))], T.text(), greeted),
     T.patch("/greeting/{name}", "regreet", "Another word for it.",
-      [name(), T.body(T.omittable("word", "hello when missing", T.text()))],
+      [name(), T.body(T.omittable("word", "hello when missing", T.text())),
+        T.body(T.optional("voice", "how to say it", voice()))],
       T.text(), regreeted),
     T.delete("/greeting/{name}", "ungreet", "No greeting any more.", [name()],
       ungreeted)]

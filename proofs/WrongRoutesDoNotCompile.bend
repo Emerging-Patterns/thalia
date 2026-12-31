@@ -2,11 +2,11 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/check.bend as Check
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/declared.bend as Shapes
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/bools.bend as Bools
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/defs/schemas.bend as Schemas
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/shape.bend as S
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/check.bend as Check
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/declared.bend as Shapes
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/bools.bend as Bools
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/defs/schemas.bend as Schemas
 import ../laws/WrongRoutesDoNotCompile.bend as Laws
 import ../laws/defs/Documents.bend as Documents
 import ../laws/defs/Refused.bend as Defs
@@ -385,6 +385,9 @@ def record_not_text(shape, record):
     case S.Obj{}:
       Empty.absurd({Declared.textual(S.Obj{}) == False{} : Bool},
         Bools.impossible(record))
+    case S.Strict{+of}:
+      Empty.absurd({Declared.textual(S.Strict{of}) == False{} : Bool},
+        Bools.impossible(record))
     case S.Any{}:
       Empty.absurd({Declared.textual(S.Any{}) == False{} : Bool},
         Bools.impossible(record))
@@ -455,6 +458,14 @@ def read_refused(shape, txt, way, proper, other):
         Check.Good{Nil{}},
         first_wrong(S.Of(of), Check.read(of, [Check.At{way, Json.str(txt)}]),
           read_refused(of, txt, way, proper, other)))
+    case S.Strict{+of}:
+      cons_wrong(S.Of(of),
+        Check.first(S.Of(of), Check.read(of, [Check.At{way, Json.str(txt)}])),
+        Check.Good{Nil{}},
+        first_wrong(S.Of(of), Check.read(of, [Check.At{way, Json.str(txt)}]),
+          read_refused(of, txt, way,
+            Bools.right(Shapes.is_record(of), Shapes.proper(of), proper),
+            record_not_text(of, Bools.left(Shapes.is_record(of), Shapes.proper(of), proper)))))
     case S.Obj{}:
       {==}
     case S.End{}:

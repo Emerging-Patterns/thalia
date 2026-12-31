@@ -2,9 +2,9 @@
 # from instead of SQLite.
 import Base
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/defs/values.bend as Values
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/defs/values.bend as Values
 import ../../src/reply.bend as R
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/shape.bend as S
 import ../../src/query.bend as Q
 import ../../src/rows.bend as Rows
 
@@ -109,6 +109,8 @@ def stored(
 def Hold(gives: S.Shape, row: S.Of(gives), cells: List<&2, Rows.Cell>) -> Type:
   match gives row cells:
     case S.Named{_, of} row cells:
+      Hold(of, row, cells)
+    case S.Strict{of} row cells:
       Hold(of, row, cells)
     case S.Row{_, _, +presence, +of, rest} Tuple{value, others} Con{cell, more}:
       {Rows.said(Q.kept(of), cell) == Some{json(presence, of, value)}

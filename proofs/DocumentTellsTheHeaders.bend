@@ -1,11 +1,11 @@
 # The proofs of laws/DocumentTellsTheHeaders.bend.
 import Base
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/number.bend as N
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/object.bend as Object
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/declared.bend as Shapes
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/text.bend as Text
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/defs/objects.bend as Members
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/number.bend as N
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/object.bend as Object
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/declared.bend as Shapes
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/text.bend as Text
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/defs/objects.bend as Members
 import ../laws/defs/Headers.bend as Defs
 import ../laws/DocumentTellsTheHeaders.bend as Laws
 import ./HandlersHeadersAreSent.bend as Sent

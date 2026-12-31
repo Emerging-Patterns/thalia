@@ -4,7 +4,9 @@ import ezjson@1.14.0.0/src/value.bend as Value
 import ../number.bend as N
 import ../shape.bend as S
 import ../check.bend as Check
+import ../declared.bend as Declared
 import ./defs/reads.bend as Defs
+import ./strict.bend as Strict
 
 # what has to be read of the values of a list, for these to be the ones read
 def Reads(  # noqa: L001,S010 only proofs read it; a case for each shape
@@ -54,6 +56,9 @@ def Reads(  # noqa: L001,S010 only proofs read it; a case for each shape
         & Reads(S.Opt{of}, more, ats)
     case S.Named{+name, +of} Con{value, more} Con{at, ats}:
       Reads(of, [value], [at]) & Reads(S.Named{name, of}, more, ats)
+    case S.Strict{+of} Con{value, more} Con{at, ats}:
+      {Check.known(Check.value.of(at), Declared.names(of)) == True{} : Bool}
+        & Reads(of, [value], [at]) & Reads(S.Strict{of}, more, ats)
     case S.End{} Con{_, more} Con{at, ats}:
       {Check.not.record(at) == Nil{} : List<&2, Value.Json>}
         & Reads(S.End{}, more, ats)
@@ -209,6 +214,8 @@ def read_none(shape):
       {==}
     case S.Named{_, _}:
       {==}
+    case S.Strict{_}:
+      {==}
     case S.Obj{}:
       {==}
     case S.Any{}:
@@ -249,6 +256,8 @@ def none_reads(shape, value, _more, hold):
       hold
     case S.Named{_, _} _:
       hold
+    case S.Strict{_} _:
+      hold
     case S.Obj{} _:
       hold
     case S.Any{} _:
@@ -288,6 +297,8 @@ def reads_none(shape, _at, _ats, hold):
     case S.Opt{_}:
       hold
     case S.Named{_, _}:
+      hold
+    case S.Strict{_}:
       hold
     case S.Obj{}:
       hold
@@ -387,6 +398,21 @@ def reads_good(shape, ats, values, hold):
           xx => Check.first(S.Of(of), xx), Check.read(of, [at]),
           Check.Good{[value]}, reads_good(of, [at], [value], one)),
         reads_good(S.Named{name, of}, ats, more, rest))
+    case S.Strict{+of} Con{+at, +ats} Con{+value, +more}:
+      (clean, two) = hold
+      (one, rest) = two
+      +names = {Declared.names(of) : List<&2, String>}
+      cons_good(S.Of(of),
+        Check.strict(S.Of(of), Check.first(S.Of(of), Check.read(of, [at])), names, at),
+        Check.read(S.Strict{of}, ats), value, more,
+        Equal.trans(Check.Read<S.Of(of)>,
+          Check.strict(S.Of(of), Check.first(S.Of(of), Check.read(of, [at])), names, at),
+          Check.first(S.Of(of), Check.read(of, [at])), Check.Good{value},
+          Strict.known_same(S.Of(of), Check.first(S.Of(of), Check.read(of, [at])), names, at, clean),
+          Equal.cong(Check.Read<List<&2, S.Of(of)>>, Check.Read<S.Of(of)>,
+            xx => Check.first(S.Of(of), xx), Check.read(of, [at]),
+            Check.Good{[value]}, reads_good(of, [at], [value], one))),
+        reads_good(S.Strict{of}, ats, more, rest))
     case S.End{} Con{+at, +ats} Con{Unit{}, +more}:
       (one, rest) = hold
       cons_good(Unit, Check.after(Unit, Check.not.record(at),

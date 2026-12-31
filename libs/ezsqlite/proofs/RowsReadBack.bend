@@ -2,16 +2,16 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/defs/values.bend as Values
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/defs/values.bend as Values
 import ../src/reply.bend as R
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/check.bend as Check
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/declared.bend as Declared
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/bools.bend as Bools
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/reads.bend as Reads
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/round_trip.bend as RoundTrip
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/rows.bend as Fields
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/facts/writes.bend as Writes
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/shape.bend as S
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/check.bend as Check
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/declared.bend as Declared
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/bools.bend as Bools
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/reads.bend as Reads
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/round_trip.bend as RoundTrip
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/rows.bend as Fields
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/facts/writes.bend as Writes
 import ../src/query.bend as Q
 import ../src/rows.bend as Rows
 import ../laws/RowsReadBack.bend as Laws
@@ -259,6 +259,11 @@ law record_back:
 
 def record_back(gives, row, cells, proper, fit, plain, hold):
   match gives row cells:
+    case S.Strict{+of} +row +cells:
+      record_back(of, row, cells,
+        Bools.right(Declared.is_record(of), Declared.proper(of), proper),
+        Bools.left(Values.fit(of, [row]), True{}, fit),
+        Bools.left(Values.plain(of, [row]), True{}, plain), hold)
     case S.Named{_, +of} +row +cells:
       record_back(of, row, cells, proper,
         Bools.left(Values.fit(of, [row]), True{}, fit),

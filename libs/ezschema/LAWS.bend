@@ -19,6 +19,7 @@ import ./laws/QuickReadingIsReading.bend as QuickReadingIsReading
 import ./laws/ReadValuesFit.bend as ReadValuesFit
 import ./laws/RecordsFilledByName.bend as RecordsFilledByName
 import ./laws/SchemasSayTheShapes.bend as SchemasSayTheShapes
+import ./laws/StrictRecordsRefuseOthers.bend as StrictRecordsRefuseOthers
 import ./laws/SureShapesReadBack.bend as SureShapesReadBack
 import ./laws/TextsAreParsed.bend as TextsAreParsed
 import ./laws/TextsAreReadAsNumbers.bend as TextsAreReadAsNumbers

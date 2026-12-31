@@ -5,8 +5,8 @@
 # Trusted, not proved: that SQLite's `->>`, `->`, `json` and `json_quote` take a
 # value out of JSON and put it there as it is.
 import Base
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/shape.bend as S
-import 0x79cd39890be47efdf555c25c8fdbfe55/src/declared.bend as Declared
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/shape.bend as S
+import 0xe874da84a0dd8fc9b3f85409223eca65/src/declared.bend as Declared
 import ./text.bend as Text
 
 # whether rows are read, or changed
@@ -52,6 +52,8 @@ def gives(query: Query) -> S.Shape:  # noqa: L001 a field of Query
 def bare(shape: S.Shape) -> S.Shape:
   match shape:
     case S.Named{_, of}:
+      bare(of)
+    case S.Strict{of}:
       bare(of)
     case shape:
       shape
