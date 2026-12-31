@@ -2,9 +2,11 @@
 # package to import. Those here are guarantees, like the ones under laws/;
 # their lemmas are in facts/, and what they are said with in facts/defs/.
 import Base
+import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ./shape.bend as S
 import ./check.bend as Check
+import ./number.bend as N
 import ./declared.bend as Declared
 import ./quick.bend as Quick
 import ./sure.bend as Sure
@@ -62,58 +64,7 @@ def sure_back(shape, value, way, sure):
 
 # --- what is read quickly ---
 
-# a field read quickly is the field that is read
-law quick_field:
-  for +presence: S.Presence
-  for +shape: S.Shape
-  for +way: List<&2, Value.Json>
-  for +got: Maybe<&2, Value.Json>
-  for +input: Value.Json
-  {Quick.field(presence, shape, way, got, input)
-    == Check.field(presence, shape, way, got, input)
-    : Check.Read<S.Held(presence, S.Of(shape))>}
-
-# what was read quickly, once what there is to read of it is named
-law quick_field.at:
-  for +presence: S.Presence
-  for +shape: S.Shape
-  for +way: List<&2, Value.Json>
-  for +got: Maybe<&2, Value.Json>
-  for +input: Value.Json
-  for +read: Maybe<&2, List<&2, S.Of(shape)>>
-  for agreed: Turns.Agrees(List<&2, S.Of(shape)>, read,
-    Quick.read(shape, Quick.given(S.sent(presence, shape), got)))
-  {Quick.else(S.Held(presence, S.Of(shape)),
-      Quick.held(presence, S.Of(shape), read),
-      _u => Check.field(presence, shape, way, got, input))
-    == Check.field(presence, shape, way, got, input)
-    : Check.Read<S.Held(presence, S.Of(shape))>}
-
-# by the cases of read, with QuickFacts.field_same.at
-def quick_field.at(presence, shape, way, got, input, read, agreed):
-  match presence read:
-    case S.Optional{} None{}:
-      {==}
-    case S.Needed{} None{}:
-      {==}
-    case S.Or{_} None{}:
-      {==}
-    case +presence Some{+values}:
-      QuickFacts.field_same.at(presence, shape, way, got, input,
-        Quick.held(presence, S.Of(shape), Some{values}),
-        Equal.cong(Maybe<&2, List<&2, S.Of(shape)>>,
-          Maybe<&2, S.Held(presence, S.Of(shape))>,
-          x => Quick.held(presence, S.Of(shape), x),
-          Quick.read(shape, Quick.given(S.sent(presence, shape), got)), Some{values}, agreed))
-
-# by whether it was read quickly
-def quick_field(presence, shape, way, got, input):
-  +values = {Quick.given(S.sent(presence, shape), got) : List<&2, Value.Json>}
-  quick_field.at(presence, shape, way, got, input,
-    Quick.read.by(Declared.proper(shape), shape, values),
-    Turns.read_by_agrees(Declared.proper(shape), shape, values, {==}))
-
-# and so is a value
+# a value read quickly is the value that is read
 law quick_value:
   for +shape: S.Shape
   for +way: List<&2, Value.Json>
@@ -152,6 +103,601 @@ def quick_value(shape, way, json):
   quick_value.at(shape, way, json,
     Quick.read.by(Declared.proper(shape), shape, [json]),
     Turns.read_by_agrees(Declared.proper(shape), shape, [json], {==}))
+
+# --- a list, one value at a time ---
+
+# the only value of one before none is that one
+law items.only:
+  for -A: Data
+  for +one: Check.Read<A>
+  {Check.first(A, Check.cons(A, one, Check.Good{Nil{}})) == one
+    : Check.Read<A>}
+
+# by whether it was read
+def items.only(A, one):
+  match one:
+    case Check.Good{_}:
+      {==}
+    case Check.Wrong{_}:
+      {==}
+
+# so it stands before others as itself
+law items.first_cons:
+  for -A: Data
+  for +one: Check.Read<A>
+  for +more: Check.Read<List<&2, A>>
+  {Check.cons(A, one, more)
+    == Check.cons(A, Check.first(A, Check.cons(A, one, Check.Good{Nil{}})), more)
+    : Check.Read<List<&2, A>>}
+
+# by `items.only`
+def items.first_cons(A, one, more):
+  %Equal.sym(Check.Read<A>,
+      Check.first(A, Check.cons(A, one, Check.Good{Nil{}})), one,
+      items.only(A, one))
+    : {Check.cons(A, one, more) == Check.cons(A, _, more)
+      : Check.Read<List<&2, A>>}
+  {==}
+
+# the values of a list are read one by one, each as it is read alone
+law items.apart:
+  for +shape: S.Shape
+  for +at: Check.At
+  for +more: List<&2, Check.At>
+  {Check.read(shape, at <> more)
+    == Check.cons(S.Of(shape),
+      Check.first(S.Of(shape), Check.read(shape, [at])),
+      Check.read(shape, more))
+    : Check.Read<List<&2, S.Of(shape)>>}
+
+# by the cases of the shape
+def items.apart(shape, at, more):
+  match shape:
+    case S.Str{}:
+      items.first_cons(String,
+        Check.text(at),
+        Check.read(S.Str{}, more))
+    case S.One{+names}:
+      items.first_cons(String,
+        Check.one(names, at),
+        Check.read(S.One{names}, more))
+    case S.Formed{+form}:
+      items.first_cons(String,
+        Check.formed(form, at),
+        Check.read(S.Formed{form}, more))
+    case S.Whole{+least, +most}:
+      items.first_cons(U32,
+        Check.whole(least, most, at),
+        Check.read(S.Whole{least, most}, more))
+    case S.Signed{+least, +most}:
+      items.first_cons(N.Int,
+        Check.signed(least, most, at),
+        Check.read(S.Signed{least, most}, more))
+    case S.Dec{}:
+      items.first_cons(S.Decimal,
+        Check.decimal(at),
+        Check.read(S.Dec{}, more))
+    case S.Flag{}:
+      items.first_cons(Bool,
+        Check.flag(at),
+        Check.read(S.Flag{}, more))
+    case S.Obj{}:
+      items.first_cons(Value.Json,
+        Check.object(at),
+        Check.read(S.Obj{}, more))
+    case S.Any{}:
+      items.first_cons(Value.Json,
+        Check.Good{Check.value.of(at)},
+        Check.read(S.Any{}, more))
+    case S.Many{+of}:
+      items.first_cons(List<&2, S.Of(of)>,
+        Check.after(List<&2, S.Of(of)>, Check.not.list(at), Check.read(of, Check.items(at))),
+        Check.read(S.Many{of}, more))
+    case S.Opt{+of}:
+      items.first_cons(Maybe<&2, S.Of(of)>,
+        Check.perhaps(S.Of(of), Check.read(of, Check.unless.null(at))),
+        Check.read(S.Opt{of}, more))
+    case S.Named{+name, +of}:
+      items.first_cons(S.Of(of),
+        Check.first(S.Of(of), Check.read(of, [at])),
+        Check.read(S.Named{name, of}, more))
+    case S.End{}:
+      items.first_cons(Unit,
+        Check.after(Unit, Check.not.record(at), Check.Good{Unit{}}),
+        Check.read(S.End{}, more))
+    case S.Row{+name, +says, +presence, +of, +rest}:
+      items.first_cons(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+        Check.both(S.Held(presence, S.Of(of)), S.Of(rest),
+          Check.own.once(S.Of(of), presence,
+            Json.str(name) <> Check.way.of(at), name,
+            Check.member(Check.value.of(at), name), at,
+            Check.read(of, Check.given(S.sent(presence, of),
+              Json.str(name) <> Check.way.of(at),
+              Check.member(Check.value.of(at), name)))),
+          Check.first(S.Of(rest), Check.read(rest, [at]))),
+        Check.read(S.Row{name, says, presence, of, rest}, more))
+
+# nothing to read is read as nothing, whatever the shape
+law items.none:
+  for +shape: S.Shape
+  {Check.read(shape, Nil{}) == Check.Good{Nil{}}
+    : Check.Read<List<&2, S.Of(shape)>>}
+
+# by the cases of the shape
+def items.none(shape):
+  match shape:
+    case S.Str{}:
+      {==}
+    case S.One{_}:
+      {==}
+    case S.Formed{_}:
+      {==}
+    case S.Whole{_, _}:
+      {==}
+    case S.Signed{_, _}:
+      {==}
+    case S.Dec{}:
+      {==}
+    case S.Flag{}:
+      {==}
+    case S.Obj{}:
+      {==}
+    case S.Any{}:
+      {==}
+    case S.Many{_}:
+      {==}
+    case S.Opt{_}:
+      {==}
+    case S.Named{_, _}:
+      {==}
+    case S.End{}:
+      {==}
+    case S.Row{_, _, _, _, _}:
+      {==}
+
+# what is so of what was read quickly of a value: it is what is read of it
+def items.Known(
+  +of: S.Shape,
+  got: Maybe<&2, S.Of(of)>,
+  way: List<&2, Value.Json>,
+  value: Value.Json
+) -> Type:
+  match got:
+    case Some{got}:
+      {Check.first(S.Of(of), Check.read(of, [Check.At{way, value}]))
+        == Check.Good{got} : Check.Read<S.Of(of)>}
+    case None{}:
+      Unit
+
+# so it is, by `quick_value`
+law items.known:
+  for +of: S.Shape
+  for +got: Maybe<&2, S.Of(of)>
+  for +way: List<&2, Value.Json>
+  for +value: Value.Json
+  for +same: {Quick.else(S.Of(of), got,
+      _u => Check.first(S.Of(of), Check.read(of, [Check.At{way, value}])))
+    == Check.first(S.Of(of), Check.read(of, [Check.At{way, value}]))
+    : Check.Read<S.Of(of)>}
+  items.Known(of, got, way, value)
+
+# by whether it was read quickly
+def items.known(of, got, way, value, same):
+  match got:
+    case Some{got}:
+      Equal.sym(Check.Read<S.Of(of)>, Check.Good{got},
+        Check.first(S.Of(of), Check.read(of, [Check.At{way, value}])), same)
+    case None{}:
+      Unit{}
+
+# whether it was tried or not
+law items.tried:
+  for +try: Bool
+  for +of: S.Shape
+  for +way: List<&2, Value.Json>
+  for +value: Value.Json
+  items.Known(of, Quick.quickly(try, of, Declared.proper(of), value), way, value)
+
+# by whether it was tried
+def items.tried(try, of, way, value):
+  match try:
+    case True{}:
+      items.known(of, Quick.first(S.Of(of),
+        Quick.read.by(Declared.proper(of), of, [value])), way, value,
+        quick_value(of, way, value))
+    case False{}:
+      Unit{}
+
+# what follows a value's reading, whichever way it was read
+law items.told:
+  for +of: S.Shape
+  for +got: Maybe<&2, S.Of(of)>
+  for +value: Value.Json
+  for +way: List<&2, Value.Json>
+  for +n: U32
+  for +more: List<&2, Value.Json>
+  for rest: Bool -> Check.Read<List<&2, S.Of(of)>>
+  for same: @+again: Bool -> {rest(again)
+    == Check.read(of, Check.numbered(more, way, U32.add(n, 1)))
+    : Check.Read<List<&2, S.Of(of)>>}
+  for known: items.Known(of, got, Json.num(N.digits(n)) <> way, value)
+  {Quick.item(of, got, value, way, n, rest)
+    == Check.cons(S.Of(of),
+      Check.first(S.Of(of), Check.read(of,
+        [Check.At{Json.num(N.digits(n)) <> way, value}])),
+      Check.read(of, Check.numbered(more, way, U32.add(n, 1))))
+    : Check.Read<List<&2, S.Of(of)>>}
+
+# by whether it was read quickly
+def items.told(of, got, value, way, n, more, rest, same, known):
+  match got:
+    case Some{+got}:
+      %Equal.sym(Check.Read<S.Of(of)>,
+          Check.first(S.Of(of), Check.read(of,
+            [Check.At{Json.num(N.digits(n)) <> way, value}])),
+          Check.Good{got}, known)
+        : {Check.cons(S.Of(of), Check.Good{got}, rest(True{}))
+          == Check.cons(S.Of(of), _,
+            Check.read(of, Check.numbered(more, way, U32.add(n, 1))))
+          : Check.Read<List<&2, S.Of(of)>>}
+      Equal.cong(Check.Read<List<&2, S.Of(of)>>, Check.Read<List<&2, S.Of(of)>>,
+        x => Check.cons(S.Of(of), Check.Good{got}, x), rest(True{}),
+        Check.read(of, Check.numbered(more, way, U32.add(n, 1))), same(True{}))
+    case None{}:
+      +one = {Check.first(S.Of(of), Check.read(of,
+        [Check.At{Json.num(N.digits(n)) <> way, value}])) : Check.Read<S.Of(of)>}
+      +good = {Quick.good(S.Of(of), one) : Bool}
+      Equal.cong(Check.Read<List<&2, S.Of(of)>>, Check.Read<List<&2, S.Of(of)>>,
+        x => Check.cons(S.Of(of), one, x), rest(good),
+        Check.read(of, Check.numbered(more, way, U32.add(n, 1))), same(good))
+
+# the values of a list read one at a time are the values that are read
+law items.same:
+  for +of: S.Shape
+  for +values: List<&2, Value.Json>
+  for +way: List<&2, Value.Json>
+  for +n: U32
+  for +try: Bool
+  {Quick.items(of, Declared.proper(of), values, way, n, try)
+    == Check.read(of, Check.numbered(values, way, n))
+    : Check.Read<List<&2, S.Of(of)>>}
+
+# by the values: each as it is read alone (`items.apart`), then those after it
+def items.same(of, values, way, n, try):
+  match values:
+    case Nil{}:
+      Equal.sym(Check.Read<List<&2, S.Of(of)>>, Check.read(of, Nil{}),
+        Check.Good{Nil{}}, items.none(of))
+    case Con{+value, +more}:
+      %Equal.sym(Check.Read<List<&2, S.Of(of)>>,
+          Check.read(of, Check.At{Json.num(N.digits(n)) <> way, value}
+            <> Check.numbered(more, way, U32.add(n, 1))),
+          Check.cons(S.Of(of),
+            Check.first(S.Of(of), Check.read(of,
+              [Check.At{Json.num(N.digits(n)) <> way, value}])),
+            Check.read(of, Check.numbered(more, way, U32.add(n, 1)))),
+          items.apart(of, Check.At{Json.num(N.digits(n)) <> way, value},
+            Check.numbered(more, way, U32.add(n, 1))))
+        : {Quick.items(of, Declared.proper(of), value <> more, way, n, try) == _
+          : Check.Read<List<&2, S.Of(of)>>}
+      items.told(of, Quick.quickly(try, of, Declared.proper(of), value), value,
+        way, n, more,
+        again => Quick.items(of, Declared.proper(of), more, way, U32.add(n, 1),
+          again),
+        again => items.same(of, more, way, U32.add(n, 1), again),
+        items.tried(try, of, Json.num(N.digits(n)) <> way, value))
+
+# --- a field ---
+
+# what was read quickly, once what there is to read of it is named
+law quick_field.whole:
+  for +presence: S.Presence
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  for +input: Value.Json
+  for +read: Maybe<&2, List<&2, S.Of(shape)>>
+  for agreed: Turns.Agrees(List<&2, S.Of(shape)>, read,
+    Quick.read(shape, Quick.given(S.sent(presence, shape), got)))
+  {Quick.else(S.Held(presence, S.Of(shape)),
+      Quick.held(presence, S.Of(shape), read),
+      _u => Check.field(presence, shape, way, got, input))
+    == Check.field(presence, shape, way, got, input)
+    : Check.Read<S.Held(presence, S.Of(shape))>}
+
+# by the cases of read, with QuickFacts.field_same.at
+def quick_field.whole(presence, shape, way, got, input, read, agreed):
+  match presence read:
+    case S.Optional{} None{}:
+      {==}
+    case S.Needed{} None{}:
+      {==}
+    case S.Or{_} None{}:
+      {==}
+    case +presence Some{+values}:
+      QuickFacts.field_same.at(presence, shape, way, got, input,
+        Quick.held(presence, S.Of(shape), Some{values}),
+        Equal.cong(Maybe<&2, List<&2, S.Of(shape)>>,
+          Maybe<&2, S.Held(presence, S.Of(shape))>,
+          x => Quick.held(presence, S.Of(shape), x),
+          Quick.read(shape, Quick.given(S.sent(presence, shape), got)), Some{values}, agreed))
+
+# no errors found on the way change nothing
+law items.after_none:
+  for -A: Data
+  for +got: Check.Read<A>
+  {Check.after(A, Nil{}, got) == got : Check.Read<A>}
+
+# by what was read
+def items.after_none(A, got):
+  match got:
+    case Check.Good{_}:
+      {==}
+    case Check.Wrong{_}:
+      {==}
+
+# the field of a list that was read, as `Check.field` puts it together
+law items.put:
+  for +presence: S.Presence
+  for +of: S.Shape
+  for +read: Check.Read<List<&2, S.Of(of)>>
+  {Check.held(presence, List<&2, S.Of(of)>,
+      Check.cons(List<&2, S.Of(of)>, read, Check.Good{Nil{}}))
+    == Check.after(S.Held(presence, List<&2, S.Of(of)>), Nil{},
+      Check.held(presence, List<&2, S.Of(of)>,
+        Check.cons(List<&2, S.Of(of)>,
+          Check.after(List<&2, S.Of(of)>, Nil{}, read), Check.Good{Nil{}})))
+    : Check.Read<S.Held(presence, List<&2, S.Of(of)>)>}
+
+# by `items.after_none`
+def items.put(presence, of, read):
+  +put = {Check.held(presence, List<&2, S.Of(of)>,
+    Check.cons(List<&2, S.Of(of)>, read, Check.Good{Nil{}}))
+    : Check.Read<S.Held(presence, List<&2, S.Of(of)>)>}
+  %Equal.sym(Check.Read<List<&2, S.Of(of)>>,
+      Check.after(List<&2, S.Of(of)>, Nil{}, read), read,
+      items.after_none(List<&2, S.Of(of)>, read))
+    : {put == Check.after(S.Held(presence, List<&2, S.Of(of)>), Nil{},
+      Check.held(presence, List<&2, S.Of(of)>,
+        Check.cons(List<&2, S.Of(of)>, _, Check.Good{Nil{}})))
+      : Check.Read<S.Held(presence, List<&2, S.Of(of)>)>}
+  Equal.sym(Check.Read<S.Held(presence, List<&2, S.Of(of)>)>,
+    Check.after(S.Held(presence, List<&2, S.Of(of)>), Nil{}, put), put,
+    items.after_none(S.Held(presence, List<&2, S.Of(of)>), put))
+
+# an array is not null
+law items.not_null:
+  for +value: Value.Json
+  for +array: {Json.is_arr(value) == True{} : Bool}
+  {Check.is_null(value) == False{} : Bool}
+
+# by the value
+def items.not_null(value, array):
+  match value:
+    case Value.JNull{}:
+      Equal.sym(Bool, False{}, True{}, array)
+    case Value.JNil{}:
+      {==}
+    case Value.JBool{_}:
+      {==}
+    case Value.JNum{_}:
+      {==}
+    case Value.JStr{_}:
+      {==}
+    case Value.JArr{_}:
+      {==}
+    case Value.JObj{_}:
+      {==}
+    case Value.JCons{_, _}:
+      {==}
+    case Value.JPair{_, _, _}:
+      {==}
+    case Value.JSpan{_, _}:
+      {==}
+    case Value.JBind{_, _, _, _}:
+      {==}
+
+# an array's field, whether or not it may be left out
+law items.field:
+  for +presence: S.Presence
+  for +of: S.Shape
+  for +way: List<&2, Value.Json>
+  for +value: Value.Json
+  for +input: Value.Json
+  for +array: {Json.is_arr(value) == True{} : Bool}
+  {Check.held(presence, List<&2, S.Of(of)>,
+      Check.cons(List<&2, S.Of(of)>,
+        Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+        Check.Good{Nil{}}))
+    == Check.field(presence, S.Many{of}, way, Some{value}, input)
+    : Check.Read<S.Held(presence, List<&2, S.Of(of)>)>}
+
+# by `items.same`, for each presence
+def items.field(presence, of, way, value, input, array):
+  match presence:
+    case S.Optional{}:
+      %Equal.sym(Bool, Check.is_null(value), False{}, items.not_null(value, array))
+        : {Check.held(S.Optional{}, List<&2, S.Of(of)>,
+        Check.cons(List<&2, S.Of(of)>,
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.Good{Nil{}}))
+          == Check.after(S.Held(S.Optional{}, List<&2, S.Of(of)>), Nil{},
+            Check.held(S.Optional{}, List<&2, S.Of(of)>, Check.read(S.Many{of},
+              Bool.pick(List<&2, Check.At>, _, Nil{}, [Check.At{way, value}]))))
+          : Check.Read<S.Held(S.Optional{}, List<&2, S.Of(of)>)>}
+      %Equal.sym(List<&2, Value.Json>, Check.not.list(Check.At{way, value}), Nil{},
+          QuickFacts.list_told(value, way, array))
+        : {Check.held(S.Optional{}, List<&2, S.Of(of)>,
+        Check.cons(List<&2, S.Of(of)>,
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.Good{Nil{}}))
+          == Check.after(S.Held(S.Optional{}, List<&2, S.Of(of)>), Nil{},
+            Check.held(S.Optional{}, List<&2, S.Of(of)>, Check.cons(List<&2, S.Of(of)>,
+              Check.after(List<&2, S.Of(of)>, _, Check.read(of, Check.numbered(Json.items(value), way, 0))),
+                Check.Good{Nil{}})))
+          : Check.Read<S.Held(S.Optional{}, List<&2, S.Of(of)>)>}
+      Equal.trans(Check.Read<S.Held(S.Optional{}, List<&2, S.Of(of)>)>,
+        Check.held(S.Optional{}, List<&2, S.Of(of)>,
+        Check.cons(List<&2, S.Of(of)>,
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.Good{Nil{}})),
+        Check.held(S.Optional{}, List<&2, S.Of(of)>,
+          Check.cons(List<&2, S.Of(of)>, Check.read(of, Check.numbered(Json.items(value), way, 0)), Check.Good{Nil{}})),
+        Check.after(S.Held(S.Optional{}, List<&2, S.Of(of)>), Nil{},
+          Check.held(S.Optional{}, List<&2, S.Of(of)>, Check.cons(List<&2, S.Of(of)>,
+            Check.after(List<&2, S.Of(of)>, Nil{}, Check.read(of, Check.numbered(Json.items(value), way, 0))),
+              Check.Good{Nil{}}))),
+        Equal.cong(Check.Read<List<&2, S.Of(of)>>, Check.Read<S.Held(S.Optional{}, List<&2, S.Of(of)>)>,
+          x => Check.held(S.Optional{}, List<&2, S.Of(of)>,
+            Check.cons(List<&2, S.Of(of)>, x, Check.Good{Nil{}})),
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.read(of, Check.numbered(Json.items(value), way, 0)),
+          items.same(of, Json.items(value), way, 0, True{})),
+        items.put(S.Optional{}, of, Check.read(of, Check.numbered(Json.items(value), way, 0))))
+    case S.Needed{}:
+      %Equal.sym(List<&2, Value.Json>, Check.not.list(Check.At{way, value}), Nil{},
+          QuickFacts.list_told(value, way, array))
+        : {Check.held(S.Needed{}, List<&2, S.Of(of)>,
+        Check.cons(List<&2, S.Of(of)>,
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.Good{Nil{}}))
+          == Check.after(S.Held(S.Needed{}, List<&2, S.Of(of)>), Nil{},
+            Check.held(S.Needed{}, List<&2, S.Of(of)>, Check.cons(List<&2, S.Of(of)>,
+              Check.after(List<&2, S.Of(of)>, _, Check.read(of, Check.numbered(Json.items(value), way, 0))),
+                Check.Good{Nil{}})))
+          : Check.Read<S.Held(S.Needed{}, List<&2, S.Of(of)>)>}
+      Equal.trans(Check.Read<S.Held(S.Needed{}, List<&2, S.Of(of)>)>,
+        Check.held(S.Needed{}, List<&2, S.Of(of)>,
+        Check.cons(List<&2, S.Of(of)>,
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.Good{Nil{}})),
+        Check.held(S.Needed{}, List<&2, S.Of(of)>,
+          Check.cons(List<&2, S.Of(of)>, Check.read(of, Check.numbered(Json.items(value), way, 0)), Check.Good{Nil{}})),
+        Check.after(S.Held(S.Needed{}, List<&2, S.Of(of)>), Nil{},
+          Check.held(S.Needed{}, List<&2, S.Of(of)>, Check.cons(List<&2, S.Of(of)>,
+            Check.after(List<&2, S.Of(of)>, Nil{}, Check.read(of, Check.numbered(Json.items(value), way, 0))),
+              Check.Good{Nil{}}))),
+        Equal.cong(Check.Read<List<&2, S.Of(of)>>, Check.Read<S.Held(S.Needed{}, List<&2, S.Of(of)>)>,
+          x => Check.held(S.Needed{}, List<&2, S.Of(of)>,
+            Check.cons(List<&2, S.Of(of)>, x, Check.Good{Nil{}})),
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.read(of, Check.numbered(Json.items(value), way, 0)),
+          items.same(of, Json.items(value), way, 0, True{})),
+        items.put(S.Needed{}, of, Check.read(of, Check.numbered(Json.items(value), way, 0))))
+    case S.Or{+other}:
+      %Equal.sym(List<&2, Value.Json>, Check.not.list(Check.At{way, value}), Nil{},
+          QuickFacts.list_told(value, way, array))
+        : {Check.held(S.Or{other}, List<&2, S.Of(of)>,
+        Check.cons(List<&2, S.Of(of)>,
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.Good{Nil{}}))
+          == Check.after(S.Held(S.Or{other}, List<&2, S.Of(of)>), Nil{},
+            Check.held(S.Or{other}, List<&2, S.Of(of)>, Check.cons(List<&2, S.Of(of)>,
+              Check.after(List<&2, S.Of(of)>, _, Check.read(of, Check.numbered(Json.items(value), way, 0))),
+                Check.Good{Nil{}})))
+          : Check.Read<S.Held(S.Or{other}, List<&2, S.Of(of)>)>}
+      Equal.trans(Check.Read<S.Held(S.Or{other}, List<&2, S.Of(of)>)>,
+        Check.held(S.Or{other}, List<&2, S.Of(of)>,
+        Check.cons(List<&2, S.Of(of)>,
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.Good{Nil{}})),
+        Check.held(S.Or{other}, List<&2, S.Of(of)>,
+          Check.cons(List<&2, S.Of(of)>, Check.read(of, Check.numbered(Json.items(value), way, 0)), Check.Good{Nil{}})),
+        Check.after(S.Held(S.Or{other}, List<&2, S.Of(of)>), Nil{},
+          Check.held(S.Or{other}, List<&2, S.Of(of)>, Check.cons(List<&2, S.Of(of)>,
+            Check.after(List<&2, S.Of(of)>, Nil{}, Check.read(of, Check.numbered(Json.items(value), way, 0))),
+              Check.Good{Nil{}}))),
+        Equal.cong(Check.Read<List<&2, S.Of(of)>>, Check.Read<S.Held(S.Or{other}, List<&2, S.Of(of)>)>,
+          x => Check.held(S.Or{other}, List<&2, S.Of(of)>,
+            Check.cons(List<&2, S.Of(of)>, x, Check.Good{Nil{}})),
+          Quick.items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+          Check.read(of, Check.numbered(Json.items(value), way, 0)),
+          items.same(of, Json.items(value), way, 0, True{})),
+        items.put(S.Or{other}, of, Check.read(of, Check.numbered(Json.items(value), way, 0))))
+
+# a field read quickly is the field that is read
+law quick_field:
+  for +presence: S.Presence
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  for +input: Value.Json
+  {Quick.field(presence, shape, way, got, input)
+    == Check.field(presence, shape, way, got, input)
+    : Check.Read<S.Held(presence, S.Of(shape))>}
+
+# a field read as a whole, by whether it was read quickly
+law items.whole:
+  for +presence: S.Presence
+  for +shape: S.Shape
+  for +way: List<&2, Value.Json>
+  for +got: Maybe<&2, Value.Json>
+  for +input: Value.Json
+  {Quick.whole.field(presence, shape, way, got, input)
+    == Check.field(presence, shape, way, got, input)
+    : Check.Read<S.Held(presence, S.Of(shape))>}
+
+# by `quick_field.whole`
+def items.whole(presence, shape, way, got, input):
+  +values = {Quick.given(S.sent(presence, shape), got) : List<&2, Value.Json>}
+  quick_field.whole(presence, shape, way, got, input,
+    Quick.read.by(Declared.proper(shape), shape, values),
+    Turns.read_by_agrees(Declared.proper(shape), shape, values, {==}))
+
+# a list's field, by whether it is an array
+law items.many:
+  for +array: Bool
+  for +presence: S.Presence
+  for +of: S.Shape
+  for +way: List<&2, Value.Json>
+  for +value: Value.Json
+  for +input: Value.Json
+  for +array_is: {Json.is_arr(value) == array : Bool}
+  {Quick.many(array, presence, of, way, value, input)
+    == Check.field(presence, S.Many{of}, way, Some{value}, input)
+    : Check.Read<S.Held(presence, List<&2, S.Of(of)>)>}
+
+# by `items.field` for an array, and as a whole for any other
+def items.many(array, presence, of, way, value, input, array_is):
+  match array:
+    case True{}:
+      items.field(presence, of, way, value, input, array_is)
+    case False{}:
+      items.whole(presence, S.Many{of}, way, Some{value}, input)
+
+# by the shape and what was given
+def quick_field(presence, shape, way, got, input):
+  match shape got:
+    case S.Many{+of} Some{+value}:
+      items.many(Json.is_arr(value), presence, of, way, value, input, {==})
+    case S.Many{+of} None{}:
+      items.whole(presence, S.Many{of}, way, None{}, input)
+    case S.Str{} +got:
+      items.whole(presence, S.Str{}, way, got, input)
+    case S.One{+names} +got:
+      items.whole(presence, S.One{names}, way, got, input)
+    case S.Formed{+form} +got:
+      items.whole(presence, S.Formed{form}, way, got, input)
+    case S.Whole{+low, +high} +got:
+      items.whole(presence, S.Whole{low, high}, way, got, input)
+    case S.Signed{+low, +high} +got:
+      items.whole(presence, S.Signed{low, high}, way, got, input)
+    case S.Dec{} +got:
+      items.whole(presence, S.Dec{}, way, got, input)
+    case S.Flag{} +got:
+      items.whole(presence, S.Flag{}, way, got, input)
+    case S.Opt{+of} +got:
+      items.whole(presence, S.Opt{of}, way, got, input)
+    case S.Named{+name, +of} +got:
+      items.whole(presence, S.Named{name, of}, way, got, input)
+    case S.Obj{} +got:
+      items.whole(presence, S.Obj{}, way, got, input)
+    case S.Any{} +got:
+      items.whole(presence, S.Any{}, way, got, input)
+    case S.End{} +got:
+      items.whole(presence, S.End{}, way, got, input)
+    case S.Row{+name, +says, +inner, +of, +rest} +got:
+      items.whole(presence, S.Row{name, says, inner, of, rest}, way, got, input)
 
 # --- what is read ---
 

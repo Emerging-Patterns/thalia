@@ -5,9 +5,9 @@ import ezhttp@0.50.0.0/src/http.bend as Http
 import ezhttp@0.50.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xaa99869ba421a12e3a77725fd6c81dfd/src/check.bend as Check
-import 0xaa99869ba421a12e3a77725fd6c81dfd/src/facts/bools.bend as Bools
-import 0xaa99869ba421a12e3a77725fd6c81dfd/src/facts/defs/reads.bend as Reads
+import 0x3e40c7e98308d1ed90d9a24a963ff959/src/check.bend as Check
+import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/bools.bend as Bools
+import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/defs/reads.bend as Reads
 import ../laws/UnknownMembersRefused.bend as Laws
 import ../laws/defs/Bodies.bend as Defs
 import ../src/input.bend as I
