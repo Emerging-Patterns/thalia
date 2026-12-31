@@ -1,0 +1,20 @@
+database: 2147483648
+database: 2147483649
+database: 7 out of handles
+close the second: done
+close it again: 21 bad handle
+database: 2147483649
+a long one: 1
+statement: 2
+statement: 3
+statement: 4
+finalize the second: done
+finalize it again: 21 bad handle
+finalize the third: done
+statement: 2
+statement: 3
+statement: 7 out of handles
+the step: a row
+the long one says: 3000000
+finalize the long one: done
+statement: 1

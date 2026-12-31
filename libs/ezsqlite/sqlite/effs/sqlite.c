@@ -1,6 +1,7 @@
 // SQLite
 // ======
-// libsqlite3 loaded with dlopen. Databases and statements cross as ids that are never reused.
+// libsqlite3 loaded with dlopen. Databases and statements cross as ids. They go round: an id is given
+// out again only after all the others, and never while it is in use.
 // Every failure is a SQLite result code with a message, as sqlite/effs/sqlite.js answers.
 //
 // Changed from bend-kit-sqlite 0.1.1.0 (see CHANGES.md): a step that is likely to take long runs
@@ -25,6 +26,7 @@
 #define sqlite_rehash      ez_sqlite_rehash
 #define sqlite_put         ez_sqlite_put
 #define sqlite_get         ez_sqlite_get
+#define sqlite_taken       ez_sqlite_taken
 #define sqlite_set         ez_sqlite_set
 #define sqlite_del         ez_sqlite_del
 #define sqlite_unit        ez_sqlite_unit
@@ -169,13 +171,20 @@ typedef struct { void* db; u32 live; } SqliteDb;
 // key names the SQL text; stepped: a step ran since prepare or reset.
 typedef struct { void* st; SqliteDb* db; bool row; u64 key; bool stepped; } SqliteSt;
 
-// Open-addressing hash table keyed by monotonic u32 id (never reused; id 0 is empty).
+// Open-addressing hash table keyed by u32 id, handed out in turn from first to last (id 0 is empty).
 // Backward-shift deletion avoids tombstones; capacity scales with live handles (floor 64).
 typedef struct { u32 id; void* ptr; } SqliteSlot;
-typedef struct { SqliteSlot* at; u32 next; u32 len; u32 cap; } SqliteReg;
+typedef struct { SqliteSlot* at; u32 next; u32 len; u32 cap; u32 first; u32 last; } SqliteReg;
 // Database ids start apart from bend-kit-sqlite's, so that an id of one is "bad handle" to the other.
-static SqliteReg sqlite_dbs = { NULL, 0x80000000u, 0, 0 };
-static SqliteReg sqlite_sts;
+// { at, next, len, cap, first, last }; tests/wrap.sh starts them elsewhere.
+#ifndef EZSQLITE_DB_IDS
+#define EZSQLITE_DB_IDS { NULL, 0x80000000u, 0, 0, 0x80000000u, UINT32_MAX }
+#endif
+#ifndef EZSQLITE_STMT_IDS
+#define EZSQLITE_STMT_IDS { NULL, 1, 0, 0, 1, UINT32_MAX }
+#endif
+static SqliteReg sqlite_dbs = EZSQLITE_DB_IDS;
+static SqliteReg sqlite_sts = EZSQLITE_STMT_IDS;
 
 static u32 sqlite_hash(u32 id, u32 mask) {
   return (id * 2654435761u) & mask;
@@ -200,17 +209,30 @@ static void sqlite_rehash(SqliteReg* r, u32 cap) {
   r->cap = cap;
 }
 
-// 0 when the ids have run out.
+// Whether id is in use; also one that is hidden (sqlite_set).
+static bool sqlite_taken(SqliteReg* r, u32 id) {
+  u32 mask = r->cap - 1;
+  u32 i    = sqlite_hash(id, mask);
+  while (r->at[i].id != 0 && r->at[i].id != id) {
+    i = (i + 1) & mask;
+  }
+  return r->at[i].id == id;
+}
+
+// The next id in turn that is not in use; 0 when all are.
 static u32 sqlite_put(SqliteReg* r, void* p) {
-  r->next = r->next == 0 ? 1 : r->next;
-  if (r->next == UINT32_MAX) {
+  if (r->len > r->last - r->first) {
     return 0;
   }
   if (r->cap == 0 || (r->len + 1) * 2 > r->cap) {
     u32 ncap = r->cap == 0 ? 64 : r->cap * 2;
     sqlite_rehash(r, ncap);
   }
-  u32 id   = r->next++;
+  u32 id = r->next;
+  while (id < r->first || id > r->last || sqlite_taken(r, id)) {
+    id = id < r->first || id >= r->last ? r->first : id + 1;
+  }
+  r->next  = id + 1;  // 0 after UINT32_MAX, which is below first
   u32 mask = r->cap - 1;
   u32 i    = sqlite_hash(id, mask);
   while (r->at[i].id != 0) {
@@ -806,6 +828,7 @@ static void __attribute__((constructor)) stmt_column_blob_use(void) {
 #undef sqlite_rehash
 #undef sqlite_put
 #undef sqlite_get
+#undef sqlite_taken
 #undef sqlite_set
 #undef sqlite_del
 #undef sqlite_unit

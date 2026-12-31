@@ -1,8 +1,14 @@
 # What is changed here
 
 This is [bend-kit-sqlite](https://github.com/paymog/bend-kit/tree/main/sqlite)
-0.1.1.0 by paymog, under the Apache License 2.0 (`LICENSE`). `sqlite.bend` and
-`effs/sqlite.js` are as published. `effs/sqlite.c` is changed:
+0.1.1.0 by paymog, under the Apache License 2.0 (`LICENSE`). `sqlite.bend` is
+as published; the two files in `effs/` are changed.
+
+- Ids no longer run out. As published, each database and statement takes the
+  next of 2^32 ids, and after the last every `db.open` and `stmt.prepare` fails
+  with "out of handles", for a busy server within days. Ids now go round, past
+  those in use. An id that was closed or finalized is given out again only after
+  all the others.
 
 - `stmt.step` runs on a helper thread of Bend's runtime when its SQL text took
   over 100 us in one of its last 32 runs, or was not seen before. Otherwise it
@@ -15,8 +21,7 @@ This is [bend-kit-sqlite](https://github.com/paymog/bend-kit/tree/main/sqlite)
   undone at the end), so that a program may import bend-kit-sqlite as well, and
   database ids start at 2147483648 so that neither takes the other's id for one
   of its own. This part is for living side by side, not for upstream. In
-  JavaScript both share one table of ids, as two copies of bend-kit-sqlite
-  would.
+  JavaScript the copy has its own table of ids too.
 - Three more functions of libsqlite3 are loaded: `sqlite3_db_mutex`,
   `sqlite3_mutex_enter`, `sqlite3_mutex_leave`.
 - The build fails when Bend's `io_work` is missing or of another type.
