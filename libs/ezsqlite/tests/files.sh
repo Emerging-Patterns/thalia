@@ -4,12 +4,12 @@
 cd "$(dirname "$0")/.." || exit 1
 bad=0
 dir=$(mktemp -d)
-for main in tests/values tests/edges tests/beside tests/kept tests/offloop tests/pool tests/turns tests/wal tests/worker tests/many examples/demo/main; do
+for main in tests/values tests/edges tests/beside tests/kept tests/closed tests/emptying tests/offloop tests/pool tests/turns tests/wal tests/worker tests/many examples/demo/main; do
   name=${main%/main}
   bend $main.bend -o "$dir/${name##*/}" > "$dir/${name##*/}.log" 2>&1 &
 done
 wait
-for name in values edges beside kept offloop pool turns wal many demo; do
+for name in values edges beside kept closed emptying offloop pool turns wal many demo; do
   mkdir "$dir/$name.run"
   if (cd "$dir/$name.run" && "$dir/$name" > said.txt) &&
     diff "$dir/$name.run/said.txt" tests/$name.txt; then

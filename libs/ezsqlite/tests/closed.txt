@@ -1,0 +1,120 @@
+-- four readers
+read before close: done
+read before close: done
+read before close: done
+read before close: done
+write before close: done
+write before close: done
+marked before close: done
+marked before close: done
+marked before close: done
+close: done
+read while it closed: came back
+write while it closed: came back
+marked while it closed: came back
+read after: refused, the database is closed
+write after: refused, the database is closed
+marked after: refused, the database is closed
+close again: refused, the database is closed
+read after that: refused, the database is closed
+first of two closes: done
+second of two closes: refused, the database is closed
+marked beside them: done
+marked beside them: done
+marked beside them: done
+-- two readers
+read before close: done
+read before close: done
+read before close: done
+read before close: done
+write before close: done
+write before close: done
+marked before close: done
+marked before close: done
+marked before close: done
+close: done
+read while it closed: came back
+write while it closed: came back
+marked while it closed: came back
+read after: refused, the database is closed
+write after: refused, the database is closed
+marked after: refused, the database is closed
+close again: refused, the database is closed
+read after that: refused, the database is closed
+first of two closes: done
+second of two closes: refused, the database is closed
+marked beside them: done
+marked beside them: done
+marked beside them: done
+-- one reader
+read before close: done
+read before close: done
+read before close: done
+read before close: done
+write before close: done
+write before close: done
+marked before close: done
+marked before close: done
+marked before close: done
+close: done
+read while it closed: came back
+write while it closed: came back
+marked while it closed: came back
+read after: refused, the database is closed
+write after: refused, the database is closed
+marked after: refused, the database is closed
+close again: refused, the database is closed
+read after that: refused, the database is closed
+first of two closes: done
+second of two closes: refused, the database is closed
+marked beside them: done
+marked beside them: done
+marked beside them: done
+-- no readers
+read before close: done
+read before close: done
+read before close: done
+read before close: done
+write before close: done
+write before close: done
+marked before close: done
+marked before close: done
+marked before close: done
+close: done
+read while it closed: came back
+write while it closed: came back
+marked while it closed: came back
+read after: refused, the database is closed
+write after: refused, the database is closed
+marked after: refused, the database is closed
+close again: refused, the database is closed
+read after that: refused, the database is closed
+first of two closes: done
+second of two closes: refused, the database is closed
+marked beside them: done
+marked beside them: done
+marked beside them: done
+-- not in WAL
+read before close: done
+read before close: done
+read before close: done
+read before close: done
+write before close: done
+write before close: done
+marked before close: done
+marked before close: done
+marked before close: done
+close: done
+read while it closed: came back
+write while it closed: came back
+marked while it closed: came back
+read after: refused, the database is closed
+write after: refused, the database is closed
+marked after: refused, the database is closed
+close again: refused, the database is closed
+read after that: refused, the database is closed
+first of two closes: done
+second of two closes: refused, the database is closed
+marked beside them: done
+marked beside them: done
+marked beside them: done

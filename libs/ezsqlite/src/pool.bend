@@ -68,3 +68,21 @@ def slow(readers: Nat) -> Nat:
           1n
         case 1n+more:
           1n+more
+
+# whether close takes the writer's turn before the marked steps' turns. Without
+# readers those steps wait for the writer's, so they go first
+def writer_first(readers: Nat) -> Bool:
+  match readers:
+    case 0n:
+      False{}
+    case 1n+_:
+      True{}
+
+# how many emptyings of the WAL a step stands aside for: a reading one for a
+# million, a writing one for none, as it is the writer that empties
+def rounds(reader: Bool) -> Nat:
+  match reader:
+    case True{}:
+      1000000n
+    case False{}:
+      0n

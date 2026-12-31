@@ -108,7 +108,7 @@ One `open` takes about 240 queries: past that the build fails with `an arity ove
 
 An upgrade is a list of statements. The list only grows: a file remembers in `user_version` how many it had. One that had more than the program knows is refused.
 
-`close(db)` lets the running steps end first, and those that wait for their turn. Don't ask for a step after it: it would wait for ever.
+`close(db)` lets the running steps end first, and those that wait for their turn. After it, `read`, `write`, `read_slow` and `close` itself answer `Fail` at once, and `Db.why` of it is `the database is closed`: a request that arrives while a server stops gets that. A step asked for while `close` still waits either runs or gets the same answer when `close` is done.
 
 ## Answers
 
@@ -147,6 +147,7 @@ Db.at(note(), "txet", row)
 - a change in a reading step is refused before SQLite hears of it
 - writing steps take the writer and reading steps a reader, and only a database in WAL has readers
 - of the marked slow steps, fewer run at once than there are readers, when there are two or more, and one otherwise
+- a reading step that gets its turn while the WAL is being emptied gives it back and runs nothing with it, so the emptying waits only for the steps already running
 - queries after each other stop at the first that is refused, and a refusal is one of the four above
 - upgrades run once and in order
 

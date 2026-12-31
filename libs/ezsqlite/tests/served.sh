@@ -63,3 +63,85 @@ beside
 curl -s -m 0.5 $at/slow && exit 1
 asked '[] 200' -m 2 $at/health
 asked '[{"n":30000000}] 200' -m 100 $at/slow
+
+# A stop (SIGTERM) while the WAL is emptied, with requests waiting and more
+# still arriving: all that were taken are answered, and the database closes. On
+# macOS a signal ends the program at once, so there is nothing to ask there.
+[ "$(uname)" = Linux ] || exit 0
+kill $api
+wait $api || true
+bend tests/stopped.bend -o "$dir/stopped"
+at=http://127.0.0.1:18769
+# the status of a request, to a file of its own; 000 when none came
+ask() {
+  curl -s -m 20 -o /dev/null -w '%{http_code}' "${@:2}" > "$dir/$run.$1.status" || true
+}
+wal() {
+  stat -c %s "$dir/$run.db-wal"
+}
+# serves the app, stops it while the WAL waits to be emptied and requests wait,
+# and asks on. $1 names the run, and $2 is what the app is to do. `cut` is left
+# set when the server ended the program before `close` was done
+stopped() {
+  run=$1
+  cut=
+  "$dir/stopped" 18769 "$dir/$run.db" $2 > "$dir/$run.txt" 2> "$dir/$run.err" &
+  api=$!
+  for i in $(seq 50); do curl -s -m 5 -o /dev/null $at/nothing && break; sleep 0.1; done
+  kill -0 $api
+  asking=()
+  # two steps that hold both readers, so that the WAL can only grow
+  for i in 1 2; do ask long.$i $at/long & asking+=($!); done
+  sleep 0.3
+  # up to the limit: the write that gets there sets the emptying off
+  for i in $(seq 30); do
+    ask fill.$i -X POST $at/fill
+    [ "$(wal)" -ge 67108864 ] && break
+  done
+  for i in 1 2 3; do
+    ask count.$i $at/count & asking+=($!)
+    ask marked.$i $at/marked & asking+=($!)
+  done
+  ask write.1 -X POST $at/note & asking+=($!)
+  sleep 0.3
+  [ "$(wal)" -ge 67108864 ] || { echo "$run: the WAL was not waiting to be emptied" >&2; exit 1; }
+  kill -TERM $api
+  for i in $(seq 20); do ask late.$i -X POST $at/note; sleep 0.02; done
+  wait "${asking[@]}"
+  status=0
+  wait $api || status=$?
+  [ $status = 0 ] || { echo "$run: ended with $status" >&2; cat "$dir/$run.txt" >&2; exit 1; }
+  for f in "$dir/$run".late.*.status; do
+    case "$(cat "$f")" in 200 | 000) ;; *) echo "$f: $(cat "$f")" >&2; exit 1 ;; esac
+  done
+  if grep -q 'not stopped in time' "$dir/$run.err"; then
+    cut=yes
+    return
+  fi
+  # every step that was waiting as the stop came has run, and the file closed
+  said=$(LC_ALL=C sort "$dir/$run.txt" | uniq -c | awk '{$1=$1};1')
+  [ "$said" = "$3" ] || { echo "$run:" >&2; cat "$dir/$run.txt" >&2; exit 1; }
+}
+trap - EXIT
+trap 'kill $api 2> /dev/null || true' EXIT
+want='1 after: the database is closed
+1 closed
+3 ran count
+2 ran long
+3 ran marked
+1 served'
+# every request taken is answered before the serve returns, and then `close`
+stopped answered "" "$want"
+for f in "$dir"/answered.{long,fill,count,marked,write}.*.status; do
+  [ "$(cat "$f")" = 200 ] || { echo "$f: $(cat "$f"), not 200" >&2; exit 1; }
+done
+# The stop gives up on its requests, and `close` is asked with all of them still
+# waiting and the WAL still to be emptied. The server then gives the program 1 s,
+# which a loaded machine does not always make: such a run shows nothing, and is
+# run again. A `close` that never ends would be cut every time.
+for try in 1 2 3 4 5 6; do
+  stopped outlived$try outlived "$want"
+  [ -n "$cut" ] || break
+  echo "outlived$try: ended by the server before close was done" >&2
+done
+[ -z "$cut" ] || exit 1
