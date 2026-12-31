@@ -15,7 +15,7 @@
 #
 # A parameter that is missing, misspelt or of another type doesn't compile. A
 # step (`read`, `write`) is one transaction: all of it is kept, or nothing when
-# it refuses. Writing steps take turns on one connection, reading ones have four
+# it refuses. Writing steps take turns on one connection, reading ones have two
 # more beside it, in WAL. This file is the whole public interface.
 #
 # Proven (laws/): a query that compiles has a parameter for every `:name` and
@@ -1112,7 +1112,7 @@ def opening(  # noqa: L001 talks to SQLite (trusted above)
                 _u => check(queries, conn))))
           opened(got, path, asked, handle, writing, tries))
 
-# `open`, with another number of readers than 4: 0 has every step take turns on
+# `open`, with another number of readers than 2: 0 has every step take turns on
 # one connection
 def open_with(  # noqa: L001 talks to SQLite (trusted above)
   asked: U32,
@@ -1132,7 +1132,7 @@ def open(  # noqa: L001 talks to SQLite (trusted above)
   upgrades: List<&2, List<&2, String>>,
   queries: List<&2, Q.Query>
 ) -> IO(Reply(Db)):
-  open_with(4, path, patience, upgrades, queries)
+  open_with(2, path, patience, upgrades, queries)
 
 # a list of the connection that was had, if one was
 def had(got: Maybe<&1, U32>) -> List<&2, U32>:  # noqa: L001 talks to SQLite (trusted above)

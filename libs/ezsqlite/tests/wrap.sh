@@ -27,9 +27,9 @@ with() {
 with wrap wrap ring 2147483648u,0,0,2147483648u,2147483649u 1,0,0,1,4
 # the last ids there are
 with wrap wrap_end end 4294967295u,0,0,2147483648u,4294967295u 4294967294u,0,0,1,4294967295u
-# ezsqlite with no database id to spare for its writer and four readers, each
+# ezsqlite with no database id to spare for its writer and two readers, each
 # connection keeping one statement and two ids for the others, says what it
 # always says
-with edges edges edges-on-few 2147483648u,0,0,2147483648u,2147483652u 1,0,0,1,7 -DSQLITE_KEPT=1
-with values values values-on-few 2147483648u,0,0,2147483648u,2147483652u 1,0,0,1,7 -DSQLITE_KEPT=1
+with edges edges edges-on-few 2147483648u,0,0,2147483648u,2147483650u 1,0,0,1,7 -DSQLITE_KEPT=1
+with values values values-on-few 2147483648u,0,0,2147483648u,2147483650u 1,0,0,1,7 -DSQLITE_KEPT=1
 exit $bad

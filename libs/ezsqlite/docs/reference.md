@@ -55,7 +55,9 @@ A step is one transaction, and has a connection to itself.
 Db.then(A, B, first, a => second(a))
 ```
 
-Writing steps take turns on one connection. Reading steps have four others (`open_with(readers, path, ..)` takes another number, 0 for none), so they go on beside each other and beside a write. A reading step sees what was committed when it began: after a `write` has answered, every step that begins sees it, and one that began earlier doesn't.
+Writing steps take turns on one connection. Reading steps have two others, so they go on beside each other and beside a write. A reading step sees what was committed when it began: after a `write` has answered, every step that begins sees it, and one that began earlier doesn't.
+
+`open_with(readers, path, ..)` takes another number than 2. It is how many reading steps run at once: with two, one slow query no longer holds up the other reads, and two slow ones do. Each reader takes about 2 MB per open database once it has read much. With 0 there are none, and all steps take turns on one connection, so one slow query holds up every step.
 
 A query that changes (`change`, `insert`, `insert_all`) is refused in a `read` step, with a message that says to use `write`.
 
@@ -70,7 +72,7 @@ For a program written for the version with one connection:
 - A change (`change`, `insert`, `insert_all`) in a `read` step is refused. Use `write`.
 - A step inside a step of the same database is refused, where it waited for ever.
 - What a step sets on its connection stays on the writer: `PRAGMA` settings, `ATTACH`, and temp tables, views and triggers. A `read` step runs on another connection and doesn't see them. Those that change what a read gives are `case_sensitive_like`, `reverse_unordered_selects` and `trusted_schema`, and with `ATTACH` or a temp object a read that names it is refused as `no such table`. `PRAGMA locking_mode = EXCLUSIVE` shuts the other connections out: steps are refused as busy.
-- A database in WAL has five connections.
+- A database in WAL has three connections.
 
 `open_with(0, path, ..)` goes back to one connection, where reads see all of the above. The two refusals stay.
 

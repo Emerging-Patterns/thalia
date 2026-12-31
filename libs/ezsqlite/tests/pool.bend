@@ -160,8 +160,10 @@ def memory(r: Db.Reply(Db.Db)) -> IO(Unit):
     case Fail{refusal}:
       IO.print("not open: " ++ Db.why(refusal))
 
+# four readers, not the two of `open`: two slow reads, one that waits and one
+# more are read beside each other here
 def opened(path: String) -> IO(Db.Reply(Db.Db)):
-  Db.open(path, 1000, upgrades(), [count(), long(), add()])
+  Db.open_with(4, path, 1000, upgrades(), [count(), long(), add()])
 
 def main() -> IO(Unit):
   do IO<Unit>:
