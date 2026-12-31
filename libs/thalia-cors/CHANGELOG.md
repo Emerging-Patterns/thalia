@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.14.0...thalia-cors-v0.15.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* a reply has each CORS header once, the plugin's (thalia-cors) ([#97](https://github.com/Emerging-Patterns/thalia/issues/97)) ([44a3525](https://github.com/Emerging-Patterns/thalia/commit/44a3525a3170ff2c4f152d0d3acb581bd0645a9e))
+
 ## [0.14.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.13.0...thalia-cors-v0.14.0) (2026-12-31)
 
 
