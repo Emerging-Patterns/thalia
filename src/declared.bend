@@ -1,6 +1,7 @@
 # Whether a route is declared right. What is wrong shows in the error of the
 # compiler, so that a route there is has none of it.
 import Base
+import ./headers.bend as Headers
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/shape.bend as S
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/declared.bend as Shapes
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/defs/schemas.bend as Names
@@ -584,3 +585,61 @@ def refused(
   answer: S.Shape
 ) -> Maybe<&2, String>:
   status.first(is_status(status), trouble(path, inputs, answer))
+
+# --- the headers of a route's answers ---
+
+# a header a route says an answer has: under which status, its name and what
+# the document says of it
+def Sent() -> Data:
+  Sigma<&2, &2, U32, _ => Sigma<&2, &2, String, _ => String>>
+
+# a status and a name, as one text in which letters are alike: two that are the
+# same are one header of one answer
+def sent.key(status: U32, name: String) -> String:
+  U32.show(status) ++ " " ++ String.to_lower(name)
+
+# the reason of the first of these that doesn't hold of a declaration
+def sent.wrong(
+  is_one: Bool,
+  named: Bool,
+  new: Bool,
+  +name: String
+) -> Maybe<&2, String>:
+  match is_one named new:
+    case False{} _ _:
+      Some{"a header is declared under a status that is none"}
+    case True{} False{} _:
+      Some{"a header's name is no token, or is thalia's: " ++ name}
+    case True{} True{} False{}:
+      Some{"a header is declared twice under one status: " ++ name}
+    case True{} True{} True{}:
+      None{}
+
+# the rest, unless this one is wrong
+def sent.next(
+  wrong: Maybe<&2, String>,
+  rest: Unit -> Maybe<&2, String>
+) -> Maybe<&2, String>:
+  match wrong:
+    case None{}:
+      rest(Unit{})
+    case Some{why}:
+      Some{why}
+
+# what is wrong with these declarations, beside what was seen
+def missent.go(
+  sends: List<&2, Sent()>,
+  +seen: List<&2, String>
+) -> Maybe<&2, String>:
+  match sends:
+    case Nil{}:
+      None{}
+    case Con{(+status, (+name, _)), more}:
+      +key = sent.key(status, name)
+      sent.next(sent.wrong(is_status(status), Headers.fine(name, ""),
+          Bool.not(Shapes.has(key, seen)), name),
+        _u => missent.go(more, key <> seen))
+
+# what is wrong with the headers a route declares, if anything
+def missent(sends: List<&2, Sent()>) -> Maybe<&2, String>:
+  missent.go(sends, Nil{})

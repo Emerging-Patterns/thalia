@@ -8,6 +8,7 @@ import ezjson@1.14.0.0/src/value.bend as Value
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/declared.bend as Shapes
 import ./declared.bend as Declared
 import ./document.bend as D
+import ./headers.bend as Headers
 import ./input.bend as I
 
 # what a route is asked: the parts of the path that are inputs, the query,
@@ -16,9 +17,10 @@ type Asked is Type:
   Asked{path: List<&2, Qs.Kv()>, query: List<&2, Qs.Kv()>,
     headers: List<&2, Http.Header>, body: Bytes.Bytes}
 
-# an answer before it is written
+# an answer before it is written, and one with headers of its handler's
 type Said is Data:
   Said{status: U32, body: Value.Json}
+  Headed{headers: List<&2, Headers.Field()>, status: U32, body: Value.Json}
 
 # a route: what is told of it, and what it does.
 #
@@ -181,7 +183,7 @@ def find(
   match routes:
     case Nil{}:
       Elsewhere{seen}
-    case Con{Route{D.Doc{+of, path, _, _, _, _, _, _}, run}, more}:
+    case Con{Route{D.Doc{+of, path, _, _, _, _, _, _, _}, run}, more}:
       found(matched(path, parts), String.eq(of, verb), of, run,
         seen => find(more, verb, parts, seen), seen)
     case Con{Never{gone, _}, _}:
@@ -229,10 +231,35 @@ def written(
       Http.Reply{500, [Http.H{"content-type", "application/json"}],
         Json.print(body)}
 
+# a reply with its handler's headers after its own. One that can't be sent
+# makes the answer a 500 with none of them, and so does a status that is none,
+# which is a 500 already
+def adorned(
+  sound: Bool,
+  sent: Bool,
+  headers: List<&2, Headers.Field()>,
+  reply: Http.Reply
+) -> Http.Reply:
+  match sound sent reply:
+    case False{} _ _:
+      Http.Reply{500, [Http.H{"content-type", "application/json"}],
+        Json.print(detail(Json.str("A header of the answer can't be sent")))}
+    case True{} True{} Http.Reply{status, own, body}:
+      Http.Reply{status, List.append(&2, Http.Header, own,
+        Headers.written(headers)), body}
+    case True{} _ reply:
+      reply
+
 # an answer as it is sent
 def reply(said: Said) -> Http.Reply:
-  Said{+status, body} = said
-  written(Declared.bodiless(status), Declared.is_status(status), status, body)
+  match said:
+    case Said{+status, body}:
+      written(Declared.bodiless(status), Declared.is_status(status), status,
+        body)
+    case Headed{+headers, +status, body}:
+      adorned(Headers.sound(headers), Declared.is_status(status), headers,
+        written(Declared.bodiless(status), Declared.is_status(status), status,
+          body))
 
 # an answer that needs no handler
 def refuse(status: U32, why: String) -> IO(Http.Reply):

@@ -35,6 +35,7 @@ import ../src/declared.bend as Declared
 # same in all else, what it runs included
 law refusals_kept:
   for +refused: List<&2, Declared.Refusal()>
+  for +sends: List<&2, Declared.Sent()>
   for +verb: String
   for +path: String
   for +id: String
@@ -48,12 +49,12 @@ law refusals_kept:
     refused), status, inputs) == None{} : Maybe<&2, String>}
   {Refusals.taken(
       T.wrongly(refused, D.Doc{verb, path, id, says, inputs, status, answer,
-        had}),
+        had, sends}),
       T.refuses(refused, R.Route{D.Doc{verb, path, id, says, inputs, status,
-        answer, had}, run}),
+        answer, had, sends}, run}),
       sound)
     == R.Route{D.Doc{verb, path, id, says, inputs, status, answer,
-      List.append(&2, Declared.Refusal(), had, refused)}, run} : R.Route}
+      List.append(&2, Declared.Refusal(), had, refused), sends}, run} : R.Route}
 
 # LAW: what the document says of a route besides its answers is what it says of
 # the one that declares no refusal
@@ -66,12 +67,13 @@ law rest_unchanged:
   for +status: U32
   for +answer: S.Shape
   for +refused: List<&2, Declared.Refusal()>
+  for +sends: List<&2, Declared.Sent()>
   for +name: String
   for +differ: {String.eq("responses", name) == False{} : Bool}
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status, answer,
-      refused}), name)
+      refused, sends}), name)
     == Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
-      answer, []}), name) : Maybe<&2, Value.Json>}
+      answer, [], []}), name) : Maybe<&2, Value.Json>}
 
 # LAW: the shape of a refusal is an object with a text as its `detail`, and is
 # under `components` between those of the route's inputs and of the next routes
@@ -86,8 +88,9 @@ law component_told:
   for +one: Declared.Refusal()
   for +more: List<&2, Declared.Refusal()>
   for +after: List<&2, D.Doc>
+  for +sends: List<&2, Declared.Sent()>
   {D.components(D.Doc{verb, path, id, says, inputs, status, answer,
-      one <> more} <> after)
+      one <> more, sends} <> after)
     == List.concat(&2, Object.Member(), [J.named(D.shapes(), answer),
       D.inputs.named(inputs),
       [("HTTPRefusal", Refusals.shape())],
@@ -138,6 +141,7 @@ law right_compiles:
 # declared right, and else one that no list of routes takes, with the reason
 law declared_type:
   for +refused: List<&2, Declared.Refusal()>
+  for +sends: List<&2, Declared.Sent()>
   for +verb: String
   for +path: String
   for +id: String
@@ -148,6 +152,6 @@ law declared_type:
   for +had: List<&2, Declared.Refusal()>
   for run: R.Asked -> IO(R.Said)
   {T.Refused(refused, R.Route{D.Doc{verb, path, id, says, inputs, status,
-      answer, had}, run})
+      answer, had, sends}, run})
     == Refusals.typed(Declared.misrefused(List.append(&2, Declared.Refusal(),
       had, refused), status, inputs)) : Type}

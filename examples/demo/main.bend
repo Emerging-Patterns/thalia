@@ -72,9 +72,10 @@ def less(+a: T.Int(), +b: T.Int()) -> IO(T.Reply<Bool>):
 
 # --- language ---
 
-# the language that was asked for
+# the language that was asked for, said on the answer too
 def language(+wanted: String) -> IO(T.Reply<String>):
-  IO.pure(T.Reply<String>, T.Ok{wanted})
+  IO.pure(T.Reply<String>,
+    T.with_headers(String, [("Content-Language", wanted)], T.Ok{wanted}))
 
 # --- divide ---
 
@@ -88,7 +89,8 @@ def quotient() -> T.Shape():
 def divided(+a: U32, +b: U32, none: Bool) -> T.Reply<T.Of(quotient())>:
   match none:
     case True{}:
-      T.No{400, "b is 0"}
+      T.with_headers(T.Of(quotient()), [("Cache-Control", "no-store")],
+        T.No{400, "b is 0"})
     case False{}:
       T.Ok{T.make(quotient())("times", U32.div(a, b), "rest", U32.mod(a, b))}
 
@@ -134,12 +136,15 @@ def routes() -> List<&1, T.Route()>:
     T.get("/less", "less", "Whether a is less than b.",
       [T.query(T.field("a", T.integer())), T.query(T.field("b", T.integer()))],
       T.flag(), less),
-    T.get("/language", "language", "The language that is asked for.",
-      [T.header(T.or("Accept-Language", "", T.text(), "en"))], T.text(),
-      language),
-    T.post("/divide", "divide", "a by b.",
-      [T.body(T.field("a", T.whole())), T.body(T.field("b", T.whole()))],
-      quotient(), divide),
+    T.sends([(200, "Content-Language", "The language of the answer.")],
+      T.get("/language", "language", "The language that is asked for.",
+        [T.header(T.or("Accept-Language", "", T.text(), "en"))], T.text(),
+        language)),
+    T.sends([(400, "Cache-Control", "no-store: don't keep a refusal.")],
+      T.refuses([(400, "b is 0.")],
+        T.post("/divide", "divide", "a by b.",
+          [T.body(T.field("a", T.whole())), T.body(T.field("b", T.whole()))],
+          quotient(), divide))),
     T.put("/greeting/{name}", "greet", "A greeting of a name.",
       [name(), T.body(T.field("word", T.text()))], T.text(), greeted),
     T.patch("/greeting/{name}", "regreet", "Another word for it.",

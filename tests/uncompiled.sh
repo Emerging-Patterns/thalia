@@ -63,6 +63,38 @@ def one() -> T.Route():
   T.get("/", "echo", "", [T.header(T.field("X-Key", T.text())),
     T.header(T.field("x-key", T.text()))], T.text(), two)
 EOF
+# headers that a route declares of its answers
+for name in '' 'X Y' 'X:' 'é' Content-Type CONTENT-LENGTH transfer-encoding \
+  Connection keep-alive Upgrade TE trailer; do
+  says "a header's name is no token, or is thalia's" <<EOF
+def one() -> T.Route():
+  T.sends([(200, "$name", "")], T.get("/", "echo", "", [], T.text(), back("ran")))
+EOF
+done
+for status in 0 100 199 600; do
+  says 'a header is declared under a status that is none' <<EOF
+def one() -> T.Route():
+  T.sends([($status, "X-A", "")], T.get("/", "echo", "", [], T.text(), back("ran")))
+EOF
+done
+says 'a header is declared twice under one status' <<'EOF'
+def one() -> T.Route():
+  T.sends([(200, "X-A", ""), (200, "x-a", "")],
+    T.get("/", "echo", "", [], T.text(), back("ran")))
+EOF
+says 'a header is declared twice under one status' <<'EOF'
+def one() -> T.Route():
+  T.sends([(200, "X-A", "")], T.sends([(200, "x-a", "")],
+    T.get("/", "echo", "", [], T.text(), back("ran"))))
+EOF
+says 'ALL PROOFS CHECK' <<'EOF'
+def one() -> T.Route():
+  T.sends([(200, "Set-Cookie", ""), (429, "set-cookie", "")],
+    T.refuses([(429, "")], T.get("/", "echo", "", [], T.text(), back("ran"))))
+def two() -> T.Route():
+  T.refuses([(429, "")], T.sends([(429, "Retry-After", "")],
+    T.get("/", "echo", "", [], T.text(), back("ran"))))
+EOF
 says 'the path does not start with a /' <<'EOF'
 def one() -> T.Route():
   T.get("echo", "echo", "", [], T.text(), back("ran"))

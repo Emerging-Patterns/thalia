@@ -67,7 +67,7 @@ def Laws.known_exactly(routes, parts, seen, method):
   match routes:
     case Nil{}:
       or_none(Shapes.has(method, seen))
-    case Con{R.Route{D.Doc{+of, +path, _, _, _, _, _, _}, _}, more}:
+    case Con{R.Route{D.Doc{+of, +path, _, _, _, _, _, _, _}, _}, more}:
       +known = {Defs.known(path, parts) : Bool}
       +now = {Bool.pick(List<&2, String>, known, of <> seen, seen)
         : List<&2, String>}

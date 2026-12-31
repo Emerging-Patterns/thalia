@@ -66,7 +66,7 @@ Errors have the form pydantic's have: under `detail` a list, each with its `type
 The handler takes one argument for each input, of the input's type, and each is
 written with a `+`, such as `+name: String`. Without it the route doesn't
 compile. A route with no inputs takes the answer itself, such as `health()`.
-It answers `T.Ok{value}`, or refuses with `T.No{status, why}`.
+It answers `T.Ok{value}`, or refuses with `T.No{status, why}`, either [with headers](#headers-on-an-answer) if it has some.
 
 Every request makes `routes()` anew, and Bend works an argument out when the
 call is made. So what `health()` computes before its first step of IO is computed
@@ -174,6 +174,63 @@ once. 422 can be declared only on a route without inputs: with inputs the
 document already has it, with the errors' shape, and a handler's own 422 is not
 told of. Each status has to be one the compiler can work out. A description may
 be any text.
+
+## Headers on an answer
+
+`T.with_headers(A, headers, reply)` puts headers on a reply, a refusal too.
+`A` is the reply's type, as for `T.then`:
+
+```
+T.with_headers(T.Of(note()), [("Location", "/notes/7")], T.Ok{made})
+```
+
+```
+T.with_headers(T.Of(note()), [
+    ("Set-Cookie", "session=abc; Path=/; Secure; HttpOnly; SameSite=Lax"),
+    ("Set-Cookie", "theme=dark; Path=/; Secure; SameSite=Lax")],
+  T.Ok{made})
+```
+
+thalia makes no cookies and reads none: `Secure` keeps one off plain HTTP,
+`HttpOnly` from the page's scripts, `SameSite` from other sites' requests.
+
+The headers are sent after `content-type`, in their order, and a name that comes
+twice is sent twice. `T.then` keeps those of an earlier step, before those of a
+later one, also when the later one refuses. A 204 and a 304 have them too.
+
+Some are not to be sent, and make the answer a 500,
+`{"detail":"A header of the answer can't be sent"}`, with none of the handler's
+headers:
+
+- a name that is no token (RFC 9110 §5.6.2): empty, or with a space, a colon or
+  a character beyond ASCII;
+- `Content-Type`, `Content-Length`, `Transfer-Encoding`, `Connection`,
+  `Keep-Alive`, `Upgrade`, `TE` and `Trailer`, in any letters: thalia or the
+  server writes them, and a second `Content-Length` would be another account of
+  where the answer ends;
+- a value with a control character other than a tab, a CR or LF among them.
+
+It is a 500 because the handler asked for something that can't be done, which
+dropping or rewriting would hide. Most values are made while the program runs, so
+this is checked then. Characters beyond ASCII are sent in a value as UTF-8. RFC
+9110 §5.5 allows such octets but asks for ASCII, and many clients read them as
+Latin-1: percent-encode what a client has to read back, such as a path in a
+`Location`.
+
+A page on another origin reads only a few headers unless thalia-cors is told to
+expose more.
+
+The document tells of the headers a route declares, each under its status, as a
+text:
+
+```
+T.sends([(201, "Location", "Where the note is.")], T.route("POST", "/notes", ..))
+```
+
+It goes before or after `T.refuses`; a status with no other answer gets one. It
+is not checked that a handler sets what is declared, or only that. A status
+outside 200 to 599, a name that may not be set, or one declared twice under a
+status doesn't compile.
 
 ## What doesn't compile
 
@@ -317,6 +374,8 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | Everything that is wrong, and nothing when all fits | [WrongValuesAreTold](../libs/ezschema/laws/WrongValuesAreTold.bend) |
 | In pydantic's words, all of it under `detail` | [ErrorsSayWhatIsWrong](../laws/ErrorsSayWhatIsWrong.bend), [its errors](../libs/ezschema/laws/ErrorsSayWhatIsWrong.bend) |
 | A body is read only when it is labelled as JSON, else 415 | [OnlyJsonBodiesAreRead](../laws/OnlyJsonBodiesAreRead.bend), [what runs otherwise](../laws/HandlersGetOnlyWhatFits.bend) |
+| Headers of a handler's are sent as given, or the answer is a 500 without them | [HandlersHeadersAreSent](../laws/HandlersHeadersAreSent.bend) |
+| The document has the headers a route declares | [DocumentTellsTheHeaders](../laws/DocumentTellsTheHeaders.bend) |
 | A body that is missing, no JSON or no object | [BodiesAreObjects](../laws/BodiesAreObjects.bend) |
 | A member of the body that no input is for | [UnknownMembersRefused](../laws/UnknownMembersRefused.bend) |
 | An input's name that comes twice in the body, or a field's in a record in it | [RepeatedNamesRefused](../laws/RepeatedNamesRefused.bend), [in records](../libs/ezschema/laws/RepeatedNamesAreRefused.bend) |
