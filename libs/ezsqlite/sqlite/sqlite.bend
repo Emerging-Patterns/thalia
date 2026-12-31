@@ -17,6 +17,14 @@ def stmt.prepare(db: U32, sql: String) -> IO(Result<&1, &1, U32 & String, U32>):
   import "./effs/sqlite.c"
   import "./effs/sqlite.js"
 
+# As stmt.prepare, but the database keeps the statement, up to 64 of them:
+# stmt.finalize only puts it away, reset and with nothing bound, and the next
+# call with this text has it again, under the same id, without preparing it.
+# Not for a PRAGMA that does its work while it is prepared.
+def stmt.prepare.kept(db: U32, sql: String) -> IO(Result<&1, &1, U32 & String, U32>):
+  import "./effs/sqlite.c"
+  import "./effs/sqlite.js"
+
 def stmt.finalize(stmt: U32) -> IO(Result<&1, &1, U32 & String, Unit>):
   import "./effs/sqlite.c"
   import "./effs/sqlite.js"

@@ -437,24 +437,39 @@ def closing(  # noqa: L001 talks to SQLite (trusted above)
     IO.bind(Res(Unit), Reply(A), Sql.stmt.finalize(statement),
       _r => IO.pure(Reply(A), got)))
 
+# a statement of this text: one that the connection keeps, when it is told so.
+# What is said in every step and what a query asks is kept. A PRAGMA that sets
+# something does it while it is prepared, so that one is never
+def prepared(keeps: Bool, handle: U32, sql: String) -> IO(Res(U32)):  # noqa: L001 talks to SQLite (trusted above)
+  match keeps:
+    case True{}:
+      Sql.stmt.prepare.kept(handle, sql)
+    case False{}:
+      Sql.stmt.prepare(handle, sql)
+
 # what `go` takes of a statement's first row
 def once(  # noqa: L001 talks to SQLite (trusted above)
   -A: Data,
+  keeps: Bool,
   handle: U32,
   sql: String,
   go: U32 -> IO(Reply(A))
 ) -> IO(Reply(A)):
-  after(U32, A, Sql.stmt.prepare(handle, sql), +statement =>
+  after(U32, A, prepared(keeps, handle, sql), +statement =>
     closing(A, statement, after(Bool, A, Sql.stmt.step(statement),
       _more => go(statement))))
 
 # a statement that answers nothing
 def act(handle: U32, sql: String) -> IO(Reply(Unit)):  # noqa: L001 talks to SQLite (trusted above)
-  once(Unit, handle, sql, _s => IO.pure(Reply(Unit), Done{Unit{}}))
+  once(Unit, False{}, handle, sql, _s => IO.pure(Reply(Unit), Done{Unit{}}))
+
+# the same, of a text that every step says
+def said(handle: U32, sql: String) -> IO(Reply(Unit)):  # noqa: L001 talks to SQLite (trusted above)
+  once(Unit, True{}, handle, sql, _s => IO.pure(Reply(Unit), Done{Unit{}}))
 
 # the one number that a statement answers
 def number(handle: U32, sql: String) -> IO(Reply(U32)):  # noqa: L001 talks to SQLite (trusted above)
-  once(U32, handle, sql, statement =>
+  once(U32, False{}, handle, sql, statement =>
     after(U32, U32, Sql.stmt.column.int(statement, 0),
       number => IO.pure(Reply(U32), Done{number})))
 
@@ -470,7 +485,8 @@ def acts(statements: List<&2, String>, +handle: U32) -> IO(Reply(Unit)):  # noqa
 # RAISE(ROLLBACK)): it ends the transaction. The step may go on after a refusal,
 # and what it wrote then would be kept though it refuses in the end. BEGIN is an
 # error in a transaction; where it is none, nothing more can be written until
-# the step is over (`say`, Rollback), and its COMMIT fails
+# the step is over (`ended`), and its COMMIT fails, unless the step's own SQL
+# begins another transaction: nothing is written in that one either
 def asked(-A: Data, handle: U32, got: Reply(A)) -> IO(Reply(A)):  # noqa: L001 talks to SQLite (trusted above)
   match got:
     case Done{value}:
@@ -489,7 +505,7 @@ def ask(  # noqa: L001 talks to SQLite (trusted above)
   most: Nat
 ) -> IO(Reply(List<&2, S.Of(gives)>)):
   IO.bind(Reply(List<&2, S.Of(gives)>), Reply(List<&2, S.Of(gives)>),
-    after(U32, List<&2, S.Of(gives)>, Sql.stmt.prepare(handle, sql),
+    after(U32, List<&2, S.Of(gives)>, Sql.stmt.prepare.kept(handle, sql),
       +statement => closing(List<&2, S.Of(gives)>, statement,
         after(Unit, List<&2, S.Of(gives)>, bound(statement, args),
           _u => Rows.rows(~IO, ~IO.pure, ~IO.bind,
@@ -551,20 +567,47 @@ def begun(handle: U32, got: Reply(Unit)) -> IO(Reply(Unit)):  # noqa: L001 talks
       IO.bind(Reply(Unit), Reply(Unit), act(handle, "ROLLBACK"),
         _r => IO.pure(Reply(Unit), Fail{refusal}))
 
+# `got`, once a connection that had `query_only` on has it off
+def unlocked(on: Bool, handle: U32, got: Reply(Unit)) -> IO(Reply(Unit)):  # noqa: L001 talks to SQLite (trusted above)
+  match on:
+    case True{}:
+      IO.bind(Reply(Unit), Reply(Unit), act(handle, "PRAGMA query_only = OFF"),
+        _r => IO.pure(Reply(Unit), got))
+    case False{}:
+      IO.pure(Reply(Unit), got)
+
+# the same, by what SQLite said of it; off when it didn't say
+def said.locked(was: Reply(U32), handle: U32, got: Reply(Unit)) -> IO(Reply(Unit)):
+  match was:
+    case Done{on}:
+      unlocked(U32.is_ne(on, 0), handle, got)
+    case Fail{_}:
+      unlocked(True{}, handle, got)
+
+# ends a step: COMMIT or ROLLBACK, and then the connection takes writes again.
+# `asked` turns `query_only` on, and a step's own SQL may (a BEGIN after SQLite
+# ended the transaction has either ending succeed), so it is read after both.
+# Setting it has SQLite prepare every kept statement again, so it is only set
+# when it is on
+def ended(+handle: U32, sql: String) -> IO(Reply(Unit)):  # noqa: L001 talks to SQLite (trusted above)
+  IO.bind(Reply(Unit), Reply(Unit), said(handle, sql), got =>
+    IO.bind(Reply(U32), Reply(Unit), number(handle, "PRAGMA query_only"),
+      was => said.locked(was, handle, got)))
+
 # says one thing to SQLite around a step
 def say(+handle: U32, saying: Step.Saying) -> IO(Reply(Unit)):  # noqa: L001 talks to SQLite (trusted above)
   match saying:
     case Step.Begin{True{}}:
-      act(handle, "BEGIN IMMEDIATE")
+      said(handle, "BEGIN IMMEDIATE")
     case Step.Begin{False{}}:
       IO.bind(Reply(Unit), Reply(Unit),
-        acts(["BEGIN", "PRAGMA schema_version"], handle),
+        then(Unit, Unit, said(handle, "BEGIN"),
+          _u => said(handle, "PRAGMA schema_version")),
         got => begun(handle, got))
     case Step.Commit{}:
-      act(handle, "COMMIT")
+      ended(handle, "COMMIT")
     case Step.Rollback{}:
-      IO.bind(Reply(Unit), Reply(Unit), act(handle, "ROLLBACK"),
-        _r => act(handle, "PRAGMA query_only = OFF"))
+      ended(handle, "ROLLBACK")
 
 # the program's other work goes on meanwhile
 def wait() -> IO(Unit):  # noqa: L001 a sleep

@@ -13,7 +13,7 @@ wait
 with() {
   mkdir "$dir/$3"
   if ${CC:-clang} -O1 -pthread "$dir/$1.c" -o "$dir/$3/run" -lm -ldl \
-      "-DEZSQLITE_DB_IDS={0,$4}" "-DEZSQLITE_STMT_IDS={0,$5}" &&
+      "-DEZSQLITE_DB_IDS={0,$4}" "-DEZSQLITE_STMT_IDS={0,$5}" ${6:-} &&
     (cd "$dir/$3" && ./run > said.txt) && diff "$dir/$3/said.txt" "tests/$2.txt"; then
     echo "ok      $3"
   else
@@ -27,7 +27,8 @@ with() {
 with wrap wrap ring 2147483648u,0,0,2147483648u,2147483649u 1,0,0,1,4
 # the last ids there are
 with wrap wrap_end end 4294967295u,0,0,2147483648u,4294967295u 4294967294u,0,0,1,4294967295u
-# ezsqlite with one database id and two statement ids says what it always says
-with edges edges edges-on-two 2147483648u,0,0,2147483648u,2147483648u 1,0,0,1,2
-with values values values-on-two 2147483648u,0,0,2147483648u,2147483649u 1,0,0,1,2
+# ezsqlite with one database id, keeping one statement and with two ids for
+# the others, says what it always says
+with edges edges edges-on-three 2147483648u,0,0,2147483648u,2147483648u 1,0,0,1,3 -DSQLITE_KEPT=1
+with values values values-on-three 2147483648u,0,0,2147483648u,2147483649u 1,0,0,1,3 -DSQLITE_KEPT=1
 exit $bad
