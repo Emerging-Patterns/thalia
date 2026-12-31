@@ -5,27 +5,21 @@ import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
 import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/bools.bend as Bools
+import ../../laws/defs/Places.bend as Defs
 import ../../src/input.bend as I
-
-# whether there is one of these
-def some(found: List<&2, Value.Json>) -> Bool:
-  match found:
-    case Nil{}:
-      False{}
-    case Con{_, _}:
-      True{}
+import ./Headers.bend as Looked
 
 # one more before some makes several
 law one_more:
   for item: Value.Json
   for found: List<&2, Value.Json>
-  for has: {some(found) == True{} : Bool}
-  {I.several(item <> found) == True{} : Bool}
+  for has: {Looked.some(found) == True{} : Bool}
+  {Looked.several(item <> found) == True{} : Bool}
 
 def one_more(item, found, has):
   match found:
     case Nil{}:
-      Empty.absurd({I.several([item]) == True{} : Bool}, Bools.impossible(has))
+      Empty.absurd({Looked.several([item]) == True{} : Bool}, Bools.impossible(has))
     case Con{_, _}:
       {==}
 
@@ -34,15 +28,15 @@ law kept_several:
   for hit: Bool
   for item: Value.Json
   for +found: List<&2, Value.Json>
-  for two: {I.several(found) == True{} : Bool}
-  {I.several(I.with(Value.Json, hit, item, found)) == True{} : Bool}
+  for two: {Looked.several(found) == True{} : Bool}
+  {Looked.several(I.with(Value.Json, hit, item, found)) == True{} : Bool}
 
 def kept_several(hit, item, found, two):
   match hit found:
     case False{} _:
       two
     case True{} Nil{}:
-      Empty.absurd({I.several([item]) == True{} : Bool}, Bools.impossible(two))
+      Empty.absurd({Looked.several([item]) == True{} : Bool}, Bools.impossible(two))
     case True{} Con{_, _}:
       {==}
 
@@ -51,8 +45,8 @@ law kept_some:
   for hit: Bool
   for item: Value.Json
   for +found: List<&2, Value.Json>
-  for has: {some(found) == True{} : Bool}
-  {some(I.with(Value.Json, hit, item, found)) == True{} : Bool}
+  for has: {Looked.some(found) == True{} : Bool}
+  {Looked.some(I.with(Value.Json, hit, item, found)) == True{} : Bool}
 
 def kept_some(hit, item, found, has):
   match hit:
@@ -69,19 +63,19 @@ law one_found:
   for +after: List<&2, Http.Header>
   for +key: String
   for +is_it: {String.eq(String.to_lower(name), key) == True{} : Bool}
-  {some(I.every(I.small(List.append(&2, Http.Header, before,
+  {Looked.some(I.every(Defs.in_small(List.append(&2, Http.Header, before,
     Http.H{name, value} <> after)), key)) == True{} : Bool}
 
 def one_found(before, name, value, after, key, is_it):
   match before:
     case Nil{}:
       %Equal.sym(Bool, String.eq(String.to_lower(name), key), True{}, is_it)
-        : {some(I.with(Value.Json, _, Json.str(value),
-            I.every(I.small(after), key))) == True{} : Bool}
+        : {Looked.some(I.with(Value.Json, _, Json.str(value),
+            I.every(Defs.in_small(after), key))) == True{} : Bool}
       {==}
     case Con{Http.H{+at, +held}, +more}:
       kept_some(String.eq(String.to_lower(at), key), Json.str(held),
-        I.every(I.small(List.append(&2, Http.Header, more,
+        I.every(Defs.in_small(List.append(&2, Http.Header, more,
           Http.H{name, value} <> after)), key),
         one_found(more, name, value, after, key, is_it))
 
@@ -97,7 +91,7 @@ law two_found:
   for +key: String
   for +is_one: {String.eq(String.to_lower(one), key) == True{} : Bool}
   for +is_two: {String.eq(String.to_lower(two), key) == True{} : Bool}
-  {I.several(I.every(I.small(List.append(&2, Http.Header, first, Http.H{one, value}
+  {Looked.several(I.every(Defs.in_small(List.append(&2, Http.Header, first, Http.H{one, value}
     <> List.append(&2, Http.Header, between, Http.H{two, other} <> last))), key))
     == True{} : Bool}
 
@@ -105,16 +99,16 @@ def two_found(first, one, value, between, two, other, last, key, is_one, is_two)
   match first:
     case Nil{}:
       %Equal.sym(Bool, String.eq(String.to_lower(one), key), True{}, is_one)
-        : {I.several(I.with(Value.Json, _, Json.str(value),
-            I.every(I.small(List.append(&2, Http.Header, between,
+        : {Looked.several(I.with(Value.Json, _, Json.str(value),
+            I.every(Defs.in_small(List.append(&2, Http.Header, between,
               Http.H{two, other} <> last)), key))) == True{} : Bool}
       one_more(Json.str(value),
-        I.every(I.small(List.append(&2, Http.Header, between,
+        I.every(Defs.in_small(List.append(&2, Http.Header, between,
           Http.H{two, other} <> last)), key),
         one_found(between, two, other, last, key, is_two))
     case Con{Http.H{+at, +held}, +more}:
       kept_several(String.eq(String.to_lower(at), key), Json.str(held),
-        I.every(I.small(List.append(&2, Http.Header, more, Http.H{one, value}
+        I.every(Defs.in_small(List.append(&2, Http.Header, more, Http.H{one, value}
           <> List.append(&2, Http.Header, between, Http.H{two, other} <> last))),
           key),
         two_found(more, one, value, between, two, other, last, key, is_one,
@@ -147,9 +141,8 @@ def seen_after(before, more, headers, seen):
     case Con{I.Input{I.Header{}, S.Field{+name, _, _, _}}, +others}:
       %Equal.sym(Bool, I.twice(List.append(&2, I.Input, others, more), headers),
         True{}, seen_after(others, more, headers, seen))
-        : {Bool.or(I.several(I.every(I.small(headers), String.to_lower(name))), _)
-          == True{} : Bool}
-      or_right(I.several(I.every(I.small(headers), String.to_lower(name))))
+        : {Bool.or(I.again(headers, String.to_lower(name)), _) == True{} : Bool}
+      or_right(I.again(headers, String.to_lower(name)))
     case Con{I.Input{I.Path{}, _}, +others}:
       seen_after(others, more, headers, seen)
     case Con{I.Input{I.Query{}, _}, +others}:

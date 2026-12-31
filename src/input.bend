@@ -177,21 +177,97 @@ def in.cookie(
     case _:
       head(every(pairs, name))
 
-# headers with their names in small letters, as those are the same in any
-def small(headers: List<&2, Http.Header>) -> List<&2, Qs.Kv()>:
+# --- headers ---
+#
+# A header's name is the same in small letters and in capitals. These compare
+# it as it was sent with a name in small letters, and make no copy of it
+
+# the rest of `alike`, when the first letters are the same
+def alike.on(same: Bool, rest: Unit -> Bool) -> Bool:
+  match same:
+    case True{}:
+      rest(Unit{})
+    case False{}:
+      False{}
+
+# whether a name is in small letters this one, up to the first letter that says
+# it isn't
+def alike(name: String, want: String) -> Bool:
+  match name want:
+    case SNil{} SNil{}:
+      True{}
+    case SCon{char, rest} SCon{wanted, more}:
+      alike.on(Char.is_eq(Char.to_lower(char), wanted), _u => alike(rest, more))
+    case _ _:
+      False{}
+
+# the last value of the headers of this name
+def latest(
+  headers: List<&2, Http.Header>,
+  +want: String
+) -> Maybe<&2, String>:
+  match headers:
+    case Nil{}:
+      None{}
+    case Con{Http.H{name, value}, more}:
+      Qs.get.pick(latest(more, want), value, alike(name, want))
+
+# all their values
+def values(
+  headers: List<&2, Http.Header>,
+  +want: String
+) -> List<&2, Value.Json>:
   match headers:
     case Nil{}:
       Nil{}
     case Con{Http.H{name, value}, more}:
-      (String.to_lower(name), value) <> small(more)
+      with(Value.Json, alike(name, want), Json.str(value), values(more, want))
 
-# whether there is more than one of these
-def several(found: List<&2, Value.Json>) -> Bool:
-  match found:
-    case Con{_, Con{_, _}}:
-      True{}
+# what the headers give for a name in small letters: its last value, or for a
+# list all of them, as `in.query` does of them with names in small letters
+def in.header(
+  shape: S.Shape,
+  +headers: List<&2, Http.Header>,
+  +want: String
+) -> Maybe<&2, Value.Json>:
+  match shape:
+    case S.Many{_}:
+      some.list(values(headers, want))
+    case S.Named{_, of}:
+      in.header(of, headers, want)
+    case S.Opt{of}:
+      in.header(of, headers, want)
     case _:
+      text(latest(headers, want))
+
+# `once`, or one more when this one is it and another follows
+def again.on(
+  is_it: Bool,
+  once: Unit -> Bool,
+  twice: Unit -> Bool
+) -> Bool:
+  match is_it:
+    case True{}:
+      once(Unit{})
+    case False{}:
+      twice(Unit{})
+
+# whether one of the headers has this name
+def among(headers: List<&2, Http.Header>, +want: String) -> Bool:
+  match headers:
+    case Nil{}:
       False{}
+    case Con{Http.H{name, _}, more}:
+      again.on(alike(name, want), _u => True{}, _v => among(more, want))
+
+# whether two of them have
+def again(headers: List<&2, Http.Header>, +want: String) -> Bool:
+  match headers:
+    case Nil{}:
+      False{}
+    case Con{Http.H{name, _}, +more}:
+      again.on(alike(name, want), _u => among(more, want),
+        _v => again(more, want))
 
 # whether a request has one of these inputs' headers twice, in any letters
 def twice(inputs: List<&2, Input>, +headers: List<&2, Http.Header>) -> Bool:
@@ -199,8 +275,7 @@ def twice(inputs: List<&2, Input>, +headers: List<&2, Http.Header>) -> Bool:
     case Nil{}:
       False{}
     case Con{Input{Header{}, S.Field{name, _, _, _}}, more}:
-      Bool.or(several(every(small(headers), String.to_lower(name))),
-        twice(more, headers))
+      Bool.or(again(headers, String.to_lower(name)), twice(more, headers))
     case Con{_, more}:
       twice(more, headers)
 
@@ -228,7 +303,7 @@ def look(
     case Query{} Asked{_, query, _, _}:
       in.query(shape, query, name)
     case Header{} Asked{_, _, headers, _}:
-      in.query(shape, small(headers), String.to_lower(name))
+      in.header(shape, headers, String.to_lower(name))
     case Cookie{} Asked{_, _, headers, _}:
       in.cookie(shape, Cookies.cookies(headers), name)
     case Body{} Asked{_, _, _, body}:
