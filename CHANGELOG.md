@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.0](https://github.com/Emerging-Patterns/thalia/compare/v0.28.0...v0.29.0) (2026-12-31)
+
+
+### Features
+
+* ezsqlite has ezschema's text.between and date_time ([#111](https://github.com/Emerging-Patterns/thalia/issues/111)) ([48e80ed](https://github.com/Emerging-Patterns/thalia/commit/48e80ed1d005b030d6566c0d3aae60b93498151c))
+
 ## [0.28.0](https://github.com/Emerging-Patterns/thalia/compare/v0.27.0...v0.28.0) (2026-12-31)
 
 

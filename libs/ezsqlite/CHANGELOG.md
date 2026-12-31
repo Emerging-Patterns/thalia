@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.24.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.23.0...ezsqlite-v0.24.0) (2026-12-31)
+
+
+### Features
+
+* ezsqlite has ezschema's text.between and date_time ([#111](https://github.com/Emerging-Patterns/thalia/issues/111)) ([48e80ed](https://github.com/Emerging-Patterns/thalia/commit/48e80ed1d005b030d6566c0d3aae60b93498151c))
+* ezsqlite's read_slow keeps a reader for the steps that aren't slow ([#113](https://github.com/Emerging-Patterns/thalia/issues/113)) ([3a0e92c](https://github.com/Emerging-Patterns/thalia/commit/3a0e92c8d5a1d43aed832d520685a05dc414f3d7))
+
+
+### Bug Fixes
+
+* ezsqlite answers a step asked for after close, and two closes at once both end ([#114](https://github.com/Emerging-Patterns/thalia/issues/114)) ([9c15952](https://github.com/Emerging-Patterns/thalia/commit/9c159522bbd4f5743233615651914ec6dc2242f9))
+
 ## [0.23.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.22.0...ezsqlite-v0.23.0) (2026-12-31)
 
 
