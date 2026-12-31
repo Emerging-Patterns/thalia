@@ -6,6 +6,7 @@ import ./proofs/QueriesNameWhatTheyAsk.bend as QueriesNameWhatTheyAsk
 import ./proofs/ReadersNeedWal.bend as ReadersNeedWal
 import ./proofs/ReadingStepsChangeNothing.bend as ReadingStepsChangeNothing
 import ./proofs/RowsReadBack.bend as RowsReadBack
+import ./proofs/SlowStepsLeaveAReader.bend as SlowStepsLeaveAReader
 import ./proofs/StepsAreWholeOrNothing.bend as StepsAreWholeOrNothing
 import ./proofs/StepsStopAtARefusal.bend as StepsStopAtARefusal
 import ./proofs/TextsAreCutWhole.bend as TextsAreCutWhole

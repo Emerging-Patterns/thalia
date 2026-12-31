@@ -48,6 +48,7 @@ A step is one transaction, and has a connection to itself.
 | :-- | :-- |
 | `write(A, db, conn => ..)` | all it did is kept when it answers `Done`, nothing when it refuses |
 | `read(A, db, conn => ..)` | all it sees is of one moment; it changes nothing: a change in it is refused |
+| `read_slow(A, db, conn => ..)` | `read`, for a step that takes long: [a reader is left to the others](#slow-reading-steps) |
 
 `then` hands a query's answer to the next one, or stops at a refusal; `reading` does so with an end that needs no IO:
 
@@ -58,6 +59,22 @@ Db.then(A, B, first, a => second(a))
 Writing steps take turns on one connection. Reading steps have two others, so they go on beside each other and beside a write. A reading step sees what was committed when it began: after a `write` has answered, every step that begins sees it, and one that began earlier doesn't.
 
 `open_with(readers, path, ..)` takes another number than 2. It is how many reading steps run at once: with two, one slow query no longer holds up the other reads, and two slow ones do. Each reader takes about 2 MB per open database once it has read much. With 0 there are none, and all steps take turns on one connection, so one slow query holds up every step.
+
+### Slow reading steps
+
+A step that you know takes long, such as a report or a search through a whole table, can be marked: call `read_slow` where you would call `read`. It does the same, but only so many marked steps run at once, one fewer than there are readers. So one reader is always left for the steps you didn't mark. The other marked steps wait their turn, in the order they came, and hold no reader meanwhile.
+
+```
+Db.read_slow(List<&2, Db.Of(note())>, db, conn =>
+  Db.all(yearly(), conn)("year", 2026))
+```
+
+- Mark a step that takes much longer than your others. Don't mark quick ones: they would wait behind the slow ones.
+- A slow step that nobody marked still blocks: with two readers, two of them hold both, and the other reads wait.
+- Only reading steps can be marked. A slow write still holds up the other writes.
+- There is no limit on how many wait, and each still runs when its turn comes, though the client that asked may have left.
+- With the 2 readers of `open`, marked steps run one at a time. An app that wants two slow steps at once opens 3 readers.
+- With one reader or none, and so in a database that isn't in WAL, marked steps also run one at a time, and no reader is left: with one reader the other reading steps wait for the marked one, and with none every step does.
 
 A query that changes (`change`, `insert`, `insert_all`) is refused in a `read` step, with a message that says to use `write`.
 
@@ -91,7 +108,7 @@ One `open` takes about 240 queries: past that the build fails with `an arity ove
 
 An upgrade is a list of statements. The list only grows: a file remembers in `user_version` how many it had. One that had more than the program knows is refused.
 
-`close(db)` waits for the running steps.
+`close(db)` lets the running steps end first, and those that wait for their turn. Don't ask for a step after it: it would wait for ever.
 
 ## Answers
 
@@ -129,6 +146,7 @@ Db.at(note(), "txet", row)
 - a step is kept whole or not at all, and is tried again while the database is busy
 - a change in a reading step is refused before SQLite hears of it
 - writing steps take the writer and reading steps a reader, and only a database in WAL has readers
+- of the marked slow steps, fewer run at once than there are readers, when there are two or more, and one otherwise
 - queries after each other stop at the first that is refused, and a refusal is one of the four above
 - upgrades run once and in order
 
