@@ -1,5 +1,6 @@
 # The JSON schema of each shape, word for word (JSON Schema 2020-12): the names
-# of an `enum`, the bounds of a whole number (both, always: one that has none of
+# of an `enum`, a text's `minLength` and `maxLength` or its `format`, the bounds of a whole number (both, always: one
+# that has none of
 # its own has how far a number goes, 4294967295, so a schema promises no more
 # than is read), what is in a list, `anyOf` null for what
 # may be null, a record's fields with those that have to be there as `required`,
@@ -16,6 +17,7 @@ import ./defs/Schemas.bend as Defs
 import ../src/number.bend as N
 import ../src/shape.bend as S
 import ../src/json_schema.bend as J
+import ../main.bend as E
 import ../src/facts/defs/objects.bend as Objects
 import ../src/facts/defs/schemas.bend as Records
 
@@ -25,6 +27,20 @@ law names_said:
   for +names: List<&2, String>
   {J.json_schema(refs, S.One{names}) == Json.obj([("type", Json.str("string")),
     ("enum", Json.arr_of(~String, ~Json.str, names))]) : Value.Json}
+
+# LAW: a text of a length is a string with `minLength` and `maxLength`
+law length_said:
+  for +refs: String
+  for +low: U32
+  for +high: U32
+  {J.json_schema(refs, E.text.between(low, high)) == Json.obj([("type", Json.str("string")),
+    ("minLength", Json.num(N.digits(low))), ("maxLength", Json.num(N.digits(high)))]) : Value.Json}
+
+# LAW: a date-time is a string of that format
+law date_time_said:
+  for +refs: String
+  {J.json_schema(refs, E.date_time())
+    == Json.obj([("type", Json.str("string")), ("format", Json.str("date-time"))]) : Value.Json}
 
 # LAW: a whole number has its bounds
 law whole_said:

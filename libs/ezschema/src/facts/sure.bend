@@ -147,6 +147,8 @@ def never_told(shape, values, never):
       {==}
     case S.One{_} Con{_, _}:
       {==}
+    case S.Formed{_} Con{_, _}:
+      {==}
     case S.Whole{_, _} Con{+value, _}:
       number_told(N.Plus{value})
     case S.Signed{_, _} Con{+value, _}:
@@ -225,6 +227,9 @@ def free_fits(shape, values, free):
     case S.One{+names} Con{+value, +more}:
       Empty.absurd({Values.fit(S.One{names}, value <> more) == True{} : Bool},
         Bools.impossible(free))
+    case S.Formed{+form} Con{+value, +more}:
+      Empty.absurd({Values.fit(S.Formed{form}, value <> more) == True{} : Bool},
+        Bools.impossible(free))
     case S.Signed{+low, +high} Con{+value, +more}:
       Empty.absurd({Values.fit(S.Signed{low, high}, value <> more) == True{}
         : Bool}, Bools.impossible(free))
@@ -284,6 +289,8 @@ def free_plain(shape, values, free):
       free_plain(S.End{}, more, free)
     case S.One{+names} Con{_, more}:
       free_plain(S.One{names}, more, free)
+    case S.Formed{+form} Con{_, more}:
+      free_plain(S.Formed{form}, more, free)
     case S.Dec{} Con{_, more}:
       free_plain(S.Dec{}, more, free)
     case S.Obj{} Con{_, more}:

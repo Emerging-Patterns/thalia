@@ -4,8 +4,8 @@ import ezhttp@0.50.0.0/src/http.bend as Http
 import ezhttp@0.50.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/check.bend as Check
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/shape.bend as S
+import 0xaa99869ba421a12e3a77725fd6c81dfd/src/check.bend as Check
+import 0xaa99869ba421a12e3a77725fd6c81dfd/src/shape.bend as S
 import ../laws/InputsComeFromTheirPlace.bend as Laws
 import ../laws/defs/Places.bend as Defs
 import ../src/input.bend as I
@@ -95,6 +95,8 @@ def query_as(shape, pairs, name):
     case S.Str{}:
       text_as(Qs.get(pairs, name))
     case S.One{_}:
+      text_as(Qs.get(pairs, name))
+    case S.Formed{_}:
       text_as(Qs.get(pairs, name))
     case S.Whole{_, _}:
       text_as(Qs.get(pairs, name))

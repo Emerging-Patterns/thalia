@@ -10,6 +10,7 @@ import ../shape.bend as S
 import ../check.bend as Check
 import ./bools.bend as Bools
 import ./sound.bend as Sound
+import ../form.bend as Form
 
 # --- something is told ---
 
@@ -541,3 +542,72 @@ def object_sound(at):
     refuse_told(Value.Json, xx => Json.is_obj(xx), "dict_type",
       "a valid dictionary", at),
     ee => not_wrong(Json.is_obj(value), ee))
+
+# of a text that is too short or too long
+def length_told(
+  -ok: String -> Bool,
+  -kind: String,
+  -says: String,
+  -key: String,
+  -bound: U32,
+  -txt: String,
+  at: Check.At
+) -> {Defs.sound(String, ok, Check.length(kind, says, key, bound, txt, at)) == True{} : Bool}:
+  match at:
+    case Check.At{_, _}:
+      {==}
+
+# that two that don't hold are both not
+def both_not(
+  one: Bool,
+  two: Bool,
+  first: {one == False{} : Bool},
+  second: {two == False{} : Bool}
+) -> {Bool.and(Bool.not(one), Bool.not(two)) == True{} : Bool}:
+  %Equal.sym(Bool, one, False{}, first) : {Bool.and(Bool.not(_), Bool.not(two)) == True{} : Bool}
+  %Equal.sym(Bool, two, False{}, second) : {Bool.not(_) == True{} : Bool}
+  {==}
+
+# a text that was taken is of its form
+def formed_sound.text(
+  form: Form.Form,
+  +txt: String,
+  +at: Check.At
+) -> {Defs.sound(String, value => Form.holds(form, value), Check.formed.text(form, txt, at)) == True{} : Bool}:
+  match form:
+    case Form.Length{+low, +high}:
+      unless_sound(String, value => Form.holds(Form.Length{low, high}, value), Form.short(txt, low),
+        _u => Check.length("string_too_short", "least", "min_length", low, txt, at),
+        Check.unless(String, Form.long(txt, high),
+          _u => Check.length("string_too_long", "most", "max_length", high, txt, at), Check.Good{txt}),
+        length_told(value => Form.holds(Form.Length{low, high}, value), "string_too_short", "least", "min_length",
+          low, txt, at),
+        short => unless_sound(String, value => Form.holds(Form.Length{low, high}, value), Form.long(txt, high),
+          _u => Check.length("string_too_long", "most", "max_length", high, txt, at), Check.Good{txt},
+          length_told(value => Form.holds(Form.Length{low, high}, value), "string_too_long", "most", "max_length",
+            high, txt, at),
+          long => both_not(Form.short(txt, low), Form.long(txt, high), short, long)))
+    case Form.DateTime{}:
+      unless_sound(String, value => Form.holds(Form.DateTime{}, value), Bool.not(Form.date_time(txt)),
+        _u => Check.refuse(String, "datetime_parsing", "a valid datetime, in RFC 3339 form", at), Check.Good{txt},
+        refuse_told(String, value => Form.holds(Form.DateTime{}, value), "datetime_parsing",
+          "a valid datetime, in RFC 3339 form", at),
+        ee => not_wrong(Form.date_time(txt), ee))
+
+def formed_sound.on(
+  form: Form.Form,
+  txt: Maybe<&2, String>,
+  +at: Check.At
+) -> {Defs.sound(String, value => Form.holds(form, value), Check.formed.on(form, txt, at)) == True{} : Bool}:
+  match txt:
+    case None{}:
+      refuse_told(String, value => Form.holds(form, value), "string_type", "a valid string", at)
+    case Some{txt}:
+      formed_sound.text(form, txt, at)
+
+# a text of a form
+def formed_sound(
+  form: Form.Form,
+  +at: Check.At
+) -> {Defs.sound(String, value => Form.holds(form, value), Check.formed(form, at)) == True{} : Bool}:
+  formed_sound.on(form, Json.as_str(Check.value.of(at)), at)

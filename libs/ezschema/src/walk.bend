@@ -12,6 +12,7 @@ import ezjson@1.14.0.0/src/octets.bend as Octets
 import ezjson@1.14.0.0/src/utf8.bend as Utf8
 import ezjson@1.14.0.0/src/value.bend as Value
 import ./number.bend as N
+import ./form.bend as Form
 import ./shape.bend as S
 import ./declared.bend as Declared
 import ./quick.bend as Quick
@@ -424,6 +425,22 @@ def among(names: List<&2, String>, out: Out<String>) -> Out<String>:
     case Out{st, got}:
       Out{st, Quick.one(names, got)}
 
+# a text that is of a form
+def formed(form: Form.Form, out: Out<String>) -> Out<String>:
+  match out:
+    case Out{st, got}:
+      Out{st, Quick.formed(form, got)}
+
+# a text of a form, read from where it starts. It recurses, on 0 alone, so that
+# the compiler keeps it out of `walk`: put in there, the reading of the text made
+# every call of `walk` dearer, bounds or none
+def formed.text(n: Nat, form: Form.Form, st: Cur) -> Out<String>:
+  match n:
+    case 0n:
+      formed(form, text(st))
+    case 1n+m:
+      formed.text(m, form, st)
+
 # --- arrays ---
 
 # after a `[`: whether it was there, and whether the array ends at once
@@ -738,6 +755,8 @@ def unread(shape: S.Shape) -> Slots(shape):
       Unit{}
     case S.One{_}:
       Unit{}
+    case S.Formed{_}:
+      Unit{}
     case S.Whole{_, _}:
       Unit{}
     case S.Signed{_, _}:
@@ -813,6 +832,8 @@ def finish(shape: S.Shape, slots: Slots(shape)) -> Maybe<&2, S.Of(shape)>:
     case S.Str{} _:
       None{}
     case S.One{_} _:
+      None{}
+    case S.Formed{_} _:
       None{}
     case S.Whole{_, _} _:
       None{}
@@ -1111,6 +1132,8 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
       text(st)
     case 1n+f Val{S.One{names}, st}:
       among(names, text(st))
+    case 1n+f Val{S.Formed{form}, st}:
+      formed.text(0n, form, st)
     case 1n+f Val{S.Whole{low, high}, st}:
       whole(low, high, digits(next(st)))
     case 1n+f Val{S.Signed{low, high}, st}:

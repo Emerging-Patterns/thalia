@@ -5,7 +5,7 @@ import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ezjson@1.14.0.0/src/octets.bend as Octets
 import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/check.bend as Check
+import 0xaa99869ba421a12e3a77725fd6c81dfd/src/check.bend as Check
 import ../laws/BadTextIsRefused.bend as Laws
 import ../src/unicode.bend as U
 import ../src/input.bend as I

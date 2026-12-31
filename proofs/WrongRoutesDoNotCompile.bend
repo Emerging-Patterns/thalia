@@ -2,11 +2,11 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/shape.bend as S
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/check.bend as Check
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/declared.bend as Shapes
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/bools.bend as Bools
-import 0xf2249e85429247ed5ea66270cb7c6b66/src/facts/defs/schemas.bend as Schemas
+import 0xaa99869ba421a12e3a77725fd6c81dfd/src/shape.bend as S
+import 0xaa99869ba421a12e3a77725fd6c81dfd/src/check.bend as Check
+import 0xaa99869ba421a12e3a77725fd6c81dfd/src/declared.bend as Shapes
+import 0xaa99869ba421a12e3a77725fd6c81dfd/src/facts/bools.bend as Bools
+import 0xaa99869ba421a12e3a77725fd6c81dfd/src/facts/defs/schemas.bend as Schemas
 import ../laws/WrongRoutesDoNotCompile.bend as Laws
 import ../laws/defs/Documents.bend as Documents
 import ../laws/defs/Refused.bend as Defs
@@ -258,6 +258,9 @@ def record_not_text(shape, record):
     case S.One{+names}:
       Empty.absurd({Declared.textual(S.One{names}) == False{} : Bool},
         Bools.impossible(record))
+    case S.Formed{+form}:
+      Empty.absurd({Declared.textual(S.Formed{form}) == False{} : Bool},
+        Bools.impossible(record))
     case S.Whole{+low, +high}:
       Empty.absurd({Declared.textual(S.Whole{low, high}) == False{} : Bool},
         Bools.impossible(record))
@@ -305,6 +308,10 @@ def read_refused(shape, txt, way, proper, other):
     case S.One{+names}:
       Empty.absurd({Defs.is_wrong(List<&2, S.Of(S.One{names})>,
         Check.read(S.One{names}, [Check.At{way, Json.str(txt)}])) == True{} : Bool},
+        Bools.impossible(Equal.sym(Bool, True{}, False{}, other)))
+    case S.Formed{+form}:
+      Empty.absurd({Defs.is_wrong(List<&2, S.Of(S.Formed{form})>,
+        Check.read(S.Formed{form}, [Check.At{way, Json.str(txt)}])) == True{} : Bool},
         Bools.impossible(Equal.sym(Bool, True{}, False{}, other)))
     case S.Whole{+low, +high}:
       Empty.absurd({Defs.is_wrong(List<&2, S.Of(S.Whole{low, high})>,

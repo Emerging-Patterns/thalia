@@ -40,6 +40,8 @@ def Fills(
       {made(value) == out : R}
     case S.One{_}:
       {made(value) == out : R}
+    case S.Formed{_}:
+      {made(value) == out : R}
     case S.Whole{_, _}:
       {made(value) == out : R}
     case S.Signed{_, _}:

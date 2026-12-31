@@ -21,6 +21,8 @@ def first_written(shape, value, more):
       {==}
     case S.One{_} _:
       {==}
+    case S.Formed{_} _:
+      {==}
     case S.Whole{_, _} _:
       {==}
     case S.Signed{_, _} _:
@@ -88,6 +90,9 @@ def put_written(name, of, value, obj):
 
 def Laws.text_written(_names, _value):
   ({==}, {==})
+
+def Laws.formed_written(_form, _value):
+  {==}
 
 def Laws.whole_written(_low, _high, _value):
   {==}

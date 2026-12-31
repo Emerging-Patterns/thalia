@@ -7,6 +7,7 @@ import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ../src/facts/defs/values.bend as Defs
+import ../src/form.bend as Form
 import ../src/number.bend as N
 import ../src/shape.bend as S
 import ../main.bend as E
@@ -17,6 +18,12 @@ law text_written:
   for +value: String
   ({S.json(S.Str{}, value) == Json.str(value) : Value.Json}
     & {S.json(S.One{names}, value) == Json.str(value) : Value.Json})
+
+# LAW: so is a text of a form, as it is
+law formed_written:
+  for +form: Form.Form
+  for +value: String
+  {S.json(S.Formed{form}, value) == Json.str(value) : Value.Json}
 
 # LAW: a whole number is its digits, after a minus when it is below 0
 law whole_written:

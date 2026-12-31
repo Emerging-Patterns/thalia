@@ -50,6 +50,8 @@ def filled_done(shape, R, done, value):
       {==}
     case S.One{_} _:
       {==}
+    case S.Formed{_} _:
+      {==}
     case S.Whole{_, _} _:
       {==}
     case S.Signed{_, _} _:

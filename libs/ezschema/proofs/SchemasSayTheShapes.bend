@@ -6,6 +6,12 @@ import ../src/facts/schemas.bend as Schemas
 def Laws.names_said(_refs, _names):
   {==}
 
+def Laws.length_said(_refs, _low, _high):
+  {==}
+
+def Laws.date_time_said(_refs):
+  {==}
+
 def Laws.whole_said(_refs, _low, _high):
   ({==}, {==})
 

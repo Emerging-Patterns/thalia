@@ -36,6 +36,8 @@ def Picked(  # noqa: L001,S010
       Empty
     case S.One{_} _ _:
       Empty
+    case S.Formed{_} _ _:
+      Empty
     case S.Whole{_, _} _ _:
       Empty
     case S.Signed{_, _} _ _:
@@ -70,6 +72,8 @@ def unfilled(shape: S.Shape, slots: Walk.Slots(shape)) -> List<&2, String>:  # n
       []
     case S.One{_} _:
       []
+    case S.Formed{_} _:
+      []
     case S.Whole{_, _} _:
       []
     case S.Signed{_, _} _:
@@ -102,6 +106,8 @@ def unfilled_unread(
     case S.Str{}:
       {==}
     case S.One{_}:
+      {==}
+    case S.Formed{_}:
       {==}
     case S.Whole{_, _}:
       {==}
@@ -247,6 +253,8 @@ def picked_finish(  # noqa: L001 only proofs read it
       none_some(S.Of(S.Str{}), v, equal)
     case S.One{+a} _ +v:
       none_some(S.Of(S.One{a}), v, equal)
+    case S.Formed{+form} _ +v:
+      none_some(S.Of(S.Formed{form}), v, equal)
     case S.Whole{+a, +b} _ +v:
       none_some(S.Of(S.Whole{a, b}), v, equal)
     case S.Signed{+a, +b} _ +v:
@@ -386,6 +394,8 @@ def picked_skip(  # noqa: L001,S009,S010 only proofs read it
       got
     case S.One{+a} _ _:
       got
+    case S.Formed{+form} _ _:
+      got
     case S.Whole{+a, +b} _ _:
       got
     case S.Signed{+a, +b} _ _:
@@ -443,6 +453,11 @@ def picked_reads(
       Empty.absurd({Quick.read.turns(S.One{a}, Value.JObj{Sh.chain(ms)} <> vs, record)
         == Quick.cons(S.Of(S.One{a}), Some{value}, Quick.read.turns(S.One{a}, vs, record)) : Maybe<&2, List<&2,
           S.Of(S.One{a})>>}, got)
+    case S.Formed{+form} _:
+      Empty.absurd({Quick.read.turns(S.Formed{form}, Value.JObj{Sh.chain(ms)} <> vs, record)
+        == Quick.cons(S.Of(S.Formed{form}), Some{value}, Quick.read.turns(S.Formed{form}, vs, record)) : Maybe<&2,
+          List<&2,
+          S.Of(S.Formed{form})>>}, got)
     case S.Whole{+a, +b} _:
       Empty.absurd({Quick.read.turns(S.Whole{a, b}, Value.JObj{Sh.chain(ms)} <> vs, record)
         == Quick.cons(S.Of(S.Whole{a, b}), Some{value}, Quick.read.turns(S.Whole{a, b}, vs, record)) : Maybe<&2,

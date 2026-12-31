@@ -756,6 +756,10 @@ def past(rest, value, name, record, proper, free):
       Empty.absurd({Quick.read(S.One{names}, [left(value, name)])
         == Quick.read(S.One{names}, [value]) : Maybe<&2, List<&2, S.Of(S.One{names})>>},
         Bools.impossible(record))
+    case S.Formed{+form}:
+      Empty.absurd({Quick.read(S.Formed{form}, [left(value, name)])
+        == Quick.read(S.Formed{form}, [value]) : Maybe<&2, List<&2, S.Of(S.Formed{form})>>},
+        Bools.impossible(record))
     case S.Whole{+low, +high}:
       Empty.absurd({Quick.read(S.Whole{low, high}, [left(value, name)])
         == Quick.read(S.Whole{low, high}, [value]) : Maybe<&2, List<&2, S.Of(S.Whole{low, high})>>},
@@ -1236,6 +1240,9 @@ def gone(rest, value, record, name, is_record, proper, declared, free, hh):
     case S.One{names}:
       Empty.absurd({Check.member(value, name) == None{}
         : Maybe<&2, Value.Json>}, Bools.impossible(is_record))
+    case S.Formed{form}:
+      Empty.absurd({Check.member(value, name) == None{}
+        : Maybe<&2, Value.Json>}, Bools.impossible(is_record))
     case S.Whole{low, high}:
       Empty.absurd({Check.member(value, name) == None{}
         : Maybe<&2, Value.Json>}, Bools.impossible(is_record))
@@ -1330,6 +1337,8 @@ def turns_same(shape, values, record, proper, within, hh):
       {==}
     case S.One{_} Nil{}:
       {==}
+    case S.Formed{_} Nil{}:
+      {==}
     case S.Whole{_, _} Nil{}:
       {==}
     case S.Signed{_, _} Nil{}:
@@ -1355,6 +1364,8 @@ def turns_same(shape, values, record, proper, within, hh):
     case S.Str{} Con{_, _}:
       {==}
     case S.One{_} Con{_, _}:
+      {==}
+    case S.Formed{_} Con{_, _}:
       {==}
     case S.Whole{_, _} Con{_, _}:
       {==}
