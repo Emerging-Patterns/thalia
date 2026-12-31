@@ -2,13 +2,13 @@
 import Base
 import ../laws/ReplyIsHandedOn.bend as Laws
 
-def Laws.asked_once(asked, answer):
+def Laws.asked_once(write, asked, answer):
   {==}
 
-def Laws.written_then_handed_on(asked, start, end, reply):
+def Laws.written_then_handed_on(write, asked, start, end, reply):
   {==}
 
-def Laws.timed_after(asked, start, reply):
+def Laws.timed_after(write, asked, start, reply):
   {==}
 
 def Laws.status_of_reply(status, headers, body):
