@@ -108,7 +108,7 @@ One `open` takes about 240 queries: past that the build fails with `an arity ove
 
 An upgrade is a list of statements. The list only grows: a file remembers in `user_version` how many it had. One that had more than the program knows is refused.
 
-`close(db)` lets the running steps end first, and those that wait for their turn. Don't ask for a step after it: it would wait for ever.
+`close(db)` lets the running steps end first, and those that wait for their turn. After it, `read`, `write`, `read_slow` and `close` itself answer `Fail` at once, and `Db.why` of it is `the database is closed`: a request that arrives while a server stops gets that. A step asked for while `close` still waits either runs or gets the same answer when `close` is done.
 
 ## Answers
 

@@ -2,6 +2,7 @@
 # top, proven by the file of the same name under proofs/. The gate: the first
 # line `bend PROOF.bend` prints is exactly `ALL PROOFS CHECK`.
 import Base
+import ./laws/ClosingTakesOneFirst.bend as ClosingTakesOneFirst
 import ./laws/ParametersGoByName.bend as ParametersGoByName
 import ./laws/QueriesNameWhatTheyAsk.bend as QueriesNameWhatTheyAsk
 import ./laws/ReadersNeedWal.bend as ReadersNeedWal
