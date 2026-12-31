@@ -108,6 +108,8 @@ def Laws.unbegun_is_not_done(A, tries, writes, step, kept, why, later, other):
       {==}
     case 0n R.Refusal{R.Corrupt{}, _}:
       {==}
+    case 0n R.Refusal{R.Closed{}, _}:
+      {==}
     case 1n+_ R.Refusal{R.Broken{}, _}:
       {==}
     case 1n+_ R.Refusal{R.Own{}, _}:
@@ -121,6 +123,8 @@ def Laws.unbegun_is_not_done(A, tries, writes, step, kept, why, later, other):
     case 1n+_ R.Refusal{R.Io{}, _}:
       {==}
     case 1n+_ R.Refusal{R.Corrupt{}, _}:
+      {==}
+    case 1n+_ R.Refusal{R.Closed{}, _}:
       {==}
     case +tries R.Refusal{R.Busy{}, +says}:
       Empty.absurd({W.run(A, tries, writes, step,

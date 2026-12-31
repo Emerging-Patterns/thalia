@@ -277,8 +277,12 @@ def is_io(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_io
 def is_corrupt(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_corrupt
   R.is_corrupt(refusal)
 
-# the status a server answers a refusal with: 503 for busy, full or read-only,
-# 500 else
+# whether the database has been closed
+def is_closed(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_closed
+  R.is_closed(refusal)
+
+# the status a server answers a refusal with: 503 for busy, full, read-only or
+# closed, 500 else
 def status(refusal: R.Refusal) -> U32:  # noqa: L001 re-export of R.status
   R.status(refusal)
 
@@ -719,7 +723,7 @@ def within(  # noqa: L001 talks to SQLite (trusted above)
 
 # what a step is told when its database is closed
 def shut(-A: Data) -> IO(Reply(A)):  # noqa: L001 talks to SQLite (trusted above)
-  IO.pure(Reply(A), Fail{R.Refusal{R.Other{}, "the database is closed"}})
+  IO.pure(Reply(A), Fail{R.Refusal{R.Closed{}, "the database is closed"}})
 
 # --- the WAL ---
 

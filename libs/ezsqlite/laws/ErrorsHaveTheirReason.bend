@@ -5,7 +5,7 @@
 # told as anything else. An extended number says more in its upper bytes; its
 # lowest byte is what counts. That these are SQLite's numbers, and what SQLite
 # gives them for, is trusted (sqlite3.h). A server answers 503 while a database
-# is busy, full or read-only, and 500 else.
+# is busy, full, read-only or closed, and 500 else.
 import Base
 import ../src/reply.bend as R
 import ../src/rows.bend as Rows
@@ -81,4 +81,5 @@ law status_by_reason:
     & {R.status(R.Refusal{R.Own{}, why}) == 500 : U32}
     & {R.status(R.Refusal{R.Io{}, why}) == 500 : U32}
     & {R.status(R.Refusal{R.Corrupt{}, why}) == 500 : U32}
+    & {R.status(R.Refusal{R.Closed{}, why}) == 503 : U32}
     & {R.status(R.Refusal{R.Other{}, why}) == 500 : U32})

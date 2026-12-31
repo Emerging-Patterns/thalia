@@ -137,6 +137,7 @@ Every call answers a `Db.Reply(A)`, which is Base's `Result`: `Done{value}`, or 
 | `is_readonly(refusal)` | the database can't be written: the file or its directory is read-only |
 | `is_io(refusal)` | reading or writing its files failed |
 | `is_corrupt(refusal)` | the file is damaged, or is no database |
+| `is_closed(refusal)` | the database has been closed: a request that arrives while a server stops |
 | none of them | any other error, a row that isn't as declared, a SQLite before 3.45 |
 
 The reason comes from SQLite's number for the error, never from the text of it. A constraint's text names what SQLite names: `UNIQUE constraint failed: notes.title`, `NOT NULL constraint failed: notes.title`, `CHECK constraint failed: length(title) > 0`, and for a foreign key only `FOREIGN KEY constraint failed`.
@@ -145,7 +146,7 @@ SQLite tells some failed reads (EIO) as `database disk image is malformed`, so `
 
 ### Behind a server
 
-Log `Db.why(refusal)` for whoever runs the server, and keep it from the client: it can name tables and columns, quote a `CHECK`, and a row that isn't as declared is told with its values. `Db.status(refusal)` is the status to answer with, 503 while the database is busy, full or read-only and 500 else. ezhttp's `log.err` writes a line that is dropped when stderr can't take it, where `IO.print_err` would end the server. [examples/api](../examples/api/main.bend) does it so:
+Log `Db.why(refusal)` for whoever runs the server, and keep it from the client: it can name tables and columns, quote a `CHECK`, and a row that isn't as declared is told with its values. `Db.status(refusal)` is the status to answer with, 503 while the database is busy, full, read-only or closed, and 500 else. ezhttp's `log.err` writes a line that is dropped when stderr can't take it, where `IO.print_err` would end the server. [examples/api](../examples/api/main.bend) does it so:
 
 ```
 case Fail{+refusal}:
