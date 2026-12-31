@@ -145,7 +145,7 @@ def first_body(has, says, params, fields, responses):
     case False{} Con{_, _} Con{_, _}:
       {==}
 
-def Laws.parameters_told(verb, path, id, says, inputs, status, answer, refused, sends):
+def Laws.parameters_told(verb, path, id, says, inputs, status, answer, refused, sends, tag):
   +has = Bool.not(String.is_empty(says))
   +responses = Object.object(D.noted(sends, List.append(&2, Object.Member(),
     D.own(status, answer, inputs, refused), D.declared(refused))))
@@ -155,9 +155,9 @@ def Laws.parameters_told(verb, path, id, says, inputs, status, answer, refused, 
   +all = List.append(&2, Object.Member(),
     J.when(named, [("operationId", Json.str(id))]), rest)
   Equal.trans(Maybe<&2, Value.Json>,
-    Cells.lookup(Object.cells(all, Nil{}), "parameters"),
+    Cells.lookup(Object.cells(List.append(&2, Object.Member(), D.grouped(tag), all), Nil{}), "parameters"),
     Members.first_of(all, "parameters"), Defs.unless_empty(Defs.outside(inputs)),
-    Objects.object_first(all, "parameters"),
+    Operations.past_tags(tag, all, "parameters", {==}),
     Equal.trans(Maybe<&2, Value.Json>, Members.first_of(all, "parameters"),
       Defs.unless_empty(D.parameters(inputs)),
       Defs.unless_empty(Defs.outside(inputs)),
@@ -170,7 +170,7 @@ def Laws.parameters_told(verb, path, id, says, inputs, status, answer, refused, 
         xx => Defs.unless_empty(xx), D.parameters(inputs), Defs.outside(inputs),
         outside_same(inputs))))
 
-def Laws.body_told(verb, path, id, says, inputs, status, answer, refused, sends):
+def Laws.body_told(verb, path, id, says, inputs, status, answer, refused, sends, tag):
   +has = Bool.not(String.is_empty(says))
   +responses = Object.object(D.noted(sends, List.append(&2, Object.Member(),
     D.own(status, answer, inputs, refused), D.declared(refused))))
@@ -180,9 +180,9 @@ def Laws.body_told(verb, path, id, says, inputs, status, answer, refused, sends)
   +all = List.append(&2, Object.Member(),
     J.when(named, [("operationId", Json.str(id))]), rest)
   Equal.trans(Maybe<&2, Value.Json>,
-    Cells.lookup(Object.cells(all, Nil{}), "requestBody"),
+    Cells.lookup(Object.cells(List.append(&2, Object.Member(), D.grouped(tag), all), Nil{}), "requestBody"),
     Members.first_of(all, "requestBody"), Defs.body_of(Defs.inside(inputs)),
-    Objects.object_first(all, "requestBody"),
+    Operations.past_tags(tag, all, "requestBody", {==}),
     Equal.trans(Maybe<&2, Value.Json>, Members.first_of(all, "requestBody"),
       said_body(D.body(D.bodies(inputs))), Defs.body_of(Defs.inside(inputs)),
       Equal.trans(Maybe<&2, Value.Json>, Members.first_of(all, "requestBody"),

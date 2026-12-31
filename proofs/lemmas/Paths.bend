@@ -69,9 +69,9 @@ def first_same(docs, path):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       %alike_same(at, path) :
-        {D.first_alike(D.Doc{of, at, id, says, inputs, status, answer, refused, sends} <> more,
+        {D.first_alike(D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag} <> more,
           path) == Bool.pick(Maybe<&2, String>, _, Some{at},
             Defs.first_alike(more, path)) : Maybe<&2, String>}
       either(D.alike(at, path), Some{at}, D.first_alike(more, path),
@@ -97,7 +97,7 @@ def first_of_alike(docs, one, two, same):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       %same :
         {D.or_else(Maybe<&2, String>, D.alike(at, one), Some{at},
           _u => D.first_alike(more, one))
@@ -147,7 +147,7 @@ def found_alike(docs, path, found, got):
       Empty.absurd({D.alike(found, path) == True{} : Bool},
         Bools.impossible(Equal.cong(Maybe<&2, String>, Bool,
           xx => Maybe.is_some(&2, String, xx), None{}, Some{found}, got)))
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       found_alike.at(D.alike(at, path), at, path, D.first_alike(more, path),
         found, {==}, ee => found_alike(more, path, found, ee), got)
 
@@ -176,7 +176,7 @@ def keyed(
   match docs:
     case Nil{}:
       False{}
-    case Con{D.Doc{_, at, _, _, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, at, _, _, _, _, _, _, _, _}, more}:
       Bool.or(String.eq(D.told_as(all, at), path), keyed(more, all, path))
 
 # whether every route's path has a first one that is alike
@@ -184,7 +184,7 @@ def found(docs: List<&2, D.Doc>, +all: List<&2, D.Doc>) -> Bool:
   match docs:
     case Nil{}:
       True{}
-    case Con{D.Doc{_, at, _, _, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, at, _, _, _, _, _, _, _, _}, more}:
       Bool.and(Maybe.is_some(&2, String, D.first_alike(all, at)),
         found(more, all))
 
@@ -216,16 +216,16 @@ def found_more(docs, doc, all, had):
   match docs doc:
     case Nil{} _:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}
-        D.Doc{+o2, +a2, +i2, +s2, +n2, +t2, +w2, +f2, +g2}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}
+        D.Doc{+o2, +a2, +i2, +s2, +n2, +t2, +w2, +f2, +g2, +tg2}:
       Bools.both(
         Maybe.is_some(&2, String,
-          D.first_alike(D.Doc{o2, a2, i2, s2, n2, t2, w2, f2, g2} <> all, at)),
-        found(more, D.Doc{o2, a2, i2, s2, n2, t2, w2, f2, g2} <> all),
+          D.first_alike(D.Doc{o2, a2, i2, s2, n2, t2, w2, f2, g2, tg2} <> all, at)),
+        found(more, D.Doc{o2, a2, i2, s2, n2, t2, w2, f2, g2, tg2} <> all),
         some_more(D.alike(a2, at), a2, D.first_alike(all, at),
           Bools.left(Maybe.is_some(&2, String, D.first_alike(all, at)),
             found(more, all), had)),
-        found_more(more, D.Doc{o2, a2, i2, s2, n2, t2, w2, f2, g2}, all,
+        found_more(more, D.Doc{o2, a2, i2, s2, n2, t2, w2, f2, g2, tg2}, all,
           Bools.right(Maybe.is_some(&2, String, D.first_alike(all, at)),
             found(more, all), had)))
 
@@ -255,14 +255,14 @@ def found_all(docs):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       Bools.both(
         Maybe.is_some(&2, String,
-          D.first_alike(D.Doc{of, at, id, says, inputs, status, answer, refused, sends} <> more,
+          D.first_alike(D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag} <> more,
             at)),
-        found(more, D.Doc{of, at, id, says, inputs, status, answer, refused, sends} <> more),
+        found(more, D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag} <> more),
         some_own(D.alike(at, at), at, D.first_alike(more, at), alike_own(at)),
-        found_more(more, D.Doc{of, at, id, says, inputs, status, answer, refused, sends}, more,
+        found_more(more, D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}, more,
           found_all(more)))
 
 # the path a route is told of under is there, when it has a first one
@@ -325,7 +325,7 @@ def keyed_is_there(docs, all, path, had, got):
     case Nil{}:
       Empty.absurd({Defs.is_there(all, path) == True{} : Bool},
         Bools.impossible(got))
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       keyed_one(String.eq(D.told_as(all, at), path), keyed(more, all, path),
         all, at, path, {==},
         Bools.left(Maybe.is_some(&2, String, D.first_alike(all, at)),
@@ -381,7 +381,7 @@ def there_is_keyed(docs, all, path, own, got):
       Empty.absurd({False{} == True{} : Bool},
         Bools.impossible(Equal.cong(Maybe<&2, String>, Bool,
           xx => Maybe.is_some(&2, String, xx), None{}, Some{path}, got)))
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       there_one(D.alike(at, path), all, at, path, D.first_alike(more, path),
         keyed(more, all, path), own, {==},
         ee => there_is_keyed(more, all, path, own, ee), got)
@@ -486,7 +486,7 @@ def path_found(docs, path, has):
     case Nil{}:
       Empty.absurd({Maybe.is_some(&2, String, None{}) == True{} : Bool},
         Bools.impossible(has))
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       path_found.at(String.eq(at, path), at, path, more, {==}, has,
         ee => path_found(more, path, ee))
 
@@ -682,7 +682,7 @@ def spot(docs: List<&2, D.Doc>, +place: Nat, +bare: String) -> Maybe<&2, D.Spot>
   match docs:
     case Nil{}:
       None{}
-    case Con{D.Doc{_, +at, _, _, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, +at, _, _, _, _, _, _, _, _}, more}:
       Bool.pick(Maybe<&2, D.Spot>, String.eq(D.unnamed(at), bare),
         Some{D.Spot{place, at}}, spot(more, 1n+place, bare))
 
@@ -720,15 +720,15 @@ def first_spot(docs, place, bare):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       %same_eq(D.unnamed(at), bare) :
-        {D.keyed.first(D.keyed(D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+        {D.keyed.first(D.keyed(D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
             <> more, place), D.hash(bare, 0), bare)
           == Bool.pick(Maybe<&2, D.Spot>, _, Some{D.Spot{place, at}},
             spot(more, 1n+place, bare)) : Maybe<&2, D.Spot>}
       spot.at(D.same(U32.is_eq(D.hash(D.unnamed(at), 0), D.hash(bare, 0)),
           D.unnamed(at), bare), place, at,
-        [D.Doc{of, at, id, says, inputs, status, answer, refused, sends}],
+        [D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}],
         D.keyed.first(D.keyed(more, 1n+place), D.hash(bare, 0), bare),
         spot(more, 1n+place, bare), first_spot(more, 1n+place, bare), {==})
 
@@ -745,14 +745,15 @@ law one_more:
   for +answer: S.Shape
   for +refused: List<&2, Declared.Refusal()>
   for +sends: List<&2, Declared.Sent()>
+  for +tag: String
   for +rest: List<&2, Object.Member()>
   for +other: List<&2, Object.Member()>
   for +same: {rest == other : List<&2, Object.Member()>}
-  {D.keyed.one(hit, path, [D.Doc{verb, at, id, says, inputs, status, answer, refused, sends}],
+  {D.keyed.one(hit, path, [D.Doc{verb, at, id, says, inputs, status, answer, refused, sends, tag}],
       rest)
     == I.with(Object.Member(), hit, (String.to_lower(verb),
       D.operation(D.under(path,
-        D.Doc{verb, at, id, says, inputs, status, answer, refused, sends}))), other)
+        D.Doc{verb, at, id, says, inputs, status, answer, refused, sends, tag}))), other)
     : List<&2, Object.Member()>}
 
 def one_more(
@@ -767,6 +768,7 @@ def one_more(
   answer,
   refused,
   sends,
+  tag,
   rest,
   other,
   same
@@ -775,7 +777,7 @@ def one_more(
     case True{}:
       Equal.cong(List<&2, Object.Member()>, List<&2, Object.Member()>,
         xx => (String.to_lower(verb), D.operation(D.under(path,
-          D.Doc{verb, at, id, says, inputs, status, answer, refused, sends}))) <> xx,
+          D.Doc{verb, at, id, says, inputs, status, answer, refused, sends, tag}))) <> xx,
         rest, other, same)
     case False{}:
       same
@@ -793,17 +795,17 @@ def in_path(docs, place, path):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       %same_eq(D.unnamed(at), D.unnamed(path)) :
-        {D.keyed.in(D.keyed(D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+        {D.keyed.in(D.keyed(D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
             <> more, place), D.hash(D.unnamed(path), 0), D.unnamed(path), path)
           == I.with(Object.Member(), _, (String.to_lower(of),
             D.operation(D.under(path,
-              D.Doc{of, at, id, says, inputs, status, answer, refused, sends}))),
+              D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}))),
             D.in.path(more, path)) : List<&2, Object.Member()>}
       one_more(D.same(U32.is_eq(D.hash(D.unnamed(at), 0),
           D.hash(D.unnamed(path), 0)), D.unnamed(at), D.unnamed(path)),
-        path, of, at, id, says, inputs, status, answer, refused, sends,
+        path, of, at, id, says, inputs, status, answer, refused, sends, tag,
         D.keyed.in(D.keyed(more, 1n+place), D.hash(D.unnamed(path), 0),
           D.unnamed(path), path),
         D.in.path(more, path), in_path(more, 1n+place, path))
@@ -1113,7 +1115,7 @@ def early(gone: List<&2, D.Doc>, +bare: String) -> Maybe<&2, D.Spot>:
   match gone:
     case Nil{}:
       None{}
-    case Con{D.Doc{_, +at, _, _, _, _, _, _, _}, +more}:
+    case Con{D.Doc{_, +at, _, _, _, _, _, _, _, _}, +more}:
       either_spot(early(more, bare),
         Bool.pick(Maybe<&2, D.Spot>, String.eq(D.unnamed(at), bare),
           Some{D.Spot{List.length(&2, D.Doc, more), at}}, None{}))
@@ -1151,19 +1153,19 @@ def spot_split(gone, rest, bare):
   match gone:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       Equal.trans(Maybe<&2, D.Spot>, spot(onto(more,
-        D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+        D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
           <> rest), 0n, bare),
         either_spot(early(more, bare),
           spot(
-            D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+            D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
               <> rest, List.length(&2, D.Doc, more), bare)),
-        either_spot(early(D.Doc{of, at, id, says, inputs, status, answer, refused, sends} <> more, bare),
+        either_spot(early(D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag} <> more, bare),
           spot(rest, List.length(&2, D.Doc,
-            D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+            D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
               <> more), bare)),
-        spot_split(more, D.Doc{of, at, id, says, inputs, status, answer, refused, sends} <> rest, bare),
+        spot_split(more, D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag} <> rest, bare),
         either_pick(early(more, bare), String.eq(D.unnamed(at), bare),
           D.Spot{List.length(&2, D.Doc, more), at},
           spot(rest, 1n+List.length(&2, D.Doc, more), bare)))
@@ -1253,7 +1255,7 @@ def early_below(gone, bare):
   match gone:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       below_either(early(more, bare), String.eq(D.unnamed(at), bare), at,
         List.length(&2, D.Doc, more), early_below(more, bare))
 
@@ -1296,7 +1298,7 @@ def spot_path(docs, place, path):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       spot_path.at(D.alike(at, path), place, at,
         spot(more, 1n+place, D.unnamed(path)), D.first_alike(more, path),
         spot_path(more, 1n+place, path))
@@ -1306,7 +1308,7 @@ def had(gone: List<&2, D.Doc>, +all: List<&2, D.Doc>) -> List<&2, String>:
   match gone:
     case Nil{}:
       Nil{}
-    case Con{D.Doc{_, at, _, _, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, at, _, _, _, _, _, _, _, _}, more}:
       D.told_as(all, at) <> had(more, all)
 
 # the name an alike route is told of under is this route's
@@ -1379,7 +1381,7 @@ def has_name(gone, all, path, key, first, some):
     case Nil{}:
       Empty.absurd({Shapes.has(key, Nil{}) == True{} : Bool},
         Bools.impossible(some))
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       has_name.at(String.eq(D.unnamed(at), D.unnamed(path)),
         early(more, D.unnamed(path)), all, at, path, key, had(more, all),
         List.length(&2, D.Doc, more), {==}, first, some,
@@ -1465,7 +1467,7 @@ def no_name(gone, all, path, none):
   match gone:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       no_name.at(String.eq(D.unnamed(at), D.unnamed(path)),
         early(more, D.unnamed(path)), all, at, path, had(more, all),
         List.length(&2, D.Doc, more), {==}, none,
@@ -1604,7 +1606,7 @@ def paths_after(docs, gone, all, depth, whole):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       +mark = D.hash(D.unnamed(at), 0)
       +routes = D.keyed(all, 0n)
       +near = D.leaf(depth, D.grow(depth, 1, routes), 1, mark)
@@ -1612,25 +1614,27 @@ def paths_after(docs, gone, all, depth, whole):
         narrow(depth, 1, routes, mark), leaf_narrow(depth, 1, routes, mark))
       +split = Equal.trans(Maybe<&2, D.Spot>,
         spot(all, 0n, D.unnamed(at)),
-        spot(onto(gone, D.Doc{of, at, id, says, inputs, status, answer, refused, sends} <> more), 0n, D.unnamed(at)),
+        spot(onto(gone, D.Doc{of, at, id, says, inputs, status, answer,
+          refused, sends, tag} <> more), 0n, D.unnamed(at)),
         either_spot(early(gone, D.unnamed(at)),
           Some{D.Spot{List.length(&2, D.Doc, gone), at}}),
         Equal.cong(List<&2, D.Doc>, Maybe<&2, D.Spot>,
           xx => spot(xx, 0n, D.unnamed(at)), all, onto(gone,
-            D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+            D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
               <> more),
           Equal.sym(List<&2, D.Doc>, onto(gone,
-            D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+            D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
               <> more), all, whole)),
         Equal.trans(Maybe<&2, D.Spot>,
-          spot(onto(gone, D.Doc{of, at, id, says, inputs, status, answer, refused, sends} <> more), 0n, D.unnamed(at)),
+          spot(onto(gone, D.Doc{of, at, id, says, inputs, status, answer,
+            refused, sends, tag} <> more), 0n, D.unnamed(at)),
           either_spot(early(gone, D.unnamed(at)),
             spot(
-              D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+              D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
                 <> more, List.length(&2, D.Doc, gone), D.unnamed(at))),
           either_spot(early(gone, D.unnamed(at)),
             Some{D.Spot{List.length(&2, D.Doc, gone), at}}),
-          spot_split(gone, D.Doc{of, at, id, says, inputs, status, answer, refused, sends} <> more, D.unnamed(at)),
+          spot_split(gone, D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag} <> more, D.unnamed(at)),
           %Equal.sym(Bool, String.eq(D.unnamed(at), D.unnamed(at)), True{},
               Text.text_same(D.unnamed(at))) :
             {either_spot(early(gone, D.unnamed(at)),
@@ -1663,7 +1667,7 @@ def paths_after(docs, gone, all, depth, whole):
       %Equal.sym(Maybe<&2, D.Spot>, D.keyed.first(near, mark, D.unnamed(at)),
         spot(all, 0n, D.unnamed(at)), found) :
         {Object.cells(D.paths(
-          D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+          D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
             <> more, all), had(gone, all))
           == D.distinct(D.keyed.fresh(_, List.length(&2, D.Doc, gone), near,
             mark, D.unnamed(at),
@@ -1674,7 +1678,8 @@ def paths_after(docs, gone, all, depth, whole):
         D.keyed.paths(D.keyed(more, 1n+List.length(&2, D.Doc, gone)), depth,
           D.grow(depth, 1, routes)),
         {==}, split, inside,
-        paths_after(more, D.Doc{of, at, id, says, inputs, status, answer, refused, sends} <> gone, all, depth, whole))
+        paths_after(more, D.Doc{of, at, id, says, inputs, status, answer,
+          refused, sends, tag} <> gone, all, depth, whole))
 
 # the paths as they are made are those the laws speak of
 law pathed:
@@ -1704,7 +1709,7 @@ def ids.spot(
   match docs:
     case Nil{}:
       None{}
-    case Con{D.Doc{_, _, id, _, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, _, id, _, _, _, _, _, _, _}, more}:
       Bool.pick(Maybe<&2, D.Spot>, String.eq(id, name),
         Some{D.Spot{place, ""}}, ids.spot(more, 1n+place, name))
 
@@ -1720,10 +1725,10 @@ def ids.first(docs, place, name):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       %same_eq(id, name) :
         {D.keyed.first(D.ids.keyed(
-            D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+            D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
               <> more, place), D.hash(name, 0), name)
           == Bool.pick(Maybe<&2, D.Spot>, _, Some{D.Spot{place, ""}},
             ids.spot(more, 1n+place, name)) : Maybe<&2, D.Spot>}
@@ -1737,7 +1742,7 @@ def ids.had(gone: List<&2, D.Doc>) -> List<&2, String>:
   match gone:
     case Nil{}:
       Nil{}
-    case Con{D.Doc{_, _, id, _, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, _, id, _, _, _, _, _, _, _}, more}:
       id <> ids.had(more)
 
 # the spot of the first with this name among routes gone through, the last
@@ -1746,7 +1751,7 @@ def ids.early(gone: List<&2, D.Doc>, +name: String) -> Maybe<&2, D.Spot>:
   match gone:
     case Nil{}:
       None{}
-    case Con{D.Doc{_, _, id, _, _, _, _, _, _}, +more}:
+    case Con{D.Doc{_, _, id, _, _, _, _, _, _, _}, +more}:
       either_spot(ids.early(more, name),
         Bool.pick(Maybe<&2, D.Spot>, String.eq(id, name),
           Some{D.Spot{List.length(&2, D.Doc, more), ""}}, None{}))
@@ -1765,20 +1770,20 @@ def ids.split(gone, rest, name):
   match gone:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       Equal.trans(Maybe<&2, D.Spot>,
         ids.spot(onto(more,
-          D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+          D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
             <> rest), 0n, name),
         either_spot(ids.early(more, name),
-          ids.spot(D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+          ids.spot(D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
             <> rest, List.length(&2, D.Doc, more), name)),
         either_spot(ids.early(
-          D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+          D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
             <> more, name),
           ids.spot(rest, 1n+List.length(&2, D.Doc, more), name)),
         ids.split(more,
-          D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+          D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
             <> rest, name),
         either_pick(ids.early(more, name), String.eq(id, name),
           D.Spot{List.length(&2, D.Doc, more), ""},
@@ -1794,7 +1799,7 @@ def ids.below(gone, name):
   match gone:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       below_either(ids.early(more, name), String.eq(id, name), "",
         List.length(&2, D.Doc, more), ids.below(more, name))
 
@@ -1830,7 +1835,7 @@ def ids.has(gone, name):
   match gone:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       %Text.same_back(name, id) :
         {Bool.or(String.eq(name, id), Shapes.has(name, ids.had(more)))
           == Maybe.is_some(&2, D.Spot, either_spot(ids.early(more, name),
@@ -1909,7 +1914,7 @@ def ids.after(docs, gone, all, depth, whole):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, +tag}, +more}:
       +mark = D.hash(id, 0)
       +routes = D.ids.keyed(all, 0n)
       +near = D.leaf(depth, D.grow(depth, 1, routes), 1, mark)
@@ -1935,16 +1940,16 @@ def ids.after(docs, gone, all, depth, whole):
               : Maybe<&2, D.Spot>}
           Equal.trans(Maybe<&2, D.Spot>,
             ids.spot(onto(gone,
-              D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+              D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
                 <> more), 0n, id),
             either_spot(ids.early(gone, id),
               ids.spot(
-                D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+                D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
                   <> more, List.length(&2, D.Doc, gone), id)),
             either_spot(ids.early(gone, id),
               Some{D.Spot{List.length(&2, D.Doc, gone), ""}}),
             ids.split(gone,
-              D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+              D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
                 <> more, id),
             %Equal.sym(Bool, String.eq(id, id), True{}, Text.text_same(id)) :
               {either_spot(ids.early(gone, id),
@@ -1959,11 +1964,11 @@ def ids.after(docs, gone, all, depth, whole):
         either_spot(ids.early(gone, id),
           Some{D.Spot{List.length(&2, D.Doc, gone), ""}}), found) :
         {D.Doc{of, at, D.ids.kept(_, List.length(&2, D.Doc, gone), id), says,
-            inputs, status, answer, refused, sends}
+            inputs, status, answer, refused, sends, tag}
             <> D.ids.once(more, 1n+List.length(&2, D.Doc, gone), depth,
               D.grow(depth, 1, routes))
           == D.once_ids(
-            D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+            D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
               <> more, ids.had(gone)) : List<&2, D.Doc>}
       %Equal.sym(String,
         D.ids.kept(either_spot(ids.early(gone, id),
@@ -1971,21 +1976,21 @@ def ids.after(docs, gone, all, depth, whole):
           List.length(&2, D.Doc, gone), id),
         Bool.pick(String, Shapes.has(id, ids.had(gone)), "", id),
         ids.one(ids.early(gone, id), gone, id, {==})) :
-        {D.Doc{of, at, _, says, inputs, status, answer, refused, sends}
+        {D.Doc{of, at, _, says, inputs, status, answer, refused, sends, tag}
             <> D.ids.once(more, 1n+List.length(&2, D.Doc, gone), depth,
               D.grow(depth, 1, routes))
           == D.once_ids(
-            D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+            D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
               <> more, ids.had(gone)) : List<&2, D.Doc>}
       Equal.cong(List<&2, D.Doc>, List<&2, D.Doc>,
         xx => D.Doc{of, at,
           Bool.pick(String, Shapes.has(id, ids.had(gone)), "", id), says,
-          inputs, status, answer, refused, sends} <> xx,
+          inputs, status, answer, refused, sends, tag} <> xx,
         D.ids.once(more, 1n+List.length(&2, D.Doc, gone), depth,
           D.grow(depth, 1, routes)),
         D.once_ids(more, id <> ids.had(gone)),
         ids.after(more,
-          D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
+          D.Doc{of, at, id, says, inputs, status, answer, refused, sends, tag}
             <> gone, all, depth, whole))
 
 # the names as they are left are those the laws speak of

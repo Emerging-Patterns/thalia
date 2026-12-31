@@ -66,7 +66,7 @@ law route_told:
   for +answer: S.Shape
   for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   {T.route(verb, path, id, says, inputs, status, answer, handler)
-    == R.Route{D.Doc{verb, path, id, says, inputs, status, answer, [], []},
+    == R.Route{D.Doc{verb, path, id, says, inputs, status, answer, [], [], ""},
       asked => T.on(inputs, status, answer, handler, asked)}
     : R.Route<T.routed(Declared.refused(status, path, inputs, answer))>}
 
@@ -188,10 +188,11 @@ law under_told:
   for +answer: S.Shape
   for +refused: List<&2, Declared.Refusal()>
   for +sends: List<&2, Declared.Sent()>
-  {D.under(path, D.Doc{verb, at, id, says, inputs, status, answer, refused, sends})
+  for +tag: String
+  {D.under(path, D.Doc{verb, at, id, says, inputs, status, answer, refused, sends, tag})
     == D.Doc{verb, at, id, says,
       D.renaming(Declared.slots(String.split(at, '/')),
-        Declared.slots(String.split(path, '/')), inputs), status, answer, refused, sends}
+        Declared.slots(String.split(path, '/')), inputs), status, answer, refused, sends, tag}
     : D.Doc}
 
 # LAW: under its own, a route is told of as it is declared
@@ -205,8 +206,9 @@ law under_own:
   for +answer: S.Shape
   for +refused: List<&2, Declared.Refusal()>
   for +sends: List<&2, Declared.Sent()>
-  {D.under(path, D.Doc{verb, path, id, says, inputs, status, answer, refused, sends})
-    == D.Doc{verb, path, id, says, inputs, status, answer, refused, sends} : D.Doc}
+  for +tag: String
+  {D.under(path, D.Doc{verb, path, id, says, inputs, status, answer, refused, sends, tag})
+    == D.Doc{verb, path, id, says, inputs, status, answer, refused, sends, tag} : D.Doc}
 
 # LAW: renaming changes the name of an input in the path and nothing else
 law input_renamed:
@@ -255,11 +257,12 @@ law id_once:
   for +answer: S.Shape
   for +refused: List<&2, Declared.Refusal()>
   for +sends: List<&2, Declared.Sent()>
+  for +tag: String
   for +more: List<&2, D.Doc>
   for +seen: List<&2, String>
-  {D.once_ids(D.Doc{verb, path, id, says, inputs, status, answer, refused, sends} <> more, seen)
+  {D.once_ids(D.Doc{verb, path, id, says, inputs, status, answer, refused, sends, tag} <> more, seen)
     == D.Doc{verb, path, Bool.pick(String, Shapes.has(id, seen), "", id), says,
-        inputs, status, answer, refused, sends} <> D.once_ids(more, id <> seen)
+        inputs, status, answer, refused, sends, tag} <> D.once_ids(more, id <> seen)
     : List<&2, D.Doc>}
 
 # LAW: a route's operation has its name for programs, when it has one
@@ -273,7 +276,8 @@ law id_told:
   for +answer: S.Shape
   for +refused: List<&2, Declared.Refusal()>
   for +sends: List<&2, Declared.Sent()>
+  for +tag: String
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
-    answer, refused, sends}), "operationId")
+    answer, refused, sends, tag}), "operationId")
     == Bool.pick(Maybe<&2, Value.Json>, String.is_empty(id), None{},
       Some{Json.str(id)}) : Maybe<&2, Value.Json>}

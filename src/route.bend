@@ -41,9 +41,13 @@ type Declaration is Data:
 # than 247 words at hand. Without it a list of about 30 routes didn't build
 #
 # Its type says how it is declared, so that only the compiler has to look: what
-# is served is a `Route<Sound{}>`, and nothing is looked at while it is
+# is served is a `Route<Sound{}>`, and nothing is looked at while it is.
+#
+# A `Group` stands for the routes it holds, under one name in the document. It
+# is one value, so naming routes costs a request nothing for each of them
 type Route<-declared: Declaration> is Type:
   Route{doc: D.Doc, run: Asked -> IO(Said)}
+  Group{tag: String, routes: List<&1, Route<Sound{}>>}
   Never{gone: Empty, of: Route<declared>}
 
 # --- finding ---
@@ -187,21 +191,35 @@ def found(
     case None{} _:
       rest(seen)
 
-# the first route of this path and method, or the methods of those of the path
-def find(
+# the first route of this path and method, else what `next` finds, knowing the
+# methods the path was seen with. A group's routes come before those after it
+def find.then(
   routes: List<&1, Route<Sound{}>>,
   +verb: String,
   +parts: List<&2, String>,
-  seen: List<&2, String>
+  seen: List<&2, String>,
+  next: List<&2, String> -> Found
 ) -> Found:
   match routes:
     case Nil{}:
-      Elsewhere{seen}
-    case Con{Route{D.Doc{+of, path, _, _, _, _, _, _, _}, run}, more}:
+      next(seen)
+    case Con{Route{D.Doc{+of, path, _, _, _, _, _, _, _, _}, run}, more}:
       found(matched(path, parts), String.eq(of, verb), of, run,
-        seen => find(more, verb, parts, seen), seen)
+        seen => find.then(more, verb, parts, seen, next), seen)
+    case Con{Group{_, routes}, more}:
+      find.then(routes, verb, parts, seen,
+        seen => find.then(more, verb, parts, seen, next))
     case Con{Never{gone, _}, _}:
       match gone:
+
+# the first route of this path and method, or the methods of those of the path
+def find(
+  routes: List<&1, Route<Sound{}>>,
+  verb: String,
+  parts: List<&2, String>,
+  seen: List<&2, String>
+) -> Found:
+  find.then(routes, verb, parts, seen, seen => Elsewhere{seen})
 
 # the parts of a path, each as it was before it was written into one
 def parts(texts: List<&2, String>) -> List<&2, String>:
@@ -220,6 +238,8 @@ def docs(routes: List<&1, Route<Sound{}>>) -> List<&2, D.Doc>:
       Nil{}
     case Con{Route{doc, _}, more}:
       doc <> docs(more)
+    case Con{Group{tag, routes}, more}:
+      List.append(&2, D.Doc, D.tagging(tag, docs(routes)), docs(more))
     case Con{Never{gone, _}, _}:
       match gone:
 

@@ -19,9 +19,11 @@ def known_as(
   match routes:
     case Nil{}:
       seen
-    case Con{R.Route{D.Doc{of, path, _, _, _, _, _, _, _}, _}, more}:
+    case Con{R.Route{D.Doc{of, path, _, _, _, _, _, _, _, _}, _}, more}:
       known_as(more, parts,
         Bool.pick(List<&2, String>, known(path, parts), of <> seen, seen))
+    case Con{R.Group{_, inner}, more}:
+      known_as(more, parts, known_as(inner, parts, seen))
     case Con{R.Never{gone, _}, _}:
       match gone:
 
@@ -34,8 +36,10 @@ def any_answers(
   match routes:
     case Nil{}:
       False{}
-    case Con{R.Route{D.Doc{of, path, _, _, _, _, _, _, _}, _}, more}:
+    case Con{R.Route{D.Doc{of, path, _, _, _, _, _, _, _, _}, _}, more}:
       Bool.or(Bool.and(known(path, parts), String.eq(of, verb)),
         any_answers(more, verb, parts))
+    case Con{R.Group{_, inner}, more}:
+      Bool.or(any_answers(inner, verb, parts), any_answers(more, verb, parts))
     case Con{R.Never{gone, _}, _}:
       match gone:

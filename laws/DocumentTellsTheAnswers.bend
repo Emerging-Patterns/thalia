@@ -41,8 +41,9 @@ law responses_told:
   for +answer: S.Shape
   for +refused: List<&2, Declared.Refusal()>
   for +sends: List<&2, Declared.Sent()>
+  for +tag: String
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
-    answer, refused, sends}), "responses")
+    answer, refused, sends, tag}), "responses")
     == Some{Object.object(D.noted(sends, List.append(&2, Object.Member(),
       D.own(status, answer, inputs, refused),
       Defs.refusals(refused))))}
