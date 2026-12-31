@@ -4,6 +4,7 @@
 # `bend PROOF.bend` prints is exactly `ALL PROOFS CHECK`.
 import Base
 import ./laws/ExposingAddsNames.bend as ExposingAddsNames
+import ./laws/OneOfEachHeader.bend as OneOfEachHeader
 import ./laws/OwnRepliesCarryTheRules.bend as OwnRepliesCarryTheRules
 import ./laws/PreflightsStopHere.bend as PreflightsStopHere
 import ./laws/RepliesVaryByOrigin.bend as RepliesVaryByOrigin

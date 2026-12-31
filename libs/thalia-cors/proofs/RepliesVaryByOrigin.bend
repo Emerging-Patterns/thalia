@@ -3,6 +3,8 @@ import Base
 import ezhttp@0.54.0.0/src/cors.bend as Rules
 import ezhttp@0.54.0.0/src/http.bend as Http
 import ../laws/RepliesVaryByOrigin.bend as Laws
+import ../laws/defs/Owned.bend as Owned
+import ./lemmas/Owned.bend as POwned
 import ../main.bend as Cors
 
 # headers that the rules put a `Vary: Origin` in have one
@@ -73,7 +75,7 @@ def Laws.shared_vary(
   given_vary(
     Rules.cors.acao(origins, credentials,
       Http.headers.find(headers, "origin")),
-    credentials, expose, reply, shared)
+    credentials, expose, Cors.bare(reply), shared)
 
 def Laws.refused_only_vary(
   origins,
@@ -93,8 +95,15 @@ def Laws.refused_only_vary(
 ):
   +acao = Rules.cors.acao(origins, credentials,
     Http.headers.find(headers, "origin"))
+  %POwned.same_others(had) :
+    {Cors.varied.on(String.is_empty(acao), Rules.cors.simple.add(
+        Http.Reply{status, Cors.unowned(had), body}, acao, credentials, expose,
+        Bool.not(String.is_empty(acao))))
+      == Http.Reply{status, Http.H{"Vary", "Origin"} <> _, body} : Http.Reply}
   %Equal.sym(Bool, String.is_empty(acao), True{}, none) :
-    {Cors.varied.on(_, Rules.cors.simple.add(Http.Reply{status, had, body},
-      acao, credentials, expose, Bool.not(_)))
-      == Http.Reply{status, Http.H{"Vary", "Origin"} <> had, body} : Http.Reply}
+    {Cors.varied.on(_, Rules.cors.simple.add(
+        Http.Reply{status, Cors.unowned(had), body}, acao, credentials, expose,
+        Bool.not(_)))
+      == Http.Reply{status, Http.H{"Vary", "Origin"} <> Cors.unowned(had), body}
+      : Http.Reply}
   {==}

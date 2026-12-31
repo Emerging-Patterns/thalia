@@ -28,6 +28,42 @@ def exposing(names: List<&2, String>, cfg: Rules.Cfg) -> Rules.Cfg:
       Rules.Cfg{origins, methods, headers, credentials, max_age,
         List.append(&2, String, expose, names)}
 
+# the headers of the protocol that answer a request, which are the plugin's to
+# say
+def owned() -> List<&2, String>:
+  ["access-control-allow-origin", "access-control-allow-credentials",
+    "access-control-expose-headers", "access-control-allow-methods",
+    "access-control-allow-headers", "access-control-max-age"]
+
+# a header in front of the rest, unless it is the plugin's
+def unowned.step(
+  mine: Bool,
+  header: Http.Header,
+  rest: List<&2, Http.Header>
+) -> List<&2, Http.Header>:
+  match mine:
+    case True{}:
+      rest
+    case False{}:
+      header <> rest
+
+# headers without the plugin's, which a handler or another plugin put there
+def unowned(headers: List<&2, Http.Header>) -> List<&2, Http.Header>:
+  match headers:
+    case Nil{}:
+      Nil{}
+    case Con{Http.H{+name, value}, more}:
+      unowned.step(Rules.cors.hit(String.to_lower(name), owned()),
+        Http.H{name, value}, unowned(more))
+
+# a reply without them
+def bare(reply: Http.Reply) -> Http.Reply:
+  match reply:
+    case Http.Torn{why}:
+      Http.Torn{why}
+    case Http.Reply{status, headers, body}:
+      Http.Reply{status, unowned(headers), body}
+
 # `Vary: Origin` on a reply that the rules gave no origin: `none`. Where they
 # give one that isn't `*`, they say it themselves
 def varied.on(none: Bool, reply: Http.Reply) -> Http.Reply:
@@ -54,13 +90,14 @@ def varied(cfg: Rules.Cfg, asked: Http.Request, reply: Http.Reply) -> Http.Reply
     case Http.Request{_, _, headers, _}:
       varied.on(unnamed(cfg, headers), reply)
 
-# what a request that is no preflight gets for the reply to it
+# what a request that is no preflight gets for the reply to it: the headers the
+# rules give it, in place of any the reply had of them
 def replied(
   +cfg: Rules.Cfg,
   +asked: Http.Request,
   reply: Http.Reply
 ) -> Http.Reply:
-  varied(cfg, asked, Rules.cors.simple_req(cfg, asked, reply))
+  varied(cfg, asked, Rules.cors.simple_req(cfg, asked, bare(reply)))
 
 # what a reply that ezhttp's server writes itself gets (a 400, 408, 413 or 431,
 # which no plugin sees): the same, for the headers it read of the request, none

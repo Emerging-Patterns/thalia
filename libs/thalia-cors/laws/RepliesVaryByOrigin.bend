@@ -4,13 +4,15 @@
 # one to a request without an `Origin` and to one whose origin isn't allowed
 # too, as a cache keeps those as well (Fetch, "CORS protocol and HTTP
 # caches"). Only where every reply says `*` is it left out. Nothing else of a
-# reply that gets no headers of the protocol changes. A preflight is not
-# covered: what answers OPTIONS isn't cached.
+# reply that gets no headers of the protocol changes, but that it loses any it
+# had of them (laws/OneOfEachHeader.bend). A preflight is not covered: what
+# answers OPTIONS isn't cached.
 #
 # also rests on: ezhttp's laws by `Cors` (which origins get which headers)
 import Base
 import ezhttp@0.54.0.0/src/cors.bend as Rules
 import ezhttp@0.54.0.0/src/http.bend as Http
+import ./defs/Owned.bend as Owned
 import ../main.bend as Cors
 
 # whether headers have `Vary: Origin`
@@ -51,6 +53,7 @@ law shared_vary:
       Http.Request{verb, target, headers, sent}, reply)) == True{} : Bool}
 
 # LAW: a reply to an origin that gets no headers is as it was, but for `Vary`
+# and the headers of the protocol it had
 law refused_only_vary:
   for +origins: List<&2, String>
   for +methods: List<&2, String>
@@ -71,4 +74,5 @@ law refused_only_vary:
       Rules.Cfg{origins, methods, allowed, credentials, max_age, expose},
       Http.Request{verb, target, headers, sent},
       Http.Reply{status, had, body})
-    == Http.Reply{status, Http.H{"Vary", "Origin"} <> had, body} : Http.Reply}
+    == Http.Reply{status, Http.H{"Vary", "Origin"} <> Owned.others(had), body}
+    : Http.Reply}

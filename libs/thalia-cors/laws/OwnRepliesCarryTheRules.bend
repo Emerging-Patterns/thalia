@@ -13,6 +13,7 @@ import Base
 import ezhttp@0.54.0.0/src/cors.bend as Rules
 import ezhttp@0.54.0.0/src/http.bend as Http
 import ./RepliesVaryByOrigin.bend as Vary
+import ./defs/Owned.bend as Owned
 import ../main.bend as Cors
 
 # `Access-Control-Expose-Headers` and what follows it
@@ -79,7 +80,7 @@ def unknown(
         List.is_empty(&2, String, expose))
 
 # LAW: a reply of the server's gets the headers of its request's origin, after
-# them what it had, and keeps its status and body
+# them what it had but those of the protocol, and keeps its status and body
 law given:
   for +origins: List<&2, String>
   for +methods: List<&2, String>
@@ -101,7 +102,7 @@ law given:
         credentials, expose,
         String.is_empty(Rules.cors.acao(origins, credentials,
           Http.headers.find(headers, "origin")))),
-      had), body}
+      Owned.others(had)), body}
     : Http.Reply}
 
 # LAW: with no `Origin` to go by, no origin is named but the `*` that any
@@ -124,7 +125,7 @@ law no_origin:
     == Http.Reply{status, List.append(&2, Http.Header,
       unknown(Bool.and(Rules.cors.star(origins), Bool.not(credentials)),
         expose),
-      had), body}
+      Owned.others(had)), body}
     : Http.Reply}
 
 # LAW: unless the request's origin is answered `*`, the reply says that it

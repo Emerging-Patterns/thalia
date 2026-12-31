@@ -6,6 +6,8 @@ import ../laws/OwnRepliesCarryTheRules.bend as Laws
 import ../laws/RepliesVaryByOrigin.bend as Vary
 import ../main.bend as Cors
 import ./RepliesVaryByOrigin.bend as PVary
+import ../laws/defs/Owned.bend as Owned
+import ./lemmas/Owned.bend as POwned
 
 # the rules' exposed headers are the law's
 law exposed_as:
@@ -165,10 +167,16 @@ def Laws.given(
   had,
   body
 ):
-  fields_of(
-    Rules.cors.acao(origins, credentials,
-      Http.headers.find(headers, "origin")),
-    credentials, expose, status, had, body)
+  +acao = Rules.cors.acao(origins, credentials,
+    Http.headers.find(headers, "origin"))
+  %POwned.same_others(had) :
+    {Cors.varied.on(String.is_empty(acao), Rules.cors.simple.add(
+        Http.Reply{status, Cors.unowned(had), body}, acao, credentials, expose,
+        Bool.not(String.is_empty(acao))))
+      == Http.Reply{status, List.append(&2, Http.Header, Laws.fields(acao,
+        credentials, expose, String.is_empty(acao)), _), body}
+      : Http.Reply}
+  fields_of(acao, credentials, expose, status, Cors.unowned(had), body)
 
 def Laws.no_origin(
   origins,
@@ -188,14 +196,15 @@ def Laws.no_origin(
     {Cors.adorn(
         Rules.Cfg{origins, methods, allowed, credentials, max_age, expose})(
         headers)(Http.Reply{status, had, body})
-      == Http.Reply{status, List.append(&2, Http.Header, _, had), body}
+      == Http.Reply{status, List.append(&2, Http.Header, _, Owned.others(had)), body}
       : Http.Reply}
   %none_by(origins, credentials, s, Rules.cors.hit("", origins), {==}) :
     {Cors.adorn(
         Rules.Cfg{origins, methods, allowed, credentials, max_age, expose})(
         headers)(Http.Reply{status, had, body})
       == Http.Reply{status, List.append(&2, Http.Header, Laws.fields(_,
-        credentials, expose, String.is_empty(_)), had), body}
+        credentials, expose, String.is_empty(_)),
+        Owned.others(had)), body}
       : Http.Reply}
   %absent :
     {Cors.adorn(
@@ -203,7 +212,8 @@ def Laws.no_origin(
         headers)(Http.Reply{status, had, body})
       == Http.Reply{status, List.append(&2, Http.Header, Laws.fields(
         Rules.cors.acao(origins, credentials, _), credentials, expose,
-        String.is_empty(Rules.cors.acao(origins, credentials, _))), had), body}
+        String.is_empty(Rules.cors.acao(origins, credentials, _))),
+        Owned.others(had)), body}
       : Http.Reply}
   Laws.given(origins, methods, allowed, credentials, max_age, expose, headers,
     status, had, body)
