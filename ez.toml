@@ -16,5 +16,5 @@ hub = "ezjson@1.14.0.0"
 [tools.bolt]
 hub = "bolt@1.93.0.0"
 [workspace]
-members = ["libs/*"]
+members = ["libs/*", "examples/mcp"]
 exclude = []

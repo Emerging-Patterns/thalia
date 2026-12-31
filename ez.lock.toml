@@ -341,6 +341,23 @@ kind = "hub"
 "dns.bend" = "4f13455fc5cb6150a23f431e8a2cc09c56ab0aa8a4b2935f1d89e689b1ff7843"
 "effs/dns.c" = "5d216d6c8c86e78e49fb84939790c496e68500f3e6fa18bf2b8b96aea5ab71af"
 "effs/dns.js" = "3abdd6528b6c8b885639b81a2542fdfb2668af78e2a16c70b45b94dfc50d1010"
+[packages.0xa9a412a68ee68e45e56878711df75f40]
+[packages.0xa9a412a68ee68e45e56878711df75f40.source]
+kind = "hub"
+[packages.0xa9a412a68ee68e45e56878711df75f40.files]
+LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
+"README.md" = "b09cb40c9d03900338cd001f16d0dcf8a40bb820170435750ba70c10fb4e6e34"
+"main.bend" = "366e41afa6436786e7e8b5d3388c51406b309903501192d6011b7c885ea5f515"
+"src/client.bend" = "5b83a8f01727b98b27703f53add88178fc698c00cbbc9c4207aa179b9a616cf8"
+"src/effs/stdin.c" = "fb82f0714f338451b8c385ea2715238301c01478cf6a2a0cbf286c01d94d76c5"
+"src/effs/stdin.js" = "6cce5579b0d0921701000ef162acc677e41ad10c13e4d0b39ca576ca7945bfc3"
+"src/io.bend" = "18ae548c3ea130ea6370782fc1f7766e75a3da6b6b510e1c2c8e8d58682f97bd"
+"src/line.bend" = "cc626cc56743a06d4a77c165f565dd4e71d3f290f902ffbb46d676f9cd2b6669"
+"src/openapi.bend" = "f26ed61afd891ea55e4bd20cabb39e1ba34552c035e7b9fa2ecf2017bb33bd17"
+"src/rpc.bend" = "5bab67980cd0f7e33ed06643582585765bbd71d36c9c2b09b5f5e319ff192ccc"
+"src/server.bend" = "a632bb0ccb8c3387d4bce43b4807790792c1f6b946519a2c98e137f83af54614"
+"src/sse.bend" = "317ae688ed08aea03a86689891ca04d00c7387581907a92991640ec2c8a203ce"
+"src/web.bend" = "9fb2e47b6774c6d53c44e48493cad13116c7952a78997c574b3d2c71e19c5d88"
 [packages.0xb5c8145e53a6a127d611f45f602666ec]
 [packages.0xb5c8145e53a6a127d611f45f602666ec.source]
 kind = "hub"
@@ -415,6 +432,7 @@ LICENSE = "038e579fddcfc27fd7781bc7e9a951dff18e484b19e5f971906f83bcf2d9cbf1"
 "ezhttp@0.60.0.0" = "0x44abb59b156f1ab04a300a860dca2be3"
 "ezjson@1.14.0.0" = "0x00ab0049f96d3c366190927083777426"
 "ezjson@1.5.0.0" = "0x597f8af3f77d8983aacfa076df42d235"
+"ezmcp@0.18.0.0" = "0xa9a412a68ee68e45e56878711df75f40"
 "shake@0.10.0.0" = "0x6a057625d5b48916a11899ff12dc8f27"
 [closures]
 "bolt@1.93.0.0" = "0x0fd1d8044eca231a1445cbf5562c378a 0x597f8af3f77d8983aacfa076df42d235 0x6a057625d5b48916a11899ff12dc8f27"
@@ -434,6 +452,10 @@ entry = "main.bend"
 [deps.ezjson]
 hash = "0x00ab0049f96d3c366190927083777426"
 hub = "ezjson@1.14.0.0"
+entry = "main.bend"
+[deps.ezmcp]
+hash = "0xa9a412a68ee68e45e56878711df75f40"
+hub = "ezmcp@0.18.0.0"
 entry = "main.bend"
 [deps.bend-kit-sqlite]
 hash = "0xe3cc6010236fe2d0aabf60228a1714fb"

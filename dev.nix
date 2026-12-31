@@ -20,6 +20,8 @@ in {
     needs = tested "tests/needs.sh" { inherit tools; };
     # examples/demo as a server that is asked. Not evidence for any guarantee.
     smoke = tested "tests/smoke.sh" { inherit tools; };
+    # examples/mcp, asked as MCP tools and over HTTP. Not evidence either.
+    mcp = tested "tests/mcp.sh" { inherit tools; };
     # /openapi.json against the OpenAPI 3.1 schema. Not evidence either.
     document = tested "tests/document.sh" { tools = [ pkgs.jq validating ]; };
     # bench/main.bend, asked what the web-frameworks benchmark specifies.
