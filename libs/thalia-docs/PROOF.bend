@@ -5,3 +5,4 @@ import ./LAWS.bend as Laws
 import ./proofs/OtherRequestsGoOn.bend as POtherRequestsGoOn
 import ./proofs/ThePageAsksBesideItself.bend as PThePageAsksBesideItself
 import ./proofs/ThePageHoldsNothingOfARequest.bend as PThePageHoldsNothingOfARequest
+import ./proofs/WhatIsGivenStaysWhereItIsPut.bend as PWhatIsGivenStaysWhereItIsPut

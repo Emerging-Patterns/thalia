@@ -1,5 +1,5 @@
-# examples/demo: an API with a page at /docs that tells of it and tries it. The
-# page and the document are open; to add an item needs the token "open-sesame".
+# examples/demo: an API with Scalar at /docs and Swagger UI at /swagger. The
+# pages and the document are open; to add an item needs the token "open-sesame".
 #
 #   demo [PORT]    serve on 127.0.0.1:PORT, 8000 when it is absent
 import Base
@@ -68,7 +68,7 @@ def is_good(token: String) -> IO(Bool):
 def handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
   Server.Raw{method, target, headers, body} = req
   IO.bind(Msg.Reply, Server.Answer,
-    T.serve_with([Docs.page("/docs"), Auth.bearer(open(), is_good),
+    T.serve_with([Docs.scalar("/docs"), Docs.swagger("/swagger"), Auth.bearer(open(), is_good),
         Auth.documented(open())], "shop", "1.0.0", routes(), method, target,
       headers, body), Server.server.text)
 

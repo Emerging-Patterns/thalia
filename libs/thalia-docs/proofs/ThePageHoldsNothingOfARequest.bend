@@ -25,3 +25,11 @@ def Laws.a_get_gets_the_page(path, shown, target, _headers, _sent, answer, here)
 
 def Laws.a_head_gets_the_page(path, shown, target, _headers, _sent, answer, here):
   shows(shown, answer, String.eq(Qs.target.path(target), path), here)
+
+def Laws.scalar_gets_only_its_page(path, folder, target, headers, sent, answer, here):
+  Laws.a_get_gets_the_page(path, _u => Docs.scalar.reply(folder, path), target, headers,
+    sent, answer, here)
+
+def Laws.swagger_gets_only_its_page(path, folder, target, headers, sent, answer, here):
+  Laws.a_get_gets_the_page(path, _u => Docs.swagger.reply(folder, path), target, headers,
+    sent, answer, here)

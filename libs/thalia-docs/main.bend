@@ -1,12 +1,14 @@
-# thalia-docs: a plugin of thalia's that serves a page where a person reads an
-# API's endpoints and tries them. The page is one file that loads nothing: in
-# the browser it asks for the openapi.json beside it, from the API's own origin.
+# thalia-docs: plugins of thalia's that serve Scalar or Swagger UI, where a
+# person reads an API's endpoints and tries them. Each page is a few lines of
+# HTML that load the project's own files (src/pins.bend: from a CDN, at one
+# version, held to a hash) and point them at the openapi.json beside the page.
 #
-#   T.serve_with([Docs.page("/docs")], ...)
+#   T.serve_with([Docs.scalar("/docs")], ...)
+#   T.serve_with([Docs.swagger("/docs")], ...)
 import Base
 import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
-import ./src/page.bend as Page
+import ./src/pins.bend as Pins
 
 # --- where the API is, seen from the page ---
 
@@ -27,21 +29,159 @@ def root(path: String) -> String:
     case SCon{_, more}:
       "./" ++ ups(more)
 
+# --- what goes into a page ---
+
+# one character as `escaped` writes it
+def escaped.one(+ch: Char) -> String:
+  Bool.pick(String, Char.is_eq('&', ch), "&amp;",
+    Bool.pick(String, Char.is_eq('"', ch), "&quot;",
+      Bool.pick(String, Char.is_eq('\'', ch), "&#39;",
+        Bool.pick(String, Char.is_eq('<', ch), "&lt;",
+          Bool.pick(String, Char.is_eq('>', ch), "&gt;", SCon{ch, SNil{}})))))
+
+# a text as it is written inside an HTML attribute
+def escaped(text: String) -> String:
+  match text:
+    case SNil{}:
+      ""
+    case SCon{+ch, more}:
+      escaped.one(ch) ++ escaped(more)
+
+# one character as `sourced` writes it
+def sourced.one(+ch: Char) -> String:
+  Bool.pick(String, Char.is_eq(';', ch), "%3B",
+    Bool.pick(String, Char.is_eq(',', ch), "%2C",
+      Bool.pick(String, Char.is_eq(' ', ch), "%20", SCon{ch, SNil{}})))
+
+# an address as a source of the policy: what would end the source or the
+# directive is written as its code
+def sourced(text: String) -> String:
+  match text:
+    case SNil{}:
+      ""
+    case SCon{+ch, more}:
+      sourced.one(ch) ++ sourced(more)
+
+# the source of an address that names a host, or else of the page's own origin
+def source.of(named: Bool, address: String) -> String:
+  match named:
+    case True{}:
+      sourced(address)
+    case False{}:
+      "'self'"
+
+# the source that lets the file at an address load
+def source(+address: String) -> String:
+  source.of(
+    Bool.or(String.starts_with(address, "https://"), String.starts_with(address, "http://")),
+    address)
+
+# the start of both pages. The empty icon keeps a browser from asking for one
+def top() -> String:
+  String.concat([
+    "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n",
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n",
+    "<title>API reference</title>\n<link rel=\"icon\" href=\"data:,\">\n"])
+
 # --- the reply ---
 
-# what the page is sent with: it may run its own script and style, ask its own
-# origin, and be framed by nobody
-def headers() -> List<&2, Http.Header>:  # noqa: L001 a constant, which tests/smoke.sh reads
-  [Http.H{"content-type", "text/html; charset=utf-8"},
-    Http.H{"content-security-policy", Page.policy()},
-    Http.H{"x-content-type-options", "nosniff"},
-    Http.H{"x-frame-options", "DENY"},
-    Http.H{"referrer-policy", "no-referrer"}]
+# a page with the policy it is sent with: scripts and styles as said here, its
+# own origin to ask, and framed by nobody
+def reply(sources: String, page: String) -> Http.Reply:
+  Http.Reply{200,
+    [Http.H{"content-type", "text/html; charset=utf-8"},
+      Http.H{"content-security-policy",
+        String.concat(["default-src 'none'; ", sources,
+          "; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"])},
+      Http.H{"x-content-type-options", "nosniff"},
+      Http.H{"x-frame-options", "DENY"},
+      Http.H{"referrer-policy", "no-referrer"}],
+    page}
 
-# the page served at this path
-def served(+path: String) -> Http.Reply:  # noqa: L001 the checker can't go through its text
-  Http.Reply{200, headers(), String.concat(List.append(&2, String, Page.before(),
-    root(path) <> Page.after()))}
+# --- Scalar ---
+
+# what starts Scalar: it takes the document's address from the page, has
+# requests go beside the document, and leaves out what would send either
+# elsewhere. Scalar is given the whole address: it loses the "../" of a
+# relative one
+def scalar.start() -> String:
+  String.concat([
+    "\nconst at = document.getElementById(\"app\");\n",
+    "const api = new URL(at.dataset.url, location.href);\n",
+    "Scalar.createApiReference(at, {\n",
+    "  url: api.href,\n",
+    "  servers: [{ url: new URL(\".\", api).href.slice(0, -1) }],\n",
+    "  telemetry: false,\n",
+    "  agent: { disabled: true },\n",
+    "  mcp: { disabled: true },\n",
+    "  showDeveloperTools: \"never\",\n",
+    "  hideClientButton: true,\n",
+    "  hideOpenInAiLinks: true,\n",
+    "});\n"])
+
+# the hash of `scalar.start()`, which tests/smoke.sh holds it to
+def scalar.hash() -> String:
+  "'sha256-EL7lHJysuEO7zbrkN7cWmT9IsilPCn1JC7N1VHb9EzE='"
+
+# Scalar's page
+def scalar.page(way: String, script: String) -> String:
+  String.concat([top(), "</head>\n<body>\n",
+    "<div id=\"app\" data-url=\"", way, "openapi.json\"></div>\n",
+    "<script src=\"", escaped(script), "\"\n  integrity=\"", Pins.pins.scalar.script(),
+    "\" crossorigin=\"anonymous\"></script>\n",
+    "<script>", scalar.start(), "</script>\n</body>\n</html>\n"])
+
+# Scalar's reply for a page at `path`, its script in `folder`. Scalar makes its
+# style as it runs, so the policy must allow inline styles
+def scalar.reply(folder: String, path: String) -> Http.Reply:
+  +script = folder ++ "standalone.js"
+  reply(String.concat(["script-src ", source(script), " ", scalar.hash(), "; style-src 'unsafe-inline'"]),
+    scalar.page(root(path), script))
+
+# --- Swagger UI ---
+
+# what starts Swagger UI: it takes the document's address from the page, follows
+# the browser's colours, asks no validator, and has requests go beside the
+# document when the document names no server
+def swagger.start() -> String:
+  String.concat([
+    "\nconst at = document.getElementById(\"swagger-ui\");\n",
+    "const api = new URL(at.dataset.url, location.href).href;\n",
+    "if (matchMedia(\"(prefers-color-scheme: dark)\").matches) {\n",
+    "  document.documentElement.classList.add(\"dark-mode\");\n",
+    "}\n",
+    "SwaggerUIBundle({\n",
+    "  url: api,\n",
+    "  domNode: at,\n",
+    "  validatorUrl: null,\n",
+    "  responseInterceptor: (got) => {\n",
+    "    if (got.url === api && got.body && !got.body.servers) {\n",
+    "      got.body.servers = [{ url: new URL(\".\", api).href.slice(0, -1) }];\n",
+    "      got.text = got.data = JSON.stringify(got.body);\n",
+    "    }\n",
+    "    return got;\n",
+    "  },\n",
+    "});\n"])
+
+# the hash of `swagger.start()`, which tests/smoke.sh holds it to
+def swagger.hash() -> String:
+  "'sha256-h1rxD/hF9Q6qeCoClEcJuUFIrgalimXO4MraihYhFnU='"
+
+# Swagger UI's page
+def swagger.page(way: String, +folder: String) -> String:
+  String.concat([top(),
+    "<link rel=\"stylesheet\" href=\"", escaped(folder ++ "swagger-ui.css"), "\"\n  integrity=\"",
+    Pins.pins.swagger.style(), "\" crossorigin=\"anonymous\">\n</head>\n<body>\n",
+    "<div id=\"swagger-ui\" data-url=\"", way, "openapi.json\"></div>\n",
+    "<script src=\"", escaped(folder ++ "swagger-ui-bundle.js"), "\"\n  integrity=\"",
+    Pins.pins.swagger.script(), "\" crossorigin=\"anonymous\"></script>\n",
+    "<script>", swagger.start(), "</script>\n</body>\n</html>\n"])
+
+# Swagger UI's reply for a page at `path`, its files in `folder`
+def swagger.reply(+folder: String, path: String) -> Http.Reply:
+  reply(String.concat(["script-src ", source(folder ++ "swagger-ui-bundle.js"), " ", swagger.hash(),
+      "; style-src ", source(folder ++ "swagger-ui.css")]),
+    swagger.page(root(path), folder))
 
 # --- the plugin ---
 
@@ -79,8 +219,29 @@ def serving(
 ) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
   asked => answer => answered(wanted(path, asked), shown, answer)
 
-# the plugin: the page at `path`, such as "/docs"; every other request goes on
-def page(  # noqa: L001 `serving` of `served`, whose text the checker can't go through
-  +path: String
+# Scalar at `path`, such as "/docs", its script in the folder `folder`: a full
+# address, or a path on the API's own origin, ending in "/"
+def scalar.from(
+  +path: String,
+  +folder: String
 ) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
-  serving(path, _u => served(path))
+  serving(path, _u => scalar.reply(folder, path))
+
+# Scalar at `path`, from the CDN; every other request goes on
+def scalar(  # noqa: L001 `scalar.from` the folder of src/pins.bend
+  path: String
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  scalar.from(path, Pins.pins.scalar())
+
+# Swagger UI at `path`, its script and style in the folder `folder`
+def swagger.from(
+  +path: String,
+  +folder: String
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  serving(path, _u => swagger.reply(folder, path))
+
+# Swagger UI at `path`, from the CDN; every other request goes on
+def swagger(  # noqa: L001 `swagger.from` the folder of src/pins.bend
+  path: String
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  swagger.from(path, Pins.pins.swagger())
