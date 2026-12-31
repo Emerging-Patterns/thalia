@@ -73,7 +73,7 @@ jobs:
     strategy:
       matrix:
         package: ${{ fromJSON(needs.packages.outputs.ezschema) }}
-    uses: Emerging-Patterns/actions/.github/workflows/publish.yml@8315edd79e99a02dfacccd7e92fd389b2ee13887
+    uses: Emerging-Patterns/actions/.github/workflows/publish.yml@06d95e5be1f1d3de2e01c90902c5eb86c8a6fcc1
     with:
       tag: ${{ matrix.package.tag }}
       folder: ${{ matrix.package.folder }}
@@ -91,7 +91,7 @@ jobs:
       fail-fast: false
       matrix:
         package: ${{ fromJSON(needs.packages.outputs.others) }}
-    uses: Emerging-Patterns/actions/.github/workflows/publish.yml@8315edd79e99a02dfacccd7e92fd389b2ee13887
+    uses: Emerging-Patterns/actions/.github/workflows/publish.yml@06d95e5be1f1d3de2e01c90902c5eb86c8a6fcc1
     with:
       tag: ${{ matrix.package.tag }}
       folder: ${{ matrix.package.folder }}

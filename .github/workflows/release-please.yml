@@ -28,7 +28,7 @@ jobs:
       pull-requests: write
       issues: write
       actions: write
-    uses: Emerging-Patterns/actions/.github/workflows/release-please.yml@8315edd79e99a02dfacccd7e92fd389b2ee13887
+    uses: Emerging-Patterns/actions/.github/workflows/release-please.yml@06d95e5be1f1d3de2e01c90902c5eb86c8a6fcc1
     with:
       ci-workflow: ci.yml
       # the table that bench.yml measured last
