@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.15.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.14.0...ezschema-v0.15.0) (2026-12-31)
+
+
+### Features
+
+* an app chooses the shape of its errors, and /openapi.json tells of it ([#120](https://github.com/Emerging-Patterns/thalia/issues/120)) ([9a84cfc](https://github.com/Emerging-Patterns/thalia/commit/9a84cfc51f86654c53f06ac85d8b2ed39aea84fc))
+* T.omittable, a field that may be left out but not sent as null ([#117](https://github.com/Emerging-Patterns/thalia/issues/117)) ([cc41dcb](https://github.com/Emerging-Patterns/thalia/commit/cc41dcbd21f1fa276060f489b14a1298280b061e))
+* T.record.strict, a record that takes no member it has no field for ([#119](https://github.com/Emerging-Patterns/thalia/issues/119)) ([1e1740a](https://github.com/Emerging-Patterns/thalia/commit/1e1740a35a86214dfa268b2c17d3cc41fb8401df))
+
 ## [0.14.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.13.0...ezschema-v0.14.0) (2026-12-31)
 
 
