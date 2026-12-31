@@ -58,6 +58,14 @@ A step is one transaction, and has a connection to itself.
 Db.then(A, B, first, a => second(a))
 ```
 
+The `conn` of a step is a `Db.Conn`. A function that runs queries takes it as an argument, `+conn: Db.Conn`.
+
+`Db.refuse(A, why)` is an answer, a `Db.Reply(A)`, and not a step. In a step give it with `IO.pure`:
+
+```
+IO.pure(Db.Reply(A), Db.refuse(A, "no such note"))
+```
+
 Writing steps take turns on one connection. Reading steps have two others, so they go on beside each other and beside a write. A reading step sees what was committed when it began: after a `write` has answered, every step that begins sees it, and one that began earlier doesn't.
 
 `open_with(readers, path, ..)` takes another number than 2. It is how many reading steps run at once: with two, one slow query no longer holds up the other reads, and two slow ones do. Each reader takes about 2 MB per open database once it has read much. With 0 there are none, and all steps take turns on one connection, so one slow query holds up every step.
