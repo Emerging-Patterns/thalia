@@ -134,6 +134,35 @@ T.delete("/notes/{id}", "drop", "Takes a note away.",
   [T.path(T.field("id", T.whole()))], drop)
 ```
 
+## Groups and files
+
+A list of routes is a value, so a large API keeps one in each file and joins
+them with `List.concat`. `T.tagged(name, routes)` puts routes in a group: the
+document gives each of their operations the `tags` `[name]`, and Scalar and
+Swagger UI show them under that heading.
+
+```
+# notes.bend
+def routes() -> List<&1, T.Route()>:
+  T.tagged("Notes",
+    [T.get("/notes", "list", "Every note.", [], T.list(T.text()), notes()),
+      T.post("/notes", "add", "A new note.", [T.body(T.field("text", T.text()))],
+        T.text(), add)])
+
+# main.bend
+import ./notes.bend as Notes
+import ./users.bend as Users
+
+def routes() -> List<&1, T.Route()>:
+  List.concat(&1, T.Route(), [Notes.routes(), Users.routes()])
+```
+
+The groups are headed in the order of their first operation in the document,
+which follows that of the routes. Of one group inside another the inner name
+stands, so `T.tagged("Other", all)` names the routes of `all` that have no
+group, and `""` names none. `T.refuses` and `T.sends` go on a route, not on a
+group. A group costs a request nothing for each of its routes.
+
 ## Statuses
 
 The status of a `route` is 200 to 599. A handler refuses with `T.No{status, why}`; one outside that range is sent as 500, since a client would not take it for the answer. A 204, a 205 and a 304 have no body in HTTP: they are sent with none and no `content-type`, whatever the handler answers, and the document gives a route of one no content. A route with inputs whose own status is 422 has one answer under 422 in the document, `anyOf` its own and the errors'.
@@ -478,7 +507,7 @@ T.then(A, B, first, a => second(a))
 | `headers` | `List<&2, Msg.Header>`, each an `Msg.H{name, value}` |
 | `body` | `Bytes.Bytes`: the octets that arrived |
 
-A route's path is matched against the whole of the target's path. There is no prefix to mount the routes under, so write one, such as `/api`, in each path.
+A route's path is matched against the whole of the target's path, and there is no prefix to mount routes under. For one such as `/api`, write it in each route's path, which the document then shows as it is asked. Or take it off the target before `T.serve`, which answers `/api/openapi.json` too but leaves the prefix out of the document's paths, so a client made from the document has to be told it.
 
 The reply is `Msg.Reply{status, headers, body}`, its body a `String`, or `Msg.Torn{why}`. `Server.server.text` makes ezhttp's answer of it, and writes the body as UTF-8.
 
@@ -889,6 +918,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | A route's declared refusals are each an error's status, once | [RefusalsAreTold](../laws/RefusalsAreTold.bend) |
 | **The document** | |
 | It holds the routes OpenAPI has a place for, and no others | [DocumentHoldsTheRoutes](../laws/DocumentHoldsTheRoutes.bend) |
+| A group names its routes in it, and changes nothing else | [DocumentTellsTheGroups](../laws/DocumentTellsTheGroups.bend) |
 | It has exactly a route's inputs, and says `required` of exactly those that are | [DocumentTellsTheInputs](../laws/DocumentTellsTheInputs.bend) |
 | No name is in an object twice | [NamesComeOnce](../libs/ezschema/laws/NamesComeOnce.bend) |
 | It has the status and the schema of every answer | [DocumentTellsTheAnswers](../laws/DocumentTellsTheAnswers.bend) |
