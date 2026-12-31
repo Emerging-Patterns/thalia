@@ -11,6 +11,8 @@ import ../declared.bend as Declared
 import ./bools.bend as Bools
 import ./cells.bend as Cells
 import ./leaves.bend as Leaves
+import ./map.bend as Map
+import ../dict.bend as Dict
 import ./reads.bend as Reads
 import ./rows.bend as Rows
 import ./strict.bend as Strict
@@ -524,6 +526,9 @@ def aside(shape, value, way, name, values, obj, record, proper, alone, hold):
     case S.Strict{+of} +value:
       Empty.absurd(Reads.Reads(S.Strict{of}, [value],
         [Check.At{way, S.put(name, values, obj)}]), Bools.impossible(record))
+    case S.Dict{+of} +value:
+      Empty.absurd(Reads.Reads(S.Dict{of}, [value],
+        [Check.At{way, S.put(name, values, obj)}]), Bools.impossible(record))
     case S.Obj{} +value:
       Empty.absurd(Reads.Reads(S.Obj{}, [value],
         [Check.At{way, S.put(name, values, obj)}]), Bools.impossible(record))
@@ -617,6 +622,8 @@ def reads_nothing(shape):
       Unit{}
     case S.Strict{_}:
       Unit{}
+    case S.Dict{_}:
+      Unit{}
     case S.Obj{}:
       Unit{}
     case S.Any{}:
@@ -657,6 +664,8 @@ def write_more(shape, value, more):
     case S.Named{_, _} _:
       {==}
     case S.Strict{_} _:
+      {==}
+    case S.Dict{_} _:
       {==}
     case S.Obj{} _:
       {==}
@@ -702,6 +711,67 @@ law rest_same:
 def rest_same(one, two, more, others, same):
   Equal.cong(List<&2, Value.Json>, List<&2, Value.Json>, xx => rest(xx),
     one <> more, two <> others, same)
+
+# the first of two that are so
+def one.of(-A: Type, -B: Type, pair: A & B) -> A:
+  (one, _) = pair
+  one
+
+# and the second
+def two.of(-A: Type, -B: Type, pair: A & B) -> B:
+  (_, two) = pair
+  two
+
+# the names of these members, and the values they say
+def Written(  # noqa: L001 only proofs read it
+  zipped: List<&2, Value.Member()>,
+  way: List<&2, Value.Json>,
+  names: List<&2, String>,
+  later: List<&2, Value.Json>
+) -> Type:
+  {S.keys(Value.Json, zipped) == names : List<&2, String>}
+    & {values.of(Check.entries(zipped, way)) == later : List<&2, Value.Json>}
+
+# one more member
+def written_named.more(
+  +name: String,
+  +first: Value.Json,
+  +names: List<&2, String>,
+  +later: List<&2, Value.Json>,
+  +way: List<&2, Value.Json>,
+  +zipped: List<&2, Value.Member()>,
+  got: Written(zipped, way, names, later)
+) -> {name <> S.keys(Value.Json, zipped) == name <> names : List<&2, String>}
+  & {first <> values.of(Check.entries(zipped, way)) == first <> later : List<&2, Value.Json>}:
+  (keys, said) = got
+  (Equal.cong(List<&2, String>, List<&2, String>, xs => name <> xs, S.keys(Value.Json, zipped), names, keys),
+    Equal.cong(List<&2, Value.Json>, List<&2, Value.Json>, xs => first <> xs, values.of(Check.entries(zipped, way)),
+      later, said))
+
+# what is written of a map's value has its names, and says its values
+def written_named(
+  +of: S.Shape,
+  value: List<&2, S.Named.value(S.Of(of))>,
+  +way: List<&2, Value.Json>
+) -> {S.keys(Value.Json, S.zip(Value.Json, S.keys(S.Of(of), value), S.write(of, S.items(S.Of(of), value))))
+    == S.keys(S.Of(of), value) : List<&2, String>}
+  & {values.of(Check.entries(S.zip(Value.Json, S.keys(S.Of(of), value), S.write(of, S.items(S.Of(of), value))), way))
+    == S.write(of, S.items(S.Of(of), value)) : List<&2, Value.Json>}:
+  match value:
+    case Nil{}:
+      %Equal.sym(List<&2, Value.Json>, S.write(of, []), [], Writes.write_none(of)) :
+        {S.keys(Value.Json, S.zip(Value.Json, [], _)) == [] : List<&2, String>}
+          & {values.of(Check.entries(S.zip(Value.Json, [], _), way)) == _ : List<&2, Value.Json>}
+      ({==}, {==})
+    case Con{Tuple{+name, +one}, +more}:
+      +names = {S.keys(S.Of(of), more) : List<&2, String>}
+      +items = {S.items(S.Of(of), more) : List<&2, S.Of(of)>}
+      +later = {S.write(of, items) : List<&2, Value.Json>}
+      +first = {S.json(of, one) : Value.Json}
+      %Equal.sym(List<&2, Value.Json>, S.write(of, one <> items), first <> later, Writes.write_cons(of, one, items)) :
+        {S.keys(Value.Json, S.zip(Value.Json, name <> names, _)) == name <> names : List<&2, String>}
+          & {values.of(Check.entries(S.zip(Value.Json, name <> names, _), way)) == _ : List<&2, Value.Json>}
+      written_named.more(name, first, names, later, way, S.zip(Value.Json, names, later), written_named(of, more, way))
 
 # the JSON that was written of values says them, wherever it is
 law written:
@@ -952,6 +1022,38 @@ def written(shape, values, ats, proper, fit, plain, same):
             Values.plain(S.Strict{of}, more), plain),
           rest_same(json, S.json(of, value), values.of(ats),
             S.write(S.Strict{of}, more), same)))
+    case S.Dict{+of} Con{+value, +more} Con{Check.At{+way, +json}, +ats}:
+      +names = {S.keys(S.Of(of), value) : List<&2, String>}
+      +items = {S.items(S.Of(of), value) : List<&2, S.Of(of)>}
+      +js = {S.write(of, items) : List<&2, Value.Json>}
+      +obj = {Value.JObj{S.paired(names, js)} : Value.Json}
+      +this = first_same(json, obj, values.of(ats), S.write(S.Dict{of}, more), same)
+      +that = rest_same(json, obj, values.of(ats), S.write(S.Dict{of}, more), same)
+      +head = Bools.left(Bool.and(Declared.distinct(names), Values.fit(of, items)), Values.fit(S.Dict{of}, more), fit)
+      +once = Bools.left(Declared.distinct(names), Values.fit(of, items), head)
+      +zipped = {S.zip(Value.Json, names, js) : List<&2, Value.Member()>}
+      +keys = one.of({S.keys(Value.Json, zipped) == names : List<&2, String>},
+        {values.of(Check.entries(zipped, way)) == js : List<&2, Value.Json>}, written_named(of, value, way))
+      +said = two.of({S.keys(Value.Json, zipped) == names : List<&2, String>},
+        {values.of(Check.entries(zipped, way)) == js : List<&2, Value.Json>}, written_named(of, value, way))
+      %Equal.sym(Value.Json, json, obj, this) :
+        Reads.Reads(S.Dict{of}, value <> more, Check.At{way, _} <> ats)
+      %Equal.sym(List<&2, Value.Member()>, Json.members(obj), zipped, Map.paired_members(names, js)) :
+        (({Check.not.map(Check.At{way, obj}) == Nil{} : List<&2, Value.Json>}
+          & {S.keys(Value.Json, _) == names : List<&2, String>})
+          & {Check.doubled(Dict.twice(_), way) == Nil{} : List<&2, Value.Json>})
+          & Reads.Reads(of, items, Check.entries(_, way))
+          & Reads.Reads(S.Dict{of}, more, ats)
+      ((({==}, keys), Map.silent(zipped, way, Equal.trans(Bool, Declared.distinct(S.keys(Value.Json, zipped)),
+          Declared.distinct(names), True{},
+          Equal.cong(List<&2, String>, Bool, xs => Declared.distinct(xs), S.keys(Value.Json, zipped), names, keys),
+          once))),
+        (written(of, items, Check.entries(zipped, way), proper,
+            Bools.right(Declared.distinct(names), Values.fit(of, items), head),
+            Bools.left(Values.plain(of, items), Values.plain(S.Dict{of}, more), plain), said),
+          written(S.Dict{of}, more, ats, proper,
+            Bools.right(Bool.and(Declared.distinct(names), Values.fit(of, items)), Values.fit(S.Dict{of}, more), fit),
+            Bools.right(Values.plain(of, items), Values.plain(S.Dict{of}, more), plain), that)))
     case S.End{} Con{_, +more} Con{Check.At{+way, +json}, +ats}:
       (Equal.cong(Value.Json, List<&2, Value.Json>,
           xx => Check.not.record(Check.At{way, xx}), json, Json.obj(Nil{}),

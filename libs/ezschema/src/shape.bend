@@ -39,6 +39,7 @@ type Shape is Data:
   Row{name: String, says: String, presence: Presence, shape: Shape,
     rest: Shape}
   Strict{of: Shape}
+  Dict{of: Shape}
 
 # a field of a record: its name and what it says of itself
 type Field is Data:
@@ -51,6 +52,10 @@ def record(fields: List<&2, Field>) -> Shape:
       End{}
     case Con{Field{name, says, presence, shape}, more}:
       Row{name, says, presence, shape, record(more)}
+
+# a name with a value
+def Named.value(A: Data) -> Data:
+  Sigma<&2, &2, String, _ => A>
 
 # --- the type of a value ---
 
@@ -91,6 +96,8 @@ def Of(shape: Shape) -> Data:
       Of(of)
     case Strict{of}:
       Of(of)
+    case Dict{of}:
+      List<&2, Named.value(Of(of))>
     case Obj{}:
       Value.Json
     case Any{}:
@@ -180,6 +187,8 @@ def make.on(shape: Shape, -R: Type, done: Of(shape) -> R) -> Makes(shape, R):
       done
     case Any{}:
       done
+    case Dict{_}:
+      done
 
 # the value of a record with these fields, each after its name, in the order
 # they are declared. A wrong name, one too many or too few, or a value of
@@ -267,6 +276,40 @@ def held(
     case Omittable{}:
       some(A, value)
 
+# --- the members of a map ---
+
+# the names of a map's value, in order
+def keys(-A: Data, members: List<&2, Named.value(A)>) -> List<&2, String>:
+  match members:
+    case Nil{}:
+      Nil{}
+    case Con{Tuple{name, _}, more}:
+      name <> keys(A, more)
+
+# its values, in the same order
+def items(-A: Data, members: List<&2, Named.value(A)>) -> List<&2, A>:
+  match members:
+    case Nil{}:
+      Nil{}
+    case Con{Tuple{_, value}, more}:
+      value <> items(A, more)
+
+# each value after its name
+def zip(-A: Data, names: List<&2, String>, values: List<&2, A>) -> List<&2, Named.value(A)>:
+  match names values:
+    case Con{name, more} Con{value, others}:
+      (name, value) <> zip(A, more, others)
+    case _ _:
+      Nil{}
+
+# the members of an object with these names and values
+def paired(names: List<&2, String>, values: List<&2, Value.Json>) -> Value.Json:
+  match names values:
+    case Con{name, more} Con{value, others}:
+      Value.JPair{name, value, paired(more, others)}
+    case _ _:
+      Value.JNil{}
+
 # Every value of a list, all of one shape. It takes a list because a function
 # may only call itself on a part of what it got: a list, a value that may be
 # null and a field that may be missing are lists too.
@@ -303,6 +346,9 @@ def write(
       head(write(of, [value])) <> write(Named{name, of}, more)
     case Strict{+of} Con{value, more}:
       head(write(of, [value])) <> write(Strict{of}, more)
+    case Dict{+of} Con{+value, more}:
+      Value.JObj{paired(keys(Of(of), value), write(of, items(Of(of), value)))}
+        <> write(Dict{of}, more)
     case End{} Con{_, more}:
       Json.obj(Nil{}) <> write(End{}, more)
     case Row{+name, +says, +presence, +of, +rest} Con{(value, others), more}:

@@ -7,6 +7,9 @@ import ../check.bend as Check
 import ../declared.bend as Declared
 import ./defs/reads.bend as Defs
 import ./strict.bend as Strict
+import ./map.bend as Map
+import ../dict.bend as Dict
+import ezjson@1.14.0.0/main.bend as Json
 
 # what has to be read of the values of a list, for these to be the ones read
 def Reads(  # noqa: L001,S010 only proofs read it; a case for each shape
@@ -59,6 +62,13 @@ def Reads(  # noqa: L001,S010 only proofs read it; a case for each shape
     case S.Strict{+of} Con{value, more} Con{at, ats}:
       {Check.known(Check.value.of(at), Declared.names(of)) == True{} : Bool}
         & Reads(of, [value], [at]) & Reads(S.Strict{of}, more, ats)
+    case S.Dict{+of} Con{+value, more} Con{+at, ats}:
+      (({Check.not.map(at) == Nil{} : List<&2, Value.Json>}
+        & {S.keys(Value.Json, Json.members(Check.value.of(at))) == S.keys(S.Of(of), value) : List<&2, String>})
+        & {Check.doubled(Dict.twice(Json.members(Check.value.of(at))), Check.way.of(at)) == Nil{}
+          : List<&2, Value.Json>})
+        & Reads(of, S.items(S.Of(of), value), Check.entries(Json.members(Check.value.of(at)), Check.way.of(at)))
+        & Reads(S.Dict{of}, more, ats)
     case S.End{} Con{_, more} Con{at, ats}:
       {Check.not.record(at) == Nil{} : List<&2, Value.Json>}
         & Reads(S.End{}, more, ats)
@@ -216,6 +226,8 @@ def read_none(shape):
       {==}
     case S.Strict{_}:
       {==}
+    case S.Dict{_}:
+      {==}
     case S.Obj{}:
       {==}
     case S.Any{}:
@@ -258,6 +270,8 @@ def none_reads(shape, value, _more, hold):
       hold
     case S.Strict{_} _:
       hold
+    case S.Dict{_} _:
+      hold
     case S.Obj{} _:
       hold
     case S.Any{} _:
@@ -299,6 +313,8 @@ def reads_none(shape, _at, _ats, hold):
     case S.Named{_, _}:
       hold
     case S.Strict{_}:
+      hold
+    case S.Dict{_}:
       hold
     case S.Obj{}:
       hold
@@ -413,6 +429,29 @@ def reads_good(shape, ats, values, hold):
             xx => Check.first(S.Of(of), xx), Check.read(of, [at]),
             Check.Good{[value]}, reads_good(of, [at], [value], one))),
         reads_good(S.Strict{of}, ats, more, rest))
+    case S.Dict{+of} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+      (head, two) = hold
+      (shaped, quiet) = head
+      (object, keys) = shaped
+      (one, rest) = two
+      +members = {Json.members(json) : List<&2, Value.Member()>}
+      +items = {S.items(S.Of(of), value) : List<&2, S.Of(of)>}
+      +got = {Check.read(of, Check.entries(members, way)) : Check.Read<List<&2, S.Of(of)>>}
+      cons_good(S.Of(S.Dict{of}), Check.map(S.Of(of), Check.At{way, json}, members, got),
+        Check.read(S.Dict{of}, ats), value, more,
+        Equal.trans(Check.Read<S.Of(S.Dict{of})>, Check.map(S.Of(of), Check.At{way, json}, members, got),
+          Check.Good{S.zip(S.Of(of), S.keys(Value.Json, members), items)}, Check.Good{value},
+          Map.map_good(S.Of(of), way, json, members, got, items, object, quiet,
+            reads_good(of, Check.entries(members, way), items, one)),
+          Equal.trans(Check.Read<S.Of(S.Dict{of})>,
+            Check.Good{S.zip(S.Of(of), S.keys(Value.Json, members), items)},
+            Check.Good{S.zip(S.Of(of), S.keys(S.Of(of), value), items)}, Check.Good{value},
+            Equal.cong(List<&2, String>, Check.Read<S.Of(S.Dict{of})>,
+              names => Check.Good{S.zip(S.Of(of), names, items)}, S.keys(Value.Json, members),
+              S.keys(S.Of(of), value), keys),
+            Equal.cong(S.Of(S.Dict{of}), Check.Read<S.Of(S.Dict{of})>, all => Check.Good{all},
+              S.zip(S.Of(of), S.keys(S.Of(of), value), items), value, Map.zip_back(S.Of(of), value)))),
+        reads_good(S.Dict{of}, ats, more, rest))
     case S.End{} Con{+at, +ats} Con{Unit{}, +more}:
       (one, rest) = hold
       cons_good(Unit, Check.after(Unit, Check.not.record(at),

@@ -438,3 +438,6 @@ def writes_known(shape, value, record, proper):
     case S.Strict{+of} +value:
       Empty.absurd({Check.known(S.json(S.Strict{of}, value), Declared.names(S.Strict{of})) == True{}
         : Bool}, Bools.impossible(record))
+    case S.Dict{+of} +value:
+      Empty.absurd({Check.known(S.json(S.Dict{of}, value), Declared.names(S.Dict{of})) == True{}
+        : Bool}, Bools.impossible(record))

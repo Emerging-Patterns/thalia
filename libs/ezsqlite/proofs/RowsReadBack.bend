@@ -2,16 +2,16 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/defs/values.bend as Values
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/defs/values.bend as Values
 import ../src/reply.bend as R
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/check.bend as Check
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/declared.bend as Declared
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/bools.bend as Bools
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/reads.bend as Reads
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/round_trip.bend as RoundTrip
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/rows.bend as Fields
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/writes.bend as Writes
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/declared.bend as Declared
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/bools.bend as Bools
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/reads.bend as Reads
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/round_trip.bend as RoundTrip
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/rows.bend as Fields
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/writes.bend as Writes
 import ../src/query.bend as Q
 import ../src/rows.bend as Rows
 import ../laws/RowsReadBack.bend as Laws
@@ -323,6 +323,9 @@ def record_back(gives, row, cells, proper, fit, plain, hold):
     case S.Many{+of} +row +cells:
       Empty.absurd({Rows.record(S.Many{of}, cells) == Check.Good{row}
         : Check.Read<S.Of(S.Many{of})>}, hold)
+    case S.Dict{+of} +row +cells:
+      Empty.absurd({Rows.record(S.Dict{of}, cells) == Check.Good{row}
+        : Check.Read<S.Of(S.Dict{of})>}, hold)
     case S.Opt{+of} +row +cells:
       Empty.absurd({Rows.record(S.Opt{of}, cells) == Check.Good{row}
         : Check.Read<S.Of(S.Opt{of})>}, hold)

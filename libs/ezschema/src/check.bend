@@ -10,6 +10,7 @@ import ./shape.bend as S
 import ./number.bend as N
 import ./long.bend as Long
 import ./declared.bend as Declared
+import ./dict.bend as Dict
 
 # what was read, or all that is wrong with it
 type Read<-A: Data> is Data:
@@ -777,6 +778,51 @@ def strict(-A: Data, got: Read<A>, names: List<&2, String>, at: At) -> Read<A>:
   +names = names
   strict.on(A, known(value, names), got, value, names, way)
 
+# --- a map ---
+
+# the values of an object's members, each with the way to it
+def entries(members: List<&2, Dict.Member()>, +way: List<&2, Value.Json>) -> List<&2, At>:
+  match members:
+    case Nil{}:
+      Nil{}
+    case Con{Tuple{name, value}, more}:
+      At{Json.str(name) <> way, value} <> entries(more, way)
+
+# what is told of each of these members, the second of its name
+def doubled(members: List<&2, Dict.Member()>, +way: List<&2, Value.Json>) -> List<&2, Value.Json>:
+  match members:
+    case Nil{}:
+      Nil{}
+    case Con{Tuple{name, value}, more}:
+      wrong("duplicate_forbidden", Json.str(name) <> way, "Duplicate inputs are not permitted",
+        value, Nil{}) <> doubled(more, way)
+
+def not.map(+at: At) -> List<&2, Value.Json>:
+  none.if(Json.is_obj(value.of(at)),
+    _u => errors.of(Unit, refuse(Unit, "dict_type", "a valid dictionary", at)))
+
+# each value after its name
+def named.values(-A: Data, names: List<&2, String>, got: Read<List<&2, A>>) -> Read<List<&2, S.Named.value(A)>>:
+  match got:
+    case Wrong{errors}:
+      Wrong{errors}
+    case Good{values}:
+      Good{S.zip(A, names, values)}
+
+# a map's value, from what was read of its members' values: a value that is no
+# object has no member, and a name that comes twice is told of after what is
+# wrong with the values
+def map(
+  -A: Data,
+  +at: At,
+  +members: List<&2, Dict.Member()>,
+  got: Read<List<&2, A>>
+) -> Read<List<&2, S.Named.value(A)>>:
+  At{way, _value} = at
+  also(List<&2, S.Named.value(A)>,
+    after(List<&2, S.Named.value(A)>, not.map(at), named.values(A, S.keys(Value.Json, members), got)),
+    doubled(Dict.twice(members), way))
+
 # --- a value ---
 
 # every value of a list, all of one shape (why a list: shape.bend, `write`)
@@ -815,6 +861,11 @@ def read(+shape: S.Shape, ats: List<&2, At>) -> Read<List<&2, S.Of(shape)>>:  # 
     case S.Strict{+of} Con{+at, more}:
       cons(S.Of(of), strict(S.Of(of), first(S.Of(of), read(of, [at])), Declared.names(of), at),
         read(S.Strict{of}, more))
+    case S.Dict{+of} Con{+at, more}:
+      +members = {Json.members(value.of(at)) : List<&2, Dict.Member()>}
+      cons(List<&2, S.Named.value(S.Of(of))>,
+        map(S.Of(of), at, members, read(of, entries(members, way.of(at)))),
+        read(S.Dict{of}, more))
     case S.End{} Con{at, more}:
       cons(Unit, after(Unit, not.record(at), Good{Unit{}}), read(S.End{}, more))
     case S.Row{+name, +says, +presence, +of, +rest} Con{+at, more}:

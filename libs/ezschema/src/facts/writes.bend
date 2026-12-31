@@ -42,6 +42,8 @@ def write_none(shape):
       {==}
     case S.Strict{_}:
       {==}
+    case S.Dict{_}:
+      {==}
     case S.Obj{}:
       {==}
     case S.Any{}:
@@ -81,6 +83,8 @@ def write_one(shape, value):
     case S.Named{_, _} _:
       {==}
     case S.Strict{_} _:
+      {==}
+    case S.Dict{_} _:
       {==}
     case S.Obj{} _:
       {==}
@@ -334,6 +338,9 @@ def record_obj(shape, value, record, proper):
     case S.Strict{+of} +value:
       Empty.absurd({Json.is_obj(S.json(S.Strict{of}, value)) == True{} : Bool},
         Bools.impossible(record))
+    case S.Dict{+of} +value:
+      Empty.absurd({Json.is_obj(S.json(S.Dict{of}, value)) == True{} : Bool},
+        Bools.impossible(record))
     case S.Obj{} +value:
       Empty.absurd({Json.is_obj(S.json(S.Obj{}, value)) == True{} : Bool},
         Bools.impossible(record))
@@ -387,6 +394,9 @@ def record_past(shape, value, name, record, proper, past):
     case S.Strict{+of} +value:
       Empty.absurd({Check.member(S.json(S.Strict{of}, value), name) == None{}
         : Maybe<&2, Value.Json>}, Bools.impossible(record))
+    case S.Dict{+of} +value:
+      Empty.absurd({Check.member(S.json(S.Dict{of}, value), name) == None{}
+        : Maybe<&2, Value.Json>}, Bools.impossible(record))
     case S.Obj{} +value:
       Empty.absurd({Check.member(S.json(S.Obj{}, value), name) == None{}
         : Maybe<&2, Value.Json>}, Bools.impossible(record))
@@ -408,3 +418,47 @@ def record_past(shape, value, name, record, proper, past):
           Rows.proper(label, of, rest, proper),
           Bools.neither_right(String.eq(name, label),
             Declared.has(name, Declared.names(rest)), past)))
+
+# the first of some values is written before the others
+law write_cons:
+  for +shape: S.Shape
+  for +value: S.Of(shape)
+  for +more: List<&2, S.Of(shape)>
+  {S.write(shape, value <> more)
+    == S.json(shape, value) <> S.write(shape, more) : List<&2, Value.Json>}
+
+# by the cases of shape and value
+def write_cons(shape, value, more):
+  match shape value:
+    case S.Str{} _:
+      {==}
+    case S.One{_} _:
+      {==}
+    case S.Formed{_} _:
+      {==}
+    case S.Whole{_, _} _:
+      {==}
+    case S.Signed{_, _} _:
+      {==}
+    case S.Dec{} S.Decimal{_}:
+      {==}
+    case S.Flag{} _:
+      {==}
+    case S.Many{_} _:
+      {==}
+    case S.Opt{_} _:
+      {==}
+    case S.Named{_, _} _:
+      {==}
+    case S.Strict{_} _:
+      {==}
+    case S.Dict{_} _:
+      {==}
+    case S.Obj{} _:
+      {==}
+    case S.Any{} _:
+      {==}
+    case S.End{} _:
+      {==}
+    case S.Row{_, _, _, _, _} Tuple{_, _}:
+      {==}

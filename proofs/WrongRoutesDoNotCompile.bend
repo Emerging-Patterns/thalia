@@ -2,11 +2,12 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/check.bend as Check
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/declared.bend as Shapes
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/bools.bend as Bools
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/defs/schemas.bend as Schemas
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/map.bend as Map
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/declared.bend as Shapes
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/bools.bend as Bools
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/defs/schemas.bend as Schemas
 import ../laws/WrongRoutesDoNotCompile.bend as Laws
 import ../laws/defs/Documents.bend as Documents
 import ../laws/defs/Refused.bend as Defs
@@ -388,6 +389,9 @@ def record_not_text(shape, record):
     case S.Strict{+of}:
       Empty.absurd({Declared.textual(S.Strict{of}) == False{} : Bool},
         Bools.impossible(record))
+    case S.Dict{+of}:
+      Empty.absurd({Declared.textual(S.Dict{of}) == False{} : Bool},
+        Bools.impossible(record))
     case S.Any{}:
       Empty.absurd({Declared.textual(S.Any{}) == False{} : Bool},
         Bools.impossible(record))
@@ -466,6 +470,12 @@ def read_refused(shape, txt, way, proper, other):
           read_refused(of, txt, way,
             Bools.right(Shapes.is_record(of), Shapes.proper(of), proper),
             record_not_text(of, Bools.left(Shapes.is_record(of), Shapes.proper(of), proper)))))
+    case S.Dict{+of}:
+      %Equal.sym(Check.Read<List<&2, S.Of(S.Dict{of})>>, Check.read(S.Dict{of}, [Check.At{way, Json.str(txt)}]),
+          Check.Wrong{[Check.wrong("dict_type", way, "Input should be a valid dictionary", Json.str(txt), Nil{})]},
+          Map.not_object(of, way, Json.str(txt), {==})) :
+        {Defs.is_wrong(List<&2, S.Of(S.Dict{of})>, _) == True{} : Bool}
+      {==}
     case S.Obj{}:
       {==}
     case S.End{}:

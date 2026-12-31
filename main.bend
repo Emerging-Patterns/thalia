@@ -28,11 +28,11 @@ import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/main.bend as E
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/number.bend as N
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/check.bend as Check
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/sure.bend as Sure
+import 0x4cb0e0d8185444cac9db14c5c6183289/main.bend as E
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/number.bend as N
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/sure.bend as Sure
 import ./src/input.bend as I
 import ./src/media.bend as Media
 import ./src/declared.bend as Declared
@@ -103,6 +103,10 @@ def nullable(of: S.Shape) -> S.Shape:  # noqa: L001 ezschema's
 # a shape the document describes once, by name
 def named(name: String, of: S.Shape) -> S.Shape:  # noqa: L001 ezschema's
   E.named(name, of)
+
+# an object whose names are not known beforehand, with values of one shape
+def map(of: S.Shape) -> S.Shape:  # noqa: L001 ezschema's
+  E.map(of)
 
 # an object of any members
 def object() -> S.Shape:  # noqa: L001 ezschema's

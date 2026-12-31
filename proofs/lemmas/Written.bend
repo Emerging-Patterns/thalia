@@ -2,9 +2,9 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/number.bend as N
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/bools.bend as Bools
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/number.bend as N
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/bools.bend as Bools
 import ../../laws/OnlyJsonIsSent.bend as Laws
 import ../../main.bend as T
 import ../../src/route.bend as R
@@ -185,6 +185,25 @@ def member(name, values, obj, one, two):
     case Con{_, _} Value.JBind{_, _, _, _}:
       two
 
+# the members of an object made of names and values that are values are values
+law paired:
+  for +names: List<&2, String>
+  for +values: List<&2, Value.Json>
+  for +all: {each(values) == True{} : Bool}
+  {V.is_value(S.paired(names, values), V.Members{}) == True{} : Bool}
+
+# along the two lists
+def paired(names, values, all):
+  match names values:
+    case Con{+name, +more} Con{+value, +others}:
+      Bools.both(V.is_value(value, V.Whole{}), V.is_value(S.paired(more, others), V.Members{}),
+        Bools.left(V.is_value(value, V.Whole{}), each(others), all),
+        paired(more, others, Bools.right(V.is_value(value, V.Whole{}), each(others), all)))
+    case Nil{} _:
+      {==}
+    case Con{_, _} Nil{}:
+      {==}
+
 # every value of a shape without `any()` and `object()` is written as one
 law written:
   for +shape: S.Shape
@@ -238,6 +257,12 @@ def written(shape, values, plain):
       before(S.head(S.write(of, [value])), S.write(S.Strict{of}, more),
         first(S.write(of, [value]), written(of, [value], plain)),
         written(S.Strict{of}, more, plain))
+    case S.Dict{+of} Con{+value, +more}:
+      before(Value.JObj{S.paired(S.keys(S.Of(of), value), S.write(of, S.items(S.Of(of), value)))},
+        S.write(S.Dict{of}, more),
+        paired(S.keys(S.Of(of), value), S.write(of, S.items(S.Of(of), value)),
+          written(of, S.items(S.Of(of), value), plain)),
+        written(S.Dict{of}, more, plain))
     case S.End{} Con{+value, +more}:
       written(S.End{}, more, plain)
     case S.Row{+name, +says, +presence, +of, +rest} Con{(+value, +others), +more}:

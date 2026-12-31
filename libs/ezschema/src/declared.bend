@@ -41,6 +41,8 @@ def proper(shape: S.Shape) -> Bool:
   match shape:
     case S.Many{of}:
       proper(of)
+    case S.Dict{of}:
+      proper(of)
     case S.Opt{of}:
       proper(of)
     case S.Named{_, of}:
