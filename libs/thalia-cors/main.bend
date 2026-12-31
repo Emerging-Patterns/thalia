@@ -20,6 +20,14 @@ def allow(origins: List<&2, String>) -> Rules.Cfg:  # noqa: L001 the Rules.Cfg c
   Rules.Cfg{origins, ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
     ["content-type", "authorization"], False{}, "600", []}
 
+# the same `cfg`, with pages allowed to read these headers of a reply too:
+# `Cors.exposing(["Location"], Cors.allow(..))`
+def exposing(names: List<&2, String>, cfg: Rules.Cfg) -> Rules.Cfg:
+  match cfg:
+    case Rules.Cfg{origins, methods, headers, credentials, max_age, expose}:
+      Rules.Cfg{origins, methods, headers, credentials, max_age,
+        List.append(&2, String, expose, names)}
+
 # `Vary: Origin` on a reply that the rules gave no origin: `none`. Where they
 # give one that isn't `*`, they say it themselves
 def varied.on(none: Bool, reply: Http.Reply) -> Http.Reply:

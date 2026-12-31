@@ -3,6 +3,7 @@
 # proofs/; LAWS.bend and PROOF.bend only import them. The gate: the first line
 # `bend PROOF.bend` prints is exactly `ALL PROOFS CHECK`.
 import Base
+import ./laws/ExposingAddsNames.bend as ExposingAddsNames
 import ./laws/OwnRepliesCarryTheRules.bend as OwnRepliesCarryTheRules
 import ./laws/PreflightsStopHere.bend as PreflightsStopHere
 import ./laws/RepliesVaryByOrigin.bend as RepliesVaryByOrigin
