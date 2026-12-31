@@ -55,9 +55,9 @@
 # Not here: blobs (JSON has none; a query for one is refused).
 import Base
 import ./sqlite/sqlite.bend as Sql
-import 0x1d969078bbb1eeb313c5a7038755bf9a/main.bend as E
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/shape.bend as S
-import 0x1d969078bbb1eeb313c5a7038755bf9a/src/number.bend as N
+import 0x378b2040883422522511f5be27114c6b/main.bend as E
+import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
+import 0x378b2040883422522511f5be27114c6b/src/number.bend as N
 import ./src/reply.bend as R
 import ./src/text.bend as Text
 import ./src/query.bend as Q
