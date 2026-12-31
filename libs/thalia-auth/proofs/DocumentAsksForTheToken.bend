@@ -6,6 +6,7 @@ import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ../laws/DocumentAsksForTheToken.bend as Laws
 import ../laws/defs/Names.bend as Names
+import ../laws/defs/Offered.bend as Offered
 import ../main.bend as Auth
 import ../src/openapi.bend as Openapi
 
@@ -120,17 +121,259 @@ def Laws.member_kept(name, value, more, other):
       == (name, value) <> Openapi.refusable(more) : List<&2, Value.Member()>}
   {==}
 
+# the cells of members are read back reversed onto what was there
+law cells_read:
+  for +members: List<&2, Value.Member()>
+  for +acc: List<&2, Value.Member()>
+  {Value.members.go(Openapi.cells(members), acc)
+    == List.reverse.go(&2, Value.Member(), members, acc)
+    : List<&2, Value.Member()>}
+
+def cells_read(members, acc):
+  match members:
+    case Nil{}:
+      {==}
+    case Con{(+name, +value), +more}:
+      cells_read(more, (name, value) <> acc)
+
+# reversed twice is as it was
+law twice:
+  for +members: List<&2, Value.Member()>
+  for +acc: List<&2, Value.Member()>
+  {List.reverse.go(&2, Value.Member(),
+      List.reverse.go(&2, Value.Member(), members, acc), [])
+    == List.reverse.go(&2, Value.Member(), acc, members)
+    : List<&2, Value.Member()>}
+
+def twice(members, acc):
+  match members:
+    case Nil{}:
+      {==}
+    case Con{+one, +more}:
+      twice(more, one <> acc)
+
+# the members of the object of some members are those
+law members_object:
+  for +members: List<&2, Value.Member()>
+  {Json.members(Openapi.object(members)) == members : List<&2, Value.Member()>}
+
+def members_object(members):
+  %Equal.sym(List<&2, Value.Member()>,
+    Value.members.go(Openapi.cells(members), []),
+    List.reverse.go(&2, Value.Member(), members, []),
+    cells_read(members, [])) :
+    {List.reverse(&2, Value.Member(), _) == members : List<&2, Value.Member()>}
+  twice(members, [])
+
+# the head of the members that a name is set in, by whether it has that name
+law put_found.at:
+  for +hit: Bool
+  for +name: String
+  for +value: Value.Json
+  for +one: String
+  for +old: Value.Json
+  for +more: List<&2, Value.Member()>
+  for +same: {String.eq(one, name) == hit : Bool}
+  for +next: {Openapi.find(name, Openapi.put(name, value, more))
+    == Some{value} : Maybe<&2, Value.Json>}
+  {Openapi.find(name, Openapi.put.at(hit, one, old, value, more,
+      _u => Openapi.put(name, value, more))) == Some{value}
+    : Maybe<&2, Value.Json>}
+
+def put_found.at(hit, name, value, one, old, more, same, next):
+  match hit:
+    case True{}:
+      %Equal.sym(Bool, String.eq(one, name), True{}, same) :
+        {Openapi.find.at(_, value, _u => Openapi.find(name, more))
+          == Some{value} : Maybe<&2, Value.Json>}
+      {==}
+    case False{}:
+      %Equal.sym(Bool, String.eq(one, name), False{}, same) :
+        {Openapi.find.at(_, old,
+          _u => Openapi.find(name, Openapi.put(name, value, more)))
+          == Some{value} : Maybe<&2, Value.Json>}
+      next
+
+# what a name is set to is found under it, when the name is its own
+law put_found:
+  for +name: String
+  for +value: Value.Json
+  for +members: List<&2, Value.Member()>
+  for +own: {String.eq(name, name) == True{} : Bool}
+  {Openapi.find(name, Openapi.put(name, value, members)) == Some{value}
+    : Maybe<&2, Value.Json>}
+
+def put_found(name, value, members, own):
+  match members:
+    case Nil{}:
+      %Equal.sym(Bool, String.eq(name, name), True{}, own) :
+        {Openapi.find.at(_, value, _u => None{}) == Some{value}
+          : Maybe<&2, Value.Json>}
+      {==}
+    case Con{(+one, +old), +more}:
+      put_found.at(String.eq(one, name), name, value, one, old, more, {==},
+        put_found(name, value, more, own))
+
+# what is found once a member is added at the end: the one that was there, else
+# that
+law end_found.at:
+  for +hit: Bool
+  for +name: String
+  for +value: Value.Json
+  for +old: Value.Json
+  for +more: List<&2, Value.Member()>
+  for +next: {Openapi.find(name, Openapi.appended(more, name, value))
+    == Some{Maybe.default(&2, Value.Json, Openapi.find(name, more), value)}
+    : Maybe<&2, Value.Json>}
+  {Openapi.find.at(hit, old,
+      _u => Openapi.find(name, Openapi.appended(more, name, value)))
+    == Some{Maybe.default(&2, Value.Json,
+      Openapi.find.at(hit, old, _u => Openapi.find(name, more)), value)}
+    : Maybe<&2, Value.Json>}
+
+def end_found.at(hit, name, value, old, more, next):
+  match hit:
+    case True{}:
+      {==}
+    case False{}:
+      next
+
+law end_found:
+  for +name: String
+  for +value: Value.Json
+  for +members: List<&2, Value.Member()>
+  for +own: {String.eq(name, name) == True{} : Bool}
+  {Openapi.find(name, Openapi.appended(members, name, value))
+    == Some{Maybe.default(&2, Value.Json, Openapi.find(name, members), value)}
+    : Maybe<&2, Value.Json>}
+
+def end_found(name, value, members, own):
+  match members:
+    case Nil{}:
+      %Equal.sym(Bool, String.eq(name, name), True{}, own) :
+        {Openapi.find.at(_, value, _u => None{}) == Some{value}
+          : Maybe<&2, Value.Json>}
+      {==}
+    case Con{(+one, +old), +more}:
+      end_found.at(String.eq(one, name), name, value, old, more,
+        end_found(name, value, more, own))
+
+# the member of an object made of some members, one of them set, is that
+law set_read:
+  for +name: String
+  for +value: Value.Json
+  for +members: List<&2, Value.Member()>
+  for +own: {String.eq(name, name) == True{} : Bool}
+  {Offered.member(name, Openapi.object(Openapi.put(name, value, members)))
+    == Some{value} : Maybe<&2, Value.Json>}
+
+def set_read(name, value, members, own):
+  %Equal.sym(List<&2, Value.Member()>,
+    Json.members(Openapi.object(Openapi.put(name, value, members))),
+    Openapi.put(name, value, members),
+    members_object(Openapi.put(name, value, members))) :
+    {Openapi.find(name, _) == Some{value} : Maybe<&2, Value.Json>}
+  put_found(name, value, members, own)
+
+def Laws.joined_schema(answer, content, media, old, body, json, shaped):
+  +in_answer = Json.members(Value.JObj{answer})
+  +in_content = Json.members(Value.JObj{content})
+  +in_media = Json.members(Value.JObj{media})
+  +with_media = Openapi.object(Openapi.put("schema", Openapi.either(old),
+    in_media))
+  +with_content = Openapi.object(Openapi.put("application/json", with_media,
+    in_content))
+  %Equal.sym(Maybe<&2, Value.Json>, Openapi.find("content", in_answer),
+    Some{Value.JObj{content}}, body) :
+    {Offered.schema(Openapi.object(Openapi.response.at(_, in_answer)))
+      == Some{Openapi.either(old)} : Maybe<&2, Value.Json>}
+  %Equal.sym(Maybe<&2, Value.Json>,
+    Openapi.find("application/json", in_content), Some{Value.JObj{media}},
+    json) :
+    {Offered.schema(Openapi.object(Openapi.put("content",
+        Openapi.object(Openapi.content.at(_, in_content)), in_answer)))
+      == Some{Openapi.either(old)} : Maybe<&2, Value.Json>}
+  %Equal.sym(Maybe<&2, Value.Json>, Openapi.find("schema", in_media),
+    Some{old}, shaped) :
+    {Offered.schema(Openapi.object(Openapi.put("content",
+        Openapi.object(Openapi.put("application/json",
+          Openapi.object(Openapi.media.at(_, in_media)), in_content)),
+        in_answer)))
+      == Some{Openapi.either(old)} : Maybe<&2, Value.Json>}
+  %Equal.sym(Maybe<&2, Value.Json>,
+    Offered.member("content", Openapi.object(Openapi.put("content",
+      with_content, in_answer))), Some{with_content},
+    set_read("content", with_content, in_answer, {==})) :
+    {Offered.inside("schema", Offered.inside("application/json", _))
+      == Some{Openapi.either(old)} : Maybe<&2, Value.Json>}
+  %Equal.sym(Maybe<&2, Value.Json>,
+    Offered.member("application/json", with_content), Some{with_media},
+    set_read("application/json", with_media, in_content, {==})) :
+    {Offered.inside("schema", _) == Some{Openapi.either(old)}
+      : Maybe<&2, Value.Json>}
+  set_read("schema", Openapi.either(old), in_media, {==})
+
+def Laws.json_added(answer, content, body, none):
+  +in_answer = Json.members(Value.JObj{answer})
+  +in_content = Json.members(Value.JObj{content})
+  +said = Json.obj([("schema", Openapi.refusal())])
+  +added = Openapi.appended(in_content, "application/json", said)
+  +with_content = Openapi.object(added)
+  %Equal.sym(Maybe<&2, Value.Json>, Openapi.find("content", in_answer),
+    Some{Value.JObj{content}}, body) :
+    {Offered.schema(Openapi.object(Openapi.response.at(_, in_answer)))
+      == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+  %Equal.sym(Maybe<&2, Value.Json>,
+    Openapi.find("application/json", in_content), None{}, none) :
+    {Offered.schema(Openapi.object(Openapi.put("content",
+        Openapi.object(Openapi.content.at(_, in_content)), in_answer)))
+      == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+  %Equal.sym(Maybe<&2, Value.Json>,
+    Offered.member("content", Openapi.object(Openapi.put("content",
+      with_content, in_answer))), Some{with_content},
+    set_read("content", with_content, in_answer, {==})) :
+    {Offered.inside("schema", Offered.inside("application/json", _))
+      == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+  %Equal.sym(List<&2, Value.Member()>, Json.members(with_content), added,
+    members_object(added)) :
+    {Offered.inside("schema", Openapi.find("application/json", _))
+      == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+  %Equal.sym(Maybe<&2, Value.Json>,
+    Openapi.find("application/json", added),
+    Some{Maybe.default(&2, Value.Json,
+      Openapi.find("application/json", in_content), said)},
+    end_found("application/json", said, in_content, {==})) :
+    {Offered.inside("schema", _) == Some{Openapi.refusal()}
+      : Maybe<&2, Value.Json>}
+  %Equal.sym(Maybe<&2, Value.Json>,
+    Openapi.find("application/json", in_content), None{}, none) :
+    {Offered.inside("schema", Some{Maybe.default(&2, Value.Json, _, said)})
+      == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+  {==}
+
 def Laws.refusal_added(members, none):
-  %Equal.sym(Bool, Openapi.has("401", members), False{}, none) :
-    {Openapi.added(_, "401", Openapi.unauthorized(), members)
+  %Equal.sym(Maybe<&2, Value.Json>, Openapi.find("401", members), None{},
+    none) :
+    {Openapi.refusing.at(_, members)
       == List.append(&2, Value.Member(), members,
         [("401", Openapi.unauthorized())]) : List<&2, Value.Member()>}
   one_more(members, "401", Openapi.unauthorized())
 
-def Laws.refusal_kept(members, there):
-  %Equal.sym(Bool, Openapi.has("401", members), True{}, there) :
-    {Openapi.added(_, "401", Openapi.unauthorized(), members) == members
+def Laws.refusal_joined(members, old, there):
+  %Equal.sym(Maybe<&2, Value.Json>, Openapi.find("401", members), Some{old},
+    there) :
+    {Openapi.refusing.at(_, members)
+      == Openapi.put("401", Openapi.response(old), members)
       : List<&2, Value.Member()>}
+  {==}
+
+def Laws.either_offers(old):
+  {==}
+
+def Laws.silent_body(members):
+  {==}
+
+def Laws.unshaped_body(members):
   {==}
 
 def Laws.other_member_kept(open, path, name, value, more, other):

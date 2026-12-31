@@ -214,19 +214,6 @@ def appended(
     case Con{one, more}:
       one <> appended(more, name, value)
 
-# these members, with this one at the end unless the name is there
-def added(
-  there: Bool,
-  name: String,
-  value: Value.Json,
-  members: List<&2, Value.Member()>
-) -> List<&2, Value.Member()>:
-  match there:
-    case True{}:
-      members
-    case False{}:
-      appended(members, name, value)
-
 # the first member of a name gets this value
 def put.at(
   hit: Bool,
@@ -257,13 +244,95 @@ def put(
 
 # --- an operation ---
 
-# the answers of an operation that needs the token: a 401 too, unless it has
-# one
-def answers(+value: Value.Json) -> Value.Json:
+# a schema that admits what `old` does, and the plugin's refusal too: thalia
+# tells of two shapes under one status so
+def either(old: Value.Json) -> Value.Json:
+  Json.obj([("anyOf", Json.arr([old, refusal()]))])
+
+# the members of a media type, its schema admitting the refusal too: one without
+# a schema admits any body as it is
+def media.at(
+  found: Maybe<&2, Value.Json>,
+  members: List<&2, Value.Member()>
+) -> List<&2, Value.Member()>:
+  match found:
+    case None{}:
+      members
+    case Some{old}:
+      put("schema", either(old), members)
+
+# a media type, told of the refusal
+def media(+value: Value.Json) -> Value.Json:
   match value:
     case Value.JObj{pairs}:
       +members = Json.members(Value.JObj{pairs})
-      object(added(has("401", members), "401", unauthorized(), members))
+      object(media.at(find("schema", members), members))
+    case _:
+      value
+
+# the members of `content`: its JSON admits the refusal too, or is added for it
+def content.at(
+  found: Maybe<&2, Value.Json>,
+  members: List<&2, Value.Member()>
+) -> List<&2, Value.Member()>:
+  match found:
+    case None{}:
+      appended(members, "application/json",
+        Json.obj([("schema", refusal())]))
+    case Some{old}:
+      put("application/json", media(old), members)
+
+# `content`, told of the refusal
+def content(+value: Value.Json) -> Value.Json:
+  match value:
+    case Value.JObj{pairs}:
+      +members = Json.members(Value.JObj{pairs})
+      object(content.at(find("application/json", members), members))
+    case _:
+      value
+
+# the members of an answer: one without `content` says nothing of its body, and
+# is left so
+def response.at(
+  found: Maybe<&2, Value.Json>,
+  members: List<&2, Value.Member()>
+) -> List<&2, Value.Member()>:
+  match found:
+    case None{}:
+      members
+    case Some{old}:
+      put("content", content(old), members)
+
+# the 401 that an operation has already, told of the plugin's body beside its
+# own: its description stays
+def response(+value: Value.Json) -> Value.Json:
+  match value:
+    case Value.JObj{pairs}:
+      +members = Json.members(Value.JObj{pairs})
+      object(response.at(find("content", members), members))
+    case _:
+      value
+
+# the answers with a 401 that admits the plugin's: a new one, or the one there
+def refusing.at(
+  found: Maybe<&2, Value.Json>,
+  members: List<&2, Value.Member()>
+) -> List<&2, Value.Member()>:
+  match found:
+    case None{}:
+      appended(members, "401", unauthorized())
+    case Some{old}:
+      put("401", response(old), members)
+
+# such answers
+def refusing(+members: List<&2, Value.Member()>) -> List<&2, Value.Member()>:
+  refusing.at(find("401", members), members)
+
+# the answers of an operation that needs the token
+def answers(+value: Value.Json) -> Value.Json:
+  match value:
+    case Value.JObj{pairs}:
+      object(refusing(Json.members(Value.JObj{pairs})))
     case _:
       value
 

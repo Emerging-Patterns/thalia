@@ -33,7 +33,7 @@ With [thalia-cors](../../thalia-cors/), list that first: a browser sends a prefl
 With `documented`, the document gets:
 
 - `components.securitySchemes.HTTPBearer`, `{"type":"http","scheme":"bearer"}`;
-- on every operation that isn't open, `"security":[{"HTTPBearer":[]}]`, and a 401 among its `responses` unless it has one: its description is `Not authenticated` and its schema that of a refusal, an object with a text as its `detail`, written in place.
+- on every operation that isn't open, `"security":[{"HTTPBearer":[]}]`, and a 401 among its `responses`: its description is `Not authenticated` and its schema that of a refusal, an object with a text as its `detail`, written in place. A 401 that is there already, from a route's [need](../../../docs/reference.md#routes-that-need-something-first) or [declared refusals](../../../docs/reference.md#refusals-in-the-document), keeps its description, and its schema becomes `anyOf` its own and that one, so that it admits both replies.
 
 The document and `bearer` judge an entry by one rule, operation by operation: with `"GET /items"`, the `get` of `/items` asks for no token and its `post` does.
 
