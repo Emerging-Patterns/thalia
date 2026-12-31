@@ -63,7 +63,7 @@ def theirs(+connection: U32) -> IO(Unit):
     IO.try(Unit, Up.db.close(db))
 
 def handle(conn: Db.Conn) -> IO(Db.Reply(U32)):
-  Db.Conn{handle} = conn
+  Db.Conn{handle, _} = conn
   IO.pure(Db.Reply(U32), Done{handle})
 
 def connection(+db: Db.Db) -> IO(Db.Reply(U32)):

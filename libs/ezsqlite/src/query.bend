@@ -10,7 +10,7 @@ import 0xc5e55043351cdf0f8efa120da1a9b207/src/declared.bend as Declared
 import ./text.bend as Text
 
 # whether rows are read, or changed
-type Does is Data:  # noqa: L001 its constructors only name things
+type Does is Data:
   Reads{}
   Changes{}
 
@@ -23,6 +23,14 @@ type Does is Data:  # noqa: L001 its constructors only name things
 type Query is Data:  # noqa: L001 its constructors only name things
   Query{does: Does, asks: S.Shape, gives: S.Shape, txt: Text.Cut}
   Never{gone: Empty, of: Query}
+
+# whether a query reads or changes
+def does(query: Query) -> Does:  # noqa: L001 a field of Query
+  match query:
+    case Query{does, _, _, _}:
+      does
+    case Never{gone, _}:
+      match gone:
 
 # what a query asks for
 def asks(query: Query) -> S.Shape:  # noqa: L001 a field of Query

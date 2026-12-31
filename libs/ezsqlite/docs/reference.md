@@ -42,12 +42,12 @@ A query runs within a step. Its arguments follow by name, in the order they are 
 
 ## Steps
 
-A step is one transaction, and has the connection to itself.
+A step is one transaction, and has a connection to itself.
 
 | Step | |
 | :-- | :-- |
 | `write(A, db, conn => ..)` | all it did is kept when it answers `Done`, nothing when it refuses |
-| `read(A, db, conn => ..)` | all it sees is of one moment; nothing it does is kept |
+| `read(A, db, conn => ..)` | all it sees is of one moment; it changes nothing: a change in it is refused |
 
 `then` hands a query's answer to the next one, or stops at a refusal; `reading` does so with an end that needs no IO:
 
@@ -55,13 +55,19 @@ A step is one transaction, and has the connection to itself.
 Db.then(A, B, first, a => second(a))
 ```
 
-A step must not start another one on the same database: it would wait for itself. Use a `Conn` only inside its step, one query after the other: kept or forked, its queries would run outside the transaction, or hold up the whole program.
+Writing steps take turns on one connection. Reading steps have four others (`open_with(readers, path, ..)` takes another number, 0 for none), so they go on beside each other and beside a write. A reading step sees what was committed when it began: after a `write` has answered, every step that begins sees it, and one that began earlier doesn't.
+
+A query that changes (`change`, `insert`, `insert_all`) is refused in a `read` step, with a message that says to use `write`.
+
+A database has readers only in WAL, which `open` puts a file into. `:memory:`, a temporary database and a file system without WAL have none, and there all steps take turns. In WAL the `-wal` file is only started over when no step is reading it, so reading steps that overlap without a pause keep it growing.
+
+A step can't start another on the same database, nor close it: that is refused, as it would wait for itself. A program built to JavaScript, and a computation that a step forks and waits for, are not told so and wait for ever. Use a `Conn` only inside its step, one query after the other: kept or forked, its queries would run outside the transaction, or hold up the whole program.
 
 ## While a query runs
 
 A statement that took long lately, or wasn't run yet, runs off the program's event loop, so requests that need no database are answered meanwhile. Quick ones stay on the loop, as a hand-off costs more than they do. This is for a program built with `bend -o` to a native binary; on the JavaScript lane every statement runs in place.
 
-- A database is one connection, so other steps on it wait their turn, without holding up anything else.
+- A slow step holds its own connection: other reading steps go on while there is a reader left, and writing steps wait their turn, without holding up anything else.
 - A statement that was quick and turns slow (other parameters, a cold disk) holds up the program once, and is moved off the loop for its next runs.
 
 ## Opening
@@ -72,7 +78,7 @@ One `open` takes about 240 queries: past that the build fails with `an arity ove
 
 An upgrade is a list of statements. The list only grows: a file remembers in `user_version` how many it had. One that had more than the program knows is refused.
 
-`close(db)` waits for the running step.
+`close(db)` waits for the running steps.
 
 ## Answers
 
@@ -108,6 +114,8 @@ Db.at(note(), "txet", row)
 - each value goes by its parameter's name
 - rows read back as the values their columns hold, none left out and in order
 - a step is kept whole or not at all, and is tried again while the database is busy
+- a change in a reading step is refused before SQLite hears of it
+- writing steps take the writer and reading steps a reader, and only a database in WAL has readers
 - queries after each other stop at the first that is refused, and a refusal is one of the four above
 - upgrades run once and in order
 

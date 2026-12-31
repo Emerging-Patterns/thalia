@@ -8,7 +8,7 @@ new: open
   against a CHECK: refused a constraint, database: CHECK constraint failed: state IN ('new', 'old')
   half a step: refused a constraint, database: NOT NULL constraint failed: notes.says
   a step that regrets: refused its own, on second thought
-  a write in a step that reads: 1
+  a write in a step that reads: refused other, a reading step changes nothing: use Db.write for this query
   a note on no thing: refused a constraint, database: FOREIGN KEY constraint failed
   has: [{"things":2,"notes":1}]
   misread: refused other, a row is not as declared: [{"type":"string_type","loc":["size"],"msg":"Input should be a text, not a number or a blob","input":null}]
