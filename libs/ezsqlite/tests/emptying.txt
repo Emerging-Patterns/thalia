@@ -1,0 +1,58 @@
+-- steps while the WAL is emptied
+marked, waiting before the emptying: waits
+plain, waiting before the emptying: waits
+held: done
+held: done
+marked, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+marked, asked while it emptied: done
+plain, asked while it emptied: done
+write, asked while it emptied: done
+close: not asked
+marked after: done
+-- close while the WAL is emptied
+marked, waiting before the emptying: waits
+plain, waiting before the emptying: waits
+held: done
+held: done
+marked, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+plain, waiting before the emptying: done
+marked, asked while it emptied: done
+plain, asked while it emptied: done
+write, asked while it emptied: done
+close: done
+marked after: refused, the database is closed
+-- close behind steps that stood aside
+held: done
+plain, standing aside: done
+plain, standing aside: done
+plain, standing aside: done
+plain, standing aside: done
+close: done
+-- a busy database
+writer keeps it: done
+a write: done
+marked, busy: refused, the database is busy
+marked, busy: refused, the database is busy
+marked, busy: refused, the database is busy
+the marked turn is free: yes
+writer lets it go: done
+a write: done
+marked, after: done
+the marked turn is free: yes

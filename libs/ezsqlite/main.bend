@@ -891,6 +891,16 @@ def passed(  # noqa: L001 talks to SQLite (trusted above)
     case Wait{_}:
       IO.pure(Bool, False{})
 
+# goes through the gate, behind those who wait at it, each of whom lets in the
+# next. While one has it from another it looks shut, so none goes on before all
+# are through: a reading step would find it shut and stand aside again, and
+# `close` would be ahead of it at the readers
+def passed.through(+gate: Chan(Unit)) -> IO(Unit):
+  do IO<Unit>:
+    _in : Maybe<&1, Unit> <- Chan.recv(Unit, gate)
+    unshut(gate)
+    IO.sleep(0)
+
 # where a step's turn is had, and the gate beside it
 type Door is Data:  # noqa: L001 holds channels (trusted above)
   Door{turns: Chan(U32), gate: Chan(Unit)}
@@ -913,8 +923,8 @@ def turn.give(door: Door, conn: U32) -> IO(Unit):
 
 # until the gate is open
 def turn.await(door: Door) -> IO(Unit):
-  Door{_, +gate} = door
-  IO.bind(Maybe<&1, Unit>, Unit, Chan.recv(Unit, gate), _g => unshut(gate))
+  Door{_, gate} = door
+  passed.through(gate)
 
 # the channel a step waits at, whether it takes a reader, and the gate
 def waited(  # noqa: L001 talks to SQLite (trusted above)
@@ -1296,11 +1306,6 @@ def done(  # noqa: L001 talks to SQLite (trusted above)
     after(Unit, Unit, Sql.db.close(handle),
       _v => IO.pure(Reply(Unit), Done{Unit{}}))
 
-# goes through the gate: the reading steps that an emptying of the WAL had stand
-# aside are through before, and so ahead at the readers
-def queued.behind(+gate: Chan(Unit)) -> IO(Unit):
-  IO.bind(Maybe<&1, Unit>, Unit, Chan.recv(Unit, gate), _g => unshut(gate))
-
 # with readers, and the writer's turn had: the marked steps' turns, then each
 # reader once its step is over
 def drain(  # noqa: L001 talks to SQLite (trusted above)
@@ -1318,7 +1323,7 @@ def drain(  # noqa: L001 talks to SQLite (trusted above)
     case Some{_}:
       do IO<Reply(Unit)>:
         emptied.marks(Pool.slow(U32.to_nat(readers)), slow)
-        queued.behind(gate)
+        passed.through(gate)
         drained(U32.to_nat(readers), reading)
         done(handle, writing, reading, slow)
 
