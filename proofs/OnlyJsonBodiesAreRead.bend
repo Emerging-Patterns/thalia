@@ -33,8 +33,8 @@ def Laws.refused(
         Defs.refused(inputs, len, headers), True{}, bad)))
     : {T.on.checked(_, inputs, status, answer, handler, path, query,
         Bytes.Bytes{len, words})
-      == IO.pure(R.Said, R.Said{415, R.detail(Json.str(
-          "Send the body with Content-Type: application/json"))})
+      == IO.pure(R.Said, R.Refused{415, Json.str(
+          "Send the body with Content-Type: application/json")})
       : IO(R.Said)}
   {==}
 

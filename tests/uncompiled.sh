@@ -266,3 +266,22 @@ def got(+a: T.Of(pair())) -> IO(T.Reply<String>):
 def one() -> T.Route():
   T.get("/", "a", "", [T.cookie(T.field("id", pair()))], T.text(), got)
 EOF
+# the shape of an app's errors is declared right as a route's answer is
+says 'ALL PROOFS CHECK' <<'EOF'
+def problem() -> T.Shape():
+  T.named("Problem", T.record([T.field("status", T.whole())]))
+def told(+status: U32, +why: T.Why) -> T.Of(problem()):
+  T.make(problem())("status", status)
+def errors() -> T.Errors():
+  T.errors(problem(), told)
+EOF
+for name in ValidationError HTTPValidationError HTTPRefusal; do
+  says "are the document's own shapes" <<EOF
+def problem() -> T.Shape():
+  T.named("$name", T.record([T.field("status", T.whole())]))
+def told(+status: U32, +why: T.Why) -> T.Of(problem()):
+  T.make(problem())("status", status)
+def errors() -> T.Errors():
+  T.errors(problem(), told)
+EOF
+done

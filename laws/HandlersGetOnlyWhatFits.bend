@@ -106,7 +106,7 @@ law wrong_stops:
   for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   for errors: List<&2, Value.Json>
   {T.run(inputs, status, answer, handler, Check.Wrong{errors})
-    == IO.pure(R.Said, R.Said{422, R.detail(Json.arr(errors))}) : IO(R.Said)}
+    == IO.pure(R.Said, R.Refused{422, Json.arr(errors)}) : IO(R.Said)}
 
 # LAW: a handler gets its first input first, then the others
 law in_order:

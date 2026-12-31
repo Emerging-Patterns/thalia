@@ -42,7 +42,7 @@ law unfit_refused:
     == Check.Wrong{errors} : Check.Read<List<&2, S.Of(answer)>>}
   for +json: {V.fit(V.loose(answer), S.json(answer, value)) == True{} : Bool}
   {T.said(status, answer, T.Ok{value})
-    == R.Said{500, R.detail(Json.arr(errors))} : R.Said}
+    == R.Refused{500, Json.arr(errors)} : R.Said}
 
 # LAW: what is sent is what was read, and that fits
 law sent_fits:
@@ -66,4 +66,4 @@ law no_said:
   for +refused: U32
   for why: String
   {T.said(status, answer, T.No{refused, why})
-    == R.Said{refused, R.detail(Json.str(why))} : R.Said}
+    == R.Refused{refused, Json.str(why)} : R.Said}

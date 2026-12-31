@@ -11,6 +11,7 @@ import ./proofs/DocumentHoldsTheRoutes.bend as PDocumentHoldsTheRoutes
 import ./proofs/DocumentTellsTheAnswers.bend as PDocumentTellsTheAnswers
 import ./proofs/DocumentTellsTheInputs.bend as PDocumentTellsTheInputs
 import ./proofs/ErrorsSayWhatIsWrong.bend as PErrorsSayWhatIsWrong
+import ./proofs/ErrorsTakeTheAppsShape.bend as PErrorsTakeTheAppsShape
 import ./proofs/FirstRouteAnswers.bend as PFirstRouteAnswers
 import ./proofs/HandlersGetOnlyWhatFits.bend as PHandlersGetOnlyWhatFits
 import ./proofs/HeadIsAnsweredAsGet.bend as PHeadIsAnsweredAsGet

@@ -22,10 +22,10 @@ import ../src/value.bend as V
 
 # what is answered in place of an answer that is no JSON value
 def refused() -> R.Said:
-  R.Said{500, R.detail(Json.arr([Json.obj([("type", Json.str("json_type")),
+  R.Refused{500, Json.arr([Json.obj([("type", Json.str("json_type")),
     ("loc", Json.arr([Json.str("response")])),
     ("msg", Json.str("Input should be a JSON value")),
-    ("input", Json.null())])]))}
+    ("input", Json.null())])])}
 
 # the body of what is said
 def body(said: R.Said) -> Value.Json:
@@ -34,6 +34,10 @@ def body(said: R.Said) -> Value.Json:
       body
     case R.Headed{_, _, body}:
       body
+    case R.Refused{_, why}:
+      R.detail(why)
+    case R.Turned{_, _, why}:
+      R.detail(why)
 
 # LAW: an answer whose JSON is no JSON value is not sent
 law no_value_refused:

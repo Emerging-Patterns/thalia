@@ -33,8 +33,8 @@ law refused:
   for +bad: {Defs.refused(inputs, len, headers) == True{} : Bool}
   {T.on(inputs, status, answer, handler,
       R.Asked{path, query, headers, Bytes.Bytes{len, words}})
-    == IO.pure(R.Said, R.Said{415, R.detail(Json.str(
-      "Send the body with Content-Type: application/json"))}) : IO(R.Said)}
+    == IO.pure(R.Said, R.Refused{415, Json.str(
+      "Send the body with Content-Type: application/json")}) : IO(R.Said)}
 
 # LAW: with one Content-Type field it is its media type that counts
 law one_field:

@@ -65,7 +65,7 @@ law refusal_headed:
   for +why: String
   {T.said(status, answer, T.with_headers(S.Of(answer), headers,
       T.No{refused, why}))
-    == R.Headed{headers, refused, R.detail(Json.str(why))} : R.Said}
+    == R.Turned{headers, refused, Json.str(why)} : R.Said}
 
 # LAW: so has a value that is read as its shape
 law value_headed:
@@ -94,7 +94,7 @@ law unfit_bare:
     == Check.Wrong{errors} : Check.Read<List<&2, S.Of(answer)>>}
   for +json: {V.fit(V.loose(answer), S.json(answer, value)) == True{} : Bool}
   {T.said(status, answer, T.with_headers(S.Of(answer), headers, T.Ok{value}))
-    == R.Said{500, R.detail(Json.arr(errors))} : R.Said}
+    == R.Refused{500, Json.arr(errors)} : R.Said}
 
 # LAW: nor has one that is no JSON value
 law no_json_bare:

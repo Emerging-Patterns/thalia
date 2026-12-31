@@ -224,10 +224,21 @@ def body(field: S.Field) -> I.Input:  # noqa: L001 the I.Input constructor
 
 # --- answers ---
 
+# one thing that is wrong: its kind, such as `missing`, where, such as
+# `["body", "email"]`, and what a person is told
+type Problem is Data:
+  Problem{kind: String, loc: List<&2, String>, msg: String}
+
+# why there is no answer: one reason, or all that is wrong
+type Why is Data:
+  Reason{text: String}
+  Problems{problems: List<&2, Problem>}
+
 # a handler's answer, or the status and the reason there is none
 type Reply<-A: Data> is Data:
   Ok{value: A}
   No{status: U32, why: String}
+  Wrong{status: U32, problems: List<&2, Problem>}
   Headed{headers: List<&2, Headers.Field()>, reply: Reply<A>}
 
 # a reply with these headers on it, a refusal too:
@@ -248,6 +259,8 @@ def then.on(
   match got:
     case No{status, why}:
       IO.pure(Reply<B>, No{status, why})
+    case Wrong{status, problems}:
+      IO.pure(Reply<B>, Wrong{status, problems})
     case Ok{value}:
       go(value)
     case Headed{headers, reply}:
@@ -285,7 +298,7 @@ def sent(
     case Check.Good{_}:
       R.Said{status, answer}
     case Check.Wrong{errors}:
-      R.Said{500, R.detail(Json.arr(errors))}
+      R.Refused{500, Json.arr(errors)}
 
 # an answer in JSON, held against its shape unless every value there is fits it
 def held(
@@ -312,9 +325,9 @@ def judged(
     case True{}:
       held(Sure.sure(answer), status, answer, sends)
     case False{}:
-      R.Said{500, R.detail(Json.arr([Check.wrong("json_type",
+      R.Refused{500, Json.arr([Check.wrong("json_type",
         [Json.str("response")], "Input should be a JSON value", Json.null(),
-        Nil{})]))}
+        Nil{})])}
 
 # the answer a handler's value is, under this status when it fits its shape
 def answered(+status: U32, +answer: S.Shape, value: S.Of(answer)) -> R.Said:
@@ -327,6 +340,10 @@ def settled(+status: U32, got: R.Said) -> R.Said:
   match got:
     case R.Headed{had, code, body}:
       R.Headed{had, code, body}
+    case R.Turned{had, code, why}:
+      R.Turned{had, code, why}
+    case R.Refused{code, why}:
+      R.Refused{code, why}
     case R.Said{+code, +body}:
       Bool.pick(R.Said, U32.is_eq(code, 0), R.Headed{Nil{}, status, body},
         R.Said{code, body})
@@ -338,6 +355,18 @@ def worn(headers: List<&2, Headers.Field()>, got: R.Said) -> R.Said:
       R.Headed{List.append(&2, Headers.Field(), headers, had), code, body}
     case R.Said{code, body}:
       R.Said{code, body}
+    case R.Turned{had, code, why}:
+      R.Turned{List.append(&2, Headers.Field(), headers, had), code, why}
+    case R.Refused{code, why}:
+      R.Refused{code, why}
+
+# a problem as a 422 writes one, of a handler's own
+def entry(problem: Problem) -> Value.Json:
+  match problem:
+    case Problem{kind, loc, msg}:
+      Json.obj([("type", Json.str(kind)),
+        ("loc", Json.arr_of(~String, ~Json.str, loc)), ("msg", Json.str(msg)),
+        ("input", Json.null())])
 
 # a reply that headers were put on
 def carried(
@@ -349,7 +378,9 @@ def carried(
     case Ok{value}:
       settled(status, answered(0, answer, value))
     case No{refused, why}:
-      R.Headed{Nil{}, refused, R.detail(Json.str(why))}
+      R.Turned{Nil{}, refused, Json.str(why)}
+    case Wrong{refused, problems}:
+      R.Turned{Nil{}, refused, Json.arr_of(~Problem, ~entry, problems)}
     case Headed{headers, inner}:
       worn(headers, carried(status, answer, inner))
 
@@ -359,7 +390,9 @@ def said(+status: U32, +answer: S.Shape, reply: Reply<S.Of(answer)>) -> R.Said:
     case Ok{value}:
       answered(status, answer, value)
     case No{status, why}:
-      R.Said{status, R.detail(Json.str(why))}
+      R.Refused{status, Json.str(why)}
+    case Wrong{status, problems}:
+      R.Refused{status, Json.arr_of(~Problem, ~entry, problems)}
     case Headed{headers, inner}:
       worn(headers, carried(status, answer, inner))
 
@@ -373,7 +406,7 @@ def run(
 ) -> IO(R.Said):
   match given:
     case Check.Wrong{errors}:
-      IO.pure(R.Said, R.Said{422, R.detail(Json.arr(errors))})
+      IO.pure(R.Said, R.Refused{422, Json.arr(errors)})
     case Check.Good{values}:
       IO.bind(Reply<S.Of(answer)>, R.Said,
         I.run(inputs, IO(Reply<S.Of(answer)>), handler, values),
@@ -391,8 +424,8 @@ def on.labelled(
 ) -> IO(R.Said):
   match refused:
     case True{}:
-      IO.pure(R.Said, R.Said{415,
-        R.detail(Json.str("Send the body with Content-Type: application/json"))})
+      IO.pure(R.Said, R.Refused{415,
+        Json.str("Send the body with Content-Type: application/json")})
     case False{}:
       R.Asked{path, query, headers, body} = asked
       run(inputs, status, answer, handler,
@@ -655,3 +688,126 @@ def serve_with(
 ) -> IO(Http.Reply):
   P.around(plugins, Http.Request{method, target, headers, ""},
     _u => R.serve(title, version, routes, method, target, headers, body))
+
+# --- errors of an app's own shape ---
+
+# the shape every error is answered in, and what makes a value of it. Its type
+# says how it is declared, as a route's does
+type Shaped<-declared: R.Declaration> is Type:
+  Shaped{shape: S.Shape, told: @+status: U32 -> @+why: Why -> S.Of(shape)}
+
+# what `serve_errors` takes: a shape that is declared right
+def Errors() -> Type:
+  Shaped<R.Sound{}>
+
+# every error in this shape: `told` is given the status and why, and its value
+# is what is sent. The shape is declared right as an answer's is
+def errors(
+  +shape: S.Shape,
+  told: @+status: U32 -> @+why: Why -> S.Of(shape)
+) -> Shaped<routed(Declared.trouble("/", Nil{}, shape))>:
+  Shaped{shape, told}
+
+# the text of a JSON string, "" for any other value
+def text_of(value: Value.Json) -> String:
+  Maybe.default(&2, String, Json.as_str(value), "")
+
+# one part of the way to a place: a name, or a number as its digits
+def part(value: Value.Json) -> Maybe<&2, String>:
+  match value:
+    case Value.JStr{name}:
+      Some{name}
+    case place:
+      Some{Json.print(place)}
+
+# the kind, place and text of one of thalia's errors
+def problem_of(error: Value.Json) -> Maybe<&2, Problem>:
+  +said = error
+  Some{Problem{text_of(Json.get(said, "type")),
+    Maybe.default(&2, List<&2, String>,
+      Json.as_list(~String, ~part, Json.get(said, "loc")), Nil{}),
+    text_of(Json.get(said, "msg"))}}
+
+# a reason is the errors when it is a list, else one text
+def why.of(found: Maybe<&2, List<&2, Problem>>, reason: Value.Json) -> Why:
+  match found:
+    case Some{problems}:
+      Problems{problems}
+    case None{}:
+      Reason{text_of(reason)}
+
+# a reason as data
+def why(+reason: Value.Json) -> Why:
+  why.of(Json.as_list(~Problem, ~problem_of, reason), reason)
+
+# the body to send: the app's when it is of its shape, else thalia's
+def fitted(got: R.Said, reason: Value.Json) -> Value.Json:
+  match got:
+    case R.Said{_, body}:
+      body
+    case _:
+      R.detail(reason)
+
+# a refusal in the app's shape, or as without one when its status or one of its
+# headers can't be sent
+def refusal(
+  sends: Bool,
+  +shape: S.Shape,
+  told: @+status: U32 -> @+why: Why -> S.Of(shape),
+  +headers: List<&2, Headers.Field()>,
+  +status: U32,
+  +reason: Value.Json
+) -> Http.Reply:
+  match sends:
+    case True{}:
+      R.reply(R.Headed{headers, status,
+        fitted(answered(status, shape, told(status, why(reason))), reason)})
+    case False{}:
+      R.reply(R.Turned{headers, status, reason})
+
+# an answer as it is sent, a refusal in the app's shape
+def shown(
+  +shape: S.Shape,
+  told: @+status: U32 -> @+why: Why -> S.Of(shape),
+  said: R.Said
+) -> Http.Reply:
+  match said:
+    case R.Refused{+status, +reason}:
+      refusal(Declared.is_status(status), shape, told, Nil{}, status, reason)
+    case R.Turned{+headers, +status, +reason}:
+      refusal(Bool.and(Declared.is_status(status), Headers.sound(headers)),
+        shape, told, headers, status, reason)
+    case other:
+      R.reply(other)
+
+# `serve_errors` of a request
+def answering(
+  errors: Errors(),
+  plugins: List<&1, P.Plugin()>,
+  title: String,
+  version: String,
+  routes: List<&1, Route()>,
+  +method: String,
+  +target: String,
+  rest: List<&2, Http.Header> & Bytes.Bytes
+) -> IO(Http.Reply):
+  match errors:
+    case Shaped{+shape, told}:
+      (+headers, body) = rest
+      P.around(plugins, Http.Request{method, target, headers, ""},
+        _u => R.serve.by(said => shown(shape, told, said),
+          docs => D.shaped(title, version, shape, docs), routes, method, target,
+          headers, body))
+
+# as `serve_with`, with every error in this shape: those of the routes, of a
+# path or a method that has none, and of handlers, and in the document
+def serve_errors(
+  errors: Errors(),
+  plugins: List<&1, P.Plugin()>,
+  title: String,
+  version: String,
+  routes: List<&1, Route()>
+) -> String -> String -> List<&2, Http.Header> -> Bytes.Bytes -> IO(Http.Reply):
+  method => target => headers => body =>
+    answering(errors, plugins, title, version, routes, method, target,
+      (headers, body))

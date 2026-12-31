@@ -156,8 +156,9 @@ def Laws.found_answers(
 ):
   %Equal.sym(Bool, String.eq(Qs.target.path(target), "/openapi.json"), False{},
     other) :
-    {R.serve.on(_, String.eq(R.verb(method), "GET"),
-      docs => D.document(title, version, docs), routes, R.verb(method), target, headers, body)
+    {R.serve.on(_, String.eq(R.verb(method), "GET"), said => R.reply(said),
+      docs => D.document(title, version, docs), routes, R.verb(method), target,
+      (headers, body))
       == R.answer(R.find(routes, R.verb(method),
         R.parts(String.split(Qs.target.path(target), '/')), Nil{}),
         Qs.parse(Qs.target.query(target)), headers, body) : IO(Http.Reply)}

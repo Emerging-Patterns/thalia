@@ -245,6 +245,16 @@ def both(outer, inner, got):
   match got:
     case R.Said{_, _}:
       {==}
+    case R.Refused{_, _}:
+      {==}
+    case R.Turned{+had, +code, +why}:
+      Equal.cong(List<&2, Defs.Field()>, R.Said,
+        headers => R.Turned{headers, code, why},
+        List.append(&2, Defs.Field(), outer,
+          List.append(&2, Defs.Field(), inner, had)),
+        List.append(&2, Defs.Field(),
+          List.append(&2, Defs.Field(), outer, inner), had),
+        grouped(outer, inner, had))
     case R.Headed{+had, +code, +body}:
       Equal.cong(List<&2, Defs.Field()>, R.Said,
         headers => R.Headed{headers, code, body},
@@ -268,13 +278,13 @@ def Laws.value_headed(headers, status, answer, value, values, proper, good, json
 
 def Laws.refusal_headed(headers, status, _answer, refused, why):
   Equal.cong(List<&2, Defs.Field()>, R.Said,
-    worn => R.Headed{worn, refused, R.detail(Json.str(why))},
+    worn => R.Turned{worn, refused, Json.str(why)},
     List.append(&2, Defs.Field(), headers, []), headers, ending(headers))
 
 def Laws.unfit_bare(headers, status, answer, value, errors, wrong, json):
   Equal.cong(R.Said, R.Said,
     got => T.worn(headers, T.settled(status, got)),
-    T.said(0, answer, T.Ok{value}), R.Said{500, R.detail(Json.arr(errors))},
+    T.said(0, answer, T.Ok{value}), R.Refused{500, Json.arr(errors)},
     Answers.unfit_refused(0, answer, value, errors, wrong, json))
 
 def Laws.no_json_bare(_headers, status, answer, value, none):
