@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.30.0...ezsqlite-v0.31.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* many waiting reads no longer make ezsqlite spin, and close refuses none of them ([#154](https://github.com/Emerging-Patterns/thalia/issues/154)) ([b0ea9f5](https://github.com/Emerging-Patterns/thalia/commit/b0ea9f5b2a892cf61b305b1ab5c0675299d21a1c))
+
 ## [0.30.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.29.0...ezsqlite-v0.30.0) (2026-12-31)
 
 
