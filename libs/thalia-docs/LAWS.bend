@@ -6,3 +6,4 @@ import Base
 import ./laws/OtherRequestsGoOn.bend as OtherRequestsGoOn
 import ./laws/ThePageAsksBesideItself.bend as ThePageAsksBesideItself
 import ./laws/ThePageHoldsNothingOfARequest.bend as ThePageHoldsNothingOfARequest
+import ./laws/WhatIsGivenStaysWhereItIsPut.bend as WhatIsGivenStaysWhereItIsPut

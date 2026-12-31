@@ -1,8 +1,8 @@
 # thalia-docs
 
-A plugin for [thalia](https://github.com/Emerging-Patterns/thalia) that serves a page where a person reads an API's endpoints and tries them, from the API's own `/openapi.json`.
+Plugins for [thalia](https://github.com/Emerging-Patterns/thalia) that serve [Scalar](https://github.com/scalar/scalar) or [Swagger UI](https://github.com/swagger-api/swagger-ui), where a person reads an API's endpoints and tries them, from the API's own `/openapi.json`.
 
-The page is one file of about 15 KB. It loads nothing: it works offline, and no other host learns that it was opened.
+Each page is a few lines of HTML. The browser loads Scalar or Swagger UI from [jsDelivr](https://www.jsdelivr.com/), at one version, and runs it only if its hash is the one written in the page. So opening a page tells jsDelivr of it, and the page needs the internet, unless [you serve the files yourself](docs/reference.md#serving-the-files-yourself).
 
 See [docs/reference.md](docs/reference.md) for the full API.
 
@@ -51,7 +51,7 @@ def routes() -> List<&1, T.Route()>:
 def handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
   Server.Raw{method, target, headers, body} = req
   IO.bind(Msg.Reply, Server.Answer,
-    T.serve_with([Docs.page("/docs")],
+    T.serve_with([Docs.scalar("/docs")],
       "demo", "1.0", routes(), method, target, headers, body),
     Server.server.text)
 
@@ -68,8 +68,4 @@ ez build
 ./bin/myapp.out
 ```
 
-A `GET` of `/docs` gets the page. Every other request is answered as before. List it before [thalia-auth](../thalia-auth/), so that the page opens without a token. See [examples/demo/main.bend](examples/demo/main.bend) for a whole server.
-
-## Changing the page
-
-The page is [page/page.html](page/page.html). After a change, run `python3 page/generate.py`, which writes `src/page.bend` with the text and the hashes of its policy.
+A `GET` of `/docs` gets Scalar; `Docs.swagger("/docs")` serves Swagger UI instead. Every other request is answered as before. List it before [thalia-auth](../thalia-auth/), so that the page opens without a token. See [examples/demo/main.bend](examples/demo/main.bend) for a whole server.
