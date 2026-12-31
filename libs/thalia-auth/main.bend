@@ -6,6 +6,12 @@
 #   T.serve_with([Auth.bearer(["GET /items"], token => is_good(token))], ...)
 #
 # `documented`, with the same list, has the OpenAPI document say so.
+#
+# `bearer_for` opens routes by their ids instead, asking thalia which route a
+# request is for, with `documented_for` for the document:
+#
+#   T.serve_with([Auth.bearer_for(T.asked(routes()), ["show_item"],
+#     ["/openapi.json"], token => is_good(token))], ...)
 import Base
 import ezhttp@0.61.0.0/src/http.bend as Http
 import ezhttp@0.61.0.0/src/qs.bend as Qs
@@ -73,6 +79,65 @@ def bearer(
   +asked => answer =>
     answered(opened(open, asked), token(asked), is_good, answer)
 
+# --- what is open by route ---
+
+# which route each of some requests is for: thalia's `T.asked(routes())`. It
+# says an id, "" for a route that has none of its own, or None where no route
+# answers
+def Asked() -> Type:
+  List<&2, Openapi.Line()> -> List<&2, Maybe<&2, String>>
+
+# whether a request is for one of the pages: read, and its path one of them,
+# letter for letter as it was sent
+def paged(pages: List<&2, String>, +method: String, +path: String) -> Bool:
+  Bool.and(Bool.or(String.eq(method, "GET"), String.eq(method, "HEAD")),
+    Bool.and(Openapi.among(path, pages), String.starts_with(path, "/")))
+
+# whether a request is open, given what was said of its route: by the route's
+# id, and where no route answers by its page
+def free.by(
+  said: List<&2, Maybe<&2, String>>,
+  open: List<&2, String>,
+  pages: List<&2, String>,
+  method: String,
+  path: String
+) -> Bool:
+  match said:
+    case Nil{}:
+      False{}
+    case Con{None{}, _}:
+      paged(pages, method, path)
+    case Con{Some{id}, _}:
+      Openapi.listed(open, Some{id})
+
+# whether a request is open
+def free(
+  asked: Asked(),
+  open: List<&2, String>,
+  pages: List<&2, String>,
+  request: Http.Request
+) -> Bool:
+  match request:
+    case Http.Bad{_}:
+      False{}
+    case Http.Request{+method, +target, _, _}:
+      free.by(asked([(method, target)]), open, pages, method,
+        Qs.target.path(target))
+
+# the plugin that opens routes by their ids: only a request with a token that
+# `is_good` gets to the routes, or one for a route whose id is in `open`.
+# `pages` are the paths that no route answers and that are read without one,
+# as "/openapi.json"
+def bearer_for(
+  asked: Asked(),
+  open: List<&2, String>,
+  pages: List<&2, String>,
+  is_good: String -> IO(Bool)
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  +request => answer =>
+    answered(free(asked, open, pages, request), token(request), is_good,
+      answer)
+
 # --- what the document says ---
 
 # whether a request is for the OpenAPI document
@@ -86,13 +151,13 @@ def for_document(asked: Http.Request) -> Bool:
 # the reply to such a request is told of the token; any other is left alone
 def told(
   document: Bool,
-  open: List<&2, String>,
+  walk: Openapi.Walk(),
   answer: Unit -> IO(Http.Reply)
 ) -> IO(Http.Reply):
   match document:
     case True{}:
       IO.bind(Http.Reply, Http.Reply, answer(Unit{}),
-        reply => IO.pure(Http.Reply, Openapi.shown(open, reply)))
+        reply => IO.pure(Http.Reply, Openapi.shown(walk, reply)))
     case False{}:
       answer(Unit{})
 
@@ -101,4 +166,13 @@ def told(
 def documented(
   open: List<&2, String>
 ) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
-  asked => answer => told(for_document(asked), open, answer)
+  asked => answer => told(for_document(asked),
+    members => Openapi.paths(open, members), answer)
+
+# `documented` for `bearer_for`: give it what that is given
+def documented_for(
+  asked: Asked(),
+  open: List<&2, String>
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  request => answer => told(for_document(request),
+    members => Openapi.by_route(asked, open, members), answer)

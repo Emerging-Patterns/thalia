@@ -84,6 +84,8 @@ Every request needs a token but those the list opens. A request without a good o
 - Methods are compared letter for letter, so `"get /items"` opens nothing that a client sends as `GET`.
 - A malformed entry, such as `"GET  /items"` with two blanks or `"GET items"`, opens nothing.
 
+To open routes by their ids, such as `"show_item"` of `/items/{id}`, rather than by their paths, use `bearer_for` and `documented_for`: see [open by route](docs/reference.md#open-by-route).
+
 `documented` has `/openapi.json` say which operations need the token (`components.securitySchemes.HTTPBearer`, and `security` on each), so that a generated client sends one and a docs page has a field for it. Give it the same list as `bearer`.
 
 See [examples/demo/main.bend](examples/demo/main.bend) for a whole server.

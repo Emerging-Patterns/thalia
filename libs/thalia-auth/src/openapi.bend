@@ -446,7 +446,146 @@ def paths(
       (path, path.at(said_open(open, path), open, path, value))
         <> paths(open, more)
 
+# --- what is open by route ---
+
+# a method and a path or target, as data that may be read more than once; it is
+# what thalia's `T.asked` takes
+def Line() -> Data:
+  Sigma<&2, &2, String, _ => String>
+
+# whether a route of this id is one that is opened: "" never is, and no route
+# isn't
+def listed(open: List<&2, String>, id: Maybe<&2, String>) -> Bool:
+  match id:
+    case None{}:
+      False{}
+    case Some{+id}:
+      Bool.and(Bool.not(String.is_empty(id)), among(id, open))
+
+# these operations, with this one first when it is wanted
+def kept(
+  wanted: Bool,
+  line: Line(),
+  rest: List<&2, Line()>
+) -> List<&2, Line()>:
+  match wanted:
+    case True{}:
+      line <> rest
+    case False{}:
+      rest
+
+# the operations among a path item's members, each by its method, in capitals,
+# and the path, before these
+def operations.of(
+  +path: String,
+  members: List<&2, Value.Member()>,
+  rest: List<&2, Line()>
+) -> List<&2, Line()>:
+  match members:
+    case Nil{}:
+      rest
+    case Con{(+name, _), more}:
+      kept(among(name, methods()), (String.to_upper(name), path),
+        operations.of(path, more, rest))
+
+# those of a path item
+def operations.at(
+  path: String,
+  value: Value.Json,
+  rest: List<&2, Line()>
+) -> List<&2, Line()>:
+  match value:
+    case Value.JObj{pairs}:
+      operations.of(path, Json.members(Value.JObj{pairs}), rest)
+    case _:
+      rest
+
+# those of the members of `paths`
+def operations(members: List<&2, Value.Member()>) -> List<&2, Line()>:
+  match members:
+    case Nil{}:
+      Nil{}
+    case Con{(path, value), more}:
+      operations.at(path, value, operations(more))
+
+# the operations that are open, given the id of the route of each, in their
+# order: one that no id is given for isn't
+def freed(
+  +open: List<&2, String>,
+  lines: List<&2, Line()>,
+  ids: List<&2, Maybe<&2, String>>
+) -> List<&2, Line()>:
+  match lines ids:
+    case Con{line, lines} Con{id, ids}:
+      kept(listed(open, id), line, freed(open, lines, ids))
+    case _ _:
+      Nil{}
+
+# whether an operation is one of these
+def among_lines(
+  +method: String,
+  +path: String,
+  lines: List<&2, Line()>
+) -> Bool:
+  match lines:
+    case Nil{}:
+      False{}
+    case Con{(one, at), more}:
+      Bool.or(Bool.and(String.eq(method, one), String.eq(path, at)),
+        among_lines(method, path, more))
+
+# the members of a path item: every operation that isn't among the open ones
+# needs the token
+def route.members(
+  +free: List<&2, Line()>,
+  +path: String,
+  members: List<&2, Value.Member()>
+) -> List<&2, Value.Member()>:
+  match members:
+    case Nil{}:
+      Nil{}
+    case Con{(+name, value), more}:
+      (name, method.at(Bool.and(among(name, methods()),
+          Bool.not(among_lines(String.to_upper(name), path, free))), value))
+        <> route.members(free, path, more)
+
+# such a path item
+def route.item(
+  free: List<&2, Line()>,
+  path: String,
+  +value: Value.Json
+) -> Value.Json:
+  match value:
+    case Value.JObj{pairs}:
+      object(route.members(free, path, Json.members(Value.JObj{pairs})))
+    case _:
+      value
+
+# the members of `paths`, judged by operation
+def routes(
+  +free: List<&2, Line()>,
+  members: List<&2, Value.Member()>
+) -> List<&2, Value.Member()>:
+  match members:
+    case Nil{}:
+      Nil{}
+    case Con{(+path, value), more}:
+      (path, route.item(free, path, value)) <> routes(free, more)
+
+# the members of `paths` for a list of ids that are opened: `asked`, asked
+# once for all of the operations, says which route each is
+def by_route(
+  asked: List<&2, Line()> -> List<&2, Maybe<&2, String>>,
+  open: List<&2, String>,
+  +members: List<&2, Value.Member()>
+) -> List<&2, Value.Member()>:
+  routes(freed(open, operations(members), asked(operations(members))), members)
+
 # --- the document ---
+
+# what is done with the members of `paths`
+def Walk() -> Type:
+  List<&2, Value.Member()> -> List<&2, Value.Member()>
 
 # `securitySchemes` with the scheme, unless one of its name is there
 def schemes.at(
@@ -494,21 +633,21 @@ def components(+value: Value.Json) -> Maybe<&2, Value.Json>:
 # the document with its paths and components told of the token
 def made(
   components: Maybe<&2, Value.Json>,
-  +open: List<&2, String>,
+  walk: Walk(),
   paths_at: Value.Json,
   members: List<&2, Value.Member()>
 ) -> Maybe<&2, Value.Json>:
   match components:
     case Some{value}:
       Some{object(put("components", value,
-        put("paths", object(paths(open, Json.members(paths_at))), members)))}
+        put("paths", object(walk(Json.members(paths_at))), members)))}
     case None{}:
       None{}
 
 # a document that has `paths` as an object
 def with_paths(
   found: Maybe<&2, Value.Json>,
-  +open: List<&2, String>,
+  walk: Walk(),
   +members: List<&2, Value.Member()>
 ) -> Maybe<&2, Value.Json>:
   match found:
@@ -516,31 +655,31 @@ def with_paths(
       made(
         components(Maybe.default(&2, Value.Json, find("components", members),
           object([]))),
-        open, Value.JObj{pairs}, members)
+        walk, Value.JObj{pairs}, members)
     case _:
       None{}
 
 # a document that says who may ask for all of it isn't understood
 def document.at(
   told: Bool,
-  +open: List<&2, String>,
+  walk: Walk(),
   +members: List<&2, Value.Member()>
 ) -> Maybe<&2, Value.Json>:
   match told:
     case True{}:
       None{}
     case False{}:
-      with_paths(find("paths", members), open, members)
+      with_paths(find("paths", members), walk, members)
 
 # the document that asks for the token, None when this one isn't understood
 def document(
-  +open: List<&2, String>,
+  walk: Walk(),
   +value: Value.Json
 ) -> Maybe<&2, Value.Json>:
   match value:
     case Value.JObj{pairs}:
       +members = Json.members(Value.JObj{pairs})
-      document.at(has("security", members), open, members)
+      document.at(has("security", members), walk, members)
     case _:
       None{}
 
@@ -557,37 +696,37 @@ def printed(made: Maybe<&2, Value.Json>, old: String) -> String:
 # a body that was read as JSON, or wasn't
 def read(
   parsed: Maybe<&2, Value.Json>,
-  +open: List<&2, String>,
+  walk: Walk(),
   old: String
 ) -> String:
   match parsed:
     case Some{value}:
-      printed(document(open, value), old)
+      printed(document(walk, value), old)
     case None{}:
       old
 
 # the body of the reply that has the document
-def body(+open: List<&2, String>, +text: String) -> String:
-  read(Json.parse(text), open, text)
+def body(walk: Walk(), +text: String) -> String:
+  read(Json.parse(text), walk, text)
 
 # only a 200 has the document
 def answered(
   ok: Bool,
-  open: List<&2, String>,
+  walk: Walk(),
   status: U32,
   headers: List<&2, Http.Header>,
   text: String
 ) -> Http.Reply:
   match ok:
     case True{}:
-      Http.Reply{status, headers, body(open, text)}
+      Http.Reply{status, headers, body(walk, text)}
     case False{}:
       Http.Reply{status, headers, text}
 
 # the reply to a request for /openapi.json as it is sent
-def shown(open: List<&2, String>, reply: Http.Reply) -> Http.Reply:
+def shown(walk: Walk(), reply: Http.Reply) -> Http.Reply:
   match reply:
     case Http.Torn{why}:
       Http.Torn{why}
     case Http.Reply{+status, headers, text}:
-      answered(U32.is_eq(status, 200), open, status, headers, text)
+      answered(U32.is_eq(status, 200), walk, status, headers, text)

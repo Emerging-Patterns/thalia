@@ -4,6 +4,8 @@
   # examples/demo as a server that is asked. Not evidence for any guarantee.
   checks = {
     smoke = tested "tests/smoke.sh" { tools = [ pkgs.curl ]; };
+    # tests/byroute: routes opened by their ids. Not evidence either.
+    byroute = tested "tests/byroute.sh" { tools = [ pkgs.curl pkgs.jq ]; };
   } // pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
     # examples/forwarded behind Caddy and Authelia. Not evidence either.
     forwarded = tested "tests/forwarded.sh" {

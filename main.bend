@@ -838,6 +838,20 @@ def serve(
 ) -> IO(Http.Reply):
   R.serve(title, version, routes, method, target, headers, body)
 
+# --- which route a request is for ---
+
+# that a plugin, or the program, can ask which route a request is for, without
+# serving it: give it methods and targets, as they are sent, and it gives for
+# each, in their order, the id of the route that `serve` would ask.
+# `Some{""}` is a route that has no id of its own, as two routes share it.
+# None is a request that no route answers: a 404, a 405 or /openapi.json.
+# thalia-auth opens routes by it. A request's line is a pair, `(method,
+# target)`
+def asked(
+  routes: List<&1, Route()>
+) -> List<&2, R.Line()> -> List<&2, Maybe<&2, String>>:
+  requests => R.asked.each(R.told(routes, []), requests)
+
 # --- plugins ---
 
 # what goes around the answering of a request: it is given the request, but for
