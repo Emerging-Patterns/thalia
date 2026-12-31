@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.26.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.25.0...ezsqlite-v0.26.0) (2026-12-31)
+
+
+### Features
+
+* T.omittable, a field that may be left out but not sent as null ([#117](https://github.com/Emerging-Patterns/thalia/issues/117)) ([cc41dcb](https://github.com/Emerging-Patterns/thalia/commit/cc41dcbd21f1fa276060f489b14a1298280b061e))
+* T.record.strict, a record that takes no member it has no field for ([#119](https://github.com/Emerging-Patterns/thalia/issues/119)) ([1e1740a](https://github.com/Emerging-Patterns/thalia/commit/1e1740a35a86214dfa268b2c17d3cc41fb8401df))
+
 ## [0.25.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.24.0...ezsqlite-v0.25.0) (2026-12-31)
 
 
