@@ -690,6 +690,49 @@ They are those of `Msg`, ezhttp's `src/http.bend`:
 | `Msg.Reply` | `Reply{status, headers, body}`, and `Torn{why}` for none |
 | `Msg.Header` | `H{name, value}`, the name as it was sent, in any letters |
 
+**A plugin gets the target as it was sent, while a route is matched after percent-decoding.** A route at `/admin/stats` also answers `/%61dmin/stats`, so a plugin that asks `String.starts_with(target, "/admin/")` lets that request past. To compare as the routes do, cut the path off at the `?` with ezhttp's `Qs.target.path`, split it at each `/`, and only then decode each part with `Qs.unquote`: a `%2F` is part of a part, not a `/` between two. This asks a bearer token of every path under `/admin`, and of no other:
+
+```bend
+import ezhttp@0.61.0.0/src/qs.bend as Qs
+
+# whether a path's first part, decoded, is "admin"
+def admin.first(parts: List<&2, String>) -> Bool:
+  match parts:
+    case _root <> first <> _more:
+      String.eq(Qs.unquote(first), "admin")
+    case _:
+      False{}
+
+# whether a request is for a route under /admin
+def admin.asked(asked: Msg.Request) -> Bool:
+  match asked:
+    case Msg.Bad{_}:
+      False{}
+    case Msg.Request{_, target, _, _}:
+      admin.first(String.split(Qs.target.path(target), '/'))
+
+# thalia-auth's plugin for those, and no plugin for the rest
+def admin.guard(
+  admin: Bool,
+  asked: Msg.Request,
+  next: Unit -> IO(Msg.Reply)
+) -> IO(Msg.Reply):
+  match admin:
+    case True{}:
+      Auth.bearer([], is_good)(asked, next)
+    case False{}:
+      next(Unit{})
+
+# the plugin
+def guard(asked: Msg.Request, next: Unit -> IO(Msg.Reply)) -> IO(Msg.Reply):
+  +kept = asked
+  admin.guard(admin.asked(kept), kept, next)
+```
+
+`Auth` is [thalia-auth](../libs/thalia-auth/) and `is_good` is yours. `Auth.documented` is told what is open, not what is guarded, so it can't describe such a plugin. A `HEAD` is answered as a `GET`, so a plugin that looks at the method takes both.
+
+The plugins that come with thalia compare the target letter for letter: thalia-auth's open list, so that a path written any other way needs the token, and the pages of thalia-docs and its kept document, so that one written any other way goes on to the routes.
+
 `target` still has its query. A whole plugin, given as `T.serve_with([health], ..)`:
 
 ```bend
