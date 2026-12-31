@@ -80,6 +80,12 @@ def is_corrupt(refusal: Refusal) -> Bool:
     case _:
       False{}
 
+# the status of a server that could not do as asked: 503 while the database is
+# busy, has no room or can't be written, which may pass, and 500 else
+def status(+refusal: Refusal) -> U32:
+  Bool.pick(U32, Bool.or(is_busy(refusal),
+    Bool.or(is_full(refusal), is_readonly(refusal))), 503, 500)
+
 # what it says to people
 def why(refusal: Refusal) -> String:
   Refusal{_, why} = refusal

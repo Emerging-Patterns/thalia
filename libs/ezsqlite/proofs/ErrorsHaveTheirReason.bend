@@ -150,3 +150,6 @@ def Laws.the_rest_is_other(code, unnamed):
     U32.is_eq(U32.and(code, 255), 19),
     U32.is_eq(U32.and(code, 255), 26),
     unnamed)
+
+def Laws.status_by_reason(_why):
+  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))))

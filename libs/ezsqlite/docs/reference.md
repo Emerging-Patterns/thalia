@@ -139,6 +139,16 @@ The reason comes from SQLite's number for the error, never from the text of it. 
 
 SQLite tells some failed reads (EIO) as `database disk image is malformed`, so `is_corrupt` can be a disk that failed rather than a file that is damaged: see the system's log before giving the file up.
 
+### Behind a server
+
+Log `Db.why(refusal)` for whoever runs the server, and keep it from the client: it can name tables and columns, quote a `CHECK`, and a row that isn't as declared is told with its values. `Db.status(refusal)` is the status to answer with, 503 while the database is busy, full or read-only and 500 else. ezhttp's `log.err` writes a line that is dropped when stderr can't take it, where `IO.print_err` would end the server. [examples/api](../examples/api/main.bend) does it so:
+
+```
+case Fail{+refusal}:
+  IO.bind(Unit, T.Reply<A>, Log.log.err(Db.why(refusal)), _u =>
+    IO.pure(T.Reply<A>, T.No{Db.status(refusal), "the database refused"}))
+```
+
 ## What doesn't compile
 
 The error gives the reason:

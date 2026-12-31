@@ -4,7 +4,8 @@
 # 26), no room (FULL 13) and a constraint (CONSTRAINT 19). Every other number is
 # told as anything else. An extended number says more in its upper bytes; its
 # lowest byte is what counts. That these are SQLite's numbers, and what SQLite
-# gives them for, is trusted (sqlite3.h).
+# gives them for, is trusted (sqlite3.h). A server answers 503 while a database
+# is busy, full or read-only, and 500 else.
 import Base
 import ../src/reply.bend as R
 import ../src/rows.bend as Rows
@@ -69,3 +70,15 @@ law the_rest_is_other:
   for +code: U32
   for +unnamed: {named(U32.and(code, 255)) == False{} : Bool}
   {Rows.reason(code) == R.Other{} : R.Reason}
+
+# LAW: the status of each reason
+law status_by_reason:
+  for +why: String
+  ({R.status(R.Refusal{R.Busy{}, why}) == 503 : U32}
+    & {R.status(R.Refusal{R.Full{}, why}) == 503 : U32}
+    & {R.status(R.Refusal{R.ReadOnly{}, why}) == 503 : U32}
+    & {R.status(R.Refusal{R.Broken{}, why}) == 500 : U32}
+    & {R.status(R.Refusal{R.Own{}, why}) == 500 : U32}
+    & {R.status(R.Refusal{R.Io{}, why}) == 500 : U32}
+    & {R.status(R.Refusal{R.Corrupt{}, why}) == 500 : U32}
+    & {R.status(R.Refusal{R.Other{}, why}) == 500 : U32})

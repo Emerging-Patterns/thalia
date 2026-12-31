@@ -277,6 +277,11 @@ def is_io(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_io
 def is_corrupt(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_corrupt
   R.is_corrupt(refusal)
 
+# the status a server answers a refusal with: 503 for busy, full or read-only,
+# 500 else
+def status(refusal: R.Refusal) -> U32:  # noqa: L001 re-export of R.status
+  R.status(refusal)
+
 # a query and what follows it, unless it was refused
 def then(  # noqa: L001 re-export of R.then
   -A: Data,

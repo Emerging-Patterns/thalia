@@ -12,6 +12,7 @@
 import Base
 import ezhttp@0.60.0.0/main.bend as Http
 import ezhttp@0.60.0.0/src/http.bend as Msg
+import ezhttp@0.60.0.0/src/log.bend as Log
 import ezhttp@0.60.0.0/src/server.bend as Server
 import ../../../../main.bend as T
 import ../../main.bend as Db
@@ -43,19 +44,21 @@ def one() -> Db.Query():
 
 # --- the handlers ---
 
-# what a step answered, as a handler's answer: a refusal of the database is 500,
-# and its text, which can hold values of a row, stays here
-def answered(-A: Data, got: Db.Reply(A)) -> T.Reply<A>:
+# what a step answered, as a handler's answer. Why the database refused goes to
+# stderr, as a line that is dropped if it can't be written; the client gets only
+# the status, since that text can hold values of a row
+def answered(-A: Data, got: Db.Reply(A)) -> IO(T.Reply<A>):
   match got:
     case Done{value}:
-      T.Ok{value}
-    case Fail{_}:
-      T.No{500, "the database refused"}
+      IO.pure(T.Reply<A>, T.Ok{value})
+    case Fail{+refusal}:
+      IO.bind(Unit, T.Reply<A>, Log.log.err(Db.why(refusal)), _u =>
+        IO.pure(T.Reply<A>,
+          T.No{Db.status(refusal), "the database refused"}))
 
 # runs a step and answers it
 def told(-A: Data, step: IO(Db.Reply(A))) -> IO(T.Reply<A>):
-  IO.bind(Db.Reply(A), T.Reply<A>, step,
-    got => IO.pure(T.Reply<A>, answered(A, got)))
+  IO.bind(Db.Reply(A), T.Reply<A>, step, got => answered(A, got))
 
 # a row that may not be there
 def found(got: Maybe<&2, T.Of(note())>) -> T.Reply<T.Of(note())>:

@@ -41,6 +41,50 @@ asked '[{"id":1,"text":"milk"},{"id":2,"text":"eggs"}] 200' $at/notes
 kill $api
 wait $api || true
 
+# What the database can't do: the client gets a status and no text of the
+# database's, and why goes to stderr
+# runs SQL on the file from another program
+sql() {
+  python3 -c 'import sqlite3, sys; c = sqlite3.connect(sys.argv[1]); c.executescript(sys.argv[2]); c.commit()' "$dir/$1" "$2"
+}
+refused() {
+  asked "{\"detail\":\"the database refused\"} $1" "${@:2}"
+}
+logged() {
+  grep -qxF "$1" "$dir/api.err" || { cat "$dir/api.err" >&2; echo "not logged: $1" >&2; exit 1; }
+}
+"$dir/api" 18767 "$dir/faults.db" 2> "$dir/api.err" &
+api=$!
+for i in $(seq 50); do curl -s -m 5 -o /dev/null $at/notes && break; sleep 0.1; done
+kill -0 $api
+post=(-H 'Content-Type: application/json' -d '{"text":"milk"}' $at/notes)
+# another program keeps the file busy
+python3 -c 'import sqlite3, sys, time; c = sqlite3.connect(sys.argv[1], isolation_level=None); c.execute("BEGIN EXCLUSIVE"); open(sys.argv[2], "w"); time.sleep(4)' "$dir/faults.db" "$dir/held" &
+holding=$!
+for i in $(seq 50); do [ -e "$dir/held" ] && break; sleep 0.1; done
+refused 503 "${post[@]}"
+logged 'the database is busy'
+wait $holding
+# a row that isn't as declared: its value is in the log and not in the answer
+sql faults.db "INSERT INTO notes VALUES (-7, 'x')"
+refused 500 $at/notes
+grep -q 'a row is not as declared.*-7' "$dir/api.err"
+sql faults.db "DROP TABLE notes"
+refused 500 $at/notes
+logged 'database: no such table: notes'
+kill $api
+wait $api || true
+# a stderr that takes nothing doesn't end the server
+"$dir/api" 18767 "$dir/faults2.db" 2> /dev/full &
+api=$!
+for i in $(seq 50); do curl -s -m 5 -o /dev/null $at/notes && break; sleep 0.1; done
+sql faults2.db "DROP TABLE notes"
+refused 500 $at/notes
+refused 500 $at/notes
+kill -0 $api
+kill $api
+wait $api || true
+
 # A query of seconds holds up no other request. The margin is wide: the query
 # takes some 4 s, and /health has 2 s where it needs milliseconds.
 bend tests/slow.bend -o "$dir/slow"
