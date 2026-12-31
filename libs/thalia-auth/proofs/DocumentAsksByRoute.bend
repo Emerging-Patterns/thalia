@@ -40,19 +40,19 @@ def Laws.operation_asked(path, name, value, more, rest, method):
 def Laws.path_asked(path, value, more):
   {==}
 
-def Laws.closed_secured(free, path, name, value, more, method, closed):
+def Laws.closed_secured(shape, free, path, name, value, more, method, closed):
   %Equal.sym(Bool, Openapi.among(name, Openapi.methods()), True{}, method) :
-    {(name, Openapi.method.at(Bool.and(_,
+    {(name, Openapi.method.at(shape, Bool.and(_,
         Bool.not(Openapi.among_lines(String.to_upper(name), path, free))),
-        value)) <> Openapi.route.members(free, path, more)
-      == (name, Openapi.operation(value))
-        <> Openapi.route.members(free, path, more) : List<&2, Value.Member()>}
+        value)) <> Openapi.route.members(shape, free, path, more)
+      == (name, Openapi.operation(shape, value))
+        <> Openapi.route.members(shape, free, path, more) : List<&2, Value.Member()>}
   %Equal.sym(Bool, Openapi.among_lines(String.to_upper(name), path, free),
     False{}, closed) :
-    {(name, Openapi.method.at(Bool.not(_), value))
-        <> Openapi.route.members(free, path, more)
-      == (name, Openapi.operation(value))
-        <> Openapi.route.members(free, path, more) : List<&2, Value.Member()>}
+    {(name, Openapi.method.at(shape, Bool.not(_), value))
+        <> Openapi.route.members(shape, free, path, more)
+      == (name, Openapi.operation(shape, value))
+        <> Openapi.route.members(shape, free, path, more) : List<&2, Value.Member()>}
   {==}
 
 # nothing and-ed with False is True
@@ -67,71 +67,71 @@ def and_false(aa):
     case False{}:
       {==}
 
-def Laws.open_kept(free, path, name, value, more, there):
+def Laws.open_kept(shape, free, path, name, value, more, there):
   %Equal.sym(Bool, Openapi.among_lines(String.to_upper(name), path, free),
     True{}, there) :
-    {(name, Openapi.method.at(Bool.and(Openapi.among(name, Openapi.methods()),
-        Bool.not(_)), value)) <> Openapi.route.members(free, path, more)
-      == (name, value) <> Openapi.route.members(free, path, more)
+    {(name, Openapi.method.at(shape, Bool.and(Openapi.among(name, Openapi.methods()),
+        Bool.not(_)), value)) <> Openapi.route.members(shape, free, path, more)
+      == (name, value) <> Openapi.route.members(shape, free, path, more)
       : List<&2, Value.Member()>}
   %Equal.sym(Bool, Bool.and(Openapi.among(name, Openapi.methods()), False{}),
     False{}, and_false(Openapi.among(name, Openapi.methods()))) :
-    {(name, Openapi.method.at(_, value))
-        <> Openapi.route.members(free, path, more)
-      == (name, value) <> Openapi.route.members(free, path, more)
+    {(name, Openapi.method.at(shape, _, value))
+        <> Openapi.route.members(shape, free, path, more)
+      == (name, value) <> Openapi.route.members(shape, free, path, more)
       : List<&2, Value.Member()>}
   {==}
 
-def Laws.other_kept(free, path, name, value, more, other):
+def Laws.other_kept(shape, free, path, name, value, more, other):
   %Equal.sym(Bool, Openapi.among(name, Openapi.methods()), False{}, other) :
-    {(name, Openapi.method.at(Bool.and(_,
+    {(name, Openapi.method.at(shape, Bool.and(_,
         Bool.not(Openapi.among_lines(String.to_upper(name), path, free))),
-        value)) <> Openapi.route.members(free, path, more)
-      == (name, value) <> Openapi.route.members(free, path, more)
+        value)) <> Openapi.route.members(shape, free, path, more)
+      == (name, value) <> Openapi.route.members(shape, free, path, more)
       : List<&2, Value.Member()>}
   {==}
 
-def Laws.path_judged(free, path, value, more):
+def Laws.path_judged(shape, free, path, value, more):
   {==}
 
-def Laws.item_judged(free, path, pairs):
+def Laws.item_judged(shape, free, path, pairs):
   {==}
 
-def Laws.routes_stay(free, members):
+def Laws.routes_stay(shape, free, members):
   match members:
     case Nil{}:
       {==}
     case Con{(+name, _), +more}:
-      %Equal.sym(List<&2, String>, Names.of(Openapi.routes(free, more)),
-        Names.of(more), Laws.routes_stay(free, more)) :
+      %Equal.sym(List<&2, String>, Names.of(Openapi.routes(shape, free, more)),
+        Names.of(more), Laws.routes_stay(shape, free, more)) :
         {name <> _ == name <> Names.of(more) : List<&2, String>}
       {==}
 
-def Laws.members_stay(free, path, members):
+def Laws.members_stay(shape, free, path, members):
   match members:
     case Nil{}:
       {==}
     case Con{(+name, _), +more}:
       %Equal.sym(List<&2, String>,
-        Names.of(Openapi.route.members(free, path, more)), Names.of(more),
-        Laws.members_stay(free, path, more)) :
+        Names.of(Openapi.route.members(shape, free, path, more)), Names.of(more),
+        Laws.members_stay(shape, free, path, more)) :
         {name <> _ == name <> Names.of(more) : List<&2, String>}
       {==}
 
-def Laws.by_asking(asked, open, members):
+def Laws.by_asking(shape, asked, open, members):
   {==}
 
 def Laws.document_by_route(asked, open, request, answer, wanted):
   %Equal.sym(Bool, Auth.for_document(request), True{}, wanted) :
-    {Auth.told(_, members => Openapi.by_route(asked, open, members), answer)
+    {Auth.told(_, members => Openapi.by_route(Openapi.refusal(), asked, open, members), answer)
       == IO.bind(Http.Reply, Http.Reply, answer(Unit{}),
         reply => IO.pure(Http.Reply, Openapi.shown(
-          members => Openapi.by_route(asked, open, members), reply)))
+          members => Openapi.by_route(Openapi.refusal(), asked, open, members), reply)))
       : IO(Http.Reply)}
   {==}
 
 def Laws.other_by_route(asked, open, request, answer, other):
   %Equal.sym(Bool, Auth.for_document(request), False{}, other) :
-    {Auth.told(_, members => Openapi.by_route(asked, open, members), answer)
+    {Auth.told(_, members => Openapi.by_route(Openapi.refusal(), asked, open, members), answer)
       == answer(Unit{}) : IO(Http.Reply)}
   {==}

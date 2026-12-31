@@ -153,9 +153,9 @@ def refusal() -> Value.Json:
     ("required", Json.arr([Json.str("detail")]))])
 
 # the answer such an operation has beside its own
-def unauthorized() -> Value.Json:
+def unauthorized(+shape: Value.Json) -> Value.Json:
   Json.obj([("description", Json.str("Not authenticated")),
-    ("content", Json.obj([("application/json", Json.obj([("schema", refusal())]))]))])
+    ("content", Json.obj([("application/json", Json.obj([("schema", shape)]))]))])
 
 # --- objects, as their members in order ---
 
@@ -170,6 +170,59 @@ def cells(members: List<&2, Value.Member()>) -> Value.Json:
 # the object of these members
 def object(members: List<&2, Value.Member()>) -> Value.Json:
   Value.JObj{cells(members)}
+
+# the JSON type of a value, told by the first character it is written with
+def kind.at(text: String) -> String:
+  match text:
+    case SCon{+ch, _}:
+      Bool.pick(String, Char.is_eq(ch, '"'), "string",
+        Bool.pick(String, Char.is_eq(ch, '{'), "object",
+          Bool.pick(String, Char.is_eq(ch, '['), "array",
+            Bool.pick(String, Bool.or(Char.is_eq(ch, 't'), Char.is_eq(ch, 'f')),
+              "boolean",
+              Bool.pick(String, Char.is_eq(ch, 'n'), "null", "number")))))
+    case SNil{}:
+      "null"
+
+# the shape of a value of this JSON type, and no more of it
+def typed(kind: String) -> Value.Json:
+  Json.obj([("type", Json.str(kind))])
+
+# the shape of each member of a body: its JSON type
+def properties(members: List<&2, Value.Member()>) -> List<&2, Value.Member()>:
+  match members:
+    case Nil{}:
+      Nil{}
+    case Con{(name, value), more}:
+      (name, typed(kind.at(Json.print(value)))) <> properties(more)
+
+# the names of the members of a body
+def names_of(members: List<&2, Value.Member()>) -> List<&2, Value.Json>:
+  match members:
+    case Nil{}:
+      Nil{}
+    case Con{(name, _), more}:
+      Json.str(name) <> names_of(more)
+
+# the shape of an object with these members, all of them there
+def shaped(+members: List<&2, Value.Member()>) -> Value.Json:
+  Json.obj([("type", Json.str("object")),
+    ("properties", object(properties(members))),
+    ("required", Json.arr(names_of(members)))])
+
+# the shape, of a body that is an object or of another value
+def schema.at(is_object: Bool, kind: String, +body: Value.Json) -> Value.Json:
+  match is_object:
+    case True{}:
+      shaped(Json.members(body))
+    case False{}:
+      typed(kind)
+
+# the shape of a refusal's body, read off the body itself: an object's members
+# each with its JSON type and all required, any other value its type
+def schema_of(+body: Value.Json) -> Value.Json:
+  +kind = kind.at(Json.print(body))
+  schema.at(String.eq(kind, "object"), kind, body)
 
 # the value of the first member of a name
 def find.at(
@@ -246,12 +299,13 @@ def put(
 
 # a schema that admits what `old` does, and the plugin's refusal too: thalia
 # tells of two shapes under one status so
-def either(old: Value.Json) -> Value.Json:
-  Json.obj([("anyOf", Json.arr([old, refusal()]))])
+def either(+shape: Value.Json, old: Value.Json) -> Value.Json:
+  Json.obj([("anyOf", Json.arr([old, shape]))])
 
 # the members of a media type, its schema admitting the refusal too: one without
 # a schema admits any body as it is
 def media.at(
+  +shape: Value.Json,
   found: Maybe<&2, Value.Json>,
   members: List<&2, Value.Member()>
 ) -> List<&2, Value.Member()>:
@@ -259,41 +313,43 @@ def media.at(
     case None{}:
       members
     case Some{old}:
-      put("schema", either(old), members)
+      put("schema", either(shape, old), members)
 
 # a media type, told of the refusal
-def media(+value: Value.Json) -> Value.Json:
+def media(+shape: Value.Json, +value: Value.Json) -> Value.Json:
   match value:
     case Value.JObj{pairs}:
       +members = Json.members(Value.JObj{pairs})
-      object(media.at(find("schema", members), members))
+      object(media.at(shape, find("schema", members), members))
     case _:
       value
 
 # the members of `content`: its JSON admits the refusal too, or is added for it
 def content.at(
+  +shape: Value.Json,
   found: Maybe<&2, Value.Json>,
   members: List<&2, Value.Member()>
 ) -> List<&2, Value.Member()>:
   match found:
     case None{}:
       appended(members, "application/json",
-        Json.obj([("schema", refusal())]))
+        Json.obj([("schema", shape)]))
     case Some{old}:
-      put("application/json", media(old), members)
+      put("application/json", media(shape, old), members)
 
 # `content`, told of the refusal
-def content(+value: Value.Json) -> Value.Json:
+def content(+shape: Value.Json, +value: Value.Json) -> Value.Json:
   match value:
     case Value.JObj{pairs}:
       +members = Json.members(Value.JObj{pairs})
-      object(content.at(find("application/json", members), members))
+      object(content.at(shape, find("application/json", members), members))
     case _:
       value
 
 # the members of an answer: one without `content` says nothing of its body, and
 # is left so
 def response.at(
+  +shape: Value.Json,
   found: Maybe<&2, Value.Json>,
   members: List<&2, Value.Member()>
 ) -> List<&2, Value.Member()>:
@@ -301,62 +357,65 @@ def response.at(
     case None{}:
       members
     case Some{old}:
-      put("content", content(old), members)
+      put("content", content(shape, old), members)
 
 # the 401 that an operation has already, told of the plugin's body beside its
 # own: its description stays
-def response(+value: Value.Json) -> Value.Json:
+def response(+shape: Value.Json, +value: Value.Json) -> Value.Json:
   match value:
     case Value.JObj{pairs}:
       +members = Json.members(Value.JObj{pairs})
-      object(response.at(find("content", members), members))
+      object(response.at(shape, find("content", members), members))
     case _:
       value
 
 # the answers with a 401 that admits the plugin's: a new one, or the one there
 def refusing.at(
+  +shape: Value.Json,
   found: Maybe<&2, Value.Json>,
   members: List<&2, Value.Member()>
 ) -> List<&2, Value.Member()>:
   match found:
     case None{}:
-      appended(members, "401", unauthorized())
+      appended(members, "401", unauthorized(shape))
     case Some{old}:
-      put("401", response(old), members)
+      put("401", response(shape, old), members)
 
 # such answers
-def refusing(+members: List<&2, Value.Member()>) -> List<&2, Value.Member()>:
-  refusing.at(find("401", members), members)
+def refusing(+shape: Value.Json, +members: List<&2, Value.Member()>) -> List<&2, Value.Member()>:
+  refusing.at(shape, find("401", members), members)
 
 # the answers of an operation that needs the token
-def answers(+value: Value.Json) -> Value.Json:
+def answers(+shape: Value.Json, +value: Value.Json) -> Value.Json:
   match value:
     case Value.JObj{pairs}:
-      object(refusing(Json.members(Value.JObj{pairs})))
+      object(refusing(shape, Json.members(Value.JObj{pairs})))
     case _:
       value
 
 # a member of an operation: its `responses` get the 401
-def refusable.at(responses: Bool, value: Value.Json) -> Value.Json:
+def refusable.at(+shape: Value.Json, responses: Bool, value: Value.Json) -> Value.Json:
   match responses:
     case True{}:
-      answers(value)
+      answers(shape, value)
     case False{}:
       value
 
 # the members of an operation, the answers with the 401
 def refusable(
+  +shape: Value.Json,
   members: List<&2, Value.Member()>
 ) -> List<&2, Value.Member()>:
   match members:
     case Nil{}:
       Nil{}
     case Con{(+name, value), more}:
-      (name, refusable.at(String.eq(name, "responses"), value))
-        <> refusable(more)
+      (name, refusable.at(shape, String.eq(name, "responses"), value))
+        <> refusable(shape, more)
 
 # an operation that says who may ask is left as it is
 def secured.at(
+  +shape: Value.Json,
   told: Bool,
   members: List<&2, Value.Member()>
 ) -> List<&2, Value.Member()>:
@@ -364,19 +423,20 @@ def secured.at(
     case True{}:
       members
     case False{}:
-      appended(refusable(members), "security", requirement())
+      appended(refusable(shape, members), "security", requirement())
 
 # the members of an operation that needs the token
 def secured(
+  +shape: Value.Json,
   +members: List<&2, Value.Member()>
 ) -> List<&2, Value.Member()>:
-  secured.at(has("security", members), members)
+  secured.at(shape, has("security", members), members)
 
 # an operation that needs the token
-def operation(+value: Value.Json) -> Value.Json:
+def operation(+shape: Value.Json, +value: Value.Json) -> Value.Json:
   match value:
     case Value.JObj{pairs}:
-      object(secured(Json.members(Value.JObj{pairs})))
+      object(secured(shape, Json.members(Value.JObj{pairs})))
     case _:
       value
 
@@ -387,16 +447,17 @@ def methods() -> List<&2, String>:
   ["get", "put", "post", "delete", "options", "head", "patch", "trace"]
 
 # a member of a path item
-def method.at(is_method: Bool, value: Value.Json) -> Value.Json:
+def method.at(+shape: Value.Json, is_method: Bool, value: Value.Json) -> Value.Json:
   match is_method:
     case True{}:
-      operation(value)
+      operation(shape, value)
     case False{}:
       value
 
 # the members of a path item of which not every operation is open: those that
 # aren't need the token
 def item.members(
+  +shape: Value.Json,
   +open: List<&2, String>,
   +path: String,
   members: List<&2, Value.Member()>
@@ -405,24 +466,26 @@ def item.members(
     case Nil{}:
       Nil{}
     case Con{(+name, value), more}:
-      (name, method.at(Bool.and(among(name, methods()),
+      (name, method.at(shape, Bool.and(among(name, methods()),
           Bool.not(said_open.at(open, String.to_upper(name), path))), value))
-        <> item.members(open, path, more)
+        <> item.members(shape, open, path, more)
 
 # such a path item
 def item(
+  +shape: Value.Json,
   open: List<&2, String>,
   path: String,
   +value: Value.Json
 ) -> Value.Json:
   match value:
     case Value.JObj{pairs}:
-      object(item.members(open, path, Json.members(Value.JObj{pairs})))
+      object(item.members(shape, open, path, Json.members(Value.JObj{pairs})))
     case _:
       value
 
 # a path item: that of a path open for every method is left as it is
 def path.at(
+  +shape: Value.Json,
   free: Bool,
   open: List<&2, String>,
   path: String,
@@ -432,10 +495,11 @@ def path.at(
     case True{}:
       value
     case False{}:
-      item(open, path, value)
+      item(shape, open, path, value)
 
 # the members of `paths`
 def paths(
+  +shape: Value.Json,
   +open: List<&2, String>,
   members: List<&2, Value.Member()>
 ) -> List<&2, Value.Member()>:
@@ -443,8 +507,8 @@ def paths(
     case Nil{}:
       Nil{}
     case Con{(+path, value), more}:
-      (path, path.at(said_open(open, path), open, path, value))
-        <> paths(open, more)
+      (path, path.at(shape, said_open(open, path), open, path, value))
+        <> paths(shape, open, more)
 
 # --- what is open by route ---
 
@@ -537,6 +601,7 @@ def among_lines(
 # the members of a path item: every operation that isn't among the open ones
 # needs the token
 def route.members(
+  +shape: Value.Json,
   +free: List<&2, Line()>,
   +path: String,
   members: List<&2, Value.Member()>
@@ -545,24 +610,26 @@ def route.members(
     case Nil{}:
       Nil{}
     case Con{(+name, value), more}:
-      (name, method.at(Bool.and(among(name, methods()),
+      (name, method.at(shape, Bool.and(among(name, methods()),
           Bool.not(among_lines(String.to_upper(name), path, free))), value))
-        <> route.members(free, path, more)
+        <> route.members(shape, free, path, more)
 
 # such a path item
 def route.item(
+  +shape: Value.Json,
   free: List<&2, Line()>,
   path: String,
   +value: Value.Json
 ) -> Value.Json:
   match value:
     case Value.JObj{pairs}:
-      object(route.members(free, path, Json.members(Value.JObj{pairs})))
+      object(route.members(shape, free, path, Json.members(Value.JObj{pairs})))
     case _:
       value
 
 # the members of `paths`, judged by operation
 def routes(
+  +shape: Value.Json,
   +free: List<&2, Line()>,
   members: List<&2, Value.Member()>
 ) -> List<&2, Value.Member()>:
@@ -570,16 +637,18 @@ def routes(
     case Nil{}:
       Nil{}
     case Con{(+path, value), more}:
-      (path, route.item(free, path, value)) <> routes(free, more)
+      (path, route.item(shape, free, path, value)) <> routes(shape, free, more)
 
 # the members of `paths` for a list of ids that are opened: `asked`, asked
 # once for all of the operations, says which route each is
 def by_route(
+  +shape: Value.Json,
   asked: List<&2, Line()> -> List<&2, Maybe<&2, String>>,
   open: List<&2, String>,
   +members: List<&2, Value.Member()>
 ) -> List<&2, Value.Member()>:
-  routes(freed(open, operations(members), asked(operations(members))), members)
+  routes(shape, freed(open, operations(members), asked(operations(members))),
+    members)
 
 # --- the document ---
 

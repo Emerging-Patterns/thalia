@@ -80,6 +80,7 @@ law path_asked:
 
 # LAW: an operation that isn't among the open ones needs the token
 law closed_secured:
+  for +shape: Value.Json
   for +free: List<&2, Openapi.Line()>
   for +path: String
   for +name: String
@@ -88,12 +89,13 @@ law closed_secured:
   for +method: {Openapi.among(name, Openapi.methods()) == True{} : Bool}
   for +closed: {Openapi.among_lines(String.to_upper(name), path, free)
     == False{} : Bool}
-  {Openapi.route.members(free, path, (name, value) <> more)
-    == (name, Openapi.operation(value))
-      <> Openapi.route.members(free, path, more) : List<&2, Value.Member()>}
+  {Openapi.route.members(shape, free, path, (name, value) <> more)
+    == (name, Openapi.operation(shape, value))
+      <> Openapi.route.members(shape, free, path, more) : List<&2, Value.Member()>}
 
 # LAW: one that is, is as it was
 law open_kept:
+  for +shape: Value.Json
   for +free: List<&2, Openapi.Line()>
   for +path: String
   for +name: String
@@ -101,63 +103,69 @@ law open_kept:
   for +more: List<&2, Value.Member()>
   for +there: {Openapi.among_lines(String.to_upper(name), path, free)
     == True{} : Bool}
-  {Openapi.route.members(free, path, (name, value) <> more)
-    == (name, value) <> Openapi.route.members(free, path, more)
+  {Openapi.route.members(shape, free, path, (name, value) <> more)
+    == (name, value) <> Openapi.route.members(shape, free, path, more)
     : List<&2, Value.Member()>}
 
 # LAW: what is no operation is as it was
 law other_kept:
+  for +shape: Value.Json
   for +free: List<&2, Openapi.Line()>
   for +path: String
   for +name: String
   for value: Value.Json
   for +more: List<&2, Value.Member()>
   for +other: {Openapi.among(name, Openapi.methods()) == False{} : Bool}
-  {Openapi.route.members(free, path, (name, value) <> more)
-    == (name, value) <> Openapi.route.members(free, path, more)
+  {Openapi.route.members(shape, free, path, (name, value) <> more)
+    == (name, value) <> Openapi.route.members(shape, free, path, more)
     : List<&2, Value.Member()>}
 
 # LAW: each path's item is judged so
 law path_judged:
+  for +shape: Value.Json
   for +free: List<&2, Openapi.Line()>
   for +path: String
   for +value: Value.Json
   for +more: List<&2, Value.Member()>
-  {Openapi.routes(free, (path, value) <> more)
-    == (path, Openapi.route.item(free, path, value))
-      <> Openapi.routes(free, more) : List<&2, Value.Member()>}
+  {Openapi.routes(shape, free, (path, value) <> more)
+    == (path, Openapi.route.item(shape, free, path, value))
+      <> Openapi.routes(shape, free, more) : List<&2, Value.Member()>}
 
 # LAW: and its members
 law item_judged:
+  for +shape: Value.Json
   for +free: List<&2, Openapi.Line()>
   for +path: String
   for +pairs: Value.Json
-  {Openapi.route.item(free, path, Value.JObj{pairs})
-    == Openapi.object(Openapi.route.members(free, path,
+  {Openapi.route.item(shape, free, path, Value.JObj{pairs})
+    == Openapi.object(Openapi.route.members(shape, free, path,
       Json.members(Value.JObj{pairs}))) : Value.Json}
 
 # LAW: every path stays, under its name and in its place
 law routes_stay:
+  for +shape: Value.Json
   for +free: List<&2, Openapi.Line()>
   for +members: List<&2, Value.Member()>
-  {Names.of(Openapi.routes(free, members)) == Names.of(members)
+  {Names.of(Openapi.routes(shape, free, members)) == Names.of(members)
     : List<&2, String>}
 
 # LAW: so does every member of a path item
 law members_stay:
+  for +shape: Value.Json
   for +free: List<&2, Openapi.Line()>
   for +path: String
   for +members: List<&2, Value.Member()>
-  {Names.of(Openapi.route.members(free, path, members)) == Names.of(members)
+  {Names.of(Openapi.route.members(shape, free, path, members)) == Names.of(members)
     : List<&2, String>}
 
 # LAW: the paths are judged by what `asked` says of their operations
 law by_asking:
+  for +shape: Value.Json
   for asked: Auth.Asked()
   for +open: List<&2, String>
   for +members: List<&2, Value.Member()>
-  {Openapi.by_route(asked, open, members)
-    == Openapi.routes(Openapi.freed(open, Openapi.operations(members),
+  {Openapi.by_route(shape, asked, open, members)
+    == Openapi.routes(shape, Openapi.freed(open, Openapi.operations(members),
       asked(Openapi.operations(members))), members) : List<&2, Value.Member()>}
 
 # LAW: a request for the document gets it judged so
@@ -170,7 +178,7 @@ law document_by_route:
   {Auth.documented_for(asked, open)(request)(answer)
     == IO.bind(Http.Reply, Http.Reply, answer(Unit{}),
       reply => IO.pure(Http.Reply, Openapi.shown(
-        members => Openapi.by_route(asked, open, members), reply)))
+        members => Openapi.by_route(Openapi.refusal(), asked, open, members), reply)))
     : IO(Http.Reply)}
 
 # LAW: any other request is answered as it would be without the plugin

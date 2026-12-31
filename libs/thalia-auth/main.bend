@@ -7,6 +7,9 @@
 #
 # `documented`, with the same list, has the OpenAPI document say so.
 #
+# `bearer_with` and `documented_with` take a body of the program's own for the
+# 401, the same JSON value for both.
+#
 # `bearer_for` opens routes by their ids instead, asking thalia which route a
 # request is for, with `documented_for` for the document:
 #
@@ -15,17 +18,30 @@
 import Base
 import ezhttp@0.61.0.0/src/http.bend as Http
 import ezhttp@0.61.0.0/src/qs.bend as Qs
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ./src/openapi.bend as Openapi
 import ./src/token.bend as Token
 
 # --- what is refused ---
 
-# the answer without a token that is good: 401, and `how` one is to be shown
-# (RFC 6750 §3)
-def refused(how: String) -> Http.Reply:
+# the body of a refusal, unless the program says another
+def default_body() -> Value.Json:
+  Json.obj([("detail", Json.str("Not authenticated"))])
+
+# `default_body` as it is sent, written out so that no request prints it
+def default_text() -> String:
+  "{\"detail\":\"Not authenticated\"}"
+
+# the answer without a token that is good: 401, how one is to be shown (RFC
+# 6750 §3), and this text of JSON
+def refused_with(text: String, how: String) -> Http.Reply:
   Http.Reply{401, [Http.H{"www-authenticate", how},
-    Http.H{"content-type", "application/json"}],
-    "{\"detail\":\"Not authenticated\"}"}
+    Http.H{"content-type", "application/json"}], text}
+
+# that answer with the plugin's own body
+def refused(how: String) -> Http.Reply:
+  refused_with(default_text(), how)
 
 # --- what goes on ---
 
@@ -47,15 +63,17 @@ def opened(open: List<&2, String>, asked: Http.Request) -> Bool:
       Openapi.opens(open, method, Qs.target.path(target))
 
 # what answers, when the token is good
-def judged(good: Bool, answer: Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+def judged(text: String, good: Bool, answer: Unit -> IO(Http.Reply)) -> IO(Http.Reply):
   match good:
     case True{}:
       answer(Unit{})
     case False{}:
-      IO.pure(Http.Reply, refused("Bearer error=\"invalid_token\""))
+      IO.pure(Http.Reply, refused_with(text,
+        "Bearer error=\"invalid_token\""))
 
 # what answers, for a request that is open or a token that is good
 def answered(
+  text: String,
   open: Bool,
   shown: Maybe<&2, String>,
   is_good: String -> IO(Bool),
@@ -65,9 +83,18 @@ def answered(
     case True{} _:
       answer(Unit{})
     case False{} None{}:
-      IO.pure(Http.Reply, refused("Bearer"))
+      IO.pure(Http.Reply, refused_with(text, "Bearer"))
     case False{} Some{token}:
-      IO.bind(Bool, Http.Reply, is_good(token), good => judged(good, answer))
+      IO.bind(Bool, Http.Reply, is_good(token), good => judged(text, good, answer))
+
+# the plugin that refuses with this text of JSON
+def guarded(
+  +text: String,
+  open: List<&2, String>,
+  is_good: String -> IO(Bool)
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  +asked => answer =>
+    answered(text, opened(open, asked), token(asked), is_good, answer)
 
 # the plugin: only a request with a token that `is_good` gets to the routes, or
 # one that `open` opens: each entry is a path, "/health", or a method, a
@@ -76,8 +103,16 @@ def bearer(
   open: List<&2, String>,
   is_good: String -> IO(Bool)
 ) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
-  +asked => answer =>
-    answered(opened(open, asked), token(asked), is_good, answer)
+  guarded(default_text(), open, is_good)
+
+# `bearer` with a body of the program's own in its 401; give the same one to
+# `documented_with`
+def bearer_with(
+  body: Value.Json,
+  open: List<&2, String>,
+  is_good: String -> IO(Bool)
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  guarded(Json.print(body), open, is_good)
 
 # --- what is open by route ---
 
@@ -124,6 +159,18 @@ def free(
       free.by(asked([(method, target)]), open, pages, method,
         Qs.target.path(target))
 
+# the plugin that opens routes by their ids and refuses with this text of JSON
+def guarded_for(
+  +text: String,
+  asked: Asked(),
+  open: List<&2, String>,
+  pages: List<&2, String>,
+  is_good: String -> IO(Bool)
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  +request => answer =>
+    answered(text, free(asked, open, pages, request), token(request), is_good,
+      answer)
+
 # the plugin that opens routes by their ids: only a request with a token that
 # `is_good` gets to the routes, or one for a route whose id is in `open`.
 # `pages` are the paths that no route answers and that are read without one,
@@ -134,9 +181,18 @@ def bearer_for(
   pages: List<&2, String>,
   is_good: String -> IO(Bool)
 ) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
-  +request => answer =>
-    answered(free(asked, open, pages, request), token(request), is_good,
-      answer)
+  guarded_for(default_text(), asked, open, pages, is_good)
+
+# `bearer_for` with a body of the program's own in its 401; give the same one
+# to `documented_for_with`
+def bearer_for_with(
+  body: Value.Json,
+  asked: Asked(),
+  open: List<&2, String>,
+  pages: List<&2, String>,
+  is_good: String -> IO(Bool)
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  guarded_for(Json.print(body), asked, open, pages, is_good)
 
 # --- what the document says ---
 
@@ -161,18 +217,49 @@ def told(
     case False{}:
       answer(Unit{})
 
+# the plugin that has /openapi.json say where a token is needed, and that the
+# 401 has a body of this shape
+def telling(
+  +shape: Value.Json,
+  open: List<&2, String>
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  asked => answer => told(for_document(asked),
+    members => Openapi.paths(shape, open, members), answer)
+
 # the plugin that has /openapi.json say where a token is needed; give it the
 # list that `bearer` is given. It asks for none: `bearer` does that
 def documented(
   open: List<&2, String>
 ) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
-  asked => answer => told(for_document(asked),
-    members => Openapi.paths(open, members), answer)
+  telling(Openapi.refusal(), open)
+
+# `documented` for `bearer_with`: give it what that is given
+def documented_with(
+  body: Value.Json,
+  open: List<&2, String>
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  telling(Openapi.schema_of(body), open)
+
+# `telling` for the routes that are opened by id
+def telling_for(
+  +shape: Value.Json,
+  asked: Asked(),
+  open: List<&2, String>
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  request => answer => told(for_document(request),
+    members => Openapi.by_route(shape, asked, open, members), answer)
 
 # `documented` for `bearer_for`: give it what that is given
 def documented_for(
   asked: Asked(),
   open: List<&2, String>
 ) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
-  request => answer => told(for_document(request),
-    members => Openapi.by_route(asked, open, members), answer)
+  telling_for(Openapi.refusal(), asked, open)
+
+# `documented_for` for `bearer_for_with`: give it what that is given
+def documented_for_with(
+  body: Value.Json,
+  asked: Asked(),
+  open: List<&2, String>
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  telling_for(Openapi.schema_of(body), asked, open)

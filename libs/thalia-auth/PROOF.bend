@@ -7,4 +7,5 @@ import ./proofs/DocumentAsksForTheToken.bend as PDocumentAsksForTheToken
 import ./proofs/OnlyGoodTokensGoOn.bend as POnlyGoodTokensGoOn
 import ./proofs/OnlyListedRoutesAreOpen.bend as POnlyListedRoutesAreOpen
 import ./proofs/OpenEntryNamesItsMethod.bend as POpenEntryNamesItsMethod
+import ./proofs/RefusalBodyIsTheApps.bend as PRefusalBodyIsTheApps
 import ./proofs/TokenIsTheOneShown.bend as PTokenIsTheOneShown
