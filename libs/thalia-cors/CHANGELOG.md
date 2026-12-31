@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.10.0...thalia-cors-v0.11.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* thalia-docs says that a browser can't send a list in a header ([#76](https://github.com/Emerging-Patterns/thalia/issues/76)) ([40f4c46](https://github.com/Emerging-Patterns/thalia/commit/40f4c4697ced3533ba149ea9798f7410ee1159a9))
+
 ## [0.10.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.9.0...thalia-cors-v0.10.0) (2026-12-30)
 
 

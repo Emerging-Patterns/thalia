@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.15.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.14.0...ezsqlite-v0.15.0) (2026-12-31)
+
+
+### Features
+
+* texts of a length, and date-times ([#77](https://github.com/Emerging-Patterns/thalia/issues/77)) ([3ec48f6](https://github.com/Emerging-Patterns/thalia/commit/3ec48f61ce3c446dc3b1c8278a54338d6798f88c))
+
+
+### Bug Fixes
+
+* a null can clear an optional field, and a body that isn't UTF-8 is refused ([0695ecc](https://github.com/Emerging-Patterns/thalia/commit/0695ecc69d7fee6ef7f87d7b4f2ecd640dd7ac82))
+* ezsqlite opens with more than 41 queries ([#74](https://github.com/Emerging-Patterns/thalia/issues/74)) ([3cb54a9](https://github.com/Emerging-Patterns/thalia/commit/3cb54a970501e813c8a25186c8d47ab067762707))
+
 ## [0.14.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.13.0...ezsqlite-v0.14.0) (2026-12-30)
 
 

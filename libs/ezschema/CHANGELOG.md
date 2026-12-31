@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.12.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.11.0...ezschema-v0.12.0) (2026-12-31)
+
+
+### Features
+
+* texts of a length, and date-times ([#77](https://github.com/Emerging-Patterns/thalia/issues/77)) ([3ec48f6](https://github.com/Emerging-Patterns/thalia/commit/3ec48f61ce3c446dc3b1c8278a54338d6798f88c))
+
+
+### Bug Fixes
+
+* a null can clear an optional field, and a body that isn't UTF-8 is refused ([0695ecc](https://github.com/Emerging-Patterns/thalia/commit/0695ecc69d7fee6ef7f87d7b4f2ecd640dd7ac82))
+
 ## [0.11.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.10.0...ezschema-v0.11.0) (2026-12-30)
 
 
