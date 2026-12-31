@@ -3,7 +3,7 @@
 # and neither may take the other's database. What is printed is in
 # tests/beside.txt.
 import Base
-import bend-kit-sqlite@0.1.1.0/sqlite.bend as Up
+import bend-kit-sqlite@0.1.2.0/sqlite.bend as Up
 import ../main.bend as Db
 import ../sqlite/sqlite.bend as Own
 
@@ -54,6 +54,10 @@ def theirs(+connection: U32) -> IO(Unit):
     n : U32 <- IO.try(U32, Up.stmt.column.int(s, 0))
     txt : String <- IO.try(String, Up.stmt.column.text(s, 1))
     IO.print("bend-kit-sqlite: " ++ U32.show(n) ++ " " ++ txt)
+    IO.try(Unit, Up.stmt.reset(s))
+    _off : Bool <- IO.try(Bool, Up.stmt.step.off(s))
+    m : U32 <- IO.try(U32, Up.stmt.column.int(s, 0))
+    IO.print("bend-kit-sqlite, off the event loop: " ++ U32.show(m))
     IO.try(Unit, Up.stmt.reset(s))
     IO.try(Unit, Up.stmt.finalize(s))
     told("bend-kit-sqlite, ezsqlite's database",
