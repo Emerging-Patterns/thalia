@@ -1,7 +1,7 @@
 # the headers of CORS that answer a request, and a reply's headers without them
 import Base
-import ezhttp@0.57.0.0/src/cors.bend as Rules
-import ezhttp@0.57.0.0/src/http.bend as Http
+import ezhttp@0.60.0.0/src/cors.bend as Rules
+import ezhttp@0.60.0.0/src/http.bend as Http
 
 # whether a header of this name is the plugin's to say, in any letters
 def mine(name: String) -> Bool:

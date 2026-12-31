@@ -3,9 +3,9 @@
 # input is for) is refused before they are asked.
 import Base
 import bend-kit-time@0.6.2.0/time.bend as Time
-import ezhttp@0.57.0.0/main.bend as Http
-import ezhttp@0.57.0.0/src/http.bend as Msg
-import ezhttp@0.57.0.0/src/server.bend as Server
+import ezhttp@0.60.0.0/main.bend as Http
+import ezhttp@0.60.0.0/src/http.bend as Msg
+import ezhttp@0.60.0.0/src/server.bend as Server
 import ../main.bend as T
 
 # --- the handlers ---

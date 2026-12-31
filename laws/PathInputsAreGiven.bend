@@ -2,7 +2,7 @@
 # never empty: a route whose path has no `{name}` for one of its path inputs
 # doesn't compile, nor does one with a `{name}` that no input is for.
 import Base
-import ezhttp@0.57.0.0/src/qs.bend as Qs
+import ezhttp@0.60.0.0/src/qs.bend as Qs
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/declared.bend as Shapes
 import ./defs/Texts.bend as Texts

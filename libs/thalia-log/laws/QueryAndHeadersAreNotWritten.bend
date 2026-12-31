@@ -4,7 +4,7 @@
 # `?`, the status and the milliseconds, and nothing else of the request. The
 # path itself is written, so a secret in it is too.
 import Base
-import ezhttp@0.57.0.0/src/http.bend as Http
+import ezhttp@0.60.0.0/src/http.bend as Http
 import ../src/line.bend as Line
 
 # LAW: what follows a `?`, the headers and the body change nothing
