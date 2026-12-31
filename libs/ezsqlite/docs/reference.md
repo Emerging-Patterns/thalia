@@ -235,7 +235,8 @@ Db.at(note(), "txet", row)
 - a change in a reading step is refused before SQLite hears of it
 - writing steps take the writer and reading steps a reader, and only a database in WAL has readers
 - of the marked slow steps, fewer run at once than there are readers, when there are two or more, and one otherwise
-- a reading step that gets its turn while the WAL is being emptied gives it back and runs nothing with it, so the emptying waits only for the steps already running
+- a reading step that finds the WAL being emptied gives its turn back and runs nothing with it, so the emptying waits for the steps already running, and at most for one that looked in the very moment another did
+- a reading step is sent to wait only for an emptying, and one that has waited keeps the next turn it gets, so a `close` asked meanwhile does not overtake it
 - queries after each other stop at the first that is refused, and a refusal is one of those above
 - an error of SQLite's gets its reason from its number, and every number not named there is none of them
 - `on_unique` takes a UNIQUE, a PRIMARY KEY and a rowid by their numbers, `on_foreign` a foreign key, and both change nothing else; what a refused step wrote is not kept, with them or without

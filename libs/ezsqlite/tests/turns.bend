@@ -193,7 +193,7 @@ def free(tries: Nat, +turns: Chan(Unit)) -> IO(Nat):
         got => returned(got.one(got), turns, free(tries, turns)))
 
 def turns(says: String, db: Db.Db) -> IO(Unit):
-  Db.Db{_, _, _, _, _, _, _, slow} = db
+  Db.Db{_, _, _, _, _, _, _, _, slow} = db
   IO.bind(Nat, Unit, free(20n, slow), n =>
     IO.print(says ++ ": " ++ Nat.show(n)))
 
@@ -325,7 +325,7 @@ def given(count: Nat, +turns: Chan(Unit)) -> IO(Unit):
 
 # with no turn free, a marked step inside a step is told at once all the same
 def nested_full(+db: Db.Db) -> IO(Unit):
-  Db.Db{_, _, _, _, _, _, _, +slow} = db
+  Db.Db{_, _, _, _, _, _, _, _, +slow} = db
   do IO<Unit>:
     +n : Nat <- free(20n, slow)
     taken(n, slow)
@@ -335,7 +335,7 @@ def nested_full(+db: Db.Db) -> IO(Unit):
 
 # with one turn only, so that one step ends before the next begins
 def in_order(+db: Db.Db) -> IO(Unit):
-  Db.Db{_, _, _, _, _, _, _, +slow} = db
+  Db.Db{_, _, _, _, _, _, _, _, +slow} = db
   do IO<Unit>:
     n : Nat <- free(20n, slow)
     +rest : Nat = Nat.sub(n, 1n)

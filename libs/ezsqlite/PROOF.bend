@@ -5,6 +5,7 @@ import ./proofs/AnEmptyingWaitsOnlyForRunningSteps.bend as AnEmptyingWaitsOnlyFo
 import ./proofs/ClosingTakesOneFirst.bend as ClosingTakesOneFirst
 import ./proofs/ConstraintsAreToldApart.bend as ConstraintsAreToldApart
 import ./proofs/ErrorsHaveTheirReason.bend as ErrorsHaveTheirReason
+import ./proofs/OnlyAnEmptyingShutsTheGate.bend as OnlyAnEmptyingShutsTheGate
 import ./proofs/ParametersGoByName.bend as ParametersGoByName
 import ./proofs/QueriesNameWhatTheyAsk.bend as QueriesNameWhatTheyAsk
 import ./proofs/ReadersNeedWal.bend as ReadersNeedWal
