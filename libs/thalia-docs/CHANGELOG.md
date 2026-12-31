@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.10.0...thalia-docs-v0.11.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* on ezhttp 0.60, many requests sent at once no longer hold a core ([#115](https://github.com/Emerging-Patterns/thalia/issues/115)) ([6a3b1e7](https://github.com/Emerging-Patterns/thalia/commit/6a3b1e7f7607f4772f60191ab47f2471c2eed7eb))
+
 ## [0.10.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.9.0...thalia-docs-v0.10.0) (2026-12-31)
 
 
