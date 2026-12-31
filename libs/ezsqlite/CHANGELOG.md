@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.15.0...ezsqlite-v0.16.0) (2026-12-31)
+
+
+### Performance Improvements
+
+* a slow SQLite query no longer holds up other requests ([#78](https://github.com/Emerging-Patterns/thalia/issues/78)) ([acb49d1](https://github.com/Emerging-Patterns/thalia/commit/acb49d1dfa429009d4d10329a0f0cb3ab391179f))
+
 ## [0.15.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.14.0...ezsqlite-v0.15.0) (2026-12-31)
 
 
