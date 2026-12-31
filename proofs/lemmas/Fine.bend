@@ -2,11 +2,11 @@
 # nothing of `checks` is wrong, so that `trouble` is what it has always been,
 # the first of those that are
 import Base
-import 0xaa99869ba421a12e3a77725fd6c81dfd/src/shape.bend as S
-import 0xaa99869ba421a12e3a77725fd6c81dfd/src/declared.bend as Shapes
-import 0xaa99869ba421a12e3a77725fd6c81dfd/src/facts/bools.bend as Bools
-import 0xaa99869ba421a12e3a77725fd6c81dfd/src/facts/defs/schemas.bend as Names
-import 0xaa99869ba421a12e3a77725fd6c81dfd/src/facts/text.bend as Text
+import 0x3e40c7e98308d1ed90d9a24a963ff959/src/shape.bend as S
+import 0x3e40c7e98308d1ed90d9a24a963ff959/src/declared.bend as Shapes
+import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/bools.bend as Bools
+import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/defs/schemas.bend as Names
+import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/text.bend as Text
 import ../../src/input.bend as I
 import ../../src/declared.bend as Declared
 
