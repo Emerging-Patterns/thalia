@@ -743,6 +743,11 @@ ezhttp refuses a request whose head is over 64 KiB with 431. A body may be of an
 Http.http.serve_forever_octets_within(~Unit, ~handle, Unit{}, "127.0.0.1", 8000, 0, 60000, 16777216)
 ```
 
+A server that strangers reach should have a body limit, such as the line above sets, for a refused body costs much more than its size. Every error is told, and each repeats the value it is about. Measured on a native build, one request at a time:
+
+- 64 KiB of wrong values, as a list of texts that is given numbers, takes about a quarter of a second and 80 MB of memory, and 1 MiB of them about 3 seconds and 1.4 GB. The reply is about 50 times the body.
+- A required field that is missing has the whole body as its input, once for each such field: 20 of them and a 1 MiB body make a reply of 21 MB, with 500 MB of memory.
+
 On a server open to the public, set both: the `0` before `60000` is `max`, the most connections served at once, and with `0` nothing bounds it but the open-file limit, while each connection holds its head and its body in memory. Choose `max` and the body limit by what a connection can hold, which [ezhttp's reference](https://github.com/Emerging-Patterns/ezhttp/blob/main/docs/reference.md#a-server-open-to-the-public) says, and run the server under a memory limit that restarts it.
 
 A program that names ezhttp or ezjson too takes the versions in [ez.toml](../ez.toml), so that the types agree: `ez add ezhttp@<version>`.
