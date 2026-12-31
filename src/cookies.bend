@@ -1,7 +1,7 @@
 # The cookies of a request: the `name=value` pairs of its `Cookie` headers.
 import Base
-import ezhttp@0.57.0.0/src/http.bend as Http
-import ezhttp@0.57.0.0/src/qs.bend as Qs
+import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.60.0.0/src/qs.bend as Qs
 
 # a pair with a character more at the start of its name
 def longer(char: Char, got: Maybe<&2, Qs.Kv()>) -> Maybe<&2, Qs.Kv()>:

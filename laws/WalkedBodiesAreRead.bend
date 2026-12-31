@@ -3,8 +3,8 @@
 # given or a client told: it is what reading the body as a value first gives.
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezhttp@0.57.0.0/src/http.bend as Http
-import ezhttp@0.57.0.0/src/qs.bend as Qs
+import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.60.0.0/src/qs.bend as Qs
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/check.bend as Check
 import ../src/input.bend as I
 
