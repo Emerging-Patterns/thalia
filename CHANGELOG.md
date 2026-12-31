@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.0](https://github.com/Emerging-Patterns/thalia/compare/v0.26.0...v0.27.0) (2026-12-31)
+
+
+### Performance Improvements
+
+* /openapi.json is no longer quadratic in the routes ([#108](https://github.com/Emerging-Patterns/thalia/issues/108)) ([8459d61](https://github.com/Emerging-Patterns/thalia/commit/8459d61864be194ad9a97db030b1ecc9854fb7aa))
+* a route's declaration is checked by the compiler alone ([#105](https://github.com/Emerging-Patterns/thalia/issues/105)) ([7dd6f00](https://github.com/Emerging-Patterns/thalia/commit/7dd6f00a4c82977bed3897b6d2b7b3ee4c07f6b2))
+
 ## [0.26.0](https://github.com/Emerging-Patterns/thalia/compare/v0.25.0...v0.26.0) (2026-12-31)
 
 
