@@ -12,7 +12,7 @@ def known(path: String, parts: List<&2, String>) -> Bool:
 # the methods of the routes that a path is known to, the last one first, before
 # these
 def known_as(
-  routes: List<&1, R.Route>,
+  routes: List<&1, R.Route<R.Sound{}>>,
   +parts: List<&2, String>,
   +seen: List<&2, String>
 ) -> List<&2, String>:
@@ -27,7 +27,7 @@ def known_as(
 
 # whether a path and method are some route's
 def any_answers(
-  routes: List<&1, R.Route>,
+  routes: List<&1, R.Route<R.Sound{}>>,
   +verb: String,
   +parts: List<&2, String>
 ) -> Bool:

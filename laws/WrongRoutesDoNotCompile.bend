@@ -1,4 +1,8 @@
-# A route that compiles is declared right: each `{name}` in its path is a path
+# What can be served is declared right. A route's type says how it is declared,
+# and `T.serve` and `T.serve_with` take only `T.Route()`, the type of one with
+# nothing wrong; so a program that serves a wrong route doesn't compile. A wrong
+# one that nothing takes as a `T.Route()` type-checks, but can't be served. A
+# route that is served is declared right: each `{name}` in its path is a path
 # input and each path input is in the path, no two of its path, query, cookie or
 # body inputs have the same name, nor two of its header inputs, whatever letters
 # it is in, nor have two fields of a record in an input or in the answer. Its path
@@ -16,15 +20,19 @@
 # input is of such a shape, or a list of one. The name of a cookie input is a
 # token (RFC 9110 §5.6.2), as a cookie's name is (RFC 6265 §4.1.1): no request
 # brings a cookie of another name. No text is read as any other shape, so such
-# an input could never be given. For any other route a handler would have to be
-# of a type that nothing is of, RouteDeclaredWrong, and the compiler shows it
-# with the reason. Its status is one a reply ends with, 200 to 599: after a 1xx
+# an input could never be given. The type of any other route is a
+# `Route<RouteDeclaredWrong{..}>`, with the reason, which the compiler shows. So
+# too for the refusals of `T.refuses` and the headers of `T.sends`
+# (laws/RefusalsAreTold.bend, laws/DocumentTellsTheHeaders.bend say which are
+# right). Its status is one a reply ends with, 200 to 599: after a 1xx
 # a client waits for another reply, and HTTP has no other statuses. `route` has
-# to be given one the compiler can work out. So is a handler that takes other
-# values than the route's inputs, or answers another, no function of the type it
-# should have.
+# to be given one the compiler can work out. A handler that takes other values than
+# the route's inputs, or answers another, is no function of the type it has to
+# have.
 import Base
 import ezhttp@0.54.0.0/src/safe.bend as Safe
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ezhttp@0.54.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
@@ -36,6 +44,8 @@ import ./defs/Refused.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I
 import ../src/declared.bend as Declared
+import ../src/document.bend as D
+import ../src/route.bend as R
 
 # LAW: with nothing wrong, the status is 200 to 599 and nothing else is wrong
 law status_right:
@@ -49,26 +59,55 @@ law status_right:
       == True{} : Bool}
     & {Declared.trouble(path, inputs, answer) == None{} : Maybe<&2, String>})
 
-# LAW: the handler of a route that is declared right takes its inputs and
-# answers its answer
-law right_handler:
-  for +inputs: List<&2, I.Input>
-  for +answer: S.Shape
-  {T.Handler(None{}, inputs, answer)
-    == I.Takes(inputs, IO(T.Reply<S.Of(answer)>)) : Type}
+# LAW: what `serve` takes, routes with nothing wrong in their type, is answered
+# as the routes are (laws/PluginsGoAround.bend says the same of `serve_with`)
+law served_type:
+  for title: String
+  for version: String
+  for routes: List<&1, R.Route<R.Sound{}>>
+  for method: String
+  for target: String
+  for headers: List<&2, Http.Header>
+  for body: Bytes.Bytes
+  {T.serve(title, version, routes, method, target, headers, body)
+    == R.serve(title, version, routes, method, target, headers, body)
+    : IO(Http.Reply)}
 
-# LAW: that of one that is declared wrong is of a type for the reason
-law wrong_handler:
+# LAW: a route has that type only when its status, path, inputs and answer are
+# right
+law served_is_right:
+  for +status: U32
+  for +path: String
   for +inputs: List<&2, I.Input>
   for +answer: S.Shape
+  for +served: {T.routed(Declared.refused(status, path, inputs, answer))
+    == R.Sound{} : R.Declaration}
+  {Declared.refused(status, path, inputs, answer) == None{} : Maybe<&2, String>}
+
+# LAW: one with refusals only when they are right too
+law served_refusals_right:
+  for +refused: List<&2, Declared.Refusal()>
+  for +doc: D.Doc
+  for run: R.Asked -> IO(R.Said)
+  for +served: {T.Refused(refused, R.Route{doc, run}) == R.Sound{}
+    : R.Declaration}
+  {T.wrongly(refused, doc) == None{} : Maybe<&2, String>}
+
+# LAW: and one with headers only when they are
+law served_headers_right:
+  for +sends: List<&2, Declared.Sent()>
+  for +doc: D.Doc
+  for run: R.Asked -> IO(R.Said)
+  for +served: {T.Declaring(sends, R.Route{doc, run}) == R.Sound{}
+    : R.Declaration}
+  {T.misheaded(sends, doc) == None{} : Maybe<&2, String>}
+
+# LAW: the type of a wrong one says why
+law wrong_says_why:
   for +why: String
-  {T.Handler(Some{why}, inputs, answer) == T.RouteDeclaredWrong<why> : Type}
-
-# LAW: which nothing is of
-law nothing_is_wrong:
-  for -why: String
-  for none: T.RouteDeclaredWrong<why>
-  Empty
+  (({T.routed(Some{why}) == R.RouteDeclaredWrong{why} : R.Declaration}
+    & {T.refusing(Some{why}) == R.RefusalsDeclaredWrong{why} : R.Declaration})
+    & {T.sending(Some{why}) == R.HeadersDeclaredWrong{why} : R.Declaration})
 
 # LAW: the inputs in a path are the path inputs
 law path_right:

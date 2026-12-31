@@ -6,8 +6,8 @@
 # written before or after the `T.refuses` of that status. Nothing of what the
 # server answers changes. Each status is 200 to 599, each name one that a
 # handler may set (HandlersHeadersAreSent), and none is declared twice under one
-# status, in any letters: for any other list what `sends` gives is no route but
-# a HeadersDeclaredWrong, which the compiler shows with the reason.
+# status, in any letters: for any other list the route `sends` gives has a type
+# that says HeadersDeclaredWrong, with the reason, which the compiler shows.
 #
 # Not promised: that a handler sets the headers declared, or only those.
 # Declaring is telling, not checking what the handler does.
@@ -20,7 +20,6 @@ import 0xc5e55043351cdf0f8efa120da1a9b207/src/object.bend as Object
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/declared.bend as Shapes
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/defs/objects.bend as Members
 import ./defs/Headers.bend as Defs
-import ./defs/Refusals.bend as Refusals
 import ../main.bend as T
 import ../src/input.bend as I
 import ../src/document.bend as D
@@ -32,8 +31,8 @@ law right_taken:
   for +sends: List<&2, Defs.Sent()>
   {Defs.fine(Declared.missent(sends)) == Defs.declared(sends, []) : Bool}
 
-# LAW: a route declared right has its headers after those it had, and is the
-# same in all else, what it runs included
+# LAW: a route has its headers after those it had, and is the same in all else,
+# what it runs included
 law headers_kept:
   for +sends: List<&2, Declared.Sent()>
   for +verb: String
@@ -46,16 +45,31 @@ law headers_kept:
   for +refused: List<&2, Declared.Refusal()>
   for +had: List<&2, Declared.Sent()>
   for run: R.Asked -> IO(R.Said)
-  for +sound: {Declared.missent(List.append(&2, Declared.Sent(), had, sends))
-    == None{} : Maybe<&2, String>}
-  {Defs.taken(
-      T.misheaded(sends, D.Doc{verb, path, id, says, inputs, status, answer,
-        refused, had}),
-      T.sends(sends, R.Route{D.Doc{verb, path, id, says, inputs, status,
-        answer, refused, had}, run}),
-      sound)
+  {T.sends(sends, R.Route{D.Doc{verb, path, id, says, inputs, status,
+      answer, refused, had}, run})
     == R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused,
-      List.append(&2, Declared.Sent(), had, sends)}, run} : R.Route}
+      List.append(&2, Declared.Sent(), had, sends)}, run}
+    : R.Route<T.Declaring(sends, R.Route{D.Doc{verb, path, id, says, inputs,
+      status, answer, refused, had}, run})>}
+
+# LAW: the type of a route with its headers says whether they are declared
+# right, and if not, why
+law headers_type:
+  for +sends: List<&2, Declared.Sent()>
+  for +verb: String
+  for +path: String
+  for +id: String
+  for +says: String
+  for +inputs: List<&2, I.Input>
+  for +status: U32
+  for +answer: S.Shape
+  for +refused: List<&2, Declared.Refusal()>
+  for +had: List<&2, Declared.Sent()>
+  for run: R.Asked -> IO(R.Said)
+  {T.Declaring(sends, R.Route{D.Doc{verb, path, id, says, inputs, status,
+      answer, refused, had}, run})
+    == T.sending(Declared.missent(List.append(&2, Declared.Sent(), had, sends)))
+    : R.Declaration}
 
 # LAW: the headers under a status are those declared under it
 law under_status:

@@ -7,7 +7,6 @@ import 0xc5e55043351cdf0f8efa120da1a9b207/src/declared.bend as Shapes
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/text.bend as Text
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/defs/objects.bend as Members
 import ../laws/defs/Headers.bend as Defs
-import ../laws/defs/Refusals.bend as Refusals
 import ../laws/DocumentTellsTheHeaders.bend as Laws
 import ./HandlersHeadersAreSent.bend as Sent
 import ../main.bend as T
@@ -90,43 +89,35 @@ def right(sends, seen):
 def Laws.right_taken(sends):
   right(sends, [])
 
-# a route with no trouble is the one with the headers told
-law kept:
-  for +trouble: Maybe<&2, String>
-  for +sends: List<&2, Declared.Sent()>
-  for +doc: D.Doc
-  for run: R.Asked -> IO(R.Said)
-  for +sound: {trouble == None{} : Maybe<&2, String>}
-  {Defs.taken(trouble, T.noting(trouble, sends, doc, run), sound)
-    == R.Route{T.heading(doc, sends), run} : R.Route}
-
-# by the trouble
-def kept(trouble, sends, doc, run, sound):
-  match trouble:
-    case None{}:
-      {==}
-    case Some{why}:
-      Empty.absurd({Defs.taken(Some{why}, T.noting(Some{why}, sends, doc, run),
-          sound) == R.Route{T.heading(doc, sends), run} : R.Route},
-        Refusals.impossible(why, sound))
-
 def Laws.headers_kept(
-  sends,
-  verb,
-  path,
-  id,
-  says,
-  inputs,
-  status,
-  answer,
-  refused,
-  had,
-  run,
-  sound
+  _sends,
+  _verb,
+  _path,
+  _id,
+  _says,
+  _inputs,
+  _status,
+  _answer,
+  _refused,
+  _had,
+  _run
 ):
-  kept(Declared.missent(List.append(&2, Declared.Sent(), had, sends)), sends,
-    D.Doc{verb, path, id, says, inputs, status, answer, refused, had}, run,
-    sound)
+  {==}
+
+def Laws.headers_type(
+  _sends,
+  _verb,
+  _path,
+  _id,
+  _says,
+  _inputs,
+  _status,
+  _answer,
+  _refused,
+  _had,
+  _run
+):
+  {==}
 
 # one of a status, or not
 law one:

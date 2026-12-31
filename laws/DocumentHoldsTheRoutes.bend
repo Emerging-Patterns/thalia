@@ -35,7 +35,7 @@ import ../src/declared.bend as Declared
 law document_served:
   for title: String
   for version: String
-  for routes: List<&1, R.Route>
+  for routes: List<&1, R.Route<R.Sound{}>>
   for headers: List<&2, Http.Header>
   for body: Bytes.Bytes
   {R.serve(title, version, routes, "GET", "/openapi.json", headers, body)
@@ -46,7 +46,7 @@ law document_served:
 law document_only_got:
   for title: String
   for version: String
-  for routes: List<&1, R.Route>
+  for routes: List<&1, R.Route<R.Sound{}>>
   for +method: String
   for headers: List<&2, Http.Header>
   for body: Bytes.Bytes
@@ -64,12 +64,11 @@ law route_told:
   for +inputs: List<&2, I.Input>
   for +status: U32
   for +answer: S.Shape
-  for handler: T.Handler(Declared.refused(status, path, inputs, answer), inputs,
-    answer)
+  for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   {T.route(verb, path, id, says, inputs, status, answer, handler)
     == R.Route{D.Doc{verb, path, id, says, inputs, status, answer, [], []},
-      T.does(Declared.refused(status, path, inputs, answer), inputs, status,
-        answer, handler)} : R.Route}
+      asked => T.on(inputs, status, answer, handler, asked)}
+    : R.Route<T.routed(Declared.refused(status, path, inputs, answer))>}
 
 # LAW: `get` is a route of GET that answers 200
 law get_told:
@@ -78,9 +77,10 @@ law get_told:
   for says: String
   for +inputs: List<&2, I.Input>
   for +answer: S.Shape
-  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   {T.get(path, id, says, inputs, answer, handler)
-    == T.route("GET", path, id, says, inputs, 200, answer, handler) : R.Route}
+    == T.route("GET", path, id, says, inputs, 200, answer, handler)
+    : R.Route<T.routed(Declared.trouble(path, inputs, answer))>}
 
 # LAW: and `post` one of POST
 law post_told:
@@ -89,9 +89,10 @@ law post_told:
   for says: String
   for +inputs: List<&2, I.Input>
   for +answer: S.Shape
-  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   {T.post(path, id, says, inputs, answer, handler)
-    == T.route("POST", path, id, says, inputs, 200, answer, handler) : R.Route}
+    == T.route("POST", path, id, says, inputs, 200, answer, handler)
+    : R.Route<T.routed(Declared.trouble(path, inputs, answer))>}
 
 # LAW: `put` one of PUT
 law put_told:
@@ -100,9 +101,10 @@ law put_told:
   for says: String
   for +inputs: List<&2, I.Input>
   for +answer: S.Shape
-  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   {T.put(path, id, says, inputs, answer, handler)
-    == T.route("PUT", path, id, says, inputs, 200, answer, handler) : R.Route}
+    == T.route("PUT", path, id, says, inputs, 200, answer, handler)
+    : R.Route<T.routed(Declared.trouble(path, inputs, answer))>}
 
 # LAW: `patch` one of PATCH
 law patch_told:
@@ -111,9 +113,10 @@ law patch_told:
   for says: String
   for +inputs: List<&2, I.Input>
   for +answer: S.Shape
-  for handler: T.Handler(Declared.trouble(path, inputs, answer), inputs, answer)
+  for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   {T.patch(path, id, says, inputs, answer, handler)
-    == T.route("PATCH", path, id, says, inputs, 200, answer, handler) : R.Route}
+    == T.route("PATCH", path, id, says, inputs, 200, answer, handler)
+    : R.Route<T.routed(Declared.trouble(path, inputs, answer))>}
 
 # LAW: and `delete` one of DELETE that answers 204, with a record of no fields
 # for the answer, which a 204 doesn't send
@@ -122,11 +125,10 @@ law delete_told:
   for id: String
   for says: String
   for +inputs: List<&2, I.Input>
-  for handler: T.Handler(Declared.trouble(path, inputs, T.record([])), inputs,
-    T.record([]))
+  for handler: I.Takes(inputs, IO(T.Reply<S.Of(T.record([]))>))
   {T.delete(path, id, says, inputs, handler)
     == T.route("DELETE", path, id, says, inputs, 204, T.record([]), handler)
-    : R.Route}
+    : R.Route<T.routed(Declared.trouble(path, inputs, T.record([])))>}
 
 # LAW: the routes that are told of are those that have a place, in their order
 law listed_exactly:

@@ -6,7 +6,6 @@ import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/number.bend as N
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/object.bend as Object
-import ./Refusals.bend as Refusals
 import ../../main.bend as T
 import ../../src/route.bend as R
 
@@ -135,15 +134,3 @@ def under(
 def answer(member: Object.Member()) -> Value.Json:
   (_, json) = member
   json
-
-# the route there is when there is no trouble with its headers
-def taken(
-  trouble: Maybe<&2, String>,
-  route: T.Sending(trouble),
-  none: {trouble == None{} : Maybe<&2, String>}
-) -> R.Route:
-  match trouble:
-    case None{}:
-      route
-    case Some{why}:
-      Empty.absurd(R.Route, Refusals.impossible(why, none))

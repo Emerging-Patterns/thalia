@@ -21,26 +21,6 @@ def impossible(
   %none : held(_)
   Unit{}
 
-# the type of a route with refusals, by the trouble with them
-def typed(trouble: Maybe<&2, String>) -> Type:
-  match trouble:
-    case None{}:
-      R.Route
-    case Some{why}:
-      T.RefusalsDeclaredWrong<why>
-
-# the route there is when there is no trouble with its refusals
-def taken(
-  trouble: Maybe<&2, String>,
-  route: T.Refusing(trouble),
-  none: {trouble == None{} : Maybe<&2, String>}
-) -> R.Route:
-  match trouble:
-    case None{}:
-      route
-    case Some{why}:
-      Empty.absurd(R.Route, impossible(why, none))
-
 # the shape of a refusal
 def shape() -> Value.Json:
   Json.obj([("type", Json.str("object")),

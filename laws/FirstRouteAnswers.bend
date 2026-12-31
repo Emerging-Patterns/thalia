@@ -17,7 +17,7 @@ import ../src/route.bend as R
 # LAW: a route with this path and method is found when none before it has both,
 # whatever is after it
 law first_found:
-  for before: List<&1, R.Route>
+  for before: List<&1, R.Route<R.Sound{}>>
   for +verb: String
   for +path: String
   for id: String
@@ -28,20 +28,20 @@ law first_found:
   for +refused: List<&2, Declared.Refusal()>
   for +sends: List<&2, Declared.Sent()>
   for run: R.Asked -> IO(R.Said)
-  for after: List<&1, R.Route>
+  for after: List<&1, R.Route<R.Sound{}>>
   for +parts: List<&2, String>
   for +pairs: List<&2, Qs.Kv()>
   for +seen: List<&2, String>
   for +none: {Defs.any_answers(before, verb, parts) == False{} : Bool}
   for +has: {R.slots(String.split(path, '/'), parts) == Some{pairs}
     : Maybe<&2, List<&2, Qs.Kv()>>}
-  {R.find(List.append(&1, R.Route, before,
+  {R.find(List.append(&1, R.Route<R.Sound{}>, before,
     R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused, sends}, run} <> after),
     verb, parts, seen) == R.Here{run, pairs} : R.Found}
 
 # LAW: when none has both, it is known which methods the routes of the path have
 law none_found:
-  for routes: List<&1, R.Route>
+  for routes: List<&1, R.Route<R.Sound{}>>
   for +verb: String
   for +parts: List<&2, String>
   for +seen: List<&2, String>
@@ -54,7 +54,7 @@ law none_found:
 law found_answers:
   for title: String
   for version: String
-  for routes: List<&1, R.Route>
+  for routes: List<&1, R.Route<R.Sound{}>>
   for +method: String
   for +target: String
   for headers: List<&2, Http.Header>

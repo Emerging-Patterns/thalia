@@ -15,7 +15,7 @@ import ../src/route.bend as R
 
 # LAW: a method is noted for a path when a route has both, or it was before
 law known_exactly:
-  for routes: List<&1, R.Route>
+  for routes: List<&1, R.Route<R.Sound{}>>
   for +parts: List<&2, String>
   for +seen: List<&2, String>
   for +method: String

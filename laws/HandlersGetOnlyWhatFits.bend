@@ -16,17 +16,23 @@ import ./defs/Media.bend as Media
 import ../main.bend as T
 import ../src/input.bend as I
 import ../src/route.bend as R
+import ../src/document.bend as D
 import ../src/declared.bend as Declared
 
-# LAW: a route that is declared right does what `on` does, with its handler
-law does_on:
+# LAW: a route does what `on` does, with its handler
+law route_runs:
+  for verb: String
+  for +path: String
+  for id: String
+  for says: String
   for +inputs: List<&2, I.Input>
   for +status: U32
   for +answer: S.Shape
   for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
-  for asked: R.Asked
-  {T.does(None{}, inputs, status, answer, handler)(asked)
-    == T.on(inputs, status, answer, handler, asked) : IO(R.Said)}
+  {T.route(verb, path, id, says, inputs, status, answer, handler)
+    == R.Route{D.Doc{verb, path, id, says, inputs, status, answer, [], []},
+      asked => T.on(inputs, status, answer, handler, asked)}
+    : R.Route<T.routed(Declared.refused(status, path, inputs, answer))>}
 
 # LAW: which is what follows from its inputs being read, unless the body's type
 # refuses the request (OnlyJsonBodiesAreRead)

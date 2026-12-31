@@ -11,6 +11,9 @@ import ../laws/WrongRoutesDoNotCompile.bend as Laws
 import ../laws/defs/Documents.bend as Documents
 import ../laws/defs/Refused.bend as Defs
 import ../src/declared.bend as Declared
+import ../src/document.bend as D
+import ../src/route.bend as R
+import ../main.bend as T
 import ../src/input.bend as I
 import ./lemmas/Declared.bend as Sound
 import ./lemmas/Fine.bend as Fine
@@ -39,14 +42,100 @@ def Laws.status_right(status, path, inputs, answer, sound):
   status_sound(Declared.is_status(status),
     Declared.trouble(path, inputs, answer), sound)
 
-def Laws.right_handler(_inputs, _answer):
+# nothing for Sound, something for the rest
+def sound_is(declared: R.Declaration) -> Type:
+  match declared:
+    case R.Sound{}:
+      Empty
+    case _:
+      Unit
+
+# RouteDeclaredWrong is not Sound
+law routed_wrong:
+  for +why: String
+  for +same: {R.RouteDeclaredWrong{why} == R.Sound{} : R.Declaration}
+  Empty
+
+def routed_wrong(why, same):
+  %same : sound_is(_)
+  Unit{}
+
+# so a type that says nothing is wrong had no trouble to say
+law routed_sound:
+  for +trouble: Maybe<&2, String>
+  for +served: {T.routed(trouble) == R.Sound{} : R.Declaration}
+  {trouble == None{} : Maybe<&2, String>}
+
+def routed_sound(trouble, served):
+  match trouble:
+    case None{}:
+      {==}
+    case Some{+why}:
+      Empty.absurd({Some{why} == None{} : Maybe<&2, String>},
+        routed_wrong(why, served))
+
+# RefusalsDeclaredWrong is not Sound
+law refusing_wrong:
+  for +why: String
+  for +same: {R.RefusalsDeclaredWrong{why} == R.Sound{} : R.Declaration}
+  Empty
+
+def refusing_wrong(why, same):
+  %same : sound_is(_)
+  Unit{}
+
+# so a type that says nothing is wrong had no trouble to say
+law refusing_sound:
+  for +trouble: Maybe<&2, String>
+  for +served: {T.refusing(trouble) == R.Sound{} : R.Declaration}
+  {trouble == None{} : Maybe<&2, String>}
+
+def refusing_sound(trouble, served):
+  match trouble:
+    case None{}:
+      {==}
+    case Some{+why}:
+      Empty.absurd({Some{why} == None{} : Maybe<&2, String>},
+        refusing_wrong(why, served))
+
+# HeadersDeclaredWrong is not Sound
+law sending_wrong:
+  for +why: String
+  for +same: {R.HeadersDeclaredWrong{why} == R.Sound{} : R.Declaration}
+  Empty
+
+def sending_wrong(why, same):
+  %same : sound_is(_)
+  Unit{}
+
+# so a type that says nothing is wrong had no trouble to say
+law sending_sound:
+  for +trouble: Maybe<&2, String>
+  for +served: {T.sending(trouble) == R.Sound{} : R.Declaration}
+  {trouble == None{} : Maybe<&2, String>}
+
+def sending_sound(trouble, served):
+  match trouble:
+    case None{}:
+      {==}
+    case Some{+why}:
+      Empty.absurd({Some{why} == None{} : Maybe<&2, String>},
+        sending_wrong(why, served))
+
+def Laws.served_type(_title, _version, _routes, _method, _target, _headers, _body):
   {==}
 
-def Laws.wrong_handler(_inputs, _answer, _why):
-  {==}
+def Laws.served_is_right(status, path, inputs, answer, served):
+  routed_sound(Declared.refused(status, path, inputs, answer), served)
 
-def Laws.nothing_is_wrong(_why, none):
-  match none:
+def Laws.served_refusals_right(refused, doc, _run, served):
+  refusing_sound(T.wrongly(refused, doc), served)
+
+def Laws.served_headers_right(sends, doc, _run, served):
+  sending_sound(T.misheaded(sends, doc), served)
+
+def Laws.wrong_says_why(_why):
+  (({==}, {==}), {==})
 
 def Laws.path_right(path, inputs, answer, sound):
   (Sound.all_hold(Declared.checks(path, inputs, answer), 0n,

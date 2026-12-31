@@ -14,7 +14,7 @@ import ../src/media.bend as M
 import ../src/route.bend as R
 import ./lemmas/SoundInputs.bend as SoundInputs
 
-def Laws.does_on(_inputs, _status, _answer, _handler, _asked):
+def Laws.route_runs(_verb, _path, _id, _says, _inputs, _status, _answer, _handler):
   {==}
 
 def Laws.on_read(
