@@ -2,6 +2,8 @@
 name = "thalia-docs"
 entry = "main.bend"
 [deps]
+[deps.bend-kit-bytes]
+hub = "bend-kit-bytes@0.3.2.0"
 [deps.ezhttp]
 hub = "ezhttp@0.60.0.0"
 [tools]

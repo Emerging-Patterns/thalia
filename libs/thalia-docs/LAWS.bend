@@ -4,6 +4,7 @@
 # `bend PROOF.bend` prints is exactly `ALL PROOFS CHECK`.
 import Base
 import ./laws/OtherRequestsGoOn.bend as OtherRequestsGoOn
+import ./laws/TheDocumentIsKept.bend as TheDocumentIsKept
 import ./laws/ThePageAsksBesideItself.bend as ThePageAsksBesideItself
 import ./laws/ThePageHoldsNothingOfARequest.bend as ThePageHoldsNothingOfARequest
 import ./laws/WhatIsGivenStaysWhereItIsPut.bend as WhatIsGivenStaysWhereItIsPut

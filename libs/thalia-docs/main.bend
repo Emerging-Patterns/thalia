@@ -5,7 +5,16 @@
 #
 #   T.serve_with([Docs.scalar("/docs")], ...)
 #   T.serve_with([Docs.swagger("/docs")], ...)
+#
+# And, for an API with many routes, one that keeps the OpenAPI document: thalia
+# builds it at every request for it. It is made once, before serving, and
+# answered from then on.
+#
+#   made : Msg.Reply <- Docs.prepared(T.serve_with([], "demo", "1.0", routes()))
+#   ...
+#   T.serve_with([Docs.document(made)], "demo", "1.0", routes(), ...)
 import Base
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ./src/pins.bend as Pins
@@ -245,3 +254,44 @@ def swagger(  # noqa: L001 `swagger.from` the folder of src/pins.bend
   path: String
 ) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
   swagger.from(path, Pins.pins.swagger())
+
+# --- the document, made once ---
+
+# an app's serve call of a request, its method, target, headers and body still
+# to be given: that of `T.serve_with`. The marks of its parameters are part of
+# its type
+def Serve() -> Type:
+  @+method: String -> @+target: String -> @+headers: List<&2, Http.Header>
+    -> Bytes.Bytes -> IO(Http.Reply)
+
+# that of `T.serve_errors` and of `T.serve`, which have no marks
+def Unmarked() -> Type:
+  String -> String -> List<&2, Http.Header> -> Bytes.Bytes -> IO(Http.Reply)
+
+# the reply that an app's serve call gives to a GET of the document, with no
+# headers: `serve` is `T.serve_with` without its last four arguments
+def prepared(serve: Serve()) -> IO(Http.Reply):
+  serve("GET", "/openapi.json", Nil{}, Bytes.new(0))
+
+# the same of `T.serve_errors` without its last four arguments, and of `T.serve`
+def prepared.errors(serve: Unmarked()) -> IO(Http.Reply):
+  serve("GET", "/openapi.json", Nil{}, Bytes.new(0))
+
+# whether a reply is a document to keep: a 200
+def whole(made: Http.Reply) -> Bool:
+  match made:
+    case Http.Reply{status, _, _}:
+      U32.is_eq(status, 200)
+    case Http.Torn{_}:
+      False{}
+
+# the plugin that answers a GET or a HEAD of /openapi.json with the reply that
+# was made. One that isn't a 200 is not kept: the request goes on, as every
+# other does. It answers whoever gets to it, so list it after what asks for a
+# token
+def document(
+  +made: Http.Reply
+) -> Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply):
+  asked => answer =>
+    answered(Bool.and(wanted("/openapi.json", asked), whole(made)), _u => made,
+      answer)

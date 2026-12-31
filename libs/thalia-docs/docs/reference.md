@@ -6,6 +6,9 @@
 | `swagger(path)` | a plugin: Swagger UI at `path` |
 | `scalar.from(path, folder)` | Scalar, its script loaded from `folder` |
 | `swagger.from(path, folder)` | Swagger UI, its script and style loaded from `folder` |
+| `prepared(serve)` | the reply with the document, made before serving: see [Keeping the document](#keeping-the-document) |
+| `prepared.errors(serve)` | the same for `T.serve_errors` |
+| `document(made)` | a plugin: `/openapi.json` answered with that reply |
 
 | A request | Answer |
 | :-- | :-- |
@@ -13,6 +16,52 @@
 | any other method or path | as without the plugin |
 
 `path` is compared letter for letter with what the request has up to the `?`: with `"/docs"`, `/docs/` and `/Docs` are other paths. A route declared at `path` is never asked by `GET`. Both may be listed, at two paths, as in [examples/demo](../examples/demo/main.bend).
+
+## Keeping the document
+
+thalia builds `openapi.json` at every request for it, which costs more the more routes there are, and the pages ask for it each time they are opened. `prepared` has it made once and `document` answers it from then on. CPU for one `GET`, with thalia-log, thalia-cors, thalia-auth and both pages listed, native build:
+
+| Routes | 10 | 50 | 300 |
+| :-- | --: | --: | --: |
+| Built at each request | 2.4 ms | 8.0 ms | 45 ms |
+| Kept | 0.7 ms | 1.2 ms | 3.6 ms |
+
+A small API has no need of it. It takes the document's time once before the port is open (17 ms at 300 routes) and its memory for as long as the program runs (8 MB at 300).
+
+It is made in `main` and handed to each request by the server, as [a database is](../../../docs/reference.md#a-database-for-the-handlers). `prepared` takes your `T.serve_with` without its last four arguments:
+
+```bend
+# one request
+def handle(made: Msg.Reply, req: Server.Raw) -> IO(Server.Answer):
+  Server.Raw{method, target, headers, body} = req
+  IO.bind(Msg.Reply, Server.Answer,
+    T.serve_with([Docs.scalar("/docs"), Auth.bearer(open(), is_good),
+        Docs.document(made), Auth.documented(open())],
+      "demo", "1.0", routes(), method, target, headers, body),
+    Server.server.text)
+
+# make the document, then serve
+@unsafe def main() -> IO(Unit):
+  IO.bind(Msg.Reply, Unit,
+    Docs.prepared(T.serve_with([Auth.documented(open())], "demo", "1.0",
+      routes())),
+    made => Http.http.serve_forever_octets(~Msg.Reply, ~handle, made,
+      "127.0.0.1", 8000, 0, 60000))
+```
+
+With errors of your own, give `prepared.errors` your `T.serve_errors` in the same way, without the request: `Docs.prepared.errors(T.serve_errors(errors(), [...], "demo", "1.0", routes()))`. There are two because Bend tells the two serve calls apart by their types. `prepared.errors` takes `T.serve` too.
+
+Which plugin goes in which list:
+
+| Plugin | In the request's list | In `prepared`'s |
+| :-- | :-- | :-- |
+| one that asks who may see, such as `Auth.bearer` | **before `document`** | no |
+| one that changes the document, such as `Auth.documented` | after `document` | yes |
+| one that works on each request, such as thalia-log and thalia-cors | before `document` | no |
+
+- `document` answers whoever gets to it. **Listed before `Auth.bearer`, it gives a closed document to a client without a token.**
+- Only a 200 is kept. When `prepared` got something else, such as the 401 of an `Auth.bearer` in its list, every request goes on to the routes, and the document is built each time as without the plugin. That is why `Auth.documented` stays in the request's list too.
+- The document is the one made at start: it must not depend on the request.
 
 ## What is loaded, and from where
 
@@ -67,12 +116,12 @@ Scalar sends requests there whatever `servers` the document has. Swagger UI does
 
 | List | Then |
 | :-- | :-- |
-| `thalia-docs` before [thalia-auth](../../thalia-auth/) | the page opens without a token. It tells nothing of the API: `openapi.json` still needs a token unless the list opens `"GET /openapi.json"`, and neither page asks you for one to load it |
-| `thalia-docs` after thalia-auth | the page needs a token, which a browser doesn't send when it opens a page. It gets a 401 unless the list opens `"GET /docs"` |
+| `scalar` or `swagger` before [thalia-auth](../../thalia-auth/) | the page opens without a token. It tells nothing of the API: `openapi.json` still needs a token unless the list opens `"GET /openapi.json"`, and neither page asks you for one to load it |
+| `scalar` or `swagger` after thalia-auth | the page needs a token, which a browser doesn't send when it opens a page. It gets a 401 unless the list opens `"GET /docs"` |
 | [thalia-cors](../../thalia-cors/) first | nothing changes for the page: it asks its own origin only |
 | [thalia-log](../../thalia-log/) first | requests for the page are written too |
 
-So open the document (`"GET /openapi.json"` in thalia-auth's list) for the pages to show anything.
+So open the document (`"GET /openapi.json"` in thalia-auth's list) for the pages to show anything. `document` is the other way round: [after thalia-auth](#keeping-the-document).
 
 ## What a page is sent with
 
@@ -96,6 +145,7 @@ And `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy
 | | Law |
 | :-- | :-- |
 | Only a `GET` or a `HEAD` of the path is answered by the plugin; anything else goes on as it was | [OtherRequestsGoOn](../laws/OtherRequestsGoOn.bend) |
+| `document` answers only a `GET` or a `HEAD` of `/openapi.json`, with what `prepared` got when that is a 200, and when the app would answer the same, the answer is the app's | [TheDocumentIsKept](../laws/TheDocumentIsKept.bend) |
 | A page's reply is made of the folder and the path you gave: nothing of a request gets into it | [ThePageHoldsNothingOfARequest](../laws/ThePageHoldsNothingOfARequest.bend) |
 | The way from the page to the API climbs once for each part of the path after the first, and is all of the path that gets into a page: dots and slashes | [ThePageAsksBesideItself](../laws/ThePageAsksBesideItself.bend) |
 | `folder` ends neither the attribute of the page nor the source of the policy it is written into | [WhatIsGivenStaysWhereItIsPut](../laws/WhatIsGivenStaysWhereItIsPut.bend) |
