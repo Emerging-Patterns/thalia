@@ -72,10 +72,10 @@ def Laws.shared_vary(
   reply,
   shared
 ):
+  +sent = {Bool.and(credentials, Bool.not(Rules.cors.star(origins))) : Bool}
   given_vary(
-    Rules.cors.acao(origins, credentials,
-      Http.headers.find(headers, "origin")),
-    credentials, expose, Cors.bare(reply), shared)
+    Rules.cors.acao(origins, sent, Http.headers.find(headers, "origin")),
+    sent, expose, Cors.bare(reply), shared)
 
 def Laws.refused_only_vary(
   origins,
@@ -93,16 +93,17 @@ def Laws.refused_only_vary(
   body,
   none
 ):
-  +acao = Rules.cors.acao(origins, credentials,
+  +credited = {Bool.and(credentials, Bool.not(Rules.cors.star(origins))) : Bool}
+  +acao = Rules.cors.acao(origins, credited,
     Http.headers.find(headers, "origin"))
   %POwned.same_others(had) :
     {Cors.varied.on(String.is_empty(acao), Rules.cors.simple.add(
-        Http.Reply{status, Cors.unowned(had), body}, acao, credentials, expose,
+        Http.Reply{status, Cors.unowned(had), body}, acao, credited, expose,
         Bool.not(String.is_empty(acao))))
       == Http.Reply{status, Http.H{"Vary", "Origin"} <> _, body} : Http.Reply}
   %Equal.sym(Bool, String.is_empty(acao), True{}, none) :
     {Cors.varied.on(_, Rules.cors.simple.add(
-        Http.Reply{status, Cors.unowned(had), body}, acao, credentials, expose,
+        Http.Reply{status, Cors.unowned(had), body}, acao, credited, expose,
         Bool.not(_)))
       == Http.Reply{status, Http.H{"Vary", "Origin"} <> Cors.unowned(had), body}
       : Http.Reply}

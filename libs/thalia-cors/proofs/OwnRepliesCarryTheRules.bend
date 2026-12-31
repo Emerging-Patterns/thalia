@@ -8,6 +8,7 @@ import ../main.bend as Cors
 import ./RepliesVaryByOrigin.bend as PVary
 import ../laws/defs/Owned.bend as Owned
 import ./lemmas/Owned.bend as POwned
+import ./lemmas/Opened.bend as Opened
 
 # the rules' exposed headers are the law's
 law exposed_as:
@@ -167,16 +168,17 @@ def Laws.given(
   had,
   body
 ):
-  +acao = Rules.cors.acao(origins, credentials,
+  +credited = {Bool.and(credentials, Bool.not(Rules.cors.star(origins))) : Bool}
+  +acao = Rules.cors.acao(origins, credited,
     Http.headers.find(headers, "origin"))
   %POwned.same_others(had) :
     {Cors.varied.on(String.is_empty(acao), Rules.cors.simple.add(
-        Http.Reply{status, Cors.unowned(had), body}, acao, credentials, expose,
+        Http.Reply{status, Cors.unowned(had), body}, acao, credited, expose,
         Bool.not(String.is_empty(acao))))
       == Http.Reply{status, List.append(&2, Http.Header, Laws.fields(acao,
-        credentials, expose, String.is_empty(acao)), _), body}
+        credited, expose, String.is_empty(acao)), _), body}
       : Http.Reply}
-  fields_of(acao, credentials, expose, status, Cors.unowned(had), body)
+  fields_of(acao, credited, expose, status, Cors.unowned(had), body)
 
 def Laws.no_origin(
   origins,
@@ -192,18 +194,25 @@ def Laws.no_origin(
   absent
 ):
   +s = Rules.cors.star(origins)
-  %unknown_of(s, credentials, expose) :
+  +credited = {Bool.and(credentials, Bool.not(s)) : Bool}
+  %Opened.anyone(s, credentials) :
+    {Cors.adorn(
+        Rules.Cfg{origins, methods, allowed, credentials, max_age, expose})(
+        headers)(Http.Reply{status, had, body})
+      == Http.Reply{status, List.append(&2, Http.Header, Laws.unknown(_,
+        expose), Owned.others(had)), body} : Http.Reply}
+  %unknown_of(s, credited, expose) :
     {Cors.adorn(
         Rules.Cfg{origins, methods, allowed, credentials, max_age, expose})(
         headers)(Http.Reply{status, had, body})
       == Http.Reply{status, List.append(&2, Http.Header, _, Owned.others(had)), body}
       : Http.Reply}
-  %none_by(origins, credentials, s, Rules.cors.hit("", origins), {==}) :
+  %none_by(origins, credited, s, Rules.cors.hit("", origins), {==}) :
     {Cors.adorn(
         Rules.Cfg{origins, methods, allowed, credentials, max_age, expose})(
         headers)(Http.Reply{status, had, body})
       == Http.Reply{status, List.append(&2, Http.Header, Laws.fields(_,
-        credentials, expose, String.is_empty(_)),
+        credited, expose, String.is_empty(_)),
         Owned.others(had)), body}
       : Http.Reply}
   %absent :
@@ -211,8 +220,8 @@ def Laws.no_origin(
         Rules.Cfg{origins, methods, allowed, credentials, max_age, expose})(
         headers)(Http.Reply{status, had, body})
       == Http.Reply{status, List.append(&2, Http.Header, Laws.fields(
-        Rules.cors.acao(origins, credentials, _), credentials, expose,
-        String.is_empty(Rules.cors.acao(origins, credentials, _))),
+        Rules.cors.acao(origins, credited, _), credited, expose,
+        String.is_empty(Rules.cors.acao(origins, credited, _))),
         Owned.others(had)), body}
       : Http.Reply}
   Laws.given(origins, methods, allowed, credentials, max_age, expose, headers,
@@ -261,7 +270,8 @@ def torn_left(_why, _acao, _credentials, _expose, varies, add):
 def Laws.torn_stays(cfg, headers, why):
   match cfg:
     case Rules.Cfg{+origins, _, _, +credentials, _, +expose}:
-      +acao = Rules.cors.acao(origins, credentials,
+      +credited = {Bool.and(credentials, Bool.not(Rules.cors.star(origins))) : Bool}
+      +acao = Rules.cors.acao(origins, credited,
         Http.headers.find(headers, "origin"))
-      torn_left(why, acao, credentials, expose, String.is_empty(acao),
+      torn_left(why, acao, credited, expose, String.is_empty(acao),
         Bool.not(String.is_empty(acao)))

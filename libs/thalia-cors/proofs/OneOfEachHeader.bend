@@ -57,17 +57,18 @@ def follow(acao, credentials, expose, status, rest, body):
 def Laws.theirs_taken_off(cfg, _verb, _target, headers, _sent, status, had, body):
   match cfg:
     case Rules.Cfg{+origins, _, _, +credentials, _, +expose}:
-      +acao = Rules.cors.acao(origins, credentials,
+      +credited = {Bool.and(credentials, Bool.not(Rules.cors.star(origins))) : Bool}
+      +acao = Rules.cors.acao(origins, credited,
         Http.headers.find(headers, "origin"))
       %POwned.same_others(had) :
         {Cors.varied.on(String.is_empty(acao), Rules.cors.simple.add(
-            Http.Reply{status, Cors.unowned(had), body}, acao, credentials,
+            Http.Reply{status, Cors.unowned(had), body}, acao, credited,
             expose, Bool.not(String.is_empty(acao))))
           == Laws.followed(Cors.varied.on(String.is_empty(acao),
             Rules.cors.simple.add(Http.Reply{status, [], body}, acao,
-              credentials, expose, Bool.not(String.is_empty(acao)))), _)
+              credited, expose, Bool.not(String.is_empty(acao)))), _)
           : Http.Reply}
-      follow(acao, credentials, expose, status, Cors.unowned(had), body)
+      follow(acao, credited, expose, status, Cors.unowned(had), body)
 
 # the rules' headers name each once, however the origin is answered
 law fields_once:
@@ -133,14 +134,15 @@ def Laws.own_once(cfg, _verb, _target, headers, _sent, status, body):
   match cfg:
     case Rules.Cfg{+origins, +methods, +allowed, +credentials, +max_age,
         +expose}:
-      +acao = Rules.cors.acao(origins, credentials,
+      +credited = {Bool.and(credentials, Bool.not(Rules.cors.star(origins))) : Bool}
+      +acao = Rules.cors.acao(origins, credited,
         Http.headers.find(headers, "origin"))
       %Equal.sym(Http.Reply,
         Cors.adorn(Rules.Cfg{origins, methods, allowed, credentials, max_age,
           expose})(headers)(Http.Reply{status, [], body}),
         Http.Reply{status, List.append(&2, Http.Header, Own.fields(acao,
-          credentials, expose, String.is_empty(acao)), []), body},
+          credited, expose, String.is_empty(acao)), []), body},
         Own.given(origins, methods, allowed, credentials, max_age, expose,
           headers, status, [], body)) :
         {Laws.each_once(_) == True{} : Bool}
-      given_once(acao, credentials, expose, String.is_empty(acao))
+      given_once(acao, credited, expose, String.is_empty(acao))

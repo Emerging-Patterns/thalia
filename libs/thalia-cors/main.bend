@@ -9,7 +9,8 @@ import Base
 import ezhttp@0.54.0.0/src/cors.bend as Rules
 import ezhttp@0.54.0.0/src/http.bend as Http
 
-# who may ask, with what, and what they may read
+# who may ask, with what, and what they may read. With `*` among the origins,
+# `credentials` counts as `False{}`
 def Cfg() -> Data:  # noqa: L001 re-export of the type Rules.Cfg
   Rules.Cfg
 
@@ -90,14 +91,31 @@ def varied(cfg: Rules.Cfg, asked: Http.Request, reply: Http.Reply) -> Http.Reply
     case Http.Request{_, _, headers, _}:
       varied.on(unnamed(cfg, headers), reply)
 
-# what a request that is no preflight gets for the reply to it: the headers the
-# rules give it, in place of any the reply had of them
-def replied(
+# the `cfg` that is answered by: with `*` among the origins no cookies are
+# allowed, as every site could read with the user's otherwise
+def opened(cfg: Rules.Cfg) -> Rules.Cfg:
+  match cfg:
+    case Rules.Cfg{+origins, methods, headers, credentials, max_age, expose}:
+      Rules.Cfg{origins, methods, headers,
+        Bool.and(credentials, Bool.not(Rules.cors.star(origins))), max_age,
+        expose}
+
+# `replied`, by a `cfg` that `opened` has seen
+def replied.by(
   +cfg: Rules.Cfg,
   +asked: Http.Request,
   reply: Http.Reply
 ) -> Http.Reply:
   varied(cfg, asked, Rules.cors.simple_req(cfg, asked, bare(reply)))
+
+# what a request that is no preflight gets for the reply to it: the headers the
+# rules give it, in place of any the reply had of them
+def replied(
+  cfg: Rules.Cfg,
+  asked: Http.Request,
+  reply: Http.Reply
+) -> Http.Reply:
+  replied.by(opened(cfg), asked, reply)
 
 # what a reply that ezhttp's server writes itself gets (a 400, 408, 413 or 431,
 # which no plugin sees): the same, for the headers it read of the request, none
@@ -117,7 +135,7 @@ def answered(
 ) -> IO(Http.Reply):
   match preflight:
     case True{}:
-      IO.pure(Http.Reply, Rules.cors.preflight_req(cfg, asked))
+      IO.pure(Http.Reply, Rules.cors.preflight_req(opened(cfg), asked))
     case False{}:
       IO.bind(Http.Reply, Http.Reply, answer(Unit{}),
         reply => IO.pure(Http.Reply, replied(cfg, asked, reply)))

@@ -3,7 +3,8 @@
 # request is answered as it would be, with the headers of the protocol added.
 # Which headers those are, and which origins get them, is ezhttp's
 # (laws/CorsAllowedPreflightIs200.bend, laws/CorsRefusedLeavesReply.bend and
-# the others by Cors).
+# the others by Cors). The `cfg` they are given is `opened`, which takes
+# `credentials` off beside a `*` (laws/StarSendsNoCookies.bend).
 import Base
 import ezhttp@0.54.0.0/src/cors.bend as Rules
 import ezhttp@0.54.0.0/src/http.bend as Http
@@ -16,7 +17,7 @@ law preflight_here:
   for answer: Unit -> IO(Http.Reply)
   for +preflight: {Rules.cors.is_preflight(asked) == True{} : Bool}
   {Cors.plugin(cfg)(asked)(answer)
-    == IO.pure(Http.Reply, Rules.cors.preflight_req(cfg, asked))
+    == IO.pure(Http.Reply, Rules.cors.preflight_req(Cors.opened(cfg), asked))
     : IO(Http.Reply)}
 
 # LAW: any other is, once, and its reply gets the headers

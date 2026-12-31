@@ -7,3 +7,4 @@ import ./proofs/OneOfEachHeader.bend as POneOfEachHeader
 import ./proofs/OwnRepliesCarryTheRules.bend as POwnRepliesCarryTheRules
 import ./proofs/PreflightsStopHere.bend as PPreflightsStopHere
 import ./proofs/RepliesVaryByOrigin.bend as PRepliesVaryByOrigin
+import ./proofs/StarSendsNoCookies.bend as PStarSendsNoCookies
