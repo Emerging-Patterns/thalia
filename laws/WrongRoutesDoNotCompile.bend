@@ -1,7 +1,7 @@
 # A route that compiles is declared right: each `{name}` in its path is a path
-# input and each path input is in the path, no two of its path, query or body
-# inputs have the same name, nor two of its header inputs, whatever letters it
-# is in, nor have two fields of a record in an input or in the answer. Its path
+# input and each path input is in the path, no two of its path, query, cookie or
+# body inputs have the same name, nor two of its header inputs, whatever letters
+# it is in, nor have two fields of a record in an input or in the answer. Its path
 # starts with "/", or is the "*" of `OPTIONS *`, and is not "/openapi.json",
 # where the document is answered in place of any route. The only braces in it are
 # those around a whole part, `{name}`, with a name in them that is not empty and
@@ -12,8 +12,10 @@
 # document has its own shapes of a 422 and of a declared refusal under those
 # names. Each such name is made of letters, digits, `.`, `-` and `_`, and is not
 # empty: OpenAPI takes no other. Each path input has to be there, without a
-# default, and is of a shape one text can be read as; a query or header input is
-# of such a shape, or a list of one. No text is read as any other shape, so such
+# default, and is of a shape one text can be read as; a query, header or cookie
+# input is of such a shape, or a list of one. The name of a cookie input is a
+# token (RFC 9110 §5.6.2), as a cookie's name is (RFC 6265 §4.1.1): no request
+# brings a cookie of another name. No text is read as any other shape, so such
 # an input could never be given. For any other route a handler would have to be
 # of a type that nothing is of, RouteDeclaredWrong, and the compiler shows it
 # with the reason. Its status is one a reply ends with, 200 to 599: after a 1xx
@@ -22,6 +24,7 @@
 # values than the route's inputs, or answers another, no function of the type it
 # should have.
 import Base
+import ezhttp@0.54.0.0/src/safe.bend as Safe
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
@@ -90,8 +93,10 @@ law names_right:
     & ({Shapes.distinct(I.names(I.Path{}, inputs)) == True{} : Bool}
       & ({Shapes.distinct(I.names(I.Query{}, inputs)) == True{} : Bool}
         & ({Shapes.distinct(I.names(I.Body{}, inputs)) == True{} : Bool}
-          & {Shapes.distinct(Declared.small(I.names(I.Header{}, inputs)))
-            == True{} : Bool}))))
+          & ({Shapes.distinct(Declared.small(I.names(I.Header{}, inputs)))
+              == True{} : Bool}
+            & {Shapes.distinct(I.names(I.Cookie{}, inputs)) == True{}
+              : Bool})))))
 
 # LAW: nor in a record
 law records_right:
@@ -224,7 +229,24 @@ law inputs_readable:
   ({Declared.needed.all(inputs) == True{} : Bool}
     & ({Declared.reads.all(I.Path{}, inputs) == True{} : Bool}
       & ({Declared.reads.all(I.Query{}, inputs) == True{} : Bool}
-        & {Declared.reads.all(I.Header{}, inputs) == True{} : Bool})))
+        & ({Declared.reads.all(I.Header{}, inputs) == True{} : Bool}
+          & {Declared.reads.all(I.Cookie{}, inputs) == True{} : Bool}))))
+
+# LAW: the name of each cookie input is one a cookie can have
+law cookie_names_right:
+  for +path: String
+  for +inputs: List<&2, I.Input>
+  for +answer: S.Shape
+  for +sound: {Declared.trouble(path, inputs, answer) == None{}
+    : Maybe<&2, String>}
+  {Declared.tokens(I.names(I.Cookie{}, inputs)) == True{} : Bool}
+
+# LAW: which is a token
+law token_names:
+  for +name: String
+  for +more: List<&2, String>
+  {Declared.tokens(name <> more) == Bool.and(Safe.token(name),
+    Declared.tokens(more)) : Bool}
 
 # LAW: a text is refused for every shape that one text can't be read as
 law text_refused:

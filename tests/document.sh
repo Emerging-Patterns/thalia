@@ -14,6 +14,9 @@ python3 -I tests/document.py "$dir/demo.json" "$dir/rich.json" "$dir/auth.json"
 # that each is the one asked for: a document of no routes is valid too
 jq -e '.paths | has("/divide")' "$dir/demo.json" > "$dir/found"
 jq -e '.paths | has("/search/{id}")' "$dir/rich.json" > "$dir/found"
+jq -e '.paths["/jar"].get.parameters | map([.in, .name, .required])
+  == [["cookie", "__Host-session", true], ["cookie", "theme", false], ["cookie", "seen", false]]' \
+  "$dir/rich.json" > "$dir/found"
 jq -e '.components.securitySchemes.HTTPBearer' "$dir/auth.json" > "$dir/found"
 # a route's declared refusals, beside thalia-auth's 401, and their one shape
 jq -e '.paths["/told/{id}"].get.responses | keys == ["200", "401", "404", "409", "422"]

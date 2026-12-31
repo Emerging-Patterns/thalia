@@ -2,6 +2,7 @@
 # compiler, so that a route there is has none of it.
 import Base
 import ./headers.bend as Headers
+import ezhttp@0.54.0.0/src/safe.bend as Safe
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/declared.bend as Shapes
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/defs/schemas.bend as Names
@@ -179,6 +180,14 @@ def needed.all(inputs: List<&2, I.Input>) -> Bool:
       Bool.and(Bool.or(Bool.not(I.same(place, I.Path{})), needed(presence)),
         needed.all(more))
 
+# whether each of these is a token, as the name of a cookie is
+def tokens(names: List<&2, String>) -> Bool:
+  match names:
+    case Nil{}:
+      True{}
+    case Con{+name, more}:
+      Bool.and(Safe.token(name), tokens(more))
+
 # --- a path ---
 
 # whether a part of a path is an input: `{id}`
@@ -256,6 +265,17 @@ def small(texts: List<&2, String>) -> List<&2, String>:
     case Con{txt, more}:
       String.to_lower(txt) <> small(more)
 
+# the last of `checks`: what has to be so of the cookie inputs
+def checks.cookies(
+  +inputs: List<&2, I.Input>
+) -> List<&2, Sigma<&2, &2, Bool, _ => String>>:
+  [(Shapes.distinct(I.names(I.Cookie{}, inputs)),
+      "two cookie inputs have the same name"),
+    (tokens(I.names(I.Cookie{}, inputs)),
+      "a cookie input's name is empty or has a character that a cookie's name can't"),
+    (reads.all(I.Cookie{}, inputs),
+      "a cookie input is a record or a list of lists or records, but cookies are texts")]
+
 # what has to be so of a route of this path, with these inputs and this
 # answer, and what is wrong when it isn't
 def checks(
@@ -265,7 +285,7 @@ def checks(
 ) -> List<&2, Sigma<&2, &2, Bool, _ => String>>:
   +slots = slots(String.split(path, '/'))
   +named = I.names(I.Path{}, inputs)
-  [(within(slots, named), "a {name} in the path has no path input"),
+  List.append(&2, Sigma<&2, &2, Bool, _ => String>, [(within(slots, named), "a {name} in the path has no path input"),
     (within(named, slots), "a path input has no {name} in the path"),
     (Shapes.distinct(slots), "a {name} comes twice in the path"),
     (Shapes.distinct(named), "two path inputs have the same name"),
@@ -297,7 +317,7 @@ def checks(
     (writable(List.append(&2, String, Names.names_in(answer), titles(inputs))),
       "a shape's name is empty or has more than letters, digits, ., - and _"),
     (written.all(inputs), "a default of an input is no JSON value"),
-    (written(answer), "a default in the answer is no JSON value")]
+    (written(answer), "a default in the answer is no JSON value")], checks.cookies(inputs))
 
 # --- the same for a route that is right, without a list ---
 #
@@ -433,7 +453,10 @@ def fine.rest(
   Bool.and(free(shapes),
   Bool.and(writable(shapes),
   Bool.and(written.all(inputs),
-  Bool.and(written(answer), True{})))))))))))))))))))))
+  Bool.and(written(answer),
+  Bool.and(Shapes.distinct(I.names(I.Cookie{}, inputs)),
+  Bool.and(tokens(I.names(I.Cookie{}, inputs)),
+  Bool.and(reads.all(I.Cookie{}, inputs), True{}))))))))))))))))))))))))
 
 # whether nothing is wrong, by what the walk of the path says
 def fine.on(

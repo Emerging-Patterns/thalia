@@ -12,6 +12,7 @@ import ./laws/AllowNamesTheMethods.bend as AllowNamesTheMethods
 import ./laws/AnswersFitTheirShape.bend as AnswersFitTheirShape
 import ./laws/BadTextIsRefused.bend as BadTextIsRefused
 import ./laws/BodiesAreObjects.bend as BodiesAreObjects
+import ./laws/CookiesAreReadAsSent.bend as CookiesAreReadAsSent
 import ./laws/DocumentHoldsTheRoutes.bend as DocumentHoldsTheRoutes
 import ./laws/DocumentTellsTheAnswers.bend as DocumentTellsTheAnswers
 import ./laws/DocumentTellsTheInputs.bend as DocumentTellsTheInputs

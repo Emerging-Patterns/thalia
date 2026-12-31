@@ -234,3 +234,28 @@ says '422 is the answer to a request' <<'EOF'
 def one() -> T.Route():
   T.refuses([(422, "x")], T.get("/{t}", "echo", "", [T.path(T.field("t", T.text()))], T.text(), back))
 EOF
+# cookie inputs, declared right and wrong
+says 'ALL PROOFS CHECK' <<'EOF'
+def got(+a: String, +b: String) -> IO(T.Reply<String>):
+  back(a)
+def one() -> T.Route():
+  T.get("/", "a", "", [T.cookie(T.field("__Host-id", T.text())), T.cookie(T.field("ID", T.text()))], T.text(), got)
+EOF
+for name in '' 'a b' 'a=b' 'a;b' 'é'; do
+  says "a cookie input's name is empty or has a character" <<EOF
+def one() -> T.Route():
+  T.get("/", "a", "", [T.cookie(T.field("$name", T.text()))], T.text(), back)
+EOF
+done
+says 'two cookie inputs have the same name' <<'EOF'
+def got(+a: String, +b: String) -> IO(T.Reply<String>):
+  back(a)
+def one() -> T.Route():
+  T.get("/", "a", "", [T.cookie(T.field("id", T.text())), T.cookie(T.field("id", T.text()))], T.text(), got)
+EOF
+says 'a cookie input is a record' <<'EOF'
+def got(+a: T.Of(pair())) -> IO(T.Reply<String>):
+  back("ran")
+def one() -> T.Route():
+  T.get("/", "a", "", [T.cookie(T.field("id", pair()))], T.text(), got)
+EOF

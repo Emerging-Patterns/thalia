@@ -570,6 +570,8 @@ def field_own(place, names, name):
       {==}
     case I.Header{}:
       {==}
+    case I.Cookie{}:
+      {==}
     case I.Body{}:
       {==}
 

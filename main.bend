@@ -206,6 +206,10 @@ def query(field: S.Field) -> I.Input:  # noqa: L001 the I.Input constructor
 def header(field: S.Field) -> I.Input:  # noqa: L001 the I.Input constructor
   I.Input{I.Header{}, field}
 
+# a cookie, by its name, letter for letter
+def cookie(field: S.Field) -> I.Input:  # noqa: L001 the I.Input constructor
+  I.Input{I.Cookie{}, field}
+
 # a member of the JSON object the request has for a body
 def body(field: S.Field) -> I.Input:  # noqa: L001 the I.Input constructor
   I.Input{I.Body{}, field}

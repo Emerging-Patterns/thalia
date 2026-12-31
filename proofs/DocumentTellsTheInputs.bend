@@ -39,6 +39,10 @@ def outside_same(inputs):
       Equal.cong(List<&2, Value.Json>, List<&2, Value.Json>,
         xx => D.parameter(I.Header{}, field) <> xx, D.parameters(more),
         Defs.outside(more), outside_same(more))
+    case Con{I.Input{I.Cookie{}, +field}, +more}:
+      Equal.cong(List<&2, Value.Json>, List<&2, Value.Json>,
+        xx => D.parameter(I.Cookie{}, field) <> xx, D.parameters(more),
+        Defs.outside(more), outside_same(more))
     case Con{I.Input{I.Body{}, _}, +more}:
       outside_same(more)
 
@@ -56,6 +60,8 @@ def inside_same(inputs):
     case Con{I.Input{I.Query{}, _}, +more}:
       inside_same(more)
     case Con{I.Input{I.Header{}, _}, +more}:
+      inside_same(more)
+    case Con{I.Input{I.Cookie{}, _}, +more}:
       inside_same(more)
     case Con{I.Input{I.Body{}, +field}, +more}:
       Equal.cong(List<&2, S.Field>, List<&2, S.Field>, xx => field <> xx,

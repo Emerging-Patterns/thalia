@@ -1,10 +1,13 @@
 # Each input is looked for by its own name in its own place, and nowhere else: a
 # `path` in the parts of the path, a `query` in the query, a `header` among the
-# headers and a `body` among the body's members. A name that a query or the
-# headers have twice gives its last value, or all of them, in their order, to an
-# input that is a list. A header's name is the same in small letters and in
-# capitals (RFC 9110 §5.1). Errors and the document call the four places by the
-# same names.
+# headers, a `cookie` among the cookies of the `Cookie` headers
+# (laws/CookiesAreReadAsSent.bend) and a `body` among the body's members. A name
+# that a query or the headers have twice gives its last value, or all of them, in
+# their order, to an input that is a list. A cookie's name that comes twice gives
+# its first value, as the one with the longer path is sent first (RFC 6265 §5.4),
+# or all of them to a list. A header's name is the same in small letters and in
+# capitals (RFC 9110 §5.1); a cookie's is compared letter for letter. Errors and
+# the document call the five places by the same names.
 import Base
 import ezhttp@0.54.0.0/src/http.bend as Http
 import ezhttp@0.54.0.0/src/qs.bend as Qs
@@ -14,6 +17,7 @@ import 0xc5e55043351cdf0f8efa120da1a9b207/src/shape.bend as S
 import 0xc5e55043351cdf0f8efa120da1a9b207/src/check.bend as Check
 import ./defs/Places.bend as Defs
 import ../src/input.bend as I
+import ../src/cookies.bend as Cookies
 
 # LAW: an input of the path is the text at its name there
 law from_path:
@@ -52,6 +56,21 @@ law from_header:
     == Bool.pick(Maybe<&2, Value.Json>, Defs.is_list(shape),
       Defs.as_list(Defs.all_named(Defs.in_small(headers), String.to_lower(name))),
       Defs.as_text(Qs.get(Defs.in_small(headers), String.to_lower(name))))
+    : Maybe<&2, Value.Json>}
+
+# LAW: one of the cookies is the first value of its name among them, or all of
+# them for a list
+law from_cookie:
+  for +shape: S.Shape
+  for +name: String
+  for +path: List<&2, Qs.Kv()>
+  for +query: List<&2, Qs.Kv()>
+  for +headers: List<&2, Http.Header>
+  for +body: Maybe<&2, Value.Json>
+  {I.look(I.Cookie{}, I.Asked{path, query, headers, body}, shape, name)
+    == Bool.pick(Maybe<&2, Value.Json>, Defs.is_list(shape),
+      Defs.as_list(Defs.all_named(Cookies.cookies(headers), name)),
+      Defs.first_of(Defs.all_named(Cookies.cookies(headers), name)))
     : Maybe<&2, Value.Json>}
 
 # LAW: one of the body is its member of that name
@@ -97,7 +116,7 @@ law found_read:
       I.source(place, I.Asked{path, query, headers, Some{body}}))
     : Check.Read<S.Held(presence, S.Of(shape))>}
 
-# LAW: the names of the four places
+# LAW: the names of the five places
 law place_names:
   for +place: I.Place
   {I.place.name(place) == Defs.called(place) : String}

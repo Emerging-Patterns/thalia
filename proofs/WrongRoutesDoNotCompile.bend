@@ -63,8 +63,10 @@ def Laws.names_right(path, inputs, answer, sound):
     Fine.listed(path, inputs, answer, sound)),
         (Sound.all_hold(Declared.checks(path, inputs, answer), 5n,
     Fine.listed(path, inputs, answer, sound)),
-          Sound.all_hold(Declared.checks(path, inputs, answer), 6n,
-    Fine.listed(path, inputs, answer, sound))))))
+          (Sound.all_hold(Declared.checks(path, inputs, answer), 6n,
+    Fine.listed(path, inputs, answer, sound)),
+            Sound.all_hold(Declared.checks(path, inputs, answer), 21n,
+    Fine.listed(path, inputs, answer, sound)))))))
 
 def Laws.records_right(path, inputs, answer, sound):
   (Sound.all_hold(Declared.checks(path, inputs, answer), 7n,
@@ -125,6 +127,13 @@ def Laws.shape_names_writable(path, inputs, answer, sound):
   Sound.all_hold(Declared.checks(path, inputs, answer), 18n,
     Fine.listed(path, inputs, answer, sound))
 
+def Laws.cookie_names_right(path, inputs, answer, sound):
+  Sound.all_hold(Declared.checks(path, inputs, answer), 22n,
+    Fine.listed(path, inputs, answer, sound))
+
+def Laws.token_names(_name, _more):
+  {==}
+
 def Laws.writable_names(_name, _more):
   {==}
 
@@ -138,8 +147,10 @@ def Laws.inputs_readable(path, inputs, answer, sound):
     Fine.listed(path, inputs, answer, sound)),
       (Sound.all_hold(Declared.checks(path, inputs, answer), 12n,
     Fine.listed(path, inputs, answer, sound)),
-        Sound.all_hold(Declared.checks(path, inputs, answer), 13n,
-    Fine.listed(path, inputs, answer, sound)))))
+        (Sound.all_hold(Declared.checks(path, inputs, answer), 13n,
+    Fine.listed(path, inputs, answer, sound)),
+          Sound.all_hold(Declared.checks(path, inputs, answer), 23n,
+    Fine.listed(path, inputs, answer, sound))))))
 
 # a wrong value before others makes all of them wrong
 law cons_wrong:

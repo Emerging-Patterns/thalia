@@ -154,6 +154,22 @@ def beside() -> List<&1, T.Route()>:
         T.header(T.field("X-List", T.list(T.text())))],
       T.flag(), heard)]
 
+# one cookie of each kind
+def jarred(
+  +_session: String,
+  +_theme: Maybe<&2, String>,
+  +_seen: List<&2, U32>
+) -> IO(T.Reply<Bool>):
+  none(Bool)
+
+# the cookie inputs
+def jar() -> List<&1, T.Route()>:
+  [T.get("/jar", "jar", "",
+      [T.cookie(T.field("__Host-session", T.text())),
+        T.cookie(T.optional("theme", "kept", T.text())),
+        T.cookie(T.or("seen", "", T.list(T.whole()), []))],
+      T.flag(), jarred)]
+
 # own statuses that are also what refuses a request: thalia's 422, and the 401
 # of thalia-auth
 def refusing() -> List<&1, T.Route()>:
@@ -204,7 +220,8 @@ def routes() -> List<&1, T.Route()>:
   List.append(&1, T.Route(), in_path(),
     List.append(&1, T.Route(), beside(),
       List.append(&1, T.Route(), in_body(),
-        List.append(&1, T.Route(), refusing(), others()))))
+        List.append(&1, T.Route(), refusing(),
+          List.append(&1, T.Route(), jar(), others())))))
 
 # --- the documents ---
 
