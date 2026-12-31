@@ -12,3 +12,10 @@ a refusal that ROLLBACKs, then more, then Ok: refused other, database: cannot co
 a write before a refusal that ROLLBACKs, then Ok: refused other, database: cannot commit - no transaction is active
 the next step: 1
   has: [{"id":1,"text":"one","done":true},{"id":6,"text":"more","done":false}]
+a BEGIN after a ROLLBACK, then No: refused its own, no
+the next step: 1
+a BEGIN after a ROLLBACK, then Ok: 1
+the next step: 1
+a step that turns query_only on: 1
+the next step: 1
+  has: [{"id":1,"text":"one","done":true},{"id":6,"text":"more","done":false},{"id":7,"text":"more","done":false},{"id":8,"text":"more","done":false},{"id":9,"text":"more","done":false}]

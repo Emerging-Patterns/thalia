@@ -51,6 +51,10 @@
 #define db_close_use       ez_db_close_use
 #define stmt_prepare_run   ez_stmt_prepare_run
 #define stmt_prepare_use   ez_stmt_prepare_use
+#define sqlite_take        ez_sqlite_take
+#define sqlite_prepared    ez_sqlite_prepared
+#define stmt_prepare_kept_run ez_stmt_prepare_kept_run
+#define stmt_prepare_kept_use ez_stmt_prepare_kept_use
 #define stmt_finalize_run  ez_stmt_finalize_run
 #define stmt_finalize_use  ez_stmt_finalize_use
 #define stmt_bind_text_run ez_stmt_bind_text_run
@@ -78,7 +82,7 @@
   || defined(CID(stmt.bind.text)) || defined(CID(stmt.bind.int)) || defined(CID(stmt.bind.null))                 \
   || defined(CID(stmt.bind.blob)) || defined(CID(stmt.step)) || defined(CID(stmt.reset))                          \
   || defined(CID(stmt.column.kind)) || defined(CID(stmt.column.text)) || defined(CID(stmt.column.int))            \
-  || defined(CID(stmt.column.blob))
+  || defined(CID(stmt.column.blob)) || defined(CID(stmt.prepare.kept))
 #include <dlfcn.h>
 #include <time.h>
 
@@ -107,6 +111,7 @@ static struct {
   int         (*bind_null)(void*, int);
   int         (*bind_blob)(void*, int, const void*, uint64_t, void (*)(void*));
   int         (*bind_count)(void*);
+  int         (*clear_bindings)(void*);
   int         (*column_count)(void*);
   int         (*column_type)(void*, int);
   const void* (*column_text)(void*, int);
@@ -146,6 +151,7 @@ static bool sqlite_load(void) {
   sqlite_lib.bind_null    = dlsym(h, "sqlite3_bind_null");
   sqlite_lib.bind_blob    = dlsym(h, "sqlite3_bind_blob64");
   sqlite_lib.bind_count   = dlsym(h, "sqlite3_bind_parameter_count");
+  sqlite_lib.clear_bindings = dlsym(h, "sqlite3_clear_bindings");
   sqlite_lib.column_count = dlsym(h, "sqlite3_column_count");
   sqlite_lib.column_type  = dlsym(h, "sqlite3_column_type");
   sqlite_lib.column_text  = dlsym(h, "sqlite3_column_text");
@@ -159,7 +165,8 @@ static bool sqlite_load(void) {
     && sqlite_lib.finalize && sqlite_lib.reset && sqlite_lib.step && sqlite_lib.bind_text && sqlite_lib.bind_int
     && sqlite_lib.bind_null && sqlite_lib.bind_blob && sqlite_lib.bind_count && sqlite_lib.column_count
     && sqlite_lib.column_type && sqlite_lib.column_text && sqlite_lib.column_blob && sqlite_lib.column_bytes
-    && sqlite_lib.column_int && sqlite_lib.db_mutex && sqlite_lib.mutex_enter && sqlite_lib.mutex_leave;
+    && sqlite_lib.column_int && sqlite_lib.db_mutex && sqlite_lib.mutex_enter && sqlite_lib.mutex_leave
+    && sqlite_lib.clear_bindings;
   sqlite_lib.state = ok ? 1 : -1;
   return ok;
 }
@@ -167,9 +174,16 @@ static bool sqlite_load(void) {
 // SQLITE_TRANSIENT: SQLite copies the bound bytes before the call returns.
 #define SQLITE_COPY ((void (*)(void*))(intptr_t)-1)
 
-typedef struct { void* db; u32 live; } SqliteDb;
-// key names the SQL text; stepped: a step ran since prepare or reset.
-typedef struct { void* st; SqliteDb* db; bool row; u64 key; bool stepped; } SqliteSt;
+// How many statements a connection keeps for stmt.prepare.kept.
+#ifndef SQLITE_KEPT
+#define SQLITE_KEPT 64
+#endif
+
+struct SqliteSt;
+typedef struct { void* db; u32 live; u32 nkept; struct SqliteSt* kept[SQLITE_KEPT]; } SqliteDb;
+// key names the SQL text; stepped: a step ran since prepare or reset. A kept statement has its sql and
+// keeps its id; while idle it is hidden and does not count as open.
+typedef struct SqliteSt { void* st; SqliteDb* db; bool row; u64 key; bool stepped; char* sql; u32 id; bool idle; } SqliteSt;
 
 // Open-addressing hash table keyed by u32 id, handed out in turn from first to last (id 0 is empty).
 // Backward-shift deletion avoids tombstones; capacity scales with live handles (floor 64).
@@ -386,7 +400,7 @@ Term db_open_run(Env e, Term* f, IoWork* w) {
     return r;
   }
   SqliteDb* d = io_mem(malloc(sizeof(SqliteDb)));
-  *d          = (SqliteDb){ db, 0 };
+  *d          = (SqliteDb){ .db = db };
   u32 id      = sqlite_put(&sqlite_dbs, d);
   if (id == 0) {
     sqlite_lib.close(db);
@@ -413,6 +427,13 @@ Term db_close_run(Env e, Term* f, IoWork* w) {
   if (d->live != 0) {
     return io_fail(e, SQLITE_BUSY, "database has open statements");
   }
+  for (u32 i = 0; i < d->nkept; i += 1) {
+    sqlite_lib.finalize(d->kept[i]->st);
+    sqlite_del(&sqlite_sts, d->kept[i]->id);
+    free(d->kept[i]->sql);
+    free(d->kept[i]);
+  }
+  d->nkept = 0;
   int rc = sqlite_lib.close(d->db);
   if (rc != 0) {
     return sqlite_err(e, d->db, rc);
@@ -428,16 +449,48 @@ static void __attribute__((constructor)) db_close_use(void) {
 
 #endif
 
-#ifdef CID(stmt.prepare)
+#if defined(CID(stmt.prepare)) || defined(CID(stmt.prepare.kept))
+
+// The idle kept statement of this text, open again under its id; NULL if there is none. *full: the
+// text is there but in use, or there is no room, so a new statement of it is not to be kept.
+static SqliteSt* sqlite_take(SqliteDb* d, u64 key, const char* sql, bool* full) {
+  for (u32 i = 0; i < d->nkept; i += 1) {
+    SqliteSt* s = d->kept[i];
+    if (s->key == key && strcmp(s->sql, sql) == 0) {
+      *full = true;
+      if (!s->idle) {
+        return NULL;
+      }
+      s->idle = false;
+      d->live += 1;
+      sqlite_set(&sqlite_sts, s->id, s);
+      return s;
+    }
+  }
+  *full = d->nkept == SQLITE_KEPT;
+  return NULL;
+}
 
 // Exactly one statement: the text after it may only be ASCII whitespace.
-Term stmt_prepare_run(Env e, Term* f, IoWork* w) {
+static Term sqlite_prepared(Env e, Term* f, bool keep) {
   u64       n   = 0;
   char*     sql = io_cstr(e, f[1], &n);
   SqliteDb* d   = sqlite_get(&sqlite_dbs, (u32)f[0]);
   if (d == NULL || io_nul(sql, n)) {
     free(sql);
     return d == NULL ? sqlite_bad(e) : sqlite_nul(e);
+  }
+  u64 key = 14695981039346656037ull;  // FNV-1a
+  for (u64 i = 0; i < n; i += 1) {
+    key = (key ^ (uint8_t)sql[i]) * 1099511628211ull;
+  }
+  bool full = false;
+  if (keep) {
+    SqliteSt* kept = sqlite_take(d, key, sql, &full);
+    if (kept != NULL) {
+      free(sql);
+      return io_done(e, (Term)kept->id);
+    }
   }
   void*       st   = NULL;
   const char* tail = NULL;
@@ -446,33 +499,60 @@ Term stmt_prepare_run(Env e, Term* f, IoWork* w) {
     free(sql);
     return sqlite_err(e, d->db, rc);
   }
-  u64 key = 14695981039346656037ull;  // FNV-1a
-  for (u64 i = 0; i < n; i += 1) {
-    key = (key ^ (uint8_t)sql[i]) * 1099511628211ull;
-  }
   while (st != NULL && tail != NULL && *tail != 0 && strchr(" \t\n\r\f", *tail) != NULL) {
     tail += 1;
   }
   bool more = st != NULL && tail != NULL && *tail != 0;
-  free(sql);
   if (st == NULL || more) {
+    free(sql);
     sqlite_lib.finalize(st);
     return io_fail(e, SQLITE_MISUSE, st == NULL ? "SQL has no statement" : "SQL has more than one statement");
   }
   SqliteSt* s = io_mem(malloc(sizeof(SqliteSt)));
-  *s          = (SqliteSt){ st, d, false, key, false };
+  *s          = (SqliteSt){ .st = st, .db = d, .key = key };
   u32 id      = sqlite_put(&sqlite_sts, s);
   if (id == 0) {
+    free(sql);
     sqlite_lib.finalize(st);
     free(s);
     return io_fail(e, SQLITE_NOMEM, "out of handles");
   }
   d->live += 1;
+  s->id = id;
+  if (keep && !full) {
+    s->sql             = sql;
+    d->kept[d->nkept++] = s;
+  } else {
+    free(sql);
+  }
   return io_done(e, (Term)id);
+}
+
+#endif
+
+#ifdef CID(stmt.prepare)
+
+Term stmt_prepare_run(Env e, Term* f, IoWork* w) {
+  return sqlite_prepared(e, f, false);
 }
 
 static void __attribute__((constructor)) stmt_prepare_use(void) {
   io_eff(CID(stmt.prepare), stmt_prepare_run);
+}
+
+#endif
+
+#ifdef CID(stmt.prepare.kept)
+
+// As stmt.prepare, but the connection keeps the statement: stmt.finalize only puts it away, and the
+// next call with this text has it again, under the same id, without preparing it. Not for a PRAGMA that
+// does its work while it is prepared (query_only, foreign_keys and such).
+Term stmt_prepare_kept_run(Env e, Term* f, IoWork* w) {
+  return sqlite_prepared(e, f, true);
+}
+
+static void __attribute__((constructor)) stmt_prepare_kept_use(void) {
+  io_eff(CID(stmt.prepare.kept), stmt_prepare_kept_run);
 }
 
 #endif
@@ -486,8 +566,18 @@ Term stmt_finalize_run(Env e, Term* f, IoWork* w) {
   if (s == NULL) {
     return sqlite_bad(e);
   }
-  sqlite_lib.finalize(s->st);
   s->db->live -= 1;
+  if (s->sql != NULL) {
+    // no lock, snapshot or bound text stays behind
+    sqlite_lib.reset(s->st);
+    sqlite_lib.clear_bindings(s->st);
+    s->row     = false;
+    s->stepped = false;
+    s->idle    = true;
+    sqlite_set(&sqlite_sts, id, NULL);
+    return sqlite_unit(e);
+  }
+  sqlite_lib.finalize(s->st);
   free(s);
   sqlite_del(&sqlite_sts, id);
   return sqlite_unit(e);
@@ -853,6 +943,10 @@ static void __attribute__((constructor)) stmt_column_blob_use(void) {
 #undef db_close_use
 #undef stmt_prepare_run
 #undef stmt_prepare_use
+#undef sqlite_take
+#undef sqlite_prepared
+#undef stmt_prepare_kept_run
+#undef stmt_prepare_kept_use
 #undef stmt_finalize_run
 #undef stmt_finalize_use
 #undef stmt_bind_text_run

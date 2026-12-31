@@ -10,6 +10,10 @@ as published; the two files in `effs/` are changed.
   those in use. An id that was closed or finalized is given out again only after
   all the others.
 
+- `stmt.prepare.kept` is added: the database keeps up to 64 statements by their
+  SQL text, and `stmt.finalize` puts such a statement away, reset and with
+  nothing bound, where it would finalize it. `sqlite3_clear_bindings` is loaded
+  for it.
 - `stmt.step` runs on a helper thread of Bend's runtime when its SQL text took
   over 100 us in one of its last 32 runs, or was not seen before. Otherwise it
   runs on the event loop, as before. What this trusts is said above the code.

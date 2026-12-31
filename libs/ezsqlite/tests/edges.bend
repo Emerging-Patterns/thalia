@@ -1,5 +1,6 @@
 # What lies at the edge: a trigger that refuses a change, a blob, a NUL in a text,
-# and SQLite ending a transaction by itself. Run in an empty directory.
+# SQLite ending a transaction by itself and a step that leaves the connection
+# refusing writes. Run in an empty directory.
 import Base
 import ../main.bend as Db
 import ./reasons.bend as Reasons
@@ -46,6 +47,12 @@ def adds() -> Db.Query():
 
 def deletes() -> Db.Query():
   Db.change(Nil{}, Db.nothing(), "DELETE FROM notes")
+
+def begins() -> Db.Query():
+  Db.change(Nil{}, Db.nothing(), "BEGIN")
+
+def locks() -> Db.Query():
+  Db.change(Nil{}, Db.nothing(), "PRAGMA query_only = ON")
 
 def length() -> Db.Query():
   Db.select([Db.field("txt", Db.text())],
@@ -103,6 +110,12 @@ def add_then_no(+id: U32, conn: Db.Conn) -> IO(Db.Reply(U32)):
 def ok() -> IO(Db.Reply(U32)):
   IO.pure(Db.Reply(U32), Done{1})
 
+# SQLite ends the transaction, and the step goes on with a BEGIN of its own
+def begun(conn: Db.Conn, end: IO(Db.Reply(U32))) -> IO(Db.Reply(U32)):
+  +conn : Db.Conn = conn
+  swallow(U32, Db.run(deletes(), conn),
+    swallow(U32, Db.run(begins(), conn), end))
+
 def does(+db: Db.Db) -> IO(Unit):
   do IO<Unit>:
     counts("done", db, conn => Db.run(sets(), conn)("done", True{}))
@@ -127,6 +140,14 @@ def does(+db: Db.Db) -> IO(Unit):
       swallow(U32, add(5, conn), swallow(U32, Db.run(deletes(), conn), ok())))
     counts("the next step", db, conn => add(6, conn))
     lists(note(), "  has", db, conn => Db.all(every(), conn))
+    counts("a BEGIN after a ROLLBACK, then No", db, conn =>
+      begun(conn, IO.pure(Db.Reply(U32), Db.refuse(U32, "no"))))
+    counts("the next step", db, conn => add(7, conn))
+    counts("a BEGIN after a ROLLBACK, then Ok", db, conn => begun(conn, ok()))
+    counts("the next step", db, conn => add(8, conn))
+    counts("a step that turns query_only on", db, conn => Db.run(locks(), conn))
+    counts("the next step", db, conn => add(9, conn))
+    lists(note(), "  has", db, conn => Db.all(every(), conn))
 
 def opened(r: Db.Reply(Db.Db)) -> IO(Unit):
   match r:
@@ -137,4 +158,4 @@ def opened(r: Db.Reply(Db.Db)) -> IO(Unit):
 
 def main() -> IO(Unit):
   IO.bind(Db.Reply(Db.Db), Unit, Db.open("edges.db", 1000, upgrades(),
-    [every(), raws(), sets(), adds(), deletes(), length()]), r => opened(r))
+    [every(), raws(), sets(), adds(), deletes(), length(), begins(), locks()]), r => opened(r))

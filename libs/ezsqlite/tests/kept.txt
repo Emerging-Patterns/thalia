@@ -1,0 +1,40 @@
+PRAGMA journal_mode = WAL: a row
+  finalize: done
+kept: 2
+bind: done
+step: a row
+put away: done
+step it then: 21 bad handle
+put it away again: 21 bad handle
+kept again: 2
+while in use: 3
+step: a row
+the kind of what is bound: 5
+put away: done
+finalize the other: done
+CREATE TABLE t (a INT, b INT): no row
+  finalize: done
+INSERT INTO t VALUES (1, 2), (3, 4): no row
+  finalize: done
+a row is left: a row
+put away: done
+ALTER TABLE t ADD COLUMN c INT: no row
+  finalize: done
+after a new column: a row
+  a: 1
+put away: done
+ALTER TABLE t RENAME COLUMN a TO z: no row
+  finalize: done
+after the column is gone: 1 no such column: a
+put away: done
+PRAGMA cache_size = 10: no row
+  put away: done
+PRAGMA cache_size = 20: no row
+  put away: done
+PRAGMA cache_size = 10: no row
+  put away: done
+PRAGMA cache_size: a row
+  is: 10
+  finalize: done
+close: done
+close the other: done

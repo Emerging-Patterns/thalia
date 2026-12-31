@@ -65,6 +65,7 @@ function sqlite_lib() {
     sqlite3_reset: { args: ["ptr"], returns: "i32" },
     sqlite3_step: { args: ["ptr"], returns: "i32" },
     sqlite3_bind_parameter_count: { args: ["ptr"], returns: "i32" },
+    sqlite3_clear_bindings: { args: ["ptr"], returns: "i32" },
     sqlite3_bind_int64: { args: ["ptr", "i32", "i64"], returns: "i32" },
     sqlite3_bind_null: { args: ["ptr", "i32"], returns: "i32" },
     sqlite3_bind_text: { args: ["ptr", "i32", "ptr", "i32", "i64"], returns: "i32" },
@@ -146,7 +147,7 @@ function sqlite_stmt(id) {
     return { fail: sqlite_fail(SQLITE_CANTOPEN, SQLITE_MISSING) };
   }
   const s = sqlite_state().stmts.get(id);
-  return s === undefined ? { fail: sqlite_bad() } : { l, s };
+  return s === undefined || s.idle ? { fail: sqlite_bad() } : { l, s };
 }
 
 function sqlite_open(path) {
@@ -175,7 +176,7 @@ function sqlite_open(path) {
     }
     return sqlite_fail(rc, why);
   }
-  st.dbs.set(id, { db, stmts: 0 });
+  st.dbs.set(id, { db, stmts: 0, kept: new Map() });
   return io_done(id);
 }
 
@@ -191,6 +192,11 @@ function sqlite_close(id) {
   }
   if (d.stmts > 0) {
     return sqlite_fail(SQLITE_BUSY, "database has open statements");
+  }
+  for (const [sql, id] of d.kept) {
+    l.s.sqlite3_finalize(st.stmts.get(id).stmt);
+    st.stmts.delete(id);
+    d.kept.delete(sql);
   }
   const rc = l.s.sqlite3_close_v2(d.db);
   if (rc !== SQLITE_OK) {
@@ -211,7 +217,15 @@ function sqlite_blank(b, from) {
   return true;
 }
 
-function sqlite_prepare(dbid, sql) {
+// How many statements a database keeps for stmt.prepare.kept.
+const SQLITE_KEPT = 64;
+
+// As sqlite_prepare; a kept statement stays in the table, idle, so that its id is still in use.
+function sqlite_prepare_kept(dbid, sql) {
+  return sqlite_prepare(dbid, sql, true);
+}
+
+function sqlite_prepare(dbid, sql, keep) {
   const l = sqlite_lib();
   if (l === null) {
     return sqlite_fail(SQLITE_CANTOPEN, SQLITE_MISSING);
@@ -220,6 +234,13 @@ function sqlite_prepare(dbid, sql) {
   const d = st.dbs.get(dbid);
   if (d === undefined) {
     return sqlite_bad();
+  }
+  const had = keep ? d.kept.get(sql) : undefined;
+  const idle = had === undefined ? undefined : st.stmts.get(had);
+  if (idle !== undefined && idle.idle) {
+    idle.idle = false;
+    d.stmts += 1;
+    return io_done(had);
   }
   const b = sqlite_utf8(sql);
   if (b === null) {
@@ -247,7 +268,11 @@ function sqlite_prepare(dbid, sql) {
     return sqlite_fail(SQLITE_NOMEM, "out of handles");
   }
   d.stmts += 1;
-  st.stmts.set(id, { stmt, d, row: false });
+  const keeps = keep === true && had === undefined && d.kept.size < SQLITE_KEPT;
+  if (keeps) {
+    d.kept.set(sql, id);
+  }
+  st.stmts.set(id, { stmt, d, row: false, keeps, idle: false });
   return io_done(id);
 }
 
@@ -257,9 +282,16 @@ function sqlite_finalize(id) {
   if (fail) {
     return fail;
   }
+  s.d.stmts -= 1;
+  if (s.keeps) {
+    l.s.sqlite3_reset(s.stmt);
+    l.s.sqlite3_clear_bindings(s.stmt);
+    s.row = false;
+    s.idle = true;
+    return sqlite_ok();
+  }
   l.s.sqlite3_finalize(s.stmt);
   sqlite_state().stmts.delete(id);
-  s.d.stmts -= 1;
   return sqlite_ok();
 }
 
@@ -402,7 +434,8 @@ function sqlite_column_blob(id, index) {
 
 io_eff(CID(db.open), sqlite_open);
 io_eff(CID(db.close), sqlite_close);
-io_eff(CID(stmt.prepare), sqlite_prepare);
+io_eff(CID(stmt.prepare), (dbid, sql) => sqlite_prepare(dbid, sql, false));
+io_eff(CID(stmt.prepare.kept), sqlite_prepare_kept);
 io_eff(CID(stmt.finalize), sqlite_finalize);
 io_eff(CID(stmt.bind.int), sqlite_bind_int);
 io_eff(CID(stmt.bind.text), sqlite_bind_text);
