@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.30.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.29.0...ezsqlite-v0.30.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* a JavaScript build takes a value nested however deep ([#145](https://github.com/Emerging-Patterns/thalia/issues/145)) ([7ecae7d](https://github.com/Emerging-Patterns/thalia/commit/7ecae7dccbd9939ac169695818b40ae1d6184a8b))
+* the docs on plugin order, a second stop signal and cookie inputs ([#149](https://github.com/Emerging-Patterns/thalia/issues/149)) ([bd1b7a5](https://github.com/Emerging-Patterns/thalia/commit/bd1b7a592265b14dcc62746488a19ebabe47075d))
+
+
+### Performance Improvements
+
+* an answer's value is written without a list around each value ([#152](https://github.com/Emerging-Patterns/thalia/issues/152)) ([596d62e](https://github.com/Emerging-Patterns/thalia/commit/596d62ec8f86648f3d2585c9c59fcc53a42eb06c))
+* on ezhttp 0.62, which spends less on each reply ([#153](https://github.com/Emerging-Patterns/thalia/issues/153)) ([2ea937b](https://github.com/Emerging-Patterns/thalia/commit/2ea937b1f286c24af0dcfbf5570503b0530b1759))
+
 ## [0.29.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.28.0...ezsqlite-v0.29.0) (2026-12-31)
 
 

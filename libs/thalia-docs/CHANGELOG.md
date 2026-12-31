@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.14.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.13.0...thalia-docs-v0.14.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* the docs on plugin order, a second stop signal and cookie inputs ([#149](https://github.com/Emerging-Patterns/thalia/issues/149)) ([bd1b7a5](https://github.com/Emerging-Patterns/thalia/commit/bd1b7a592265b14dcc62746488a19ebabe47075d))
+
+
+### Performance Improvements
+
+* on ezhttp 0.62, which spends less on each reply ([#153](https://github.com/Emerging-Patterns/thalia/issues/153)) ([2ea937b](https://github.com/Emerging-Patterns/thalia/commit/2ea937b1f286c24af0dcfbf5570503b0530b1759))
+
 ## [0.13.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.12.0...thalia-docs-v0.13.0) (2026-12-31)
 
 
