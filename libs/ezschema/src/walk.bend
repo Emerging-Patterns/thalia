@@ -773,6 +773,8 @@ def unread(shape: S.Shape) -> Slots(shape):
       Unit{}
     case S.Obj{}:
       Unit{}
+    case S.Dict{_}:
+      Unit{}
     case S.Any{}:
       Unit{}
     case S.End{}:
@@ -854,6 +856,8 @@ def finish(shape: S.Shape, slots: Slots(shape)) -> Maybe<&2, S.Of(shape)>:
     case S.Named{_, _} _:
       None{}
     case S.Obj{} _:
+      None{}
+    case S.Dict{_} _:
       None{}
     case S.Any{} _:
       None{}

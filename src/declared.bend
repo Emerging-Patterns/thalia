@@ -3,9 +3,9 @@
 import Base
 import ./headers.bend as Headers
 import ezhttp@0.60.0.0/src/safe.bend as Safe
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/declared.bend as Shapes
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/defs/schemas.bend as Names
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/declared.bend as Shapes
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/defs/schemas.bend as Names
 import ./input.bend as I
 import ./value.bend as V
 
@@ -83,6 +83,8 @@ def valued(presence: S.Presence, shape: S.Shape) -> Bool:
 def written(shape: S.Shape) -> Bool:
   match shape:
     case S.Many{of}:
+      written(of)
+    case S.Dict{of}:
       written(of)
     case S.Opt{of}:
       written(of)

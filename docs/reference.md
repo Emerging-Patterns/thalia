@@ -15,6 +15,7 @@
 | `nullable(shape)` | `Maybe<&2, T.Of(shape)>` |
 | `record(fields)`, `named(name, shape)` | `T.Of(shape)`, made with `T.make` |
 | `record.strict(fields)` | as `record(fields)`, and no other member |
+| `map(shape)` | `List` of `(name, value)`, of any names |
 | `object()`, `any()` | ezjson's `Json` |
 
 `text.between(least, most)` counts characters (code points), as JSON Schema's `minLength` and `maxLength` do, so `é` is one and an emoji is one, while a letter with a combining accent is two. A text that is too short is told as `string_too_short` with `ctx` `{"min_length": 1}`, one that is too long as `string_too_long` with `max_length`. Nothing is trimmed. Bounds the wrong way round compile, as those of `between` do, and no text fits them.
@@ -43,6 +44,16 @@ T.field("article", T.record.strict([T.field("title", T.text())]))
 {"article":{"title":"Dune"}}            read
 {"article":{"title":"Dune","titel":1}}  extra_forbidden at ["article", "titel"]
 ```
+
+A `map` is an object whose names aren't known beforehand and whose values are all of one shape. The handler gets them in the object's order, and what it answers is written as an object in the order of its list. The document says `additionalProperties` with the values' schema. A name that comes twice is refused as `duplicate_forbidden`, and an answer with a name twice is not sent: it is 500. It is for bodies and answers, as `object()` is.
+
+```
+T.field("errors", T.map(T.list(T.text())))
+{"errors":{"email":["is taken"]}}   the handler gets [("email", ["is taken"])]
+{"errors":{"email":"is taken"}}     list_type at ["errors", "email"]
+```
+
+The client chooses a map's names, how many and how long, and a map costs more than a list: a request with one member took 17% more instructions than the same one into a record, and a 1 MB map of 100,000 names took 0.7 s to read, where a list of those names took 0.1 s.
 
 A record's value is a tuple of its fields' values in the order they are
 declared, with `Unit{}` at the end. A field is read by taking the tuple apart.

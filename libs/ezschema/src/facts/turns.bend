@@ -792,6 +792,10 @@ def past(rest, value, name, record, proper, free):
       Empty.absurd({Quick.read(S.Strict{of}, [left(value, name)])
         == Quick.read(S.Strict{of}, [value]) : Maybe<&2, List<&2, S.Of(S.Strict{of})>>},
         Bools.impossible(record))
+    case S.Dict{+of}:
+      Empty.absurd({Quick.read(S.Dict{of}, [left(value, name)])
+        == Quick.read(S.Dict{of}, [value]) : Maybe<&2, List<&2, S.Of(S.Dict{of})>>},
+        Bools.impossible(record))
     case S.Obj{}:
       Empty.absurd({Quick.read(S.Obj{}, [left(value, name)])
         == Quick.read(S.Obj{}, [value]) : Maybe<&2, List<&2, S.Of(S.Obj{})>>},
@@ -1273,6 +1277,9 @@ def gone(rest, value, record, name, is_record, proper, declared, free, hh):
     case S.Strict{of}:
       Empty.absurd({Check.member(value, name) == None{}
         : Maybe<&2, Value.Json>}, Bools.impossible(is_record))
+    case S.Dict{of}:
+      Empty.absurd({Check.member(value, name) == None{}
+        : Maybe<&2, Value.Json>}, Bools.impossible(is_record))
     case S.Obj{}:
       Empty.absurd({Check.member(value, name) == None{}
         : Maybe<&2, Value.Json>}, Bools.impossible(is_record))
@@ -1365,6 +1372,10 @@ def turns_same(shape, values, record, proper, within, hh):
     case S.Opt{_} Nil{}:
       {==}
     case S.Named{_, _} Nil{}:
+      {==}
+    case S.Dict{_} Nil{}:
+      {==}
+    case S.Dict{+of} Con{+value, +more}:
       {==}
     case S.Strict{_} Nil{}:
       {==}

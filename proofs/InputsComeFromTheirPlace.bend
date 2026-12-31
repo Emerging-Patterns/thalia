@@ -4,8 +4,8 @@ import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/check.bend as Check
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
 import ../laws/InputsComeFromTheirPlace.bend as Laws
 import ../laws/defs/Places.bend as Defs
 import ../src/input.bend as I
@@ -112,6 +112,8 @@ def query_as(shape, pairs, name):
       text_as(Qs.get(pairs, name))
     case S.Strict{_}:
       text_as(Qs.get(pairs, name))
+    case S.Dict{_}:
+      text_as(Qs.get(pairs, name))
     case S.Any{}:
       text_as(Qs.get(pairs, name))
     case S.End{}:
@@ -208,6 +210,9 @@ def cookie_as(shape, pairs, name):
       head_as(I.every(pairs, name), Defs.all_named(pairs, name),
         every_as(pairs, name))
     case S.Strict{_}:
+      head_as(I.every(pairs, name), Defs.all_named(pairs, name),
+        every_as(pairs, name))
+    case S.Dict{_}:
       head_as(I.every(pairs, name), Defs.all_named(pairs, name),
         every_as(pairs, name))
     case S.Any{}:

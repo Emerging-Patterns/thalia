@@ -7,47 +7,6 @@ import ../src/facts/defs/values.bend as Defs
 import ../src/shape.bend as S
 import ../src/facts/writes.bend as Writes
 
-# the first of some values is written before the others
-law first_written:
-  for +shape: S.Shape
-  for +value: S.Of(shape)
-  for +more: List<&2, S.Of(shape)>
-  {S.write(shape, value <> more)
-    == S.json(shape, value) <> S.write(shape, more) : List<&2, Value.Json>}
-
-def first_written(shape, value, more):
-  match shape value:
-    case S.Str{} _:
-      {==}
-    case S.One{_} _:
-      {==}
-    case S.Formed{_} _:
-      {==}
-    case S.Whole{_, _} _:
-      {==}
-    case S.Signed{_, _} _:
-      {==}
-    case S.Dec{} S.Decimal{_}:
-      {==}
-    case S.Flag{} _:
-      {==}
-    case S.Many{_} _:
-      {==}
-    case S.Opt{_} _:
-      {==}
-    case S.Named{_, _} _:
-      {==}
-    case S.Strict{_} _:
-      {==}
-    case S.Obj{} _:
-      {==}
-    case S.Any{} _:
-      {==}
-    case S.End{} _:
-      {==}
-    case S.Row{_, _, _, _, _} Tuple{_, _}:
-      {==}
-
 # values are written one by one
 law each_written:
   for +shape: S.Shape
@@ -63,7 +22,7 @@ def each_written(shape, values):
       Equal.trans(List<&2, Value.Json>, S.write(shape, value <> more),
         S.json(shape, value) <> S.write(shape, more),
         S.json(shape, value) <> Defs.each_json(shape, more),
-        first_written(shape, value, more),
+        Writes.write_cons(shape, value, more),
         Equal.cong(List<&2, Value.Json>, List<&2, Value.Json>,
           xx => S.json(shape, value) <> xx, S.write(shape, more),
           Defs.each_json(shape, more), each_written(shape, more)))

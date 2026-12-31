@@ -15,6 +15,7 @@ import ./facts/defs/values.bend as Values
 import ./facts/bools.bend as Bools
 import ./facts/turns.bend as Turns
 import ./facts/quick.bend as QuickFacts
+import ./facts/spread.bend as Spread
 import ./facts/reads.bend as Reading
 import ./facts/round_trip.bend as RoundTrip
 import ./facts/sound_values.bend as Sound
@@ -205,6 +206,11 @@ def items.apart(shape, at, more):
       items.first_cons(S.Of(of),
         Check.strict(S.Of(of), Check.first(S.Of(of), Check.read(of, [at])), Declared.names(of), at),
         Check.read(S.Strict{of}, more))
+    case S.Dict{+of}:
+      +members = {Json.members(Check.value.of(at)) : List<&2, Value.Member()>}
+      items.first_cons(S.Of(S.Dict{of}),
+        Check.map(S.Of(of), at, members, Check.read(of, Check.entries(members, Check.way.of(at)))),
+        Check.read(S.Dict{of}, more))
     case S.End{}:
       items.first_cons(Unit,
         Check.after(Unit, Check.not.record(at), Check.Good{Unit{}}),
@@ -253,6 +259,8 @@ def items.none(shape):
     case S.Opt{_}:
       {==}
     case S.Named{_, _}:
+      {==}
+    case S.Dict{_}:
       {==}
     case S.Strict{_}:
       {==}
@@ -703,11 +711,86 @@ def items.many(array, presence, of, way, value, input, array_is):
     case False{}:
       items.whole(presence, S.Many{of}, way, Some{value}, input)
 
+# an object is given as it is
+law items.given:
+  for +presence: S.Presence
+  for +value: Value.Json
+  for +object: {Json.is_obj(value) == True{} : Bool}
+  {Quick.given(presence, Some{value}) == [value] : List<&2, Value.Json>}
+
+# by the presence; only one that may be left out looks for a null
+def items.given(presence, value, object):
+  match presence:
+    case S.Optional{}:
+      match value:
+        case Value.JNull{}:
+          Empty.absurd({Quick.given(S.Optional{}, Some{Value.JNull{}}) == [Value.JNull{}] : List<&2, Value.Json>},
+            Bools.impossible(object))
+        case Value.JNil{}:
+          {==}
+        case Value.JBool{_}:
+          {==}
+        case Value.JNum{_}:
+          {==}
+        case Value.JStr{_}:
+          {==}
+        case Value.JArr{_}:
+          {==}
+        case Value.JObj{_}:
+          {==}
+        case Value.JCons{_, _}:
+          {==}
+        case Value.JPair{_, _, _}:
+          {==}
+        case Value.JSpan{_, _}:
+          {==}
+        case Value.JBind{_, _, _, _}:
+          {==}
+    case S.Needed{}:
+      {==}
+    case S.Or{_}:
+      {==}
+    case S.Omittable{}:
+      {==}
+
+# a map's field, by whether it is an object
+law items.keyed:
+  for +object: Bool
+  for +presence: S.Presence
+  for +of: S.Shape
+  for +way: List<&2, Value.Json>
+  for +value: Value.Json
+  for +input: Value.Json
+  for +object_is: {Json.is_obj(value) == object : Bool}
+  {Quick.keyed(object, presence, of, way, value, input)
+    == Check.field(presence, S.Dict{of}, way, Some{value}, input)
+    : Check.Read<S.Held(presence, S.Of(S.Dict{of}))>}
+
+# by `Spread.keyed_agrees` for an object, and as a whole for any other
+def items.keyed(object, presence, of, way, value, input, object_is):
+  match object:
+    case True{}:
+      +read = {Quick.only(S.Of(S.Dict{of}), Quick.spread(S.Of(of), value, Json.members(value),
+        Quick.each(of, Declared.proper(of), Json.members(value), Some{Nil{}})))
+        : Maybe<&2, List<&2, S.Of(S.Dict{of})>>}
+      +given = {Quick.given(S.sent(presence, S.Dict{of}), Some{value}) : List<&2, Value.Json>}
+      agreed = {Spread.keyed_agrees(of, value)
+        : Turns.Agrees(List<&2, S.Of(S.Dict{of})>, read, Quick.read(S.Dict{of}, [value]))}
+      quick_field.whole(presence, S.Dict{of}, way, Some{value}, input, read,
+        %Equal.sym(List<&2, Value.Json>, given, [value],
+            items.given(S.sent(presence, S.Dict{of}), value, object_is))
+          : Turns.Agrees(List<&2, S.Of(S.Dict{of})>, read, Quick.read(S.Dict{of}, _))
+        agreed)
+    case False{}:
+      items.whole(presence, S.Dict{of}, way, Some{value}, input)
+
 # by the shape and what was given
 def quick_field(presence, shape, way, got, input):
   match shape got:
     case S.Many{+of} Some{+value}:
       items.many(Json.is_arr(value), presence, of, way, value, input, {==})
+    case S.Dict{+of} Some{+value}:
+      items.keyed(Json.is_obj(value), presence, of, way, value, input, {==})
     case S.Many{+of} None{}:
       items.whole(presence, S.Many{of}, way, None{}, input)
     case S.Str{} +got:
@@ -730,6 +813,8 @@ def quick_field(presence, shape, way, got, input):
       items.whole(presence, S.Named{name, of}, way, got, input)
     case S.Strict{+of} +got:
       items.whole(presence, S.Strict{of}, way, got, input)
+    case S.Dict{+of} None{}:
+      items.whole(presence, S.Dict{of}, way, None{}, input)
     case S.Obj{} +got:
       items.whole(presence, S.Obj{}, way, got, input)
     case S.Any{} +got:

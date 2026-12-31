@@ -58,5 +58,7 @@ def Fills(
       {made(value) == out : R}
     case S.Obj{}:
       {made(value) == out : R}
+    case S.Dict{_}:
+      {made(value) == out : R}
     case S.Any{}:
       {made(value) == out : R}

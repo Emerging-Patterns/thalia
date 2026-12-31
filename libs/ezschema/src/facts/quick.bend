@@ -6,11 +6,14 @@ import ./defs/values.bend as Values
 import ../check.bend as Check
 import ../number.bend as N
 import ../quick.bend as Quick
+import ../dict.bend as Dict
+import ./defs/reads.bend as Defs
 import ../shape.bend as S
 import ../declared.bend as Declared
 import ./bools.bend as Bools
 import ./leaves.bend as Leaves
 import ./reads.bend as Reads
+import ./map.bend as Map
 import ./round_trip.bend as RoundTrip
 import ./turns.bend as Turns
 import ../form.bend as Form
@@ -686,6 +689,8 @@ def none_read(shape):
       {==}
     case S.Strict{_}:
       {==}
+    case S.Dict{_}:
+      {==}
     case S.End{}:
       {==}
     case S.Row{_, _, _, _, _}:
@@ -744,6 +749,12 @@ def some_read(shape, json, more, hh):
       cons_some(S.Of(of), Quick.when(S.Of(of), Check.known(json, Declared.names(of)),
           Quick.first(S.Of(of), Quick.read(of, [json]))),
         Quick.read(S.Strict{of}, more), hh)
+    case S.Dict{+of}:
+      +members = {Json.members(json) : List<&2, Value.Member()>}
+      cons_some(S.Of(S.Dict{of}), Quick.when(S.Of(S.Dict{of}),
+          Bool.and(Json.is_obj(json), Quick.none(Dict.twice(members))),
+          Quick.zipped(S.Of(of), S.keys(Value.Json, members), Quick.read(of, S.items(Value.Json, members)))),
+        Quick.read(S.Dict{of}, more), hh)
     case S.End{}:
       cons_some(Unit, Quick.when(Unit, Json.is_obj(json), Some{Unit{}}),
         Quick.read(S.End{}, more), hh)
@@ -997,6 +1008,234 @@ def given_read(presence, shape, way, got, value, hh):
   held_back(presence, S.Of(shape),
     Quick.read(shape, Quick.given(S.sent(presence, shape), got)), value, hh)
 
+# the values that are read quickly are as many as there is JSON for
+law quick_many:
+  for +shape: S.Shape
+  for +ats: List<&2, Check.At>
+  for +values: List<&2, S.Of(shape)>
+  for +hh: {Quick.read(shape, RoundTrip.values.of(ats)) == Some{values}
+    : Maybe<&2, List<&2, S.Of(shape)>>}
+  {Defs.as_many(S.Of(shape), ats, values) == True{} : Bool}
+
+# by induction on the values, a case for each shape
+def quick_many(shape, ats, values, hh):
+  match shape ats values:
+    case shape Nil{} Nil{}:
+      {==}
+    case shape Nil{} Con{+value, +more}:
+      Empty.absurd({Defs.as_many(S.Of(shape), Nil{}, value <> more) == True{} : Bool},
+        Bools.impossible(Equal.trans(Bool, False{},
+          has_one(S.Of(shape), Quick.read(shape, Nil{})), True{},
+          Equal.cong(Maybe<&2, List<&2, S.Of(shape)>>, Bool,
+            xx => has_one(S.Of(shape), xx), Some{Nil{}},
+            Quick.read(shape, Nil{}),
+            Equal.sym(Maybe<&2, List<&2, S.Of(shape)>>, Quick.read(shape, Nil{}), Some{Nil{}}, none_read(shape))),
+          Equal.cong(Maybe<&2, List<&2, S.Of(shape)>>, Bool,
+            xx => has_one(S.Of(shape), xx), Quick.read(shape, Nil{}),
+            Some{value <> more}, hh))))
+    case shape Con{Check.At{+way, +json}, +ats} Nil{}:
+      Empty.absurd({Defs.as_many(S.Of(shape), Check.At{way, json} <> ats, Nil{}) == True{} : Bool},
+        some_read(shape, json, RoundTrip.values.of(ats), hh))
+    case S.Str{} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Str{}, ats, more, cons_more(String,
+        Json.as_str(json),
+        Quick.read(S.Str{}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.One{+names} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.One{names}, ats, more, cons_more(String,
+        Quick.one(names, Json.as_str(json)),
+        Quick.read(S.One{names}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Formed{+form} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Formed{form}, ats, more, cons_more(String,
+        Quick.formed(form, Json.as_str(json)),
+        Quick.read(S.Formed{form}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Whole{+low, +high} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Whole{low, high}, ats, more, cons_more(U32,
+        Quick.whole(low, high, Json.as_num(json)),
+        Quick.read(S.Whole{low, high}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Signed{+low, +high} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Signed{low, high}, ats, more, cons_more(N.Int,
+        Quick.signed(low, high, Json.as_num(json)),
+        Quick.read(S.Signed{low, high}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Dec{} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Dec{}, ats, more, cons_more(S.Decimal,
+        Quick.decimal(Json.as_num(json)),
+        Quick.read(S.Dec{}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Flag{} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Flag{}, ats, more, cons_more(Bool,
+        Json.as_bool(json),
+        Quick.read(S.Flag{}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Obj{} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Obj{}, ats, more, cons_more(Value.Json,
+        Quick.when(Value.Json, Json.is_obj(json), Some{json}),
+        Quick.read(S.Obj{}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Any{} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Any{}, ats, more, cons_more(Value.Json,
+        Some{json},
+        Quick.read(S.Any{}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Many{+of} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Many{of}, ats, more, cons_more(List<&2, S.Of(of)>,
+        Quick.when(List<&2, S.Of(of)>, Json.is_arr(json),
+          Quick.read(of, Json.items(json))),
+        Quick.read(S.Many{of}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Opt{+of} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Opt{of}, ats, more, cons_more(Maybe<&2, S.Of(of)>,
+        Quick.perhaps(S.Of(of), Quick.read(of, Quick.unless.null(json))),
+        Quick.read(S.Opt{of}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Named{+name, +of} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Named{name, of}, ats, more, cons_more(S.Of(of),
+        Quick.first(S.Of(of), Quick.read(of, [json])),
+        Quick.read(S.Named{name, of}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Strict{+of} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Strict{of}, ats, more, cons_more(S.Of(of),
+        Quick.when(S.Of(of), Check.known(json, Declared.names(of)),
+            Quick.first(S.Of(of), Quick.read(of, [json]))),
+        Quick.read(S.Strict{of}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Dict{+of} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+      +members = {Json.members(json) : List<&2, Value.Member()>}
+            quick_many(S.Dict{of}, ats, more, cons_more(S.Of(S.Dict{of}),
+        Quick.when(S.Of(S.Dict{of}),
+            Bool.and(Json.is_obj(json), Quick.none(Dict.twice(members))),
+            Quick.zipped(S.Of(of), S.keys(Value.Json, members), Quick.read(of, S.items(Value.Json, members)))),
+        Quick.read(S.Dict{of}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.End{} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.End{}, ats, more, cons_more(Unit,
+        Quick.when(Unit, Json.is_obj(json), Some{Unit{}}),
+        Quick.read(S.End{}, RoundTrip.values.of(ats)), value, more, hh))
+    case S.Row{+name, +says, +presence, +of, +rest} Con{Check.At{+way, +json}, +ats} Con{+value, +more}:
+            quick_many(S.Row{name, says, presence, of, rest}, ats, more, cons_more(
+        Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+        Quick.clean(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+            Check.repeated(Nil{}, json, name),
+            Quick.both(S.Held(presence, S.Of(of)), S.Of(rest),
+              Quick.held(presence, S.Of(of), Quick.read(of,
+                Quick.given(S.sent(presence, of), Check.member(json, name)))),
+              Quick.first(S.Of(rest), Quick.read(rest, [json])))),
+        Quick.read(S.Row{name, says, presence, of, rest}, RoundTrip.values.of(ats)), value, more, hh))
+
+# the values of a map's members, with the ways left out, are its members' values
+def entries_values(
+  members: List<&2, Value.Member()>,
+  +way: List<&2, Value.Json>
+) -> {RoundTrip.values.of(Check.entries(members, way)) == S.items(Value.Json, members) : List<&2, Value.Json>}:
+  match members:
+    case Nil{}:
+      {==}
+    case Con{Tuple{+name, +value}, +more}:
+      Equal.cong(List<&2, Value.Json>, List<&2, Value.Json>, xs => value <> xs,
+        RoundTrip.values.of(Check.entries(more, way)), S.items(Value.Json, more), entries_values(more, way))
+
+# a list with no member is the empty one
+def none_is(
+  members: List<&2, Value.Member()>,
+  none: {Quick.none(members) == True{} : Bool}
+) -> {members == [] : List<&2, Value.Member()>}:
+  match members:
+    case Nil{}:
+      {==}
+    case Con{+member, +more}:
+      Empty.absurd({member <> more == [] : List<&2, Value.Member()>}, Bools.impossible(none))
+
+# the members of what is at a place
+def mem(at: Check.At) -> List<&2, Value.Member()>:  # noqa: L001 only proofs read it
+  Json.members(Check.value.of(at))
+
+# an object, and no name to tell of
+def Silent(+at: Check.At) -> Type:  # noqa: L001 only proofs read it
+  {Check.not.map(at) == [] : List<&2, Value.Json>}
+    & {Check.doubled(Dict.twice(mem(at)), Check.way.of(at)) == [] : List<&2, Value.Json>}
+
+# names and values put together are taken apart as they were
+def Whole(of: S.Shape, +names: List<&2, String>, +values: List<&2, S.Of(of)>) -> Type:  # noqa: L001 only proofs read it
+  {S.keys(S.Of(of), S.zip(S.Of(of), names, values)) == names : List<&2, String>}
+    & {S.items(S.Of(of), S.zip(S.Of(of), names, values)) == values : List<&2, S.Of(of)>}
+
+# what a map that is read quickly says of what is at a place
+def Parts(  # noqa: L001 only proofs read it
+  of: S.Shape,
+  +at: Check.At,
+  +value: List<&2, S.Named.value(S.Of(of))>
+) -> Type:
+  (({Check.not.map(at) == [] : List<&2, Value.Json>}
+    & {S.keys(Value.Json, mem(at)) == S.keys(S.Of(of), value) : List<&2, String>})
+    & {Check.doubled(Dict.twice(mem(at)), Check.way.of(at)) == [] : List<&2, Value.Json>})
+    & Reads.Reads(of, S.items(S.Of(of), value), Check.entries(mem(at), Check.way.of(at)))
+
+# whatever is read quickly of this shape here says what was read
+def Quickly(of: S.Shape, +ats: List<&2, Check.At>) -> Type:  # noqa: L001 only proofs read it
+  @+values: List<&2, S.Of(of)> ->
+    @+read: {Quick.read(of, RoundTrip.values.of(ats)) == Some{values} : Maybe<&2, List<&2, S.Of(of)>>} ->
+    Reads.Reads(of, values, ats)
+
+# what a map's members' values read, named, is the map that was read
+def dict_named(  # noqa: L001 only proofs read it
+  +of: S.Shape,
+  +at: Check.At,
+  +value: List<&2, S.Named.value(S.Of(of))>,
+  +values: List<&2, S.Of(of)>,
+  silent: Silent(at),
+  +same: {S.zip(S.Of(of), S.keys(Value.Json, mem(at)), values) == value : List<&2, S.Named.value(S.Of(of))>},
+  inner: Reads.Reads(of, values, Check.entries(mem(at), Check.way.of(at))),
+  whole: Whole(of, S.keys(Value.Json, mem(at)), values)
+) -> Parts(of, at, value):
+  (object, quiet) = silent
+  (keys, items) = whole
+  +members = {mem(at) : List<&2, Value.Member()>}
+  +way = {Check.way.of(at) : List<&2, Value.Json>}
+  +zipped = {S.zip(S.Of(of), S.keys(Value.Json, members), values) : List<&2, S.Named.value(S.Of(of))>}
+  +names = {Equal.trans(List<&2, String>, S.keys(Value.Json, members), S.keys(S.Of(of), zipped),
+      S.keys(S.Of(of), value),
+      Equal.sym(List<&2, String>, S.keys(S.Of(of), zipped), S.keys(Value.Json, members), keys),
+      Equal.cong(List<&2, S.Named.value(S.Of(of))>, List<&2, String>, xs => S.keys(S.Of(of), xs), zipped, value, same))
+    : {S.keys(Value.Json, members) == S.keys(S.Of(of), value) : List<&2, String>}}
+  +held = {Equal.trans(List<&2, S.Of(of)>, values, S.items(S.Of(of), zipped), S.items(S.Of(of), value),
+      Equal.sym(List<&2, S.Of(of)>, S.items(S.Of(of), zipped), values, items),
+      Equal.cong(List<&2, S.Named.value(S.Of(of))>, List<&2, S.Of(of)>, xs => S.items(S.Of(of), xs),
+        zipped, value, same))
+    : {values == S.items(S.Of(of), value) : List<&2, S.Of(of)>}}
+  (((object, names), quiet),
+    %held : Reads.Reads(of, _, Check.entries(members, way))
+    inner)
+
+# two that are so and a third, grouped to the right
+def regroup(-A: Type, -B: Type, -C: Type, pair: A & B, three: C) -> A & (B & C):  # noqa: L001 only proofs read it
+  (one, two) = pair
+  (one, (two, three))
+
+# the values of the members of what is at a place, read quickly
+def quickly.at(of: S.Shape, +at: Check.At) -> Maybe<&2, List<&2, S.Of(of)>>:
+  Quick.read(of, RoundTrip.values.of(Check.entries(mem(at), Check.way.of(at))))
+
+# those values, after the names at that place
+def zipped.at(
+  of: S.Shape,
+  +at: Check.At,
+  got: Maybe<&2, List<&2, S.Of(of)>>
+) -> Maybe<&2, List<&2, S.Named.value(S.Of(of))>>:
+  Quick.zipped(S.Of(of), S.keys(Value.Json, mem(at)), got)
+
+# by whether the members' values were read
+def dict_got(  # noqa: L001 only proofs read it
+  +of: S.Shape,
+  +at: Check.At,
+  +value: List<&2, S.Named.value(S.Of(of))>,
+  got: Maybe<&2, List<&2, S.Of(of)>>,
+  +was: {quickly.at(of, at) == got : Maybe<&2, List<&2, S.Of(of)>>},
+  silent: Silent(at),
+  +named: {zipped.at(of, at, got) == Some{value} : Maybe<&2, List<&2, S.Named.value(S.Of(of))>>},
+  next: Quickly(of, Check.entries(mem(at), Check.way.of(at)))
+) -> Parts(of, at, value):
+  match got:
+    case None{}:
+      Empty.absurd(Parts(of, at, value), not_none(List<&2, S.Named.value(S.Of(of))>, value, named))
+    case Some{+values}:
+      +zipped = {S.zip(S.Of(of), S.keys(Value.Json, mem(at)), values) : List<&2, S.Named.value(S.Of(of))>}
+      +same = {Equal.cong(Maybe<&2, List<&2, S.Named.value(S.Of(of))>>, List<&2, S.Named.value(S.Of(of))>,
+          xx => Maybe.default(&2, List<&2, S.Named.value(S.Of(of))>, xx, []), Some{zipped}, Some{value}, named)
+        : {zipped == value : List<&2, S.Named.value(S.Of(of))>}}
+      dict_named(of, at, value, values, silent, same, next(values, was),
+        Map.zip_whole(S.Of(of), mem(at), values, Check.way.of(at),
+          quick_many(of, Check.entries(mem(at), Check.way.of(at)), values, was)))
+
 # JSON that is read quickly says what was read
 law quick_reads:
   for +shape: S.Shape
@@ -1188,6 +1427,41 @@ def quick_reads(shape, ats, values, hh):
             when_got(S.Of(of), known, first, value, one))),
         quick_reads(S.Strict{of}, ats, more,
           cons_more(S.Of(of), this, rest_of, value, more, hh))))
+    case S.Dict{+of} Con{Check.At{+way, +json}, +ats}
+      Con{+value, +more}:
+      +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}
+      +members = {Json.members(json) : List<&2, Value.Member()>}
+      +known = {Bool.and(Json.is_obj(json), Quick.none(Dict.twice(members))) : Bool}
+      +first = {Quick.zipped(S.Of(of), S.keys(Value.Json, members), Quick.read(of, S.items(Value.Json, members)))
+        : Maybe<&2, S.Of(S.Dict{of})>}
+      +this = {Quick.when(S.Of(S.Dict{of}), known, first) : Maybe<&2, S.Of(S.Dict{of})>}
+      +rest_of = {Quick.read(S.Dict{of}, left) : Maybe<&2, List<&2, S.Of(S.Dict{of})>>}
+      +one = cons_one(S.Of(S.Dict{of}), this, rest_of, value, more, hh)
+      +both = when_so(S.Of(S.Dict{of}), known, first, value, one)
+      +object = Bools.left(Json.is_obj(json), Quick.none(Dict.twice(members)), both)
+      +alone = none_is(Dict.twice(members),
+        Bools.right(Json.is_obj(json), Quick.none(Dict.twice(members)), both))
+      +inner = {Check.entries(members, way) : List<&2, Check.At>}
+      regroup((({Check.not.map(Check.At{way, json}) == [] : List<&2, Value.Json>}
+          & {S.keys(Value.Json, members) == S.keys(S.Of(of), value) : List<&2, String>})
+          & {Check.doubled(Dict.twice(members), way) == [] : List<&2, Value.Json>}),
+        Reads.Reads(of, S.items(S.Of(of), value), inner), Reads.Reads(S.Dict{of}, more, ats),
+        dict_got(of, Check.At{way, json}, value, Quick.read(of, RoundTrip.values.of(inner)), {==},
+          (Equal.cong(Bool, List<&2, Value.Json>,
+            xx => Check.none.if(xx, _u => Check.errors.of(Unit,
+              Check.refuse(Unit, "dict_type", "a valid dictionary", Check.At{way, json}))),
+            Json.is_obj(json), True{}, object),
+          Equal.cong(List<&2, Value.Member()>, List<&2, Value.Json>, xx => Check.doubled(xx, way),
+            Dict.twice(members), [], alone)),
+          Equal.trans(Maybe<&2, S.Of(S.Dict{of})>,
+            Quick.zipped(S.Of(of), S.keys(Value.Json, members), Quick.read(of, RoundTrip.values.of(inner))),
+            first, Some{value},
+            Equal.cong(List<&2, Value.Json>, Maybe<&2, S.Of(S.Dict{of})>,
+              xx => Quick.zipped(S.Of(of), S.keys(Value.Json, members), Quick.read(of, xx)),
+              RoundTrip.values.of(inner), S.items(Value.Json, members), entries_values(members, way)),
+            when_got(S.Of(S.Dict{of}), known, first, value, one)),
+          values => read => quick_reads(of, inner, values, read)),
+        quick_reads(S.Dict{of}, ats, more, cons_more(S.Of(S.Dict{of}), this, rest_of, value, more, hh)))
     case S.End{} Con{Check.At{+way, +json}, +ats}
       Con{Unit{}, +more}:
       +left = {RoundTrip.values.of(ats) : List<&2, Value.Json>}

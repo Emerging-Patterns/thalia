@@ -5,6 +5,7 @@ import ezjson@1.14.0.0/src/value.bend as Value
 import ../../number.bend as N
 import ../../form.bend as Form
 import ../../shape.bend as S
+import ../../declared.bend as Declared
 import ../../check.bend as Check
 
 # whether a number is not above what it may be
@@ -67,6 +68,9 @@ def fit(+shape: S.Shape, values: List<&2, S.Of(shape)>) -> Bool:
       Bool.and(fit(of, [value]), fit(S.Named{name, of}, more))
     case S.Strict{+of} Con{value, more}:
       Bool.and(fit(of, [value]), fit(S.Strict{of}, more))
+    case S.Dict{+of} Con{+value, more}:
+      Bool.and(Bool.and(Declared.distinct(S.keys(S.Of(of), value)), fit(of, S.items(S.Of(of), value))),
+        fit(S.Dict{of}, more))
     case S.End{} Con{_, more}:
       fit(S.End{}, more)
     case S.Row{+name, +says, +presence, +of, +rest} Con{(value, others), more}:
@@ -114,6 +118,8 @@ def plain(+shape: S.Shape, values: List<&2, S.Of(shape)>) -> Bool:
       Bool.and(plain(of, [value]), plain(S.Named{name, of}, more))
     case S.Strict{+of} Con{value, more}:
       Bool.and(plain(of, [value]), plain(S.Strict{of}, more))
+    case S.Dict{+of} Con{value, more}:
+      Bool.and(plain(of, S.items(S.Of(of), value)), plain(S.Dict{of}, more))
     case S.Row{+name, +says, +presence, +of, +rest} Con{(+value, others), more}:
       Bool.and(Bool.and(Bool.and(
         told.in(presence, of, S.write(of, S.held(presence, S.Of(of), value))),

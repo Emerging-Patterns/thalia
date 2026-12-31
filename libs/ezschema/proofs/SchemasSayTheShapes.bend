@@ -34,6 +34,9 @@ def Laws.signed_said(_refs, low, high):
 def Laws.list_said(_refs, _of):
   {==}
 
+def Laws.map_said(refs, of):
+  {==}
+
 def Laws.nullable_said(_refs, _of):
   {==}
 

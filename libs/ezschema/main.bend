@@ -88,6 +88,12 @@ def nullable(of: S.Shape) -> S.Shape:  # noqa: L001 the S.Opt constructor
 def named(name: String, of: S.Shape) -> S.Shape:  # noqa: L001 the S.Named constructor
   S.Named{name, of}
 
+# an object whose names are not known beforehand, with values of one shape:
+# `E.map(E.text())`. A value is its members, each a name and a value, in the
+# object's order; no name may come twice
+def map(of: S.Shape) -> S.Shape:  # noqa: L001 the S.Dict constructor
+  S.Dict{of}
+
 # an object of any members
 def object() -> S.Shape:  # noqa: L001 the S.Obj constructor
   S.Obj{}

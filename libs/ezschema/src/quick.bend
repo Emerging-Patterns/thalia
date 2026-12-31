@@ -11,6 +11,7 @@ import ./form.bend as Form
 import ./shape.bend as S
 import ./check.bend as Check
 import ./declared.bend as Declared
+import ./dict.bend as Dict
 
 # --- what was read, or nothing ---
 
@@ -206,6 +207,37 @@ def clean(
     case _:
       None{}
 
+# whether there is no member here
+def none(members: List<&2, Dict.Member()>) -> Bool:
+  match members:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+# each value after its name, when the values were read
+def zipped(
+  -A: Data,
+  names: List<&2, String>,
+  got: Maybe<&2, List<&2, A>>
+) -> Maybe<&2, List<&2, S.Named.value(A)>>:
+  match got:
+    case None{}:
+      None{}
+    case Some{values}:
+      Some{S.zip(A, names, values)}
+
+# a map, from what was read of its members' values: an object with no name
+# twice, when each of them was read
+def map(
+  -A: Data,
+  value: Value.Json,
+  +members: List<&2, Dict.Member()>,
+  got: Maybe<&2, List<&2, A>>
+) -> Maybe<&2, List<&2, S.Named.value(A)>>:
+  when(List<&2, S.Named.value(A)>, Bool.and(Json.is_obj(value), none(Dict.twice(members))),
+    zipped(A, S.keys(Value.Json, members), got))
+
 # every value of a list, all of one shape, when each fits as it is (why a list:
 # shape.bend, `write`)
 def read(
@@ -231,6 +263,9 @@ def read(
       cons(S.Decimal, decimal(Json.as_num(value)), read(S.Dec{}, more))
     case S.Flag{} Con{value, more}:
       cons(Bool, Json.as_bool(value), read(S.Flag{}, more))
+    case S.Dict{+of} Con{+value, more}:
+      cons(List<&2, S.Named.value(S.Of(of))>, map(S.Of(of), value, Json.members(value),
+        read(of, S.items(Value.Json, Json.members(value)))), read(S.Dict{of}, more))
     case S.Obj{} Con{+value, more}:
       cons(Value.Json, when(Value.Json, Json.is_obj(value), Some{value}),
         read(S.Obj{}, more))
@@ -514,6 +549,80 @@ def many(
     case False{}:
       whole.field(presence, S.Many{of}, way, Some{value}, input)
 
+# --- a map's field, one member at a time ---
+
+# a member's value before those already read, when both were
+def added(
+  -A: Data,
+  name: String,
+  got: Maybe<&2, A>,
+  done: Maybe<&2, List<&2, S.Named.value(A)>>
+) -> Maybe<&2, List<&2, S.Named.value(A)>>:
+  match got done:
+    case Some{value} Some{before}:
+      Some{(name, value) <> before}
+    case _ _:
+      None{}
+
+# each member's value read, after those already read, the last first. It is a
+# loop: `read` takes a step of the stack a value, and a client chooses how many
+# members there are
+def each(
+  +of: S.Shape,
+  +proper: Bool,
+  members: List<&2, Dict.Member()>,
+  done: Maybe<&2, List<&2, S.Named.value(S.Of(of))>>
+) -> Maybe<&2, List<&2, S.Named.value(S.Of(of))>>:
+  match members:
+    case Nil{}:
+      done
+    case Con{Tuple{name, value}, more}:
+      each(of, proper, more, added(S.Of(of), name, first(S.Of(of), read.by(proper, of, [value])), done))
+
+# those read, in their order
+def turned(-A: Data, got: Maybe<&2, List<&2, A>>) -> Maybe<&2, List<&2, A>>:
+  match got:
+    case None{}:
+      None{}
+    case Some{values}:
+      Some{List.reverse(&2, A, values)}
+
+# the one value of a list of one
+def only(-A: Data, got: Maybe<&2, A>) -> Maybe<&2, List<&2, A>>:
+  match got:
+    case None{}:
+      None{}
+    case Some{value}:
+      Some{[value]}
+
+# a map, from its members read by `each`: as `map` reads it
+def spread(
+  -A: Data,
+  value: Value.Json,
+  +members: List<&2, Dict.Member()>,
+  got: Maybe<&2, List<&2, S.Named.value(A)>>
+) -> Maybe<&2, List<&2, S.Named.value(A)>>:
+  when(List<&2, S.Named.value(A)>, Bool.and(Json.is_obj(value), none(Dict.twice(members))),
+    turned(S.Named.value(A), got))
+
+# a map's field: an object's members one at a time, anything else as a whole
+def keyed(
+  object: Bool,
+  +presence: S.Presence,
+  +of: S.Shape,
+  way: List<&2, Value.Json>,
+  +value: Value.Json,
+  input: Value.Json
+) -> Check.Read<S.Held(presence, S.Of(S.Dict{of}))>:
+  match object:
+    case True{}:
+      else(S.Held(presence, S.Of(S.Dict{of})),
+        held(presence, S.Of(S.Dict{of}), only(S.Of(S.Dict{of}), spread(S.Of(of), value, Json.members(value),
+          each(of, Declared.proper(of), Json.members(value), Some{Nil{}})))),
+        _u => Check.field(presence, S.Dict{of}, way, Some{value}, input))
+    case False{}:
+      whole.field(presence, S.Dict{of}, way, Some{value}, input)
+
 # a field, as check.bend's `field` reads it
 def field(
   +presence: S.Presence,
@@ -525,6 +634,8 @@ def field(
   match shape got:
     case S.Many{+of} Some{+value}:
       many(Json.is_arr(value), presence, of, way, value, input)
+    case S.Dict{+of} Some{+value}:
+      keyed(Json.is_obj(value), presence, of, way, value, input)
     case shape got:
       whole.field(presence, shape, way, got, input)
 

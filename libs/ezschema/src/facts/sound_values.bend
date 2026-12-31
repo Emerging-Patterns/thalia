@@ -14,6 +14,9 @@ import ./rows.bend as Rows
 import ./sound.bend as Sound
 import ./sound_leaves.bend as Leaves
 import ../form.bend as Form
+import ../dict.bend as Dict
+import ./dict.bend as Facts
+import ./map.bend as Map
 
 # whether values fit, as many as there was JSON for
 def all_fit(  # noqa: L001 only proofs read it
@@ -52,6 +55,8 @@ def fit_none(shape):
     case S.Named{_, _}:
       {==}
     case S.Strict{_}:
+      {==}
+    case S.Dict{_}:
       {==}
     case S.Obj{}:
       {==}
@@ -318,6 +323,10 @@ def no_record(shape, at, record, proper, hh):
         Check.first(S.Of(S.Strict{of}), Check.read(S.Strict{of},
           [at])))
         == True{} : Bool}, Bools.impossible(record))
+    case S.Dict{+of} +at:
+      Empty.absurd({refused(S.Of(S.Dict{of}),
+        Check.first(S.Of(S.Dict{of}), Check.read(S.Dict{of}, [at])))
+        == True{} : Bool}, Bools.impossible(record))
     case S.Obj{} +at:
       Empty.absurd({refused(S.Of(S.Obj{}),
         Check.first(S.Of(S.Obj{}), Check.read(S.Obj{}, [at])))
@@ -572,6 +581,134 @@ def strict_sound(A, pa, got, names, at, hh):
     case Check.At{+way, +value}:
       strict_sound.on(A, pa, Check.known(value, names), got, value, names, way, hh)
 
+# --- a map ---
+
+# whether one map fits
+def map_fits(+of: S.Shape, +value: List<&2, S.Named.value(S.Of(of))>) -> Bool:  # noqa: L001 only proofs read it
+  Bool.and(Declared.distinct(S.keys(S.Of(of), value)), Values.fit(of, S.items(S.Of(of), value)))
+
+# with something to tell beside it, something is told
+def also_told(
+  -A: Data,
+  -pa: A -> Bool,
+  got: Check.Read<A>,
+  +error: Value.Json,
+  +errors: List<&2, Value.Json>
+) -> {Defs.sound(A, pa, Check.also(A, got, error <> errors)) == True{} : Bool}:
+  match got:
+    case Check.Good{_}:
+      {==}
+    case Check.Wrong{Nil{}}:
+      {==}
+    case Check.Wrong{Con{_, _}}:
+      {==}
+
+# these names and values are those of the members
+def Taken(  # noqa: L001 only proofs read it
+  of: S.Shape,
+  zipped: List<&2, S.Named.value(S.Of(of))>,
+  names: List<&2, String>,
+  values: List<&2, S.Of(of)>
+) -> Type:
+  {S.keys(S.Of(of), zipped) == names : List<&2, String>} & {S.items(S.Of(of), zipped) == values : List<&2, S.Of(of)>}
+
+# names that are the keys and values that are the items fit, when the names
+# come once and the values fit
+def zipped_fits(
+  +of: S.Shape,
+  +names: List<&2, String>,
+  +values: List<&2, S.Of(of)>,
+  +zipped: List<&2, S.Named.value(S.Of(of))>,
+  +once: {Declared.distinct(names) == True{} : Bool},
+  +fits: {Values.fit(of, values) == True{} : Bool},
+  got: Taken(of, zipped, names, values)
+) -> {map_fits(of, zipped) == True{} : Bool}:
+  (keys, items) = got
+  %Equal.sym(List<&2, String>, S.keys(S.Of(of), zipped), names, keys) :
+    {Bool.and(Declared.distinct(_), Values.fit(of, S.items(S.Of(of), zipped))) == True{} : Bool}
+  %Equal.sym(List<&2, S.Of(of)>, S.items(S.Of(of), zipped), values, items) :
+    {Bool.and(Declared.distinct(names), Values.fit(of, _)) == True{} : Bool}
+  Bools.both(Declared.distinct(names), Values.fit(of, values), once, fits)
+
+# the value of an object with no name twice, by what was told on the way to it
+# and what was read of its members
+def named_sound(
+  +of: S.Shape,
+  +members: List<&2, Value.Member()>,
+  +way: List<&2, Value.Json>,
+  +got: Check.Read<List<&2, S.Of(of)>>,
+  +errors: List<&2, Value.Json>,
+  +once: {Declared.distinct(S.keys(Value.Json, members)) == True{} : Bool},
+  +hh: {Defs.sound(List<&2, S.Of(of)>, xs => all_fit(Check.entries(members, way), of, xs), got) == True{} : Bool}
+) -> {Defs.sound(S.Of(S.Dict{of}), xx => map_fits(of, xx),
+    Check.after(S.Of(S.Dict{of}), errors, Check.named.values(S.Of(of), S.keys(Value.Json, members), got)))
+  == True{} : Bool}:
+  match got errors:
+    case Check.Good{+values} Nil{}:
+      +ats = {Check.entries(members, way) : List<&2, Check.At>}
+      +many = Bools.left(Defs.as_many(S.Of(of), ats, values), Values.fit(of, values), hh)
+      zipped_fits(of, S.keys(Value.Json, members), values,
+        S.zip(S.Of(of), S.keys(Value.Json, members), values), once,
+        Bools.right(Defs.as_many(S.Of(of), ats, values), Values.fit(of, values), hh),
+        Map.zip_whole(S.Of(of), members, values, way, many))
+    case Check.Wrong{_} Nil{}:
+      hh
+    case Check.Good{_} Con{_, _}:
+      {==}
+    case Check.Wrong{Nil{}} Con{_, _}:
+      {==}
+    case Check.Wrong{Con{_, _}} Con{_, _}:
+      {==}
+
+# by whether a name came twice
+def twice_sound(
+  +of: S.Shape,
+  +members: List<&2, Value.Member()>,
+  +way: List<&2, Value.Json>,
+  +got: Check.Read<List<&2, S.Of(of)>>,
+  +errors: List<&2, Value.Json>,
+  twice: List<&2, Value.Member()>,
+  +same: {Dict.twice(members) == twice : List<&2, Value.Member()>},
+  +hh: {Defs.sound(List<&2, S.Of(of)>, xs => all_fit(Check.entries(members, way), of, xs), got) == True{} : Bool}
+) -> {Defs.sound(S.Of(S.Dict{of}), xx => map_fits(of, xx),
+    Check.also(S.Of(S.Dict{of}), Check.after(S.Of(S.Dict{of}), errors,
+      Check.named.values(S.Of(of), S.keys(Value.Json, members), got)), Check.doubled(twice, way)))
+  == True{} : Bool}:
+  match twice:
+    case Nil{}:
+      also_sound(S.Of(S.Dict{of}), xx => map_fits(of, xx),
+        Check.after(S.Of(S.Dict{of}), errors,
+          Check.named.values(S.Of(of), S.keys(Value.Json, members), got)), [],
+        named_sound(of, members, way, got, errors, Facts.seconds.once(members, same), hh))
+    case Con{Tuple{+name, +value}, +others}:
+      also_told(S.Of(S.Dict{of}), xx => map_fits(of, xx),
+        Check.after(S.Of(S.Dict{of}), errors,
+          Check.named.values(S.Of(of), S.keys(Value.Json, members), got)),
+        Check.wrong("duplicate_forbidden", Json.str(name) <> way, "Duplicate inputs are not permitted", value, Nil{}),
+        Check.doubled(others, way))
+
+# whether what was read of a map's members is sound
+def entries_sound(  # noqa: L001 only proofs read it
+  +of: S.Shape,
+  +members: List<&2, Value.Member()>,
+  way: List<&2, Value.Json>,
+  got: Check.Read<List<&2, S.Of(of)>>
+) -> Bool:
+  Defs.sound(List<&2, S.Of(of)>, xs => all_fit(Check.entries(members, way), of, xs), got)
+
+# what a map reads fits, or something is told
+def map_sound(
+  +of: S.Shape,
+  at: Check.At,
+  +members: List<&2, Value.Member()>,
+  +got: Check.Read<List<&2, S.Of(of)>>,
+  +hh: {entries_sound(of, members, Check.way.of(at), got) == True{} : Bool}
+) -> {Defs.sound(S.Of(S.Dict{of}), xx => map_fits(of, xx), Check.map(S.Of(of), at, members, got))
+  == True{} : Bool}:
+  match at:
+    case Check.At{+way, +value}:
+      twice_sound(of, members, way, got, Check.not.map(Check.At{way, value}), Dict.twice(members), {==}, hh)
+
 # whatever is read fits, as many as there is JSON for; else something is told
 law read_sound:
   for +shape: S.Shape
@@ -728,6 +865,17 @@ def read_sound(shape, ats, proper):
         read_sound(S.Strict{of}, ats, proper),
         xx => xs => e1 => e2 => one_more(Defs.as_many(S.Of(of), ats, xs),
           Values.fit(of, [xx]), Values.fit(S.Strict{of}, xs), e1, e2))
+    case S.Dict{+of} Con{+at, +ats}:
+      +members = {Json.members(Check.value.of(at)) : List<&2, Value.Member()>}
+      +got = {Check.read(of, Check.entries(members, Check.way.of(at))) : Check.Read<List<&2, S.Of(of)>>}
+      Sound.cons_sound(S.Of(S.Dict{of}), xx => map_fits(of, xx), xs => all_fit(ats, S.Dict{of}, xs),
+        xs => all_fit(at <> ats, S.Dict{of}, xs), Check.map(S.Of(of), at, members, got),
+        Check.read(S.Dict{of}, ats),
+        map_sound(of, at, members, got,
+          read_sound(of, Check.entries(members, Check.way.of(at)), proper)),
+        read_sound(S.Dict{of}, ats, proper),
+        xx => xs => e1 => e2 => one_more(Defs.as_many(S.Of(S.Dict{of}), ats, xs),
+          map_fits(of, xx), Values.fit(S.Dict{of}, xs), e1, e2))
     case S.End{} Con{+at, +ats}:
       Sound.cons_sound(Unit, xx => Leaves.any(Unit, xx), xs => all_fit(ats,
         S.End{}, xs),

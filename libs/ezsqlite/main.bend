@@ -55,9 +55,9 @@
 # Not here: blobs (JSON has none; a query for one is refused).
 import Base
 import ./sqlite/sqlite.bend as Sql
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/main.bend as E
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/number.bend as N
+import 0x4cb0e0d8185444cac9db14c5c6183289/main.bend as E
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/number.bend as N
 import ./src/reply.bend as R
 import ./src/text.bend as Text
 import ./src/query.bend as Q
@@ -131,6 +131,10 @@ def nullable(of: S.Shape) -> S.Shape:  # noqa: L001 ezschema's
 # a shape with a name, for its JSON schema
 def named(name: String, of: S.Shape) -> S.Shape:  # noqa: L001 ezschema's
   E.named(name, of)
+
+# an object whose names are not known beforehand, with values of one shape
+def map(of: S.Shape) -> S.Shape:  # noqa: L001 ezschema's
+  E.map(of)
 
 # an object of any members
 def object() -> S.Shape:  # noqa: L001 ezschema's

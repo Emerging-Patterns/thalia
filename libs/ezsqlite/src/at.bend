@@ -1,6 +1,6 @@
 # A field of a record by its name: `make` the other way.
 import Base
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
 
 # nothing is of this type: the compiler shows it for a name that is not there
 type NoFieldNamed<-name: String> is Data:  # noqa: L001 only the compiler shows it
@@ -68,6 +68,8 @@ def at(  # noqa: L001 its type says which field it is
     case S.Opt{_} _:
       NoFieldNamed{}
     case S.Obj{} _:
+      NoFieldNamed{}
+    case S.Dict{_} _:
       NoFieldNamed{}
     case S.Any{} _:
       NoFieldNamed{}

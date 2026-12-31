@@ -1,9 +1,9 @@
 # proofs of laws/NeedsComeFirst.bend
 import Base
 import ezhttp@0.60.0.0/src/http.bend as Http
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts/bools.bend as Bools
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/main.bend as E
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/bools.bend as Bools
+import 0x4cb0e0d8185444cac9db14c5c6183289/main.bend as E
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
 import ezjson@1.14.0.0/src/value.bend as Value
 import ../laws/NeedsComeFirst.bend as Laws
 import ../main.bend as T
@@ -11,7 +11,7 @@ import ../src/input.bend as I
 import ../src/declared.bend as Declared
 import ../src/route.bend as R
 import ../src/headers.bend as Headers
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/check.bend as Check
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ../laws/defs/Places.bend as Places
 import ./lemmas/Twice.bend as Twice

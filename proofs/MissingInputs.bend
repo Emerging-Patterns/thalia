@@ -4,9 +4,9 @@ import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/check.bend as Check
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/facts.bend as Facts
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts.bend as Facts
 import ../laws/MissingInputs.bend as Laws
 import ../src/input.bend as I
 import ./lemmas/SoundInputs.bend as SoundInputs

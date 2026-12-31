@@ -12,6 +12,7 @@ import Base
 import ./laws/ErrorsSayWhatIsWrong.bend as ErrorsSayWhatIsWrong
 import ./laws/LeftOutIsNotNull.bend as LeftOutIsNotNull
 import ./laws/LongNumbersAreWhole.bend as LongNumbersAreWhole
+import ./laws/MapsTakeAnyNames.bend as MapsTakeAnyNames
 import ./laws/MissingFields.bend as MissingFields
 import ./laws/NamesComeOnce.bend as NamesComeOnce
 import ./laws/NumbersBelowZero.bend as NumbersBelowZero

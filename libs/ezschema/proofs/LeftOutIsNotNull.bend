@@ -10,6 +10,7 @@ import ../src/declared.bend as Declared
 import ../src/facts.bend as Facts
 import ../src/facts/bools.bend as Bools
 import ../src/facts/reads.bend as Reading
+import ../src/facts/map.bend as Map
 
 # one value before no others: one that may be missing is one that is needed
 law one_of:
@@ -84,6 +85,11 @@ def read_sent(shape, at):
       one_read(of, S.Of(of),
         Check.strict(S.Of(of), Check.first(S.Of(of), Check.read(of, [at])), Declared.names(of), at),
         Check.read(S.Strict{of}, Nil{}), Reading.read_none(S.Strict{of}))
+    case S.Dict{+of}:
+      +members = {Json.members(Check.value.of(at)) : List<&2, Value.Member()>}
+      one_read(S.Dict{of}, S.Of(S.Dict{of}),
+        Check.map(S.Of(of), at, members, Check.read(of, Check.entries(members, Check.way.of(at)))),
+        Check.read(S.Dict{of}, Nil{}), Reading.read_none(S.Dict{of}))
     case S.End{}:
       one_of(Unit, Check.after(Unit, Check.not.record(at), Check.Good{Unit{}}))
     case S.Row{+name, +says, +presence, +of, +rest}:
@@ -236,6 +242,8 @@ def record_takes(shape, ok):
       Empty.absurd({Nulls.takes(of) == False{} : Bool}, Bools.impossible(ok))
     case S.Strict{of}:
       Empty.absurd({Nulls.takes(of) == False{} : Bool}, Bools.impossible(ok))
+    case S.Dict{of}:
+      Empty.absurd({Nulls.takes(S.Dict{of}) == False{} : Bool}, Bools.impossible(ok))
     case S.Obj{}:
       Empty.absurd({False{} == False{} : Bool}, Bools.impossible(ok))
     case S.Any{}:
@@ -298,6 +306,12 @@ def null_told(shape, way, takes, proper):
           null_told(of, way, takes,
             Bools.right(Declared.is_record(of), Declared.proper(of), proper))),
         Reading.read_none(S.Strict{of}))
+    case S.Dict{+of}:
+      %Equal.sym(Check.Read<List<&2, S.Of(S.Dict{of})>>, Check.read(S.Dict{of}, [Check.At{way, Value.JNull{}}]),
+          Check.Wrong{[Check.wrong("dict_type", way, "Input should be a valid dictionary", Value.JNull{}, Nil{})]},
+          Map.not_object(of, way, Value.JNull{}, {==})) :
+        {Nulls.refused(List<&2, S.Of(S.Dict{of})>, _) == True{} : Bool}
+      {==}
     case S.Row{+name, +says, +presence, +of, +rest}:
       +at = {Check.At{way, Value.JNull{}} : Check.At}
       +record = {Bools.left(Declared.is_record(rest), Bool.not(Declared.has(name, Declared.names(rest))),

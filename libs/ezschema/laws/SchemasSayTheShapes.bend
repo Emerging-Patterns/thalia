@@ -2,7 +2,8 @@
 # of an `enum`, a text's `minLength` and `maxLength` or its `format`, the bounds of a whole number (both, always: one
 # that has none of
 # its own has how far a number goes, 4294967295, so a schema promises no more
-# than is read), what is in a list, `anyOf` null for what
+# than is read), what is in a list, the values of a map as its `additionalProperties`,
+# `anyOf` null for what
 # may be null, said once also where the field that holds it may be missing, a
 # record's fields with those that have to be there as `required`,
 # and a `$ref` for a shape by name, which is described once, wherever `refs`
@@ -69,6 +70,13 @@ law list_said:
   for +of: S.Shape
   {J.json_schema(refs, S.Many{of}) == Json.obj([("type", Json.str("array")),
     ("items", J.json_schema(refs, of))]) : Value.Json}
+
+# LAW: a map is an object whose other properties have the schema of its values
+law map_said:
+  for +refs: String
+  for +of: S.Shape
+  {J.json_schema(refs, S.Dict{of}) == Json.obj([("type", Json.str("object")),
+    ("additionalProperties", J.json_schema(refs, of))]) : Value.Json}
 
 # LAW: what may be null is null or that
 law nullable_said:

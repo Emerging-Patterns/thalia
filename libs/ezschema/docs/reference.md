@@ -15,6 +15,7 @@
 | `nullable(shape)` | `Maybe<&2, E.Of(shape)>` |
 | `record(fields)`, `named(name, shape)` | `E.Of(shape)`, made with `E.make` |
 | `record.strict(fields)` | as `record(fields)`, and no other member |
+| `map(shape)` | `List` of `(name, E.Of(shape))`: an object of any names |
 | `object()`, `any()` | ezjson's `Json` |
 
 `text.between(least, most)` counts characters (code points), as JSON Schema's `minLength` and `maxLength` do, so `é` is one and an emoji is one, while a letter with a combining accent is two. A text that is too short is told as `string_too_short` with `ctx` `{"min_length": 1}`, one that is too long as `string_too_long` with `max_length`. Nothing is trimmed. Bounds the wrong way round compile, as those of `between` do, and no text fits them.
@@ -57,7 +58,7 @@ Each error's `type` is its kind. A program tells errors apart by it; `msg` is fo
 | :-- | :-- |
 | `missing` | a field that has to be there isn't |
 | `json_invalid` | the text is no JSON |
-| `string_type`, `int_type`, `float_type`, `bool_type`, `list_type`, `dict_type`, `model_attributes_type` | not a text, a whole number, a decimal number, a flag, a list, an `object()`, a record |
+| `string_type`, `int_type`, `float_type`, `bool_type`, `list_type`, `dict_type`, `model_attributes_type` | not a text, a whole number, a decimal number, a flag, a list, an `object()` or `map`, a record |
 | `int_parsing`, `float_parsing`, `bool_parsing`, `datetime_parsing` | a value that can't be read as a whole number, a decimal number, a flag, a date-time |
 | `int_from_float` | a number with a fraction where a whole one is due |
 | `greater_than_equal`, `less_than_equal` | a number below its least, above its most |
@@ -83,7 +84,7 @@ Each error's `type` is its kind. A program tells errors apart by it; `msg` is fo
 
 A text that holds a number or a flag is taken for one: `"2"` for a whole number is 2.
 
-An object that a record is read from may not have the name of a field twice, at any depth: the second is an error of type `duplicate_forbidden`, with the way to the name and its value. Names are compared as they are read, so `"a"` and `"\u0061"` are one. A name that no field has may come as often as it likes. What is read as `object()` or `any()` is handed on as it came, repeats and all.
+An object that a record is read from may not have the name of a field twice, at any depth: the second is an error of type `duplicate_forbidden`, with the way to the name and its value. Names are compared as they are read, so `"a"` and `"\u0061"` are one. A name that no field has may come as often as it likes. A `map` takes any names, which the client chooses, and costs more to read than a list (1 MB of 100,000 names took 0.7 s, as a list 0.1 s). Each name comes once: the second is refused the same way, after what is wrong with the values, and a value made with a name twice doesn't fit its shape. What is read as `object()` or `any()` is handed on as it came, repeats and all.
 
 ## Schemas
 

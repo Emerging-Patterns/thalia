@@ -47,6 +47,8 @@ def names_in(shape: S.Shape) -> List<&2, String>:
   match shape:
     case S.Many{of}:
       names_in(of)
+    case S.Dict{of}:
+      names_in(of)
     case S.Opt{of}:
       names_in(of)
     case S.Named{name, of}:

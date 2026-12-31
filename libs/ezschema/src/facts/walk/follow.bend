@@ -2550,6 +2550,8 @@ def closed_record(
       {==}
     case S.Strict{_}:
       {==}
+    case S.Dict{_}:
+      {==}
     case S.Obj{}:
       {==}
     case S.Any{}:
@@ -2589,6 +2591,8 @@ def closed_other(
     case S.Named{_, _}:
       {==}
     case S.Strict{_}:
+      {==}
+    case S.Dict{_}:
       {==}
     case S.Obj{}:
       {==}
@@ -3913,6 +3917,8 @@ def never_none(
               Sh.turns_nil(S.Named{name, y}, S.Named{name, y}))),
           reads))
     case S.Strict{y}:
+      Empty.absurd({True{} == False{} : Bool}, Bools.impossible(okay))
+    case S.Dict{y}:
       Empty.absurd({True{} == False{} : Bool}, Bools.impossible(okay))
     case S.Str{}:
       Empty.absurd({True{} == False{} : Bool}, Bools.impossible(okay))

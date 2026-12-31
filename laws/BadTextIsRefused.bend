@@ -9,7 +9,7 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ezjson@1.14.0.0/src/octets.bend as Octets
-import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/check.bend as Check
+import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
 import ./defs/Errors.bend as Defs
 import ./defs/Characters.bend as Chars
 import ../src/unicode.bend as Unicode

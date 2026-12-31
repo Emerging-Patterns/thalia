@@ -6,6 +6,7 @@ import ./LAWS.bend as Laws
 import ./proofs/ErrorsSayWhatIsWrong.bend as PErrorsSayWhatIsWrong
 import ./proofs/LeftOutIsNotNull.bend as PLeftOutIsNotNull
 import ./proofs/LongNumbersAreWhole.bend as PLongNumbersAreWhole
+import ./proofs/MapsTakeAnyNames.bend as PMapsTakeAnyNames
 import ./proofs/MissingFields.bend as PMissingFields
 import ./proofs/NamesComeOnce.bend as PNamesComeOnce
 import ./proofs/NumbersBelowZero.bend as PNumbersBelowZero
