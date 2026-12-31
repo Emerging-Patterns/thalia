@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.16.0...thalia-cors-v0.17.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* on ezhttp 0.57, so a thalia server stops cleanly ([#109](https://github.com/Emerging-Patterns/thalia/issues/109)) ([9d484a9](https://github.com/Emerging-Patterns/thalia/commit/9d484a9df671ae5668fd1a14d74c89d15d2ac57d))
+
 ## [0.16.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.15.0...thalia-cors-v0.16.0) (2026-12-31)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.22.0...ezsqlite-v0.23.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* on ezhttp 0.57, so a thalia server stops cleanly ([#109](https://github.com/Emerging-Patterns/thalia/issues/109)) ([9d484a9](https://github.com/Emerging-Patterns/thalia/commit/9d484a9df671ae5668fd1a14d74c89d15d2ac57d))
+
 ## [0.22.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.21.0...ezsqlite-v0.22.0) (2026-12-31)
 
 
