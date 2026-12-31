@@ -11,6 +11,8 @@ in {
     # Its programs on real files, several at once and killed at any moment. Not
     # evidence for any guarantee.
     files = tested "tests/files.sh" { inherit tools env; };
+    # The binding's ids at the end of their range.
+    wrap = tested "tests/wrap.sh" { inherit env; };
     # examples/api, thalia over a file, as a server that is asked. Not evidence
     # either.
     served = tested "tests/served.sh" { tools = [ pkgs.curl ]; inherit env; };

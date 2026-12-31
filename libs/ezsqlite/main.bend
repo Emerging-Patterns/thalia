@@ -425,7 +425,9 @@ def bound(+statement: U32, args: Maybe<&2, String>) -> IO(Res(Unit)):  # noqa: L
     case Some{args}:
       Sql.stmt.bind.text(statement, 1, args)
 
-# a statement's answer, once it is closed
+# a statement's answer, once it is closed. A statement's id gets no further
+# than this: its last use is here, in its step, so when the binding's ids come
+# round nothing holds an old one
 def closing(  # noqa: L001 talks to SQLite (trusted above)
   -A: Data,
   statement: U32,
