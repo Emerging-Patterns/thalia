@@ -22,5 +22,16 @@ for name in values edges faults beside kept closed emptying offloop pool turns w
     bad=1
   fi
 done
+# a file that doesn't open ends the demo with 1
+printf 'not a database %.0s' {1..100} > "$dir/other.db"
+status=0
+"$dir/demo" "$dir/other.db" > "$dir/other.txt" 2>&1 || status=$?
+if [ $status = 1 ] && grep -qx 'not open: database: file is not a database' "$dir/other.txt"; then
+  echo "ok      demo on no database"
+else
+  echo "FAILED  demo on no database: $status"
+  cat "$dir/other.txt"
+  bad=1
+fi
 python3 tests/together.py "$dir/worker" || bad=1
 exit $bad
