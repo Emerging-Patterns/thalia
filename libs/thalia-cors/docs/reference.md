@@ -5,6 +5,7 @@
 | `plugin(cfg)` | the plugin, for `T.serve_with` |
 | `adorn(cfg)` | the same headers for the replies ezhttp's server writes itself (400, 408, 413, 431) |
 | `allow(origins)` | a `cfg`: these origins, `["*"]` for any, with the usual methods, `content-type` and `authorization`, for ten minutes and without cookies |
+| `exposing(names, cfg)` | the same, with pages allowed to read these headers of a reply too, such as `["Location", "ETag"]`: a page on another origin reads only a few otherwise |
 | `Cfg()` | the type of a `cfg`, ezhttp's `Cfg` of `src/cors.bend` |
 
 For anything else fill in ezhttp's `Cfg` yourself:
@@ -34,6 +35,7 @@ For a head that never ended, many 400s and some 431s the server has no headers o
 
 | | Law |
 | :-- | :-- |
+| `exposing` adds names to what a page may read and changes nothing else | [ExposingAddsNames](../laws/ExposingAddsNames.bend) |
 | A preflight is answered here and no route is asked; any other request is answered as it would be, with the headers added | [PreflightsStopHere](../laws/PreflightsStopHere.bend) |
 | Every reply to a request that is no preflight says `Vary: Origin`, unless all get `*`: also one without an `Origin` or with one that isn't allowed, so that a cache doesn't hand it to another origin | [RepliesVaryByOrigin](../laws/RepliesVaryByOrigin.bend) |
 | `adorn` gives a reply of the server's the headers of its request's origin and keeps its status and body; with no `Origin` to go by, no origin is named but the `*` that any request gets | [OwnRepliesCarryTheRules](../laws/OwnRepliesCarryTheRules.bend) |
