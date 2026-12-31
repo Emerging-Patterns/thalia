@@ -25,6 +25,7 @@ import ./words.bend as W
 import ./numbers.bend as Nums
 import ./texts.bend as T
 import ./shapes.bend as Sh
+import ./strict.bend as Strict
 import ./members.bend as M
 import ./slots.bend as P
 import ../../form.bend as Form
@@ -2940,6 +2941,44 @@ def record_val(  # noqa: L001 only proofs read it
     pl => more => R.token_ok(tree, left, at, F.top.of(pl), more, 3, {==}), out, done,
     v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame> -> ValSpec(tree, pl, more, shape, left, at, v, l, a),
     v => l => a => got => pl => more => recorded_val(tree, pl, more, shape, left, at, v, l, a, got(pl, more)))
+
+# a record with no member skipped, as a strict record's value
+def recorded_strict(  # noqa: L001,S009 only proofs read it
+  +tree: Held.Tree,
+  +pl: F.Place,
+  +more: List<&2, Parse.Frame>,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +proper: {Declared.proper(of) == True{} : Bool},
+  +value: S.Of(of),
+  +l: Nat,
+  +a: U32,
+  got: Recorded(tree, pl, more, of, False{}, left, at, value, l, a)
+) -> ValSpec(tree, pl, more, S.Strict{of}, left, at, value, l, a):
+  (+ms, p) = got
+  (closed, p2) = p
+  (reads, chain) = p2
+  (V.JObj{Sh.chain(ms)}, (Strict.reads_strict(of, V.JObj{Sh.chain(ms)}, value, proper,
+    Strict.only_known(ms, Declared.names(of), Declared.names(of), Sh.within_self(Declared.names(of)),
+      closed({==})), reads), (Unit{}, _stops => chain)))
+
+# a strict record that stands where a value does
+def strict_val(  # noqa: L001 only proofs read it
+  +tree: Held.Tree,
+  +of: S.Shape,
+  +left: Nat,
+  +at: U32,
+  +proper: {Declared.proper(of) == True{} : Bool},
+  out: Walk.Out<S.Of(of)>,
+  done: Claim(tree, Walk.Record{of, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), False{}}, out)
+) -> Done(S.Of(of), tree, out, v => l => a => @+pl: F.Place -> @+more: List<&2,
+  Parse.Frame> -> ValSpec(tree, pl, more, S.Strict{of}, left, at, v, l, a)):
+  record_done(tree, of, False{}, left, at, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3),
+    pl => more => R.token_ok(tree, left, at, F.top.of(pl), more, 3, {==}), out, done,
+    v => l => a => @+pl: F.Place -> @+more: List<&2, Parse.Frame>
+      -> ValSpec(tree, pl, more, S.Strict{of}, left, at, v, l, a),
+    v => l => a => got => pl => more => recorded_strict(tree, pl, more, of, left, at, proper, v, l, a, got(pl, more)))
 
 # a record that is the whole text's value
 def recorded_top(  # noqa: L001,S009 only proofs read it

@@ -1154,6 +1154,8 @@ def walk(fuel: Nat, m: Mode) -> Out<Reads(m)>:
       walk(f, Null{of, perhaps(next(st))})
     case 1n+f Val{S.Named{_, of}, st}:
       walk(f, Val{of, st})
+    case 1n+f Val{S.Strict{of}, st}:
+      walk(f, Record{of, token(st, 3), False{}})
     case 1n+f Val{S.End{}, st}:
       walk(f, Record{S.End{}, token(st, 3), True{}})
     case 1n+f Val{S.Row{name, says, presence, of, rest}, st}:

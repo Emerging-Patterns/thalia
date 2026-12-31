@@ -4,8 +4,8 @@ import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xe874da84a0dd8fc9b3f85409223eca65/src/check.bend as Check
-import 0xe874da84a0dd8fc9b3f85409223eca65/src/shape.bend as S
+import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/check.bend as Check
+import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
 import ../laws/InputsComeFromTheirPlace.bend as Laws
 import ../laws/defs/Places.bend as Defs
 import ../src/input.bend as I

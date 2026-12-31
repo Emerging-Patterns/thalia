@@ -36,7 +36,7 @@ T.body(T.omittable("title", "", T.text.between(1, 200)))
 {"title":null}      422, string_type at ["body", "title"]
 ```
 
-A `record` that is nested in another lets members it has no field for pass. A `record.strict` refuses them as `extra_forbidden`, at the way to each, wherever it stands, and the document says `additionalProperties: false`. It costs more to read, as a body that has one goes through its JSON value: 17% more instructions for the request in one measurement, a POST of two numbers and a strict record of one flag.
+A `record` that is nested in another lets members it has no field for pass. A `record.strict` refuses them as `extra_forbidden`, at the way to each, wherever it stands, and the document says `additionalProperties: false`.
 
 ```
 T.field("article", T.record.strict([T.field("title", T.text())]))

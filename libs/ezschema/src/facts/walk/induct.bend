@@ -669,7 +669,21 @@ def follows(  # noqa: L001,S010 only proofs read it
       M.named_done(tree, name, of, left, at, Walk.walk(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}),
         follows(fn, Walk.Val{of, Walk.Cur{Held.held(tree), left, at}}, tree, ({==}, proper)))
     case 1n+(+fn) Walk.Val{S.Strict{+of}, Walk.Cur{words, +left, +at}}:
-      M.lost_claim(Walk.Val{S.Strict{of}, Walk.Cur{words, left, at}}, tree, pre)
+      (same, proper0) = pre
+      +proper = {proper0 : {Declared.proper(S.Strict{of}) == True{} : Bool}}
+      +record = {Bools.left(Declared.is_record(of), Declared.proper(of), proper)
+        : {Declared.is_record(of) == True{} : Bool}}
+      +inner = {Bools.right(Declared.is_record(of), Declared.proper(of), proper)
+        : {Declared.proper(of) == True{} : Bool}}
+      %Equal.sym(Array<U32>, words, Held.held(tree), same) :
+        M.Claim(tree, Walk.Val{S.Strict{of}, Walk.Cur{_, left, at}},
+          Walk.walk(1n+fn, Walk.Val{S.Strict{of}, Walk.Cur{_, left, at}}))
+      M.strict_val(tree, of, left, at, inner,
+        Walk.walk(fn, Walk.Record{of, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), False{}}),
+        follows(fn, Walk.Record{of, Walk.token(Walk.Cur{Held.held(tree), left, at}, 3), False{}}, tree,
+          record_pre(tree, of, inner, record, False{}, left, at,
+            Walk.token(Walk.Cur{Held.held(tree), left, at}, 3),
+            R.token_ok(tree, left, at, Read.Start{}, [], 3, {==}))))
     case 1n+(+fn) Walk.Val{S.Row{+name, +says, +presence, +of, +rest}, Walk.Cur{words, +left, +at}}:
       (same, proper) = pre
       %Equal.sym(Array<U32>, words, Held.held(tree), same) :
