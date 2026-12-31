@@ -1,0 +1,30 @@
+{
+	admin off
+	# Caddy makes its own certificates and leaves the system's store alone
+	skip_install_trust
+	http_port 18080
+	https_port 18443
+}
+
+auth.example.localhost {
+	bind 127.0.0.1
+	tls internal
+	reverse_proxy 127.0.0.1:19091
+}
+
+notes.example.localhost {
+	bind 127.0.0.1
+	tls internal
+	route {
+		# the client's own are removed before anything else
+		request_header -Remote-User
+		request_header -Remote-Groups
+		request_header -Remote-Name
+		request_header -Remote-Email
+		forward_auth 127.0.0.1:19091 {
+			uri /api/authz/forward-auth
+			copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+		}
+		reverse_proxy 127.0.0.1:18000
+	}
+}
