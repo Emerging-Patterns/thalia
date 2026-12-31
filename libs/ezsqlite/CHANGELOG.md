@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.18.0...ezsqlite-v0.19.0) (2026-12-31)
+
+
+### Performance Improvements
+
+* a connection keeps its prepared statements ([#90](https://github.com/Emerging-Patterns/thalia/issues/90)) ([4bc8b06](https://github.com/Emerging-Patterns/thalia/commit/4bc8b06967a22ea5195d315c43af352a460aaff9))
+
 ## [0.18.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.17.0...ezsqlite-v0.18.0) (2026-12-31)
 
 
