@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.18.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.17.0...ezsqlite-v0.18.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* a body that isn't labelled as JSON is refused with 415 ([#84](https://github.com/Emerging-Patterns/thalia/issues/84))
+
+### Features
+
+* a body that isn't labelled as JSON is refused with 415 ([#84](https://github.com/Emerging-Patterns/thalia/issues/84)) ([1e415d8](https://github.com/Emerging-Patterns/thalia/commit/1e415d85806979e9c0a0cb248d284b1b035b441d))
+
 ## [0.17.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.16.0...ezsqlite-v0.17.0) (2026-12-31)
 
 
