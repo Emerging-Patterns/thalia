@@ -2,6 +2,9 @@
 # by the Fetch standard's CORS protocol (ezhttp's src/cors.bend has the rules).
 #
 #   T.serve_with([Cors.plugin(Cors.allow(["https://app.example"]))], ...)
+#
+# and, for the replies ezhttp's server writes itself, `~Cors.adorn(cfg)` to
+# http.serve_forever_octets_adorned
 import Base
 import ezhttp@0.53.0.0/src/cors.bend as Rules
 import ezhttp@0.53.0.0/src/http.bend as Http
@@ -50,6 +53,15 @@ def replied(
   reply: Http.Reply
 ) -> Http.Reply:
   varied(cfg, asked, Rules.cors.simple_req(cfg, asked, reply))
+
+# what a reply that ezhttp's server writes itself gets (a 400, 408, 413 or 431,
+# which no plugin sees): the same, for the headers it read of the request, none
+# when it read none. Pass `adorn(cfg)` to http.serve_forever_octets_adorned
+def adorn(
+  +cfg: Rules.Cfg
+) -> List<&2, Http.Header> -> Http.Reply -> Http.Reply:
+  headers => reply =>
+    replied(cfg, Http.Request{"", "", headers, ""}, reply)
 
 # a preflight is answered here, any other request by what answers it
 def answered(
