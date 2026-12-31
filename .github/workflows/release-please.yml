@@ -8,6 +8,8 @@ name: release-please
 # that moves it releases the root too. A change to the code of a package that
 # others import is always a `fix:` or a `feat:`: it gets another hash, so those
 # that import it are released with it.
+#
+# What was released then goes to the Bend hub (publish.yml).
 
 on:
   push:
@@ -26,10 +28,21 @@ jobs:
       pull-requests: write
       issues: write
       actions: write
-    uses: Emerging-Patterns/actions/.github/workflows/release-please.yml@c240bab21fda85c9b03641475107d5060e1d753d
+    uses: Emerging-Patterns/actions/.github/workflows/release-please.yml@06d95e5be1f1d3de2e01c90902c5eb86c8a6fcc1
     with:
       ci-workflow: ci.yml
       # the table that bench.yml measured last
       update-app: bench-latest
       config-file: .github/release-please-config.json
       manifest-file: .github/release-please-manifest.json
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.tags != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/publish.yml
+    with:
+      tags: ${{ needs.release-please.outputs.tags }}
+    secrets:
+      BEND_HUB_KEY: ${{ secrets.BEND_HUB_KEY }}
