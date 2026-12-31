@@ -343,6 +343,8 @@ ezhttp refuses a request whose head is over 64 KiB with 431. A body may be of an
 Http.http.serve_forever_octets_within(~Unit, ~handle, Unit{}, "127.0.0.1", 8000, 0, 60000, 16777216)
 ```
 
+On a server open to the public, set both: the `0` before `60000` is `max`, the most connections served at once, and with `0` nothing bounds it but the open-file limit, while each connection holds its head and its body in memory. Choose `max` and the body limit by what a connection can hold, which [ezhttp's reference](https://github.com/Emerging-Patterns/ezhttp/blob/main/docs/reference.md#a-server-open-to-the-public) says, and run the server under a memory limit that restarts it.
+
 A program that names ezhttp or ezjson too takes the versions in [ez.toml](../ez.toml), so that the types agree: `ez add ezhttp@<version>`.
 
 Shapes, fields and values are [ezschema](../libs/ezschema/)'s: what is declared with it, or for [ezsqlite](../libs/ezsqlite/), is taken here as it is, when all of them hold the same ezschema. Each package of this repository has tags of its own, and `ez add` takes each at its newest, which may not be of one commit. To have them from one, give each the same tag of thalia:
