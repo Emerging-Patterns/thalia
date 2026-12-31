@@ -1,8 +1,8 @@
 # What an answer of the document offers its JSON to be, read back from the
 # object that says it.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../../src/openapi.bend as Openapi
 
 # the member of a name, of an object

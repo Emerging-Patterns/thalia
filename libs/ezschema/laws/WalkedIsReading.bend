@@ -8,8 +8,8 @@
 # Internal: how much of JSON the walk takes may change. That what it takes is
 # right doesn't.
 import Base
-import ezjson@1.14.0.0/main.bend as Ezjson
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Ezjson
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/shape.bend as S
 import ../src/walk.bend as Walk
 import ../src/facts/defs/walked.bend as Walked

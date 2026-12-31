@@ -1,8 +1,8 @@
 # A text is read as the value that the JSON in it is, and one that is no JSON is
 # told that it is none.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/shape.bend as S
 import ../src/check.bend as Check
 import ../main.bend as E

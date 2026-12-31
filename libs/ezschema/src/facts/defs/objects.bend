@@ -1,6 +1,6 @@
 # What an object, or the members it is made of, has.
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../../object.bend as Object
 
 # the first value of this name

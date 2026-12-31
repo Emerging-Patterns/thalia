@@ -1,8 +1,8 @@
 # What a record's reading makes of the members a walk passed: the lemmas on
 # values and shapes alone, no octets in them.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../../check.bend as Check
 import ../../declared.bend as Declared
 import ../../number.bend as N

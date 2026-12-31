@@ -1,7 +1,7 @@
 # The repeats that dict.bend finds with sets are those that comparing names
 # finds, and there is none exactly when no name comes twice.
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../declared.bend as Declared
 import ../dict.bend as Dict
 import ../names.bend as Names

@@ -523,8 +523,8 @@ An app meets these names:
 | `import ezhttp@0.61.0.0/src/server.bend as Server` | `Raw`, the request a server's handler gets, `Answer`, `server.text` |
 | `import ezhttp@0.61.0.0/src/wirespec.bend as Wire` | `wire.octets` |
 | `import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes` | `Bytes`, to name the type of a body |
-| `import ezjson@1.14.0.0/main.bend as Json` | `Json.obj` and the rest, to make a value of `object()` or `any()` |
-| `import ezjson@1.14.0.0/src/value.bend as Value` | `Value.Json`, the type of such a value |
+| `import ezjson@1.15.0.0/main.bend as Json` | `Json.obj` and the rest, to make a value of `object()` or `any()` |
+| `import ezjson@1.15.0.0/src/value.bend as Value` | `Value.Json`, the type of such a value |
 
 ## Testing
 

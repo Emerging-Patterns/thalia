@@ -6,8 +6,8 @@
 # is no text at all is told as `string_type`. Bounds the wrong way round are not
 # refused when compiled, as those of `between` are not: no text fits them.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/check.bend as Check
 import ../src/form.bend as Form
 import ../src/number.bend as N

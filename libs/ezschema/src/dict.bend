@@ -3,8 +3,8 @@
 # are looked up in a set (names.bend), so that the time is by the length of what
 # was sent, however many members that is.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ./names.bend as Names
 import ./declared.bend as Declared
 

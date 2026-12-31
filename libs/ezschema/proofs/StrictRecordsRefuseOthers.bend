@@ -1,6 +1,6 @@
 # proofs of laws/StrictRecordsRefuseOthers.bend
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../laws/StrictRecordsRefuseOthers.bend as Laws
 import ../src/shape.bend as S
 import ../src/check.bend as Check

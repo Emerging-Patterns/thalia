@@ -8,7 +8,7 @@
 # Internal: which shapes these are may grow. That a shape is one says what is
 # here; that one is not says nothing.
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/facts/defs/values.bend as Values
 import ../src/shape.bend as S
 import ../src/check.bend as Check

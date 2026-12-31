@@ -1,11 +1,11 @@
 # The walk over a record's members in any order follows the reader: the steps
 # its modes are made of.
 import Base
-import ezjson@1.14.0.0/src/octets.bend as Octets
-import ezjson@1.14.0.0/src/parse.bend as Parse
-import ezjson@1.14.0.0/src/read.bend as Read
-import ezjson@1.14.0.0/src/value.bend as V
-import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
+import ezjson@1.15.0.0/src/octets.bend as Octets
+import ezjson@1.15.0.0/src/parse.bend as Parse
+import ezjson@1.15.0.0/src/read.bend as Read
+import ezjson@1.15.0.0/src/value.bend as V
+import ezjson@1.15.0.0/src/facts/octets/held.bend as Held
 import ../../declared.bend as Declared
 import ../../quick.bend as Quick
 import ../../shape.bend as S

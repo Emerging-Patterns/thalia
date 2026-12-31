@@ -1,7 +1,7 @@
 # proofs of laws/TextsFitTheirForm.bend
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../laws/TextsFitTheirForm.bend as Laws
 import ../src/check.bend as Check
 import ../src/form.bend as Form

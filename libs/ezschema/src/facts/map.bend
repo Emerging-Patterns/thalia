@@ -1,8 +1,8 @@
 # What check.bend makes of a map: what it tells, and what is so of what it
 # reads.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../check.bend as Check
 import ../declared.bend as Declared
 import ../dict.bend as Dict

@@ -1,9 +1,9 @@
 # that looking through a body's words a word at a time is looking through its
 # octets one at a time
 import Base
-import ezjson@1.14.0.0/src/octets.bend as Octets
-import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/bools.bend as Bools
+import ezjson@1.15.0.0/src/octets.bend as Octets
+import ezjson@1.15.0.0/src/facts/octets/held.bend as Held
+import 0xb8685a1199becb25163d4313eaae360a/src/facts/bools.bend as Bools
 import ../../src/unicode.bend as U
 import ./Characters.bend as Chars
 import ./Words.bend as Words

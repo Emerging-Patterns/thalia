@@ -1,7 +1,7 @@
 # proofs of laws/SchemasSayTheShapes.bend
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../laws/SchemasSayTheShapes.bend as Laws
 import ../src/shape.bend as S
 import ../src/json_schema.bend as J

@@ -2,17 +2,17 @@
 # a place in an array of words, and the reader over the text of the octets from
 # that place goes on as the walk does.
 import Base
-import ezjson@1.14.0.0/src/lex.bend as Lex
-import ezjson@1.14.0.0/src/octets.bend as Octets
-import ezjson@1.14.0.0/src/parse.bend as Parse
-import ezjson@1.14.0.0/src/read.bend as Read
-import ezjson@1.14.0.0/src/utf8.bend as Utf8
-import ezjson@1.14.0.0/src/value.bend as V
+import ezjson@1.15.0.0/src/lex.bend as Lex
+import ezjson@1.15.0.0/src/octets.bend as Octets
+import ezjson@1.15.0.0/src/parse.bend as Parse
+import ezjson@1.15.0.0/src/read.bend as Read
+import ezjson@1.15.0.0/src/utf8.bend as Utf8
+import ezjson@1.15.0.0/src/value.bend as V
 import ../../walk.bend as Walk
 import ../../facts/text.bend as Text
 import ../../facts/bools.bend as Bools
-import ezjson@1.14.0.0/src/facts/octets.bend as Facts
-import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
+import ezjson@1.15.0.0/src/facts/octets.bend as Facts
+import ezjson@1.15.0.0/src/facts/octets/held.bend as Held
 
 # --- places ---
 

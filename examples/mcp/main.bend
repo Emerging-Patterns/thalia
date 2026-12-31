@@ -13,12 +13,12 @@ import ezhttp@0.61.0.0/src/http.bend as Msg
 import ezhttp@0.61.0.0/src/qs.bend as Qs
 import ezhttp@0.61.0.0/src/server.bend as Server
 import ezhttp@0.61.0.0/src/wirespec.bend as Wire
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
-import ezmcp@0.19.0.0/main.bend as Mcp
-import ezmcp@0.19.0.0/src/openapi.bend as Openapi
-import ezmcp@0.19.0.0/src/rpc.bend as Rpc
-import ezmcp@0.19.0.0/src/server.bend as Tools
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
+import ezmcp@0.21.0.0/main.bend as Mcp
+import ezmcp@0.21.0.0/src/openapi.bend as Openapi
+import ezmcp@0.21.0.0/src/rpc.bend as Rpc
+import ezmcp@0.21.0.0/src/server.bend as Tools
 import ../../main.bend as T
 
 # a note, as a client sees one

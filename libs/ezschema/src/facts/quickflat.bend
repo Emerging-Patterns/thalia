@@ -1,7 +1,7 @@
 # The loops of quick.bend read what its readers do.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../shape.bend as S
 import ../check.bend as Check
 import ../number.bend as N

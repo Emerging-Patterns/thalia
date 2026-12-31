@@ -1,6 +1,6 @@
 # JSON that says these values, step by step as it is read.
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../number.bend as N
 import ../shape.bend as S
 import ../check.bend as Check
@@ -9,7 +9,7 @@ import ./defs/reads.bend as Defs
 import ./strict.bend as Strict
 import ./map.bend as Map
 import ../dict.bend as Dict
-import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.15.0.0/main.bend as Json
 
 # what has to be read of the values of a list, for these to be the ones read
 def Reads(  # noqa: L001,S010 only proofs read it; a case for each shape

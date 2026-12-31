@@ -1,7 +1,7 @@
 # What the laws of a route's refusals say of a route and of their shape.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../../main.bend as T
 import ../../src/route.bend as R
 

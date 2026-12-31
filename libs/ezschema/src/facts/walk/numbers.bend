@@ -1,15 +1,15 @@
 # A number as the walk passes it is a word the reader reads as that number, and
 # what the walk makes of it is what its text is read as.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/lex.bend as Lex
-import ezjson@1.14.0.0/src/octets.bend as Octets
-import ezjson@1.14.0.0/src/read.bend as Read
-import ezjson@1.14.0.0/src/utf8.bend as Utf8
-import ezjson@1.14.0.0/src/value.bend as V
-import ezjson@1.14.0.0/src/facts/octets.bend as Facts
-import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
-import ezjson@1.14.0.0/src/facts/octets/plain.bend as Run
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/lex.bend as Lex
+import ezjson@1.15.0.0/src/octets.bend as Octets
+import ezjson@1.15.0.0/src/read.bend as Read
+import ezjson@1.15.0.0/src/utf8.bend as Utf8
+import ezjson@1.15.0.0/src/value.bend as V
+import ezjson@1.15.0.0/src/facts/octets.bend as Facts
+import ezjson@1.15.0.0/src/facts/octets/held.bend as Held
+import ezjson@1.15.0.0/src/facts/octets/plain.bend as Run
 import ../../walk.bend as Walk
 import ../../number.bend as N
 import ../../quick.bend as Quick
