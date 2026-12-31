@@ -53,6 +53,13 @@ T.field("errors", T.map(T.list(T.text())))
 {"errors":{"email":"is taken"}}     list_type at ["errors", "email"]
 ```
 
+A handler writes the type of such an input as it does a record's, `T.Of(..)` of the shape:
+
+```
+def tagged(+tags: T.Of(T.map(T.text()))) -> IO(T.Reply<T.Of(T.map(T.text()))>):
+  IO.pure(T.Reply<T.Of(T.map(T.text()))>, T.Ok{tags})
+```
+
 The client chooses a map's names, how many and how long, and a map costs more than a list: a request with one member took 17% more instructions than the same one into a record, and a 1 MB map of 100,000 names took 0.7 s to read, where a list of those names took 0.1 s.
 
 A record's value is made with `T.make`: each field after its name, in the order
@@ -658,6 +665,17 @@ A request can still be lost. One not answered within 8 seconds is cut off, with 
 
 The 8 seconds are set by `Http.http.stop.within(ms)` before serving (`0` turns the clean stop off). The serve has returned half a second after them, and 1 second after them the process is ended, with status 0, if it still runs: what comes after the serve has to be quick. On macOS and in JS builds a signal ends the process at once, and nothing after the serve runs. ezhttp's [reference](https://github.com/Emerging-Patterns/ezhttp/blob/main/docs/reference.md#stopping) has the rest.
 
+## A JavaScript build
+
+`bend` builds by the name it is given: with `.js` it writes JavaScript in place of a native binary, and [Bun](https://bun.sh) runs it with the same arguments.
+
+```bash
+bend main.bend -o myapp.js
+bun myapp.js
+```
+
+An app with ezsqlite finds SQLite there as the native one does, [by `BEND_LIBSQLITE`](../libs/ezsqlite/) if the system's is too old. Two things differ: [a signal ends the process at once](#stopping), and [every query runs on the server's one thread](#one-thread).
+
 ## One thread
 
 The server runs on one thread. A handler that computes for long holds up every
@@ -689,6 +707,49 @@ They are those of `Msg`, ezhttp's `src/http.bend`:
 | `Msg.Request` | `Request{method, target, headers, body}`, and `Bad{why}` for one that couldn't be read, which thalia gives no plugin |
 | `Msg.Reply` | `Reply{status, headers, body}`, and `Torn{why}` for none |
 | `Msg.Header` | `H{name, value}`, the name as it was sent, in any letters |
+
+**A plugin gets the target as it was sent, while a route is matched after percent-decoding.** A route at `/admin/stats` also answers `/%61dmin/stats`, so a plugin that asks `String.starts_with(target, "/admin/")` lets that request past. To compare as the routes do, cut the path off at the `?` with ezhttp's `Qs.target.path`, split it at each `/`, and only then decode each part with `Qs.unquote`: a `%2F` is part of a part, not a `/` between two. This asks a bearer token of every path under `/admin`, and of no other:
+
+```bend
+import ezhttp@0.61.0.0/src/qs.bend as Qs
+
+# whether a path's first part, decoded, is "admin"
+def admin.first(parts: List<&2, String>) -> Bool:
+  match parts:
+    case _root <> first <> _more:
+      String.eq(Qs.unquote(first), "admin")
+    case _:
+      False{}
+
+# whether a request is for a route under /admin
+def admin.asked(asked: Msg.Request) -> Bool:
+  match asked:
+    case Msg.Bad{_}:
+      False{}
+    case Msg.Request{_, target, _, _}:
+      admin.first(String.split(Qs.target.path(target), '/'))
+
+# thalia-auth's plugin for those, and no plugin for the rest
+def admin.guard(
+  admin: Bool,
+  asked: Msg.Request,
+  next: Unit -> IO(Msg.Reply)
+) -> IO(Msg.Reply):
+  match admin:
+    case True{}:
+      Auth.bearer([], is_good)(asked, next)
+    case False{}:
+      next(Unit{})
+
+# the plugin
+def guard(asked: Msg.Request, next: Unit -> IO(Msg.Reply)) -> IO(Msg.Reply):
+  +kept = asked
+  admin.guard(admin.asked(kept), kept, next)
+```
+
+`Auth` is [thalia-auth](../libs/thalia-auth/) and `is_good` is yours. `Auth.documented` is told what is open, not what is guarded, so it can't describe such a plugin. A `HEAD` is answered as a `GET`, so a plugin that looks at the method takes both.
+
+The plugins that come with thalia compare the target letter for letter: thalia-auth's open list, so that a path written any other way needs the token, and the pages of thalia-docs and its kept document, so that one written any other way goes on to the routes.
 
 `target` still has its query. A whole plugin, given as `T.serve_with([health], ..)`:
 

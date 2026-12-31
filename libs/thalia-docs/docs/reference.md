@@ -49,6 +49,36 @@ def handle(made: Msg.Reply, req: Server.Raw) -> IO(Server.Answer):
       "127.0.0.1", 8000, 0, 60000))
 ```
 
+A server hands `handle` one value, so an app with [a database](../../../docs/reference.md#a-database-for-the-handlers) puts the two in a type of its own. It is `Data`, and `handle` matches it before the request: the other order doesn't compile.
+
+```bend
+# what the server hands to each request
+type Kept is Data:
+  Kept{db: Db.Db, made: Msg.Reply}
+
+# one request
+def handle(state: Kept, req: Server.Raw) -> IO(Server.Answer):
+  Kept{base, made} = state
+  Server.Raw{method, target, headers, body} = req
+  +db = base
+  IO.bind(Msg.Reply, Server.Answer,
+    T.serve_with([Docs.scalar("/docs"), Docs.document(made)],
+      "notes", "1.0.0", routes(db), method, target, headers, body),
+    Server.server.text)
+
+# makes the document of the open database's routes, serves, and closes the file
+@unsafe def serve(+db: Db.Db) -> IO(Unit):
+  do IO<Unit>:
+    made : Msg.Reply <- Docs.prepared(T.serve_with([], "notes", "1.0.0",
+      routes(db)))
+    Http.http.serve_forever_octets(~Kept, ~handle, Kept{db, made},
+      "127.0.0.1", 8000, 0, 60000)
+    got : Db.Reply(Unit) <- Db.close(db)
+    closed(got)
+```
+
+`routes` and `closed` are those of [ezsqlite's examples/api](../../ezsqlite/examples/api/main.bend).
+
 With errors of your own, give `prepared.errors` your `T.serve_errors` in the same way, without the request: `Docs.prepared.errors(T.serve_errors(errors(), [...], "demo", "1.0", routes()))`. There are two because Bend tells the two serve calls apart by their types. `prepared.errors` takes `T.serve` too.
 
 Which plugin goes in which list:
