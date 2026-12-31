@@ -43,7 +43,7 @@ on as before. For a login in a cookie, name the origins and leave `*` out.
 ezhttp's own `Rules.cors` functions, used without this plugin, don't do this:
 they answer such a `cfg` by naming whatever origin asked.
 
-List it first among the plugins, so that a reply another plugin gives has the headers too.
+List it before every plugin that may answer by itself, such as [thalia-auth](../../thalia-auth/), so that such a reply has the headers too. [thalia-log](../../thalia-log/) gives no reply of its own and goes before it, so that preflights are logged.
 
 The `Access-Control-*` headers that answer a request are the plugin's alone: `-Allow-Origin`, `-Allow-Credentials`, `-Expose-Headers`, `-Allow-Methods`, `-Allow-Headers` and `-Max-Age`, in any letters. One that a handler, or a plugin listed after this one, puts on a reply is taken off, for every origin: a browser refuses a reply with two `Access-Control-Allow-Origin`, and a handler's `*` would open what `cfg` refuses. What may be asked is said in `cfg`.
 
