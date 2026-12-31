@@ -16,6 +16,31 @@ import ezhttp@0.54.0.0/src/cors.bend as Rules
 Rules.Cfg{origins, methods, headers, credentials, max_age, expose}
 ```
 
+| Field | Type | |
+| :-- | :-- | :-- |
+| `origins` | `List<&2, String>` | such as `https://app.example`, compared exactly; `*` for any |
+| `methods` | `List<&2, String>` | what a preflight allows |
+| `headers` | `List<&2, String>` | the headers a page may send |
+| `credentials` | `Bool` | whether a page's script may read the reply to a request with the user's cookies, and whether such a request that needs a preflight is sent at all. One that needs none, such as a form's `POST`, brings the cookies and runs whatever this says: `False{}` is no protection against other sites |
+| `max_age` | `String` | seconds a browser may keep a preflight's answer, as text: `"600"` |
+| `expose` | `List<&2, String>` | the headers of a reply a page may read |
+
+For a front end on another origin that logs in with a cookie:
+
+```
+def cfg() -> Cors.Cfg():
+  Cors.exposing(["Location"], Rules.Cfg{["https://app.example"],
+    ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"], ["content-type"],
+    True{}, "600", []})
+```
+
+The page asks with `fetch(url, {credentials: "include"})`.
+
+**Don't give `["*"]` with `credentials`.** A browser refuses the `*` for a
+request with cookies, so the reply names whatever origin asked: every site the
+user opens can then ask the API with the user's cookies and read what it
+answers. Name the origins.
+
 List it first among the plugins, so that a reply another plugin gives has the headers too.
 
 ## The server's own replies
