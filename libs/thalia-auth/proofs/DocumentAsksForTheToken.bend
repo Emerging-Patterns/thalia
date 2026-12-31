@@ -103,22 +103,22 @@ def Laws.agrees(open, method, target, headers, body, path, same, clear):
       == Openapi.opens(open, method, _) : Bool}
   clear_said(Openapi.opens(open, method, path), Openapi.plain(path), clear)
 
-def Laws.operation_secured(members, silent):
+def Laws.operation_secured(shape, members, silent):
   %Equal.sym(Bool, Openapi.has("security", members), False{}, silent) :
-    {Openapi.secured.at(_, members)
-      == List.append(&2, Value.Member(), Openapi.refusable(members),
+    {Openapi.secured.at(shape, _, members)
+      == List.append(&2, Value.Member(), Openapi.refusable(shape, members),
         [("security", Openapi.requirement())]) : List<&2, Value.Member()>}
-  one_more(Openapi.refusable(members), "security", Openapi.requirement())
+  one_more(Openapi.refusable(shape, members), "security", Openapi.requirement())
 
-def Laws.operation_kept(members, told):
+def Laws.operation_kept(shape, members, told):
   %Equal.sym(Bool, Openapi.has("security", members), True{}, told) :
-    {Openapi.secured.at(_, members) == members : List<&2, Value.Member()>}
+    {Openapi.secured.at(shape, _, members) == members : List<&2, Value.Member()>}
   {==}
 
-def Laws.member_kept(name, value, more, other):
+def Laws.member_kept(shape, name, value, more, other):
   %Equal.sym(Bool, String.eq(name, "responses"), False{}, other) :
-    {(name, Openapi.refusable.at(_, value)) <> Openapi.refusable(more)
-      == (name, value) <> Openapi.refusable(more) : List<&2, Value.Member()>}
+    {(name, Openapi.refusable.at(shape, _, value)) <> Openapi.refusable(shape, more)
+      == (name, value) <> Openapi.refusable(shape, more) : List<&2, Value.Member()>}
   {==}
 
 # the cells of members are read back reversed onto what was there
@@ -275,191 +275,191 @@ def set_read(name, value, members, own):
     {Openapi.find(name, _) == Some{value} : Maybe<&2, Value.Json>}
   put_found(name, value, members, own)
 
-def Laws.joined_schema(answer, content, media, old, body, json, shaped):
+def Laws.joined_schema(shape, answer, content, media, old, body, json, shaped):
   +in_answer = Json.members(Value.JObj{answer})
   +in_content = Json.members(Value.JObj{content})
   +in_media = Json.members(Value.JObj{media})
-  +with_media = Openapi.object(Openapi.put("schema", Openapi.either(old),
+  +with_media = Openapi.object(Openapi.put("schema", Openapi.either(shape, old),
     in_media))
   +with_content = Openapi.object(Openapi.put("application/json", with_media,
     in_content))
   %Equal.sym(Maybe<&2, Value.Json>, Openapi.find("content", in_answer),
     Some{Value.JObj{content}}, body) :
-    {Offered.schema(Openapi.object(Openapi.response.at(_, in_answer)))
-      == Some{Openapi.either(old)} : Maybe<&2, Value.Json>}
+    {Offered.schema(Openapi.object(Openapi.response.at(shape, _, in_answer)))
+      == Some{Openapi.either(shape, old)} : Maybe<&2, Value.Json>}
   %Equal.sym(Maybe<&2, Value.Json>,
     Openapi.find("application/json", in_content), Some{Value.JObj{media}},
     json) :
     {Offered.schema(Openapi.object(Openapi.put("content",
-        Openapi.object(Openapi.content.at(_, in_content)), in_answer)))
-      == Some{Openapi.either(old)} : Maybe<&2, Value.Json>}
+        Openapi.object(Openapi.content.at(shape, _, in_content)), in_answer)))
+      == Some{Openapi.either(shape, old)} : Maybe<&2, Value.Json>}
   %Equal.sym(Maybe<&2, Value.Json>, Openapi.find("schema", in_media),
     Some{old}, shaped) :
     {Offered.schema(Openapi.object(Openapi.put("content",
         Openapi.object(Openapi.put("application/json",
-          Openapi.object(Openapi.media.at(_, in_media)), in_content)),
+          Openapi.object(Openapi.media.at(shape, _, in_media)), in_content)),
         in_answer)))
-      == Some{Openapi.either(old)} : Maybe<&2, Value.Json>}
+      == Some{Openapi.either(shape, old)} : Maybe<&2, Value.Json>}
   %Equal.sym(Maybe<&2, Value.Json>,
     Offered.member("content", Openapi.object(Openapi.put("content",
       with_content, in_answer))), Some{with_content},
     set_read("content", with_content, in_answer, {==})) :
     {Offered.inside("schema", Offered.inside("application/json", _))
-      == Some{Openapi.either(old)} : Maybe<&2, Value.Json>}
+      == Some{Openapi.either(shape, old)} : Maybe<&2, Value.Json>}
   %Equal.sym(Maybe<&2, Value.Json>,
     Offered.member("application/json", with_content), Some{with_media},
     set_read("application/json", with_media, in_content, {==})) :
-    {Offered.inside("schema", _) == Some{Openapi.either(old)}
+    {Offered.inside("schema", _) == Some{Openapi.either(shape, old)}
       : Maybe<&2, Value.Json>}
-  set_read("schema", Openapi.either(old), in_media, {==})
+  set_read("schema", Openapi.either(shape, old), in_media, {==})
 
-def Laws.json_added(answer, content, body, none):
+def Laws.json_added(shape, answer, content, body, none):
   +in_answer = Json.members(Value.JObj{answer})
   +in_content = Json.members(Value.JObj{content})
-  +said = Json.obj([("schema", Openapi.refusal())])
+  +said = Json.obj([("schema", shape)])
   +added = Openapi.appended(in_content, "application/json", said)
   +with_content = Openapi.object(added)
   %Equal.sym(Maybe<&2, Value.Json>, Openapi.find("content", in_answer),
     Some{Value.JObj{content}}, body) :
-    {Offered.schema(Openapi.object(Openapi.response.at(_, in_answer)))
-      == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+    {Offered.schema(Openapi.object(Openapi.response.at(shape, _, in_answer)))
+      == Some{shape} : Maybe<&2, Value.Json>}
   %Equal.sym(Maybe<&2, Value.Json>,
     Openapi.find("application/json", in_content), None{}, none) :
     {Offered.schema(Openapi.object(Openapi.put("content",
-        Openapi.object(Openapi.content.at(_, in_content)), in_answer)))
-      == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+        Openapi.object(Openapi.content.at(shape, _, in_content)), in_answer)))
+      == Some{shape} : Maybe<&2, Value.Json>}
   %Equal.sym(Maybe<&2, Value.Json>,
     Offered.member("content", Openapi.object(Openapi.put("content",
       with_content, in_answer))), Some{with_content},
     set_read("content", with_content, in_answer, {==})) :
     {Offered.inside("schema", Offered.inside("application/json", _))
-      == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+      == Some{shape} : Maybe<&2, Value.Json>}
   %Equal.sym(List<&2, Value.Member()>, Json.members(with_content), added,
     members_object(added)) :
     {Offered.inside("schema", Openapi.find("application/json", _))
-      == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+      == Some{shape} : Maybe<&2, Value.Json>}
   %Equal.sym(Maybe<&2, Value.Json>,
     Openapi.find("application/json", added),
     Some{Maybe.default(&2, Value.Json,
       Openapi.find("application/json", in_content), said)},
     end_found("application/json", said, in_content, {==})) :
-    {Offered.inside("schema", _) == Some{Openapi.refusal()}
+    {Offered.inside("schema", _) == Some{shape}
       : Maybe<&2, Value.Json>}
   %Equal.sym(Maybe<&2, Value.Json>,
     Openapi.find("application/json", in_content), None{}, none) :
     {Offered.inside("schema", Some{Maybe.default(&2, Value.Json, _, said)})
-      == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+      == Some{shape} : Maybe<&2, Value.Json>}
   {==}
 
-def Laws.refusal_added(members, none):
+def Laws.refusal_added(shape, members, none):
   %Equal.sym(Maybe<&2, Value.Json>, Openapi.find("401", members), None{},
     none) :
-    {Openapi.refusing.at(_, members)
+    {Openapi.refusing.at(shape, _, members)
       == List.append(&2, Value.Member(), members,
-        [("401", Openapi.unauthorized())]) : List<&2, Value.Member()>}
-  one_more(members, "401", Openapi.unauthorized())
+        [("401", Openapi.unauthorized(shape))]) : List<&2, Value.Member()>}
+  one_more(members, "401", Openapi.unauthorized(shape))
 
-def Laws.refusal_joined(members, old, there):
+def Laws.refusal_joined(shape, members, old, there):
   %Equal.sym(Maybe<&2, Value.Json>, Openapi.find("401", members), Some{old},
     there) :
-    {Openapi.refusing.at(_, members)
-      == Openapi.put("401", Openapi.response(old), members)
+    {Openapi.refusing.at(shape, _, members)
+      == Openapi.put("401", Openapi.response(shape, old), members)
       : List<&2, Value.Member()>}
   {==}
 
-def Laws.either_offers(old):
+def Laws.either_offers(shape, old):
   {==}
 
-def Laws.silent_body(members):
+def Laws.silent_body(shape, members):
   {==}
 
-def Laws.unshaped_body(members):
+def Laws.unshaped_body(shape, members):
   {==}
 
-def Laws.other_member_kept(open, path, name, value, more, other):
+def Laws.other_member_kept(shape, open, path, name, value, more, other):
   %Equal.sym(Bool, Openapi.among(name, Openapi.methods()), False{}, other) :
-    {(name, Openapi.method.at(Bool.and(_,
+    {(name, Openapi.method.at(shape, Bool.and(_,
         Bool.not(Openapi.said_open.at(open, String.to_upper(name), path))),
-        value)) <> Openapi.item.members(open, path, more)
-      == (name, value) <> Openapi.item.members(open, path, more)
+        value)) <> Openapi.item.members(shape, open, path, more)
+      == (name, value) <> Openapi.item.members(shape, open, path, more)
       : List<&2, Value.Member()>}
   {==}
 
-def Laws.method_secured(open, path, name, value, more, method, closed):
+def Laws.method_secured(shape, open, path, name, value, more, method, closed):
   %Equal.sym(Bool, Openapi.among(name, Openapi.methods()), True{}, method) :
-    {(name, Openapi.method.at(Bool.and(_,
+    {(name, Openapi.method.at(shape, Bool.and(_,
         Bool.not(Openapi.said_open.at(open, String.to_upper(name), path))),
-        value)) <> Openapi.item.members(open, path, more)
-      == (name, Openapi.operation(value))
-        <> Openapi.item.members(open, path, more)
+        value)) <> Openapi.item.members(shape, open, path, more)
+      == (name, Openapi.operation(shape, value))
+        <> Openapi.item.members(shape, open, path, more)
       : List<&2, Value.Member()>}
   %Equal.sym(Bool,
     Openapi.said_open.at(open, String.to_upper(name), path), False{},
     closed) :
-    {(name, Openapi.method.at(Bool.not(_), value))
-        <> Openapi.item.members(open, path, more)
-      == (name, Openapi.operation(value))
-        <> Openapi.item.members(open, path, more)
+    {(name, Openapi.method.at(shape, Bool.not(_), value))
+        <> Openapi.item.members(shape, open, path, more)
+      == (name, Openapi.operation(shape, value))
+        <> Openapi.item.members(shape, open, path, more)
       : List<&2, Value.Member()>}
   {==}
 
-def Laws.method_kept(open, path, name, value, more, free):
+def Laws.method_kept(shape, open, path, name, value, more, free):
   %Equal.sym(Bool,
     Openapi.said_open.at(open, String.to_upper(name), path), True{}, free) :
-    {(name, Openapi.method.at(Bool.and(
+    {(name, Openapi.method.at(shape, Bool.and(
         Openapi.among(name, Openapi.methods()), Bool.not(_)), value))
-        <> Openapi.item.members(open, path, more)
-      == (name, value) <> Openapi.item.members(open, path, more)
+        <> Openapi.item.members(shape, open, path, more)
+      == (name, value) <> Openapi.item.members(shape, open, path, more)
       : List<&2, Value.Member()>}
   %Equal.sym(Bool,
     Bool.and(Openapi.among(name, Openapi.methods()), False{}), False{},
     and_false(Openapi.among(name, Openapi.methods()))) :
-    {(name, Openapi.method.at(_, value))
-        <> Openapi.item.members(open, path, more)
-      == (name, value) <> Openapi.item.members(open, path, more)
+    {(name, Openapi.method.at(shape, _, value))
+        <> Openapi.item.members(shape, open, path, more)
+      == (name, value) <> Openapi.item.members(shape, open, path, more)
       : List<&2, Value.Member()>}
   {==}
 
-def Laws.open_path_kept(open, path, value, more, free):
+def Laws.open_path_kept(shape, open, path, value, more, free):
   %Equal.sym(Bool, Openapi.said_open(open, path), True{}, free) :
-    {(path, Openapi.path.at(_, open, path, value)) <> Openapi.paths(open, more)
-      == (path, value) <> Openapi.paths(open, more)
+    {(path, Openapi.path.at(shape, _, open, path, value)) <> Openapi.paths(shape, open, more)
+      == (path, value) <> Openapi.paths(shape, open, more)
       : List<&2, Value.Member()>}
   {==}
 
-def Laws.closed_path_secured(open, path, value, more, closed):
+def Laws.closed_path_secured(shape, open, path, value, more, closed):
   %Equal.sym(Bool, Openapi.said_open(open, path), False{}, closed) :
-    {(path, Openapi.path.at(_, open, path, value)) <> Openapi.paths(open, more)
-      == (path, Openapi.item(open, path, value)) <> Openapi.paths(open, more)
+    {(path, Openapi.path.at(shape, _, open, path, value)) <> Openapi.paths(shape, open, more)
+      == (path, Openapi.item(shape, open, path, value)) <> Openapi.paths(shape, open, more)
       : List<&2, Value.Member()>}
   {==}
 
-def Laws.paths_stay(open, members):
+def Laws.paths_stay(shape, open, members):
   match members:
     case Nil{}:
       {==}
     case Con{(+path, value), +more}:
       Equal.cong(List<&2, String>, List<&2, String>, xs => path <> xs,
-        Names.of(Openapi.paths(open, more)), Names.of(more),
-        Laws.paths_stay(open, more))
+        Names.of(Openapi.paths(shape, open, more)), Names.of(more),
+        Laws.paths_stay(shape, open, more))
 
-def Laws.item_members_stay(open, path, members):
+def Laws.item_members_stay(shape, open, path, members):
   match members:
     case Nil{}:
       {==}
     case Con{(+name, value), +more}:
       Equal.cong(List<&2, String>, List<&2, String>, xs => name <> xs,
-        Names.of(Openapi.item.members(open, path, more)), Names.of(more),
-        Laws.item_members_stay(open, path, more))
+        Names.of(Openapi.item.members(shape, open, path, more)), Names.of(more),
+        Laws.item_members_stay(shape, open, path, more))
 
-def Laws.operation_members_stay(members):
+def Laws.operation_members_stay(shape, members):
   match members:
     case Nil{}:
       {==}
     case Con{(+name, value), +more}:
       Equal.cong(List<&2, String>, List<&2, String>, xs => name <> xs,
-        Names.of(Openapi.refusable(more)), Names.of(more),
-        Laws.operation_members_stay(more))
+        Names.of(Openapi.refusable(shape, more)), Names.of(more),
+        Laws.operation_members_stay(shape, more))
 
 def Laws.scheme_added(members, none):
   %Equal.sym(Bool, Openapi.has(Openapi.scheme_name(), members), False{},
@@ -556,27 +556,28 @@ def Laws.only_body(walk, headers, text):
 
 def Laws.other_request(open, asked, answer, other):
   %Equal.sym(Bool, Auth.for_document(asked), False{}, other) :
-    {Auth.told(_, members => Openapi.paths(open, members), answer) == answer(Unit{}) : IO(Http.Reply)}
+    {Auth.told(_, members => Openapi.paths(Openapi.refusal(), open, members), answer)
+      == answer(Unit{}) : IO(Http.Reply)}
   {==}
 
 def Laws.document_request(open, asked, answer, wanted):
   %Equal.sym(Bool, Auth.for_document(asked), True{}, wanted) :
-    {Auth.told(_, members => Openapi.paths(open, members), answer)
+    {Auth.told(_, members => Openapi.paths(Openapi.refusal(), open, members), answer)
       == IO.bind(Http.Reply, Http.Reply, answer(Unit{}),
-        reply => IO.pure(Http.Reply, Openapi.shown(members => Openapi.paths(open, members), reply)))
+        reply => IO.pure(Http.Reply, Openapi.shown(members => Openapi.paths(Openapi.refusal(), open, members), reply)))
       : IO(Http.Reply)}
   {==}
 
-def Laws.responses_refusing(value, more):
+def Laws.responses_refusing(shape, value, more):
   {==}
 
-def Laws.answers_object(pairs):
+def Laws.answers_object(shape, pairs):
   {==}
 
-def Laws.operation_object(pairs):
+def Laws.operation_object(shape, pairs):
   {==}
 
-def Laws.item_object(open, path, pairs):
+def Laws.item_object(shape, open, path, pairs):
   {==}
 
 def Laws.silent_read(walk, pairs, silent):
@@ -704,10 +705,10 @@ def Laws.odd_schemes(value, other):
     case Value.JBind{_, _, _, _}:
       {==}
 
-def Laws.odd_operation(value, other):
+def Laws.odd_operation(shape, value, other):
   match value:
     case Value.JObj{pairs}:
-      %other : unless(_, {Openapi.operation(Value.JObj{pairs}) == Value.JObj{pairs}
+      %other : unless(_, {Openapi.operation(shape, Value.JObj{pairs}) == Value.JObj{pairs}
         : Value.Json})
       Unit{}
     case Value.JNull{}:
@@ -731,10 +732,10 @@ def Laws.odd_operation(value, other):
     case Value.JBind{_, _, _, _}:
       {==}
 
-def Laws.odd_item(open, path, value, other):
+def Laws.odd_item(shape, open, path, value, other):
   match value:
     case Value.JObj{pairs}:
-      %other : unless(_, {Openapi.item(open, path, Value.JObj{pairs}) == Value.JObj{pairs}
+      %other : unless(_, {Openapi.item(shape, open, path, Value.JObj{pairs}) == Value.JObj{pairs}
         : Value.Json})
       Unit{}
     case Value.JNull{}:

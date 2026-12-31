@@ -12,6 +12,8 @@
     byroute-js = tested "tests/byroute-js.sh" {
       tools = [ pkgs.curl pkgs.jq pkgs.python3 pkgs.bun ];
     };
+    # tests/own-error: a 401 of the app's own body. Not evidence either.
+    own-error = tested "tests/own-error.sh" { tools = [ pkgs.curl pkgs.jq ]; };
   } // pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
     # examples/forwarded behind Caddy and Authelia. Not evidence either.
     forwarded = tested "tests/forwarded.sh" {

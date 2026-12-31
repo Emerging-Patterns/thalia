@@ -84,52 +84,59 @@ law agrees:
 # LAW: an operation that says nothing of who may ask keeps its members, its
 # answers with the 401, and gets `security` after them
 law operation_secured:
+  for +shape: Value.Json
   for +members: List<&2, Value.Member()>
   for +silent: {Openapi.has("security", members) == False{} : Bool}
-  {Openapi.secured(members)
-    == List.append(&2, Value.Member(), Openapi.refusable(members),
+  {Openapi.secured(shape, members)
+    == List.append(&2, Value.Member(), Openapi.refusable(shape, members),
       [("security", Openapi.requirement())]) : List<&2, Value.Member()>}
 
 # LAW: one that says it is as it was
 law operation_kept:
+  for +shape: Value.Json
   for +members: List<&2, Value.Member()>
   for +told: {Openapi.has("security", members) == True{} : Bool}
-  {Openapi.secured(members) == members : List<&2, Value.Member()>}
+  {Openapi.secured(shape, members) == members : List<&2, Value.Member()>}
 
 # LAW: of an operation's members only `responses` changes
 law member_kept:
+  for +shape: Value.Json
   for +name: String
   for value: Value.Json
   for +more: List<&2, Value.Member()>
   for +other: {String.eq(name, "responses") == False{} : Bool}
-  {Openapi.refusable((name, value) <> more)
-    == (name, value) <> Openapi.refusable(more) : List<&2, Value.Member()>}
+  {Openapi.refusable(shape, (name, value) <> more)
+    == (name, value) <> Openapi.refusable(shape, more) : List<&2, Value.Member()>}
 
 # LAW: answers that have no 401 get one, after the others
 law refusal_added:
+  for +shape: Value.Json
   for +members: List<&2, Value.Member()>
   for +none: {Openapi.find("401", members) == None{}
     : Maybe<&2, Value.Json>}
-  {Openapi.refusing(members) == List.append(&2, Value.Member(), members,
-    [("401", Openapi.unauthorized())]) : List<&2, Value.Member()>}
+  {Openapi.refusing(shape, members) == List.append(&2, Value.Member(), members,
+    [("401", Openapi.unauthorized(shape))]) : List<&2, Value.Member()>}
 
 # LAW: a 401 that is there stays in its place, told of the plugin's body
 law refusal_joined:
+  for +shape: Value.Json
   for +members: List<&2, Value.Member()>
   for +old: Value.Json
   for +there: {Openapi.find("401", members) == Some{old}
     : Maybe<&2, Value.Json>}
-  {Openapi.refusing(members) == Openapi.put("401", Openapi.response(old),
+  {Openapi.refusing(shape, members) == Openapi.put("401", Openapi.response(shape, old),
     members) : List<&2, Value.Member()>}
 
 # LAW: its schema becomes one that offers what it was and the plugin's refusal
 law either_offers:
+  for +shape: Value.Json
   for +old: Value.Json
-  {Offered.any_of(Openapi.either(old))
-    == [old, Openapi.refusal()] : List<&2, Value.Json>}
+  {Offered.any_of(Openapi.either(shape, old))
+    == [old, shape] : List<&2, Value.Json>}
 
 # LAW: that is the schema the 401's JSON has afterwards
 law joined_schema:
+  for +shape: Value.Json
   for +answer: Value.Json
   for +content: Value.Json
   for +media: Value.Json
@@ -140,44 +147,49 @@ law joined_schema:
     == Some{Value.JObj{media}} : Maybe<&2, Value.Json>}
   for +shaped: {Offered.member("schema", Value.JObj{media}) == Some{old}
     : Maybe<&2, Value.Json>}
-  {Offered.schema(Openapi.response(Value.JObj{answer}))
-    == Some{Openapi.either(old)} : Maybe<&2, Value.Json>}
+  {Offered.schema(Openapi.response(shape, Value.JObj{answer}))
+    == Some{Openapi.either(shape, old)} : Maybe<&2, Value.Json>}
 
 # LAW: a 401 with a body that isn't JSON gets the refusal as its JSON
 law json_added:
+  for +shape: Value.Json
   for +answer: Value.Json
   for +content: Value.Json
   for +body: {Offered.member("content", Value.JObj{answer})
     == Some{Value.JObj{content}} : Maybe<&2, Value.Json>}
   for +none: {Offered.member("application/json", Value.JObj{content})
     == None{} : Maybe<&2, Value.Json>}
-  {Offered.schema(Openapi.response(Value.JObj{answer}))
-    == Some{Openapi.refusal()} : Maybe<&2, Value.Json>}
+  {Offered.schema(Openapi.response(shape, Value.JObj{answer}))
+    == Some{shape} : Maybe<&2, Value.Json>}
 
 # LAW: one that says nothing of its body admits any, and is as it was
 law silent_body:
+  for +shape: Value.Json
   for +members: List<&2, Value.Member()>
-  {Openapi.response.at(None{}, members) == members : List<&2, Value.Member()>}
+  {Openapi.response.at(shape, None{}, members) == members : List<&2, Value.Member()>}
 
 # LAW: so is JSON without a schema
 law unshaped_body:
+  for +shape: Value.Json
   for +members: List<&2, Value.Member()>
-  {Openapi.media.at(None{}, members) == members : List<&2, Value.Member()>}
+  {Openapi.media.at(shape, None{}, members) == members : List<&2, Value.Member()>}
 
 # LAW: of a path item's members only the operations change
 law other_member_kept:
+  for +shape: Value.Json
   for +open: List<&2, String>
   for +path: String
   for +name: String
   for value: Value.Json
   for +more: List<&2, Value.Member()>
   for +other: {Openapi.among(name, Openapi.methods()) == False{} : Bool}
-  {Openapi.item.members(open, path, (name, value) <> more)
-    == (name, value) <> Openapi.item.members(open, path, more)
+  {Openapi.item.members(shape, open, path, (name, value) <> more)
+    == (name, value) <> Openapi.item.members(shape, open, path, more)
     : List<&2, Value.Member()>}
 
 # LAW: and every operation that isn't said open is one that needs the token
 law method_secured:
+  for +shape: Value.Json
   for +open: List<&2, String>
   for +path: String
   for +name: String
@@ -186,12 +198,13 @@ law method_secured:
   for +method: {Openapi.among(name, Openapi.methods()) == True{} : Bool}
   for +closed: {Openapi.said_open.at(open, String.to_upper(name), path)
     == False{} : Bool}
-  {Openapi.item.members(open, path, (name, value) <> more)
-    == (name, Openapi.operation(value))
-      <> Openapi.item.members(open, path, more) : List<&2, Value.Member()>}
+  {Openapi.item.members(shape, open, path, (name, value) <> more)
+    == (name, Openapi.operation(shape, value))
+      <> Openapi.item.members(shape, open, path, more) : List<&2, Value.Member()>}
 
 # LAW: one that is said open is as it was
 law method_kept:
+  for +shape: Value.Json
   for +open: List<&2, String>
   for +path: String
   for +name: String
@@ -199,50 +212,55 @@ law method_kept:
   for +more: List<&2, Value.Member()>
   for +free: {Openapi.said_open.at(open, String.to_upper(name), path)
     == True{} : Bool}
-  {Openapi.item.members(open, path, (name, value) <> more)
-    == (name, value) <> Openapi.item.members(open, path, more)
+  {Openapi.item.members(shape, open, path, (name, value) <> more)
+    == (name, value) <> Openapi.item.members(shape, open, path, more)
     : List<&2, Value.Member()>}
 
 # LAW: a path item of a path said open is as it was
 law open_path_kept:
+  for +shape: Value.Json
   for +open: List<&2, String>
   for +path: String
   for value: Value.Json
   for +more: List<&2, Value.Member()>
   for +free: {Openapi.said_open(open, path) == True{} : Bool}
-  {Openapi.paths(open, (path, value) <> more)
-    == (path, value) <> Openapi.paths(open, more) : List<&2, Value.Member()>}
+  {Openapi.paths(shape, open, (path, value) <> more)
+    == (path, value) <> Openapi.paths(shape, open, more) : List<&2, Value.Member()>}
 
 # LAW: in that of any other, each operation is judged
 law closed_path_secured:
+  for +shape: Value.Json
   for +open: List<&2, String>
   for +path: String
   for value: Value.Json
   for +more: List<&2, Value.Member()>
   for +closed: {Openapi.said_open(open, path) == False{} : Bool}
-  {Openapi.paths(open, (path, value) <> more)
-    == (path, Openapi.item(open, path, value)) <> Openapi.paths(open, more)
+  {Openapi.paths(shape, open, (path, value) <> more)
+    == (path, Openapi.item(shape, open, path, value)) <> Openapi.paths(shape, open, more)
     : List<&2, Value.Member()>}
 
 # LAW: every path stays, under its name and in its place
 law paths_stay:
+  for +shape: Value.Json
   for +open: List<&2, String>
   for +members: List<&2, Value.Member()>
-  {Names.of(Openapi.paths(open, members)) == Names.of(members)
+  {Names.of(Openapi.paths(shape, open, members)) == Names.of(members)
     : List<&2, String>}
 
 # LAW: so does every member of a path item
 law item_members_stay:
+  for +shape: Value.Json
   for +open: List<&2, String>
   for +path: String
   for +members: List<&2, Value.Member()>
-  {Names.of(Openapi.item.members(open, path, members)) == Names.of(members)
+  {Names.of(Openapi.item.members(shape, open, path, members)) == Names.of(members)
     : List<&2, String>}
 
 # LAW: and of an operation
 law operation_members_stay:
+  for +shape: Value.Json
   for +members: List<&2, Value.Member()>
-  {Names.of(Openapi.refusable(members)) == Names.of(members)
+  {Names.of(Openapi.refusable(shape, members)) == Names.of(members)
     : List<&2, String>}
 
 # --- the document ---
@@ -316,33 +334,37 @@ law unread_left:
 
 # LAW: the answers of an operation are those with the 401
 law responses_refusing:
+  for +shape: Value.Json
   for value: Value.Json
   for +more: List<&2, Value.Member()>
-  {Openapi.refusable(("responses", value) <> more)
-    == ("responses", Openapi.answers(value)) <> Openapi.refusable(more)
+  {Openapi.refusable(shape, ("responses", value) <> more)
+    == ("responses", Openapi.answers(shape, value)) <> Openapi.refusable(shape, more)
     : List<&2, Value.Member()>}
 
 # LAW: and theirs is the 401
 law answers_object:
+  for +shape: Value.Json
   for +pairs: Value.Json
-  {Openapi.answers(Value.JObj{pairs})
-    == Openapi.object(Openapi.refusing(Json.members(Value.JObj{pairs})))
+  {Openapi.answers(shape, Value.JObj{pairs})
+    == Openapi.object(Openapi.refusing(shape, Json.members(Value.JObj{pairs})))
     : Value.Json}
 
 # LAW: an operation is secured
 law operation_object:
+  for +shape: Value.Json
   for +pairs: Value.Json
-  {Openapi.operation(Value.JObj{pairs})
-    == Openapi.object(Openapi.secured(Json.members(Value.JObj{pairs})))
+  {Openapi.operation(shape, Value.JObj{pairs})
+    == Openapi.object(Openapi.secured(shape, Json.members(Value.JObj{pairs})))
     : Value.Json}
 
 # LAW: so are those of a path item
 law item_object:
+  for +shape: Value.Json
   for +open: List<&2, String>
   for +path: String
   for +pairs: Value.Json
-  {Openapi.item(open, path, Value.JObj{pairs})
-    == Openapi.object(Openapi.item.members(open, path,
+  {Openapi.item(shape, open, path, Value.JObj{pairs})
+    == Openapi.object(Openapi.item.members(shape, open, path,
       Json.members(Value.JObj{pairs})))
     : Value.Json}
 
@@ -453,17 +475,19 @@ law no_schemes_left:
 
 # LAW: an operation that is no object is as it was
 law odd_operation:
+  for +shape: Value.Json
   for +value: Value.Json
   for +other: {Json.is_obj(value) == False{} : Bool}
-  {Openapi.operation(value) == value : Value.Json}
+  {Openapi.operation(shape, value) == value : Value.Json}
 
 # LAW: so is a path item that is none
 law odd_item:
+  for +shape: Value.Json
   for +open: List<&2, String>
   for +path: String
   for +value: Value.Json
   for +other: {Json.is_obj(value) == False{} : Bool}
-  {Openapi.item(open, path, value) == value : Value.Json}
+  {Openapi.item(shape, open, path, value) == value : Value.Json}
 
 # --- which reply ---
 
@@ -502,5 +526,5 @@ law document_request:
   {Auth.documented(open)(asked)(answer)
     == IO.bind(Http.Reply, Http.Reply, answer(Unit{}),
       reply => IO.pure(Http.Reply,
-        Openapi.shown(members => Openapi.paths(open, members), reply)))
+        Openapi.shown(members => Openapi.paths(Openapi.refusal(), open, members), reply)))
     : IO(Http.Reply)}

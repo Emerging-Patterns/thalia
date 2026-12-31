@@ -35,7 +35,7 @@ law unlisted_route_closed:
   for +unlisted: {Openapi.listed(open, Some{id}) == False{} : Bool}
   {Auth.bearer_for(asked, open, pages, is_good)(
       Http.Request{method, target, headers, body})(answer)
-    == Auth.answered(False{},
+    == Auth.answered(Auth.default_text(), False{},
       Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
     : IO(Http.Reply)}
 
@@ -57,7 +57,7 @@ law no_page_closed:
     : Bool}
   {Auth.bearer_for(asked, open, pages, is_good)(
       Http.Request{method, target, headers, body})(answer)
-    == Auth.answered(False{},
+    == Auth.answered(Auth.default_text(), False{},
       Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
     : IO(Http.Reply)}
 
@@ -76,7 +76,7 @@ law unsaid_closed:
     : List<&2, Maybe<&2, String>>}
   {Auth.bearer_for(asked, open, pages, is_good)(
       Http.Request{method, target, headers, body})(answer)
-    == Auth.answered(False{},
+    == Auth.answered(Auth.default_text(), False{},
       Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
     : IO(Http.Reply)}
 
@@ -123,7 +123,7 @@ law page_open:
 law closed_refused:
   for is_good: String -> IO(Bool)
   for answer: Unit -> IO(Http.Reply)
-  {Auth.answered(False{}, None{}, is_good, answer)
+  {Auth.answered(Auth.default_text(), False{}, None{}, is_good, answer)
     == IO.pure(Http.Reply, Auth.refused("Bearer")) : IO(Http.Reply)}
 
 # LAW: with one, what the program says of it decides
@@ -131,9 +131,9 @@ law closed_judged:
   for +token: String
   for is_good: String -> IO(Bool)
   for answer: Unit -> IO(Http.Reply)
-  {Auth.answered(False{}, Some{token}, is_good, answer)
+  {Auth.answered(Auth.default_text(), False{}, Some{token}, is_good, answer)
     == IO.bind(Bool, Http.Reply, is_good(token),
-      good => Auth.judged(good, answer)) : IO(Http.Reply)}
+      good => Auth.judged(Auth.default_text(), good, answer)) : IO(Http.Reply)}
 
 # LAW: an id that isn't in the list isn't listed
 law other_id_unlisted:

@@ -8,4 +8,5 @@ import ./laws/DocumentAsksForTheToken.bend as DocumentAsksForTheToken
 import ./laws/OnlyGoodTokensGoOn.bend as OnlyGoodTokensGoOn
 import ./laws/OnlyListedRoutesAreOpen.bend as OnlyListedRoutesAreOpen
 import ./laws/OpenEntryNamesItsMethod.bend as OpenEntryNamesItsMethod
+import ./laws/RefusalBodyIsTheApps.bend as RefusalBodyIsTheApps
 import ./laws/TokenIsTheOneShown.bend as TokenIsTheOneShown

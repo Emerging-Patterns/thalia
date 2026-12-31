@@ -23,15 +23,15 @@ def Laws.unlisted_route_closed(
 ):
   %Equal.sym(List<&2, Maybe<&2, String>>, asked([(method, target)]),
     Some{id} <> rest, said) :
-    {Auth.answered(Auth.free.by(_, open, pages, method, Qs.target.path(target)),
+    {Auth.answered(Auth.default_text(), Auth.free.by(_, open, pages, method, Qs.target.path(target)),
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
-      == Auth.answered(False{},
+      == Auth.answered(Auth.default_text(), False{},
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
       : IO(Http.Reply)}
   %Equal.sym(Bool, Openapi.listed(open, Some{id}), False{}, unlisted) :
-    {Auth.answered(_,
+    {Auth.answered(Auth.default_text(), _,
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
-      == Auth.answered(False{},
+      == Auth.answered(Auth.default_text(), False{},
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
       : IO(Http.Reply)}
   {==}
@@ -52,16 +52,16 @@ def Laws.no_page_closed(
 ):
   %Equal.sym(List<&2, Maybe<&2, String>>, asked([(method, target)]),
     None{} <> rest, said) :
-    {Auth.answered(Auth.free.by(_, open, pages, method, Qs.target.path(target)),
+    {Auth.answered(Auth.default_text(), Auth.free.by(_, open, pages, method, Qs.target.path(target)),
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
-      == Auth.answered(False{},
+      == Auth.answered(Auth.default_text(), False{},
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
       : IO(Http.Reply)}
   %Equal.sym(Bool, Auth.paged(pages, method, Qs.target.path(target)), False{},
     no_page) :
-    {Auth.answered(_,
+    {Auth.answered(Auth.default_text(), _,
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
-      == Auth.answered(False{},
+      == Auth.answered(Auth.default_text(), False{},
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
       : IO(Http.Reply)}
   {==}
@@ -80,9 +80,9 @@ def Laws.unsaid_closed(
 ):
   %Equal.sym(List<&2, Maybe<&2, String>>, asked([(method, target)]), Nil{},
     said) :
-    {Auth.answered(Auth.free.by(_, open, pages, method, Qs.target.path(target)),
+    {Auth.answered(Auth.default_text(), Auth.free.by(_, open, pages, method, Qs.target.path(target)),
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
-      == Auth.answered(False{},
+      == Auth.answered(Auth.default_text(), False{},
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
       : IO(Http.Reply)}
   {==}
@@ -104,11 +104,11 @@ def Laws.listed_route_open(
 ):
   %Equal.sym(List<&2, Maybe<&2, String>>, asked([(method, target)]),
     Some{id} <> rest, said) :
-    {Auth.answered(Auth.free.by(_, open, pages, method, Qs.target.path(target)),
+    {Auth.answered(Auth.default_text(), Auth.free.by(_, open, pages, method, Qs.target.path(target)),
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
       == answer(Unit{}) : IO(Http.Reply)}
   %Equal.sym(Bool, Openapi.listed(open, Some{id}), True{}, listed) :
-    {Auth.answered(_,
+    {Auth.answered(Auth.default_text(), _,
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
       == answer(Unit{}) : IO(Http.Reply)}
   {==}
@@ -129,12 +129,12 @@ def Laws.page_open(
 ):
   %Equal.sym(List<&2, Maybe<&2, String>>, asked([(method, target)]),
     None{} <> rest, said) :
-    {Auth.answered(Auth.free.by(_, open, pages, method, Qs.target.path(target)),
+    {Auth.answered(Auth.default_text(), Auth.free.by(_, open, pages, method, Qs.target.path(target)),
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
       == answer(Unit{}) : IO(Http.Reply)}
   %Equal.sym(Bool, Auth.paged(pages, method, Qs.target.path(target)), True{},
     page) :
-    {Auth.answered(_,
+    {Auth.answered(Auth.default_text(), _,
         Auth.token(Http.Request{method, target, headers, body}), is_good, answer)
       == answer(Unit{}) : IO(Http.Reply)}
   {==}

@@ -32,18 +32,18 @@ law token_judged:
   for shown: {Auth.token(asked) == Some{token} : Maybe<&2, String>}
   {Auth.bearer(open, is_good)(asked)(answer)
     == IO.bind(Bool, Http.Reply, is_good(token),
-      good => Auth.judged(good, answer)) : IO(Http.Reply)}
+      good => Auth.judged(Auth.default_text(), good, answer)) : IO(Http.Reply)}
 
 # LAW (RFC 6750 §3.1): one that isn't good is 401, and what answers isn't asked
 law bad_refused:
   for answer: Unit -> IO(Http.Reply)
-  {Auth.judged(False{}, answer) == IO.pure(Http.Reply,
+  {Auth.judged(Auth.default_text(), False{}, answer) == IO.pure(Http.Reply,
     Auth.refused("Bearer error=\"invalid_token\"")) : IO(Http.Reply)}
 
 # LAW: one that is good is answered as it would be without the plugin
 law good_goes_on:
   for answer: Unit -> IO(Http.Reply)
-  {Auth.judged(True{}, answer) == answer(Unit{}) : IO(Http.Reply)}
+  {Auth.judged(Auth.default_text(), True{}, answer) == answer(Unit{}) : IO(Http.Reply)}
 
 # LAW: so is a request that is open, whatever it shows
 law open_goes_on:

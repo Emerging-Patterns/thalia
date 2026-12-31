@@ -6,6 +6,8 @@
 | `documented(open)` | a plugin that has `/openapi.json` say which operations need a token; `open` is that of `bearer`. It asks for none itself |
 | `bearer_for(asked, open, pages, is_good)` | the plugin that opens [routes by their ids](#open-by-route): `asked` is `T.asked(routes())`, `open` the ids, `pages` what is read without a token and is no route |
 | `documented_for(asked, open)` | `documented` for `bearer_for`; give it the same `asked` and `open` |
+| `bearer_with(body, open, is_good)`, `documented_with(body, open)` | those two with [a 401 body of your own](#a-401-body-of-your-own) |
+| `bearer_for_with(body, asked, open, pages, is_good)`, `documented_for_with(body, asked, open)` | the same, by route |
 
 Use `bearer_for` when the app has routes with path inputs to open, or an open and a closed part: it opens what a route answers, however the request writes its path. Use `bearer` for a few fixed paths, or to open what no id names, such as every method of a path.
 
@@ -16,7 +18,23 @@ Use `bearer_for` when the app has routes with path inputs to open, or an open an
 | with no token, two, or credentials of another scheme | 401, `www-authenticate: Bearer` |
 | with a token that isn't good | 401, `www-authenticate: Bearer error="invalid_token"` |
 
-The body of a 401 is `{"detail":"Not authenticated"}`.
+The body of a 401 is `{"detail":"Not authenticated"}`, unless you give [your own](#a-401-body-of-your-own).
+
+## A 401 body of your own
+
+An app whose [errors have a shape of its own](../../../docs/reference.md#errors-of-your-own-shape) (`T.serve_errors`) doesn't reach the plugin's 401 that way: give the plugins the body, as JSON from ezjson 1.15.0.0.
+
+```bend
+def denied() -> Value.Json:
+  Json.obj([("code", Json.num("401")),
+    ("message", Json.str("Not authenticated"))])
+
+T.serve_errors(errors(), [Auth.bearer_with(denied(), open(), is_good),
+    Auth.documented_with(denied(), open())],
+  "demo", "1.0", routes(), method, target, headers, body)
+```
+
+The body is sent for a missing token and for a bad one. The status and `www-authenticate` stay as above. `/openapi.json` reads the schema off the body: an object with these members, each of its JSON type (`string`, `number`, `boolean`, `object`, `array` or `null`), all required. It says nothing of what is inside an object or an array. Give both plugins the same value. The library can't check that the body is of your `T.errors` shape: write it so.
 
 ## What is open
 
@@ -68,7 +86,7 @@ With `documented_for`, the `security` and the 401 are on every operation whose r
 With `documented`, the document gets:
 
 - `components.securitySchemes.HTTPBearer`, `{"type":"http","scheme":"bearer"}`;
-- on every operation that isn't open, `"security":[{"HTTPBearer":[]}]`, and a 401 among its `responses`: its description is `Not authenticated` and its schema that of a refusal, an object with a text as its `detail`, written in place. A 401 that is there already, from a route's [need](../../../docs/reference.md#routes-that-need-something-first) or [declared refusals](../../../docs/reference.md#refusals-in-the-document), keeps its description, and its schema becomes `anyOf` its own and that one, so that it admits both replies.
+- on every operation that isn't open, `"security":[{"HTTPBearer":[]}]`, and a 401 among its `responses`: its description is `Not authenticated` and its schema that of a refusal, an object with a text as its `detail` (with `documented_with`, that of [your body](#a-401-body-of-your-own)), written in place. A 401 that is there already, from a route's [need](../../../docs/reference.md#routes-that-need-something-first) or [declared refusals](../../../docs/reference.md#refusals-in-the-document), keeps its description, and its schema becomes `anyOf` its own and that one, so that it admits both replies.
 
 The document and `bearer` judge an entry by one rule, operation by operation: with `"GET /items"`, the `get` of `/items` asks for no token and its `post` does.
 
@@ -182,6 +200,7 @@ ntp:
 | With `documented_for`, the document asks for the token on every operation whose route isn't listed, by the rule that the plugin goes by | [DocumentAsksByRoute](../laws/DocumentAsksByRoute.bend) |
 | With `documented`, the document asks for the token on every operation that isn't open, nothing else in it changes, and no other reply does | [DocumentAsksForTheToken](../laws/DocumentAsksForTheToken.bend) |
 | An entry that names a method opens that method of its path only (`GET` also `HEAD`), one that doesn't opens every method, and what no entry names needs a token | [OpenEntryNamesItsMethod](../laws/OpenEntryNamesItsMethod.bend) |
+| A body of your own changes the 401's body only, a refused request never gets to the routes, and the document takes the 401's schema from that body | [RefusalBodyIsTheApps](../laws/RefusalBodyIsTheApps.bend) |
 | The token is that of the one `Authorization: Bearer` header there is, after one or more spaces | [TokenIsTheOneShown](../laws/TokenIsTheOneShown.bend) |
 
 - A path is open when the request has it letter for letter as the entry does, up to the `?`: `//items`, `/items/` or `/it%65ms` need a token. There are no patterns: `/files/{name}` can't be opened with `bearer`; [open it by its route](#open-by-route).
