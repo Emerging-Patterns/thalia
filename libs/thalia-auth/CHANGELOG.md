@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.18.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.17.0...thalia-auth-v0.18.0) (2026-12-31)
+
+
+### Features
+
+* thalia-auth can open single routes by their ids ([#147](https://github.com/Emerging-Patterns/thalia/issues/147)) ([130a4bc](https://github.com/Emerging-Patterns/thalia/commit/130a4bc752b066fea4817b7f92324cf2754f0b53))
+* thalia-auth's 401 takes the app's body, in the document too ([#148](https://github.com/Emerging-Patterns/thalia/issues/148)) ([28e0121](https://github.com/Emerging-Patterns/thalia/commit/28e0121f0aec69db7c33651db4bcb42644c10b54))
+
+
+### Bug Fixes
+
+* a JavaScript build takes a value nested however deep ([#145](https://github.com/Emerging-Patterns/thalia/issues/145)) ([7ecae7d](https://github.com/Emerging-Patterns/thalia/commit/7ecae7dccbd9939ac169695818b40ae1d6184a8b))
+* the docs on plugin order, a second stop signal and cookie inputs ([#149](https://github.com/Emerging-Patterns/thalia/issues/149)) ([bd1b7a5](https://github.com/Emerging-Patterns/thalia/commit/bd1b7a592265b14dcc62746488a19ebabe47075d))
+
+
+### Performance Improvements
+
+* on ezhttp 0.62, which spends less on each reply ([#153](https://github.com/Emerging-Patterns/thalia/issues/153)) ([2ea937b](https://github.com/Emerging-Patterns/thalia/commit/2ea937b1f286c24af0dcfbf5570503b0530b1759))
+
 ## [0.17.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.16.0...thalia-auth-v0.17.0) (2026-12-31)
 
 

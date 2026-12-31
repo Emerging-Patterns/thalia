@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.35.0](https://github.com/Emerging-Patterns/thalia/compare/v0.34.0...v0.35.0) (2026-12-31)
+
+
+### Features
+
+* thalia-auth can open single routes by their ids ([#147](https://github.com/Emerging-Patterns/thalia/issues/147)) ([130a4bc](https://github.com/Emerging-Patterns/thalia/commit/130a4bc752b066fea4817b7f92324cf2754f0b53))
+
+
+### Bug Fixes
+
+* a JavaScript build takes a value nested however deep ([#145](https://github.com/Emerging-Patterns/thalia/issues/145)) ([7ecae7d](https://github.com/Emerging-Patterns/thalia/commit/7ecae7dccbd9939ac169695818b40ae1d6184a8b))
+* the docs on plugin order, a second stop signal and cookie inputs ([#149](https://github.com/Emerging-Patterns/thalia/issues/149)) ([bd1b7a5](https://github.com/Emerging-Patterns/thalia/commit/bd1b7a592265b14dcc62746488a19ebabe47075d))
+
+
+### Performance Improvements
+
+* an answer's value is written without a list around each value ([#152](https://github.com/Emerging-Patterns/thalia/issues/152)) ([596d62e](https://github.com/Emerging-Patterns/thalia/commit/596d62ec8f86648f3d2585c9c59fcc53a42eb06c))
+* on ezhttp 0.62, which spends less on each reply ([#153](https://github.com/Emerging-Patterns/thalia/issues/153)) ([2ea937b](https://github.com/Emerging-Patterns/thalia/commit/2ea937b1f286c24af0dcfbf5570503b0530b1759))
+* what a route tells of itself is made only when it is read ([#150](https://github.com/Emerging-Patterns/thalia/issues/150)) ([f3e52ce](https://github.com/Emerging-Patterns/thalia/commit/f3e52cebad6df8f83c29c0d709dc6025bdc87125))
+
 ## [0.34.0](https://github.com/Emerging-Patterns/thalia/compare/v0.33.0...v0.34.0) (2026-12-31)
 
 

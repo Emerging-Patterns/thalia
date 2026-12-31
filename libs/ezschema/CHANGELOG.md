@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.19.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.18.0...ezschema-v0.19.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* a JavaScript build takes a value nested however deep ([#145](https://github.com/Emerging-Patterns/thalia/issues/145)) ([7ecae7d](https://github.com/Emerging-Patterns/thalia/commit/7ecae7dccbd9939ac169695818b40ae1d6184a8b))
+* the docs on plugin order, a second stop signal and cookie inputs ([#149](https://github.com/Emerging-Patterns/thalia/issues/149)) ([bd1b7a5](https://github.com/Emerging-Patterns/thalia/commit/bd1b7a592265b14dcc62746488a19ebabe47075d))
+
+
+### Performance Improvements
+
+* an answer's value is written without a list around each value ([#152](https://github.com/Emerging-Patterns/thalia/issues/152)) ([596d62e](https://github.com/Emerging-Patterns/thalia/commit/596d62ec8f86648f3d2585c9c59fcc53a42eb06c))
+
 ## [0.18.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.17.0...ezschema-v0.18.0) (2026-12-31)
 
 
