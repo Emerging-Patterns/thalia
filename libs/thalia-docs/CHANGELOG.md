@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.6.0...thalia-docs-v0.7.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* on ezhttp 0.53, a log line that can't be written no longer ends the server ([96934cd](https://github.com/Emerging-Patterns/thalia/commit/96934cdf88e7164a46ca7e1986bbf9ce6dc3a7a1))
+
 ## [0.6.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.5.0...thalia-docs-v0.6.0) (2026-12-31)
 
 
