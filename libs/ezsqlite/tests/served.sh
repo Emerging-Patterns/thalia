@@ -24,8 +24,8 @@ asked() {
 serve
 trap 'kill $api' EXIT
 asked '[] 200' $at/notes
-asked '{"id":1,"text":"milk"} 201' -d '{"text":"milk"}' $at/notes
-asked '{"id":2,"text":"eggs"} 201' -d '{"text":"eggs"}' $at/notes
+asked '{"id":1,"text":"milk"} 201' -H 'Content-Type: application/json' -d '{"text":"milk"}' $at/notes
+asked '{"id":2,"text":"eggs"} 201' -H 'Content-Type: application/json' -d '{"text":"eggs"}' $at/notes
 asked '{"id":2,"text":"eggs"} 200' $at/notes/2
 asked '{"detail":"no such note"} 404' $at/notes/3
 # the document tells of that 404

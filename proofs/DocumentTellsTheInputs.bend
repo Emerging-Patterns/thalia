@@ -142,7 +142,7 @@ def first_body(has, says, params, fields, responses):
 def Laws.parameters_told(verb, path, id, says, inputs, status, answer, refused):
   +has = Bool.not(String.is_empty(says))
   +responses = Object.object(List.append(&2, Object.Member(),
-    D.answers(status, answer, inputs), D.declared(refused)))
+    D.own(status, answer, inputs, refused), D.declared(refused)))
   +named = Bool.not(String.is_empty(id))
   +rest = Operations.members(has, says, D.parameters(inputs), D.bodies(inputs),
     responses)
@@ -167,7 +167,7 @@ def Laws.parameters_told(verb, path, id, says, inputs, status, answer, refused):
 def Laws.body_told(verb, path, id, says, inputs, status, answer, refused):
   +has = Bool.not(String.is_empty(says))
   +responses = Object.object(List.append(&2, Object.Member(),
-    D.answers(status, answer, inputs), D.declared(refused)))
+    D.own(status, answer, inputs, refused), D.declared(refused)))
   +named = Bool.not(String.is_empty(id))
   +rest = Operations.members(has, says, D.parameters(inputs), D.bodies(inputs),
     responses)

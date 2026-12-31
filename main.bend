@@ -22,6 +22,7 @@
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.51.0.0/src/http.bend as Http
+import ezhttp@0.51.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0x3e40c7e98308d1ed90d9a24a963ff959/main.bend as E
@@ -30,6 +31,7 @@ import 0x3e40c7e98308d1ed90d9a24a963ff959/src/shape.bend as S
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/check.bend as Check
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/sure.bend as Sure
 import ./src/input.bend as I
+import ./src/media.bend as Media
 import ./src/declared.bend as Declared
 import ./src/document.bend as D
 import ./src/plugin.bend as P
@@ -313,6 +315,40 @@ def run(
         I.run(inputs, IO(Reply<S.Of(answer)>), handler, values),
         reply => IO.pure(R.Said, said(status, answer, reply)))
 
+# a request whose body says it is no JSON is answered 415, and nothing of it is
+# read
+def on.labelled(
+  refused: Bool,
+  +inputs: List<&2, I.Input>,
+  +status: U32,
+  +answer: S.Shape,
+  handler: I.Takes(inputs, IO(Reply<S.Of(answer)>)),
+  asked: R.Asked
+) -> IO(R.Said):
+  match refused:
+    case True{}:
+      IO.pure(R.Said, R.Said{415,
+        R.detail(Json.str("Send the body with Content-Type: application/json"))})
+    case False{}:
+      R.Asked{path, query, headers, body} = asked
+      run(inputs, status, answer, handler,
+        I.given(inputs, path, query, headers, body))
+
+# the same, once the headers were looked through
+def on.checked(
+  found: List<&2, Http.Header> & Bool,
+  +inputs: List<&2, I.Input>,
+  +status: U32,
+  +answer: S.Shape,
+  handler: I.Takes(inputs, IO(Reply<S.Of(answer)>)),
+  path: List<&2, Qs.Kv()>,
+  query: List<&2, Qs.Kv()>,
+  body: Bytes.Bytes
+) -> IO(R.Said):
+  (headers, refused) = found
+  on.labelled(refused, inputs, status, answer, handler,
+    R.Asked{path, query, headers, body})
+
 # what a route does with a request
 def on(
   +inputs: List<&2, I.Input>,
@@ -322,8 +358,9 @@ def on(
   asked: R.Asked
 ) -> IO(R.Said):
   R.Asked{path, query, headers, body} = asked
-  run(inputs, status, answer, handler,
-    I.given(inputs, path, query, headers, body))
+  Bytes.Bytes{+len, words} = body
+  on.checked(Media.checked(I.body.any(inputs), len, headers), inputs, status,
+    answer, handler, path, query, Bytes.Bytes{len, words})
 
 # --- routes ---
 

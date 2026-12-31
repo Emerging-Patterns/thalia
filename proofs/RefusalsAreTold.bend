@@ -1,5 +1,6 @@
 # proofs of laws/RefusalsAreTold.bend
 import Base
+import ./lemmas/Words.bend as Words
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/shape.bend as S
@@ -206,9 +207,9 @@ def Laws.rest_unchanged(
   +params = D.parameters(inputs)
   +fields = D.bodies(inputs)
   +one = Object.object(List.append(&2, Object.Member(),
-    D.answers(status, answer, inputs), D.declared(refused)))
+    D.own(status, answer, inputs, refused), D.declared(refused)))
   +two = Object.object(List.append(&2, Object.Member(),
-    D.answers(status, answer, inputs), D.declared([])))
+    D.own(status, answer, inputs, []), D.declared([])))
   +lead = before(named, id, has, says, params, fields)
   +first = Members.first_of(List.append(&2, Object.Member(), lead,
     [("responses", one)]), name)
@@ -522,20 +523,169 @@ def single_from(status, answer, inputs, statuses, four):
           Bools.not_true(Declared.among(status, statuses), other)),
         written_once(statuses, once), unclaimed)
 
+# the keys of answers with the 415 after them, before some names
+law key_more:
+  for +answers: List<&2, Object.Member()>
+  for +names: List<&2, String>
+  {List.append(&2, String,
+      Members.keys(List.append(&2, Object.Member(), answers, [D.unlabelled()])),
+      names)
+    == List.append(&2, String, Members.keys(answers), "415" <> names)
+    : List<&2, String>}
+
+# by the answers
+def key_more(answers, names):
+  match answers:
+    case Nil{}:
+      {==}
+    case Con{Tuple{+name, _}, +more}:
+      Equal.cong(List<&2, String>, List<&2, String>, xx => name <> xx,
+        List.append(&2, String,
+          Members.keys(List.append(&2, Object.Member(), more, [D.unlabelled()])),
+          names),
+        List.append(&2, String, Members.keys(more), "415" <> names),
+        key_more(more, names))
+
+# an own answer of 415 keeps its place when it is told of as one of two
+law relabelled_keys:
+  for +answer: S.Shape
+  for +inputs: List<&2, I.Input>
+  {Members.keys(D.relabelled(answer, D.answers(415, answer, inputs)))
+    == Members.keys(D.answers(415, answer, inputs)) : List<&2, String>}
+
+# by whether there are inputs
+def relabelled_keys(answer, inputs):
+  match inputs:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
+# each status once with the 415, whichever way it is told
+law labelled_once:
+  for +takes: Bool
+  for +told: Bool
+  for +own: Bool
+  for +status: U32
+  for +answer: S.Shape
+  for +inputs: List<&2, I.Input>
+  for +statuses: List<&2, U32>
+  for +has_told: {Declared.among(415, statuses) == told : Bool}
+  for +is_own: {U32.is_eq(status, 415) == own : Bool}
+  for four: Sound(status, inputs, statuses)
+  {Shapes.distinct(List.append(&2, String,
+    Members.keys(D.labelled(takes, told, own, answer,
+      D.answers(status, answer, inputs))), written(statuses)))
+    == True{} : Bool}
+
+# a status that is not 415 nor among these is not among them with it
+law another:
+  for +status: U32
+  for +statuses: List<&2, U32>
+  for +is_own: {U32.is_eq(status, 415) == False{} : Bool}
+  for +other: {Bool.not(Declared.among(status, statuses)) == True{} : Bool}
+  {Bool.not(Declared.among(status, 415 <> statuses)) == True{} : Bool}
+
+# by `Status.apart_back`
+def another(status, statuses, is_own, other):
+  %Equal.sym(Bool, U32.is_eq(415, status), False{},
+    Numbers.apart_back(status, 415, is_own)) :
+    {Bool.not(Bool.or(_, Declared.among(status, statuses))) == True{} : Bool}
+  other
+
+# 415 before statuses that don't have it
+law first_once:
+  for +statuses: List<&2, U32>
+  for +has_told: {Declared.among(415, statuses) == False{} : Bool}
+  for +once: {Declared.single(statuses) == True{} : Bool}
+  {Declared.single(415 <> statuses) == True{} : Bool}
+
+# by both
+def first_once(statuses, has_told, once):
+  %Equal.sym(Bool, Declared.among(415, statuses), False{}, has_told) :
+    {Bool.and(Bool.not(_), Declared.single(statuses)) == True{} : Bool}
+  once
+
+# with a 415 of thalia's beside the others, as one more that is declared
+law fresh_once:
+  for +status: U32
+  for +answer: S.Shape
+  for +inputs: List<&2, I.Input>
+  for +statuses: List<&2, U32>
+  for +has_told: {Declared.among(415, statuses) == False{} : Bool}
+  for +is_own: {U32.is_eq(status, 415) == False{} : Bool}
+  for four: Sound(status, inputs, statuses)
+  {Shapes.distinct(List.append(&2, String,
+    Members.keys(List.append(&2, Object.Member(),
+      D.answers(status, answer, inputs), [D.unlabelled()])),
+    written(statuses))) == True{} : Bool}
+
+# by `single_from` of the statuses with 415 before them
+def fresh_once(status, answer, inputs, statuses, has_told, is_own, four):
+  match four:
+    case (errors, other, unclaimed, once):
+      %Equal.sym(List<&2, String>,
+        List.append(&2, String, Members.keys(List.append(&2, Object.Member(),
+          D.answers(status, answer, inputs), [D.unlabelled()])),
+          written(statuses)),
+        List.append(&2, String, Members.keys(D.answers(status, answer, inputs)),
+          "415" <> written(statuses)),
+        key_more(D.answers(status, answer, inputs), written(statuses))) :
+        {Shapes.distinct(_) == True{} : Bool}
+      single_from(status, answer, inputs, 415 <> statuses,
+        (errors, another(status, statuses, is_own, other), unclaimed,
+          first_once(statuses, has_told, once)))
+
+# by the three
+def labelled_once(
+  takes,
+  told,
+  own,
+  status,
+  answer,
+  inputs,
+  statuses,
+  has_told,
+  is_own,
+  four
+):
+  match takes told own:
+    case False{} _ _:
+      single_from(status, answer, inputs, statuses, four)
+    case True{} True{} _:
+      single_from(status, answer, inputs, statuses, four)
+    case True{} False{} True{}:
+      %Equal.sym(U32, status, 415, Words.equal(status, 415, is_own)) :
+        {Shapes.distinct(List.append(&2, String,
+          Members.keys(D.relabelled(answer, D.answers(_, answer, inputs))),
+          written(statuses))) == True{} : Bool}
+      %Equal.sym(List<&2, String>,
+        Members.keys(D.relabelled(answer, D.answers(415, answer, inputs))),
+        Members.keys(D.answers(415, answer, inputs)),
+        relabelled_keys(answer, inputs)) :
+        {Shapes.distinct(List.append(&2, String, _, written(statuses)))
+          == True{} : Bool}
+      %Words.equal(status, 415, is_own) :
+        {Shapes.distinct(List.append(&2, String,
+          Members.keys(D.answers(_, answer, inputs)), written(statuses)))
+          == True{} : Bool}
+      single_from(status, answer, inputs, statuses, four)
+    case True{} False{} False{}:
+      fresh_once(status, answer, inputs, statuses, has_told, is_own, four)
+
 def Laws.statuses_single(status, answer, inputs, refused, sound):
   +statuses = Declared.codes(refused)
   +names = written(statuses)
+  +told = D.own(status, answer, inputs, refused)
   %Equal.sym(List<&2, String>,
-    Members.keys(List.append(&2, Object.Member(),
-      D.answers(status, answer, inputs), Defs.refusals(refused))),
-    List.append(&2, String, Members.keys(D.answers(status, answer, inputs)),
-      names),
-    SchemaFacts.keys_both(D.answers(status, answer, inputs),
-      Defs.refusals(refused),
-      Members.keys(D.answers(status, answer, inputs)), names, {==},
-      written_keys(refused))) :
+    Members.keys(List.append(&2, Object.Member(), told,
+      Defs.refusals(refused))),
+    List.append(&2, String, Members.keys(told), names),
+    SchemaFacts.keys_both(told, Defs.refusals(refused), Members.keys(told),
+      names, {==}, written_keys(refused))) :
     {Shapes.distinct(_) == True{} : Bool}
-  single_from(status, answer, inputs, statuses,
+  labelled_once(I.body.any(inputs), Declared.among(415, statuses),
+    U32.is_eq(status, 415), status, answer, inputs, statuses, {==}, {==},
     sound_is(status, inputs, refused, sound))
 
 # each of a list of statuses of errors is one

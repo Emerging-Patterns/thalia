@@ -1,7 +1,9 @@
 # What the document says of a route's answers is what it answers: its own status
 # with its answer's schema, or with no content when it is 204, 205 or 304, which
 # are sent with no body (RepliesFitTheirStatus), and, when it has inputs, 422
-# with the errors'. An operation has each status once: when the route's own is
+# with the errors'. With a body input it has 415 too, for a body that isn't
+# labelled as JSON, unless the route declares a 415 of its own, which then
+# stands for both. An operation has each status once: when the route's own is
 # 422 and it has inputs, the one answer under it is either of the two, its own
 # first. Every
 # shape by name that a route has, in an input or an answer, however deep, is
@@ -21,12 +23,14 @@ import 0x3e40c7e98308d1ed90d9a24a963ff959/src/object.bend as Object
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/json_schema.bend as J
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/declared.bend as Shapes
 import ./defs/Documents.bend as Defs
+import ./defs/Media.bend as Media
 import ./defs/Statuses.bend as Statuses
 import ../src/input.bend as I
 import ../src/document.bend as D
 import ../src/declared.bend as Declared
 
-# LAW: a route has its answers, and after them those of the refusals it declares
+# LAW: a route has its own answers, and after them those of the refusals it
+# declares
 law responses_told:
   for +verb: String
   for +path: String
@@ -39,7 +43,59 @@ law responses_told:
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
     answer, refused}), "responses")
     == Some{Object.object(List.append(&2, Object.Member(),
-      D.answers(status, answer, inputs), Defs.refusals(refused)))}
+      D.own(status, answer, inputs, refused),
+      Defs.refusals(refused)))}
+    : Maybe<&2, Value.Json>}
+
+# LAW: a route without a body input has no 415 of thalia's
+law no_415_told:
+  for +status: U32
+  for +answer: S.Shape
+  for +inputs: List<&2, I.Input>
+  for +refused: List<&2, Declared.Refusal()>
+  for +none: {Media.takes_body(inputs) == False{} : Bool}
+  {D.own(status, answer, inputs, refused) == D.answers(status, answer, inputs)
+    : List<&2, Object.Member()>}
+
+# LAW: one with a body input has, after what else it answers, the 415 of a body
+# that isn't labelled as JSON (OnlyJsonBodiesAreRead)
+law media_told:
+  for +status: U32
+  for +answer: S.Shape
+  for +inputs: List<&2, I.Input>
+  for +refused: List<&2, Declared.Refusal()>
+  for +takes: {Media.takes_body(inputs) == True{} : Bool}
+  for +free: {Declared.among(415, Declared.codes(refused)) == False{} : Bool}
+  for +other: {U32.is_eq(status, 415) == False{} : Bool}
+  {D.own(status, answer, inputs, refused) == List.append(&2, Object.Member(),
+    D.answers(status, answer, inputs), [("415", Defs.answer_of(
+      "Unsupported Media Type", Json.obj([("$ref",
+        Json.str("#/components/schemas/HTTPRefusal"))])))])
+    : List<&2, Object.Member()>}
+
+# LAW: a 415 that the route declares stands for thalia's too, so the status is
+# told of once
+law declared_media:
+  for +status: U32
+  for +answer: S.Shape
+  for +inputs: List<&2, I.Input>
+  for +refused: List<&2, Declared.Refusal()>
+  for +told: {Declared.among(415, Declared.codes(refused)) == True{} : Bool}
+  {D.own(status, answer, inputs, refused) == D.answers(status, answer, inputs)
+    : List<&2, Object.Member()>}
+
+# LAW: an own status of 415 is told of together with it, as one of the two
+law own_media:
+  for +answer: S.Shape
+  for +inputs: List<&2, I.Input>
+  for +refused: List<&2, Declared.Refusal()>
+  for +takes: {Media.takes_body(inputs) == True{} : Bool}
+  for +free: {Declared.among(415, Declared.codes(refused)) == False{} : Bool}
+  {Check.member(Object.object(D.own(415, answer, inputs, refused)), "415")
+    == Some{Defs.answer_of("Successful Response or Unsupported Media Type",
+      Json.obj([("anyOf", Json.arr([J.json_schema(D.shapes(), answer),
+        Json.obj([("$ref",
+          Json.str("#/components/schemas/HTTPRefusal"))])]))]))}
     : Maybe<&2, Value.Json>}
 
 # LAW: without inputs that is the one of its status

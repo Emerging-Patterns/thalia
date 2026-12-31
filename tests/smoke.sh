@@ -15,6 +15,8 @@ bend examples/demo/main.bend -o "$dir/demo"
 demo=$!
 trap 'kill $demo' EXIT
 at=http://127.0.0.1:18766
+# a body is read only when the request says it is JSON
+json=(-H 'Content-Type: application/json')
 for i in $(seq 50); do curl -s -m 5 -o /dev/null $at/ && break; sleep 0.1; done
 # the status and the body of a request
 asked() {
@@ -28,13 +30,25 @@ asked '[2,4] 200' "$at/count?to=5&only=even"
 asked 'true 200' "$at/less?a=-3&b=2"
 asked '"en" 200' $at/language
 asked '"nl" 200' -H 'accept-LANGUAGE: nl' $at/language
-asked '{"times":3,"rest":1} 200' -d '{"a":7,"b":2}' $at/divide
-asked '{"detail":"b is 0"} 400' -d '{"a":7,"b":0}' $at/divide
+asked '{"times":3,"rest":1} 200' "${json[@]}" -d '{"a":7,"b":2}' $at/divide
+asked '{"detail":"b is 0"} 400' "${json[@]}" -d '{"a":7,"b":0}' $at/divide
 asked '{"detail":[{"type":"extra_forbidden","loc":["body","c"],"msg":"Extra inputs are not permitted","input":1}]} 422' \
-  -d '{"a":7,"b":2,"c":1}' $at/divide
-asked '"hi bend" 200' -X PUT -d '{"word":"hi"}' $at/greeting/bend
-asked '"hello bend" 200' -X PATCH -d '{}' $at/greeting/bend
-asked '"yo bend" 200' -X PATCH -d '{"word":"yo"}' $at/greeting/bend
+  "${json[@]}" -d '{"a":7,"b":2,"c":1}' $at/divide
+asked '"hi bend" 200' -X PUT "${json[@]}" -d '{"word":"hi"}' $at/greeting/bend
+asked '"hello bend" 200' -X PATCH "${json[@]}" -d '{}' $at/greeting/bend
+asked '"yo bend" 200' -X PATCH "${json[@]}" -d '{"word":"yo"}' $at/greeting/bend
+# curl's -d says a form's type on its own, which a page may send without asking
+unsaid='{"detail":"Send the body with Content-Type: application/json"} 415'
+asked "$unsaid" -d '{"a":7,"b":2}' $at/divide
+asked "$unsaid" -H 'Content-Type:' -d '{"a":7,"b":2}' $at/divide
+asked "$unsaid" -H 'Content-Type: text/plain' -d '{"a":7,"b":2}' $at/divide
+asked "$unsaid" "${json[@]}" -H 'Content-Type: text/plain' -d '{"a":7,"b":2}' $at/divide
+asked '{"times":3,"rest":1} 200' \
+  -H 'content-type: Application/Problem+JSON; charset=utf-8' -d '{"a":7,"b":2}' $at/divide
+# an empty body needs no type: it is told of as missing, as before
+asked '{"detail":[{"type":"missing","loc":["body"],"msg":"Field required","input":null}]} 422' \
+  -X PATCH -H 'Content-Type: text/plain' -d '' $at/greeting/bend
+asked '[1,2,3] 200' -X GET -H 'Content-Type: text/plain' -d 'x' "$at/count?to=3"
 asked ' 204' -X DELETE $at/greeting/bend
 asked '{"detail":"Method Not Allowed"} 405' -X DELETE $at/echo/hi
 # into a file: `grep -q` would leave the pipe while curl still writes to it
@@ -46,4 +60,6 @@ curl -s -m 5 $at/openapi.json | jq -e '
     "/language", "/less"]
   and (.paths["/greeting/{name}"] | keys) == ["delete", "patch", "put"]
   and (.paths["/greeting/{name}"].delete.responses["204"] | has("content") | not)
+  and (.paths["/divide"].post.responses | has("415"))
+  and (.paths["/count"].get.responses | has("415") | not)
   and (.components.schemas.Echo.required == ["text", "length"])'

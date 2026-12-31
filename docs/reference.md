@@ -110,6 +110,27 @@ The status of a `route` is 200 to 599. A handler refuses with `T.No{status, why}
 
 A name that comes twice in the query or the headers gives its last value, or all of them when the field is a `list`.
 
+A request to a route with a body input, whose body isn't empty, must say that
+it is JSON, with a `Content-Type` of `application/json` or
+`application/<anything>+json`, in any letters, with or without parameters:
+
+```
+curl -H 'Content-Type: application/json' -d '{"a":7,"b":2}' http://localhost:8000/divide
+```
+
+With none, with another type, or with several `Content-Type` fields that don't
+name one type, the answer is 415, `{"detail":"Send the body with Content-Type:
+application/json"}`: none of the body is read and the handler doesn't run. A
+browser lets a page of any site send `text/plain`, a form's type or no type to
+another address without asking first, so otherwise such a page could change
+things in an API on the reader's own machine or network that asks for no login.
+For a JSON type it asks first, which [thalia-cors](../libs/thalia-cors/)
+answers for the origins it is given. `curl -d` alone says a form's type. An
+empty body needs no type, and a route with no body input doesn't look. The
+document has the 415 on each route with a body, and a route that
+[declares](#refusals-in-the-document) a 415 of its own is told of with its own
+words, once.
+
 A body must be UTF-8, and a `\u` escape in it may not be half of a surrogate pair without its other half: a route with a body input refuses either with 422, as `json_invalid`, wherever in the body it stands. A text of thalia can't hold half a pair, so taking such a body would hand the handler something the client didn't send. U+FFFD that was sent, well formed, is taken like any character. In the path, the query and the headers, octets that are not UTF-8, sent raw or as `%` escapes, are not refused: they are read as U+FFFD.
 
 A JSON body may not have the name of a body input twice, and no record inside it the name of one of its fields: the second is refused with 422, as `duplicate_forbidden`, with the way to the name and its value. Names are compared as they are read, so `"a"` and `"\u0061"` are one. Without this thalia would take one value while a proxy in front of it may take the other. A name that nothing reads is treated as other such names are, however often it comes, and what a handler takes as raw JSON, `object()` or `any()`, is handed on as it came.
@@ -295,6 +316,7 @@ Each line is a file under [laws/](../laws/), or under [ezschema](../libs/ezschem
 | **What a client is told** | |
 | Everything that is wrong, and nothing when all fits | [WrongValuesAreTold](../libs/ezschema/laws/WrongValuesAreTold.bend) |
 | In pydantic's words, all of it under `detail` | [ErrorsSayWhatIsWrong](../laws/ErrorsSayWhatIsWrong.bend), [its errors](../libs/ezschema/laws/ErrorsSayWhatIsWrong.bend) |
+| A body is read only when it is labelled as JSON, else 415 | [OnlyJsonBodiesAreRead](../laws/OnlyJsonBodiesAreRead.bend), [what runs otherwise](../laws/HandlersGetOnlyWhatFits.bend) |
 | A body that is missing, no JSON or no object | [BodiesAreObjects](../laws/BodiesAreObjects.bend) |
 | A member of the body that no input is for | [UnknownMembersRefused](../laws/UnknownMembersRefused.bend) |
 | An input's name that comes twice in the body, or a field's in a record in it | [RepeatedNamesRefused](../laws/RepeatedNamesRefused.bend), [in records](../libs/ezschema/laws/RepeatedNamesAreRefused.bend) |

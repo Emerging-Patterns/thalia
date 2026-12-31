@@ -12,6 +12,7 @@ import 0x3e40c7e98308d1ed90d9a24a963ff959/src/shape.bend as S
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/check.bend as Check
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/defs/reads.bend as Reads
 import ./defs/Fits.bend as Defs
+import ./defs/Media.bend as Media
 import ../main.bend as T
 import ../src/input.bend as I
 import ../src/route.bend as R
@@ -27,7 +28,8 @@ law does_on:
   {T.does(None{}, inputs, status, answer, handler)(asked)
     == T.on(inputs, status, answer, handler, asked) : IO(R.Said)}
 
-# LAW: which is what follows from its inputs being read
+# LAW: which is what follows from its inputs being read, unless the body's type
+# refuses the request (OnlyJsonBodiesAreRead)
 law on_read:
   for +inputs: List<&2, I.Input>
   for +status: U32
@@ -35,11 +37,15 @@ law on_read:
   for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   for path: List<&2, Qs.Kv()>
   for query: List<&2, Qs.Kv()>
-  for headers: List<&2, Http.Header>
-  for body: Bytes.Bytes
-  {T.on(inputs, status, answer, handler, R.Asked{path, query, headers, body})
+  for +headers: List<&2, Http.Header>
+  for +len: U32
+  for words: Array<U32>
+  for +read: {Media.refused(inputs, len, headers) == False{} : Bool}
+  {T.on(inputs, status, answer, handler,
+      R.Asked{path, query, headers, Bytes.Bytes{len, words}})
     == T.run(inputs, status, answer, handler,
-      I.given(inputs, path, query, headers, body)) : IO(R.Said)}
+      I.given(inputs, path, query, headers, Bytes.Bytes{len, words}))
+    : IO(R.Said)}
 
 # LAW: values that were read of a request for a route that compiles all fit
 law given_fits:

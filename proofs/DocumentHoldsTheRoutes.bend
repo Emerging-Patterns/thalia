@@ -312,7 +312,7 @@ def Laws.id_told(_verb, _path, id, says, inputs, status, answer, refused):
   +rest = Operations.members(Bool.not(String.is_empty(says)), says,
     D.parameters(inputs), D.bodies(inputs),
     Object.object(List.append(&2, Object.Member(),
-    D.answers(status, answer, inputs), D.declared(refused))))
+    D.own(status, answer, inputs, refused), D.declared(refused))))
   +all = List.append(&2, Object.Member(),
     J.when(named, [("operationId", Json.str(id))]), rest)
   Equal.trans(Maybe<&2, Value.Json>,
@@ -324,4 +324,4 @@ def Laws.id_told(_verb, _path, id, says, inputs, status, answer, refused):
     id_first(id, rest, no_other_id(Bool.not(String.is_empty(says)), says,
       D.parameters(inputs), D.bodies(inputs),
       Object.object(List.append(&2, Object.Member(),
-    D.answers(status, answer, inputs), D.declared(refused))))))
+    D.own(status, answer, inputs, refused), D.declared(refused))))))

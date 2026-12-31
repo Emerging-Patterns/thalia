@@ -110,6 +110,25 @@ def web.media(parts: List<&2, String>) -> String:
     case media <> _more:
       String.to_lower(String.trim(media))
 
+# the benchmark has two more media types read as JSON than thalia has (a page
+# can send neither elsewhere without asking first): thalia is shown JSON's
+def web.label(+media: String, value: String) -> String:
+  Bool.pick(String,
+    Bool.or(String.eq(media, "text/x-json"),
+      String.eq(media, "application/jsonrequest")),
+    "application/json", value)
+
+# the headers of a request with a body as thalia is given them
+def web.labelled(headers: List<&2, Msg.Header>) -> List<&2, Msg.Header>:
+  match headers:
+    case []:
+      []
+    case Msg.H{+name, +value} <> more:
+      Msg.H{name, Bool.pick(String,
+        String.eq(String.to_lower(name), "content-type"),
+        web.label(web.media(String.split(value, ';')), value), value)}
+        <> web.labelled(more)
+
 # the reply of the routes unless a request is refused before
 def web.unless(
   refused: Bool,
@@ -171,8 +190,8 @@ def web.handle(_state: Unit, req: Server.Raw) -> IO(Server.Answer):
     reply : Msg.Reply <- web.route(
       method <> String.split(Http.target_path(target), '/'),
       Http.target_query(target), headers,
-      _u => T.serve("bench", "1.0", web.routes(), method, target, headers,
-        body))
+      _u => T.serve("bench", "1.0", web.routes(), method, target,
+        web.labelled(headers), body))
     now : Time.Instant <- Time.now()
     return web.sent(now, reply)
 
