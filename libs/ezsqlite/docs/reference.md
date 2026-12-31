@@ -1,6 +1,6 @@
 # ezsqlite reference
 
-`Db` is this library. Its shapes and fields are [ezschema](../../ezschema/)'s, under the same names.
+`Db` is this library. Its shapes and fields are [ezschema](../../ezschema/)'s, under the same names, but for `text.between` and `date_time`: take those from ezschema or thalia, as in `T.date_time()`. A shape of theirs is taken here as it is.
 
 ## Columns
 
