@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-log-v0.7.0...thalia-log-v0.8.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* on ezhttp 0.51, a request line is never read as a header ([#83](https://github.com/Emerging-Patterns/thalia/issues/83)) ([b45be26](https://github.com/Emerging-Patterns/thalia/commit/b45be26c3072f73c4971d20afebe0939ebbd798b))
+
 ## [0.7.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-log-v0.6.0...thalia-log-v0.7.0) (2026-12-30)
 
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.17.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.16.0...ezsqlite-v0.17.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* a server's database and statement ids no longer run out ([#82](https://github.com/Emerging-Patterns/thalia/issues/82)) ([e15176a](https://github.com/Emerging-Patterns/thalia/commit/e15176a346f3cb7cd3b97fa7e8004f8f646658a7))
+* on ezhttp 0.51, a request line is never read as a header ([#83](https://github.com/Emerging-Patterns/thalia/issues/83)) ([b45be26](https://github.com/Emerging-Patterns/thalia/commit/b45be26c3072f73c4971d20afebe0939ebbd798b))
+
+
+### Performance Improvements
+
+* a refused list is no longer read twice ([#80](https://github.com/Emerging-Patterns/thalia/issues/80)) ([7a01102](https://github.com/Emerging-Patterns/thalia/commit/7a01102ae770320e33610ddc099982a6c3d304bc))
+
 ## [0.16.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.15.0...ezsqlite-v0.16.0) (2026-12-31)
 
 
