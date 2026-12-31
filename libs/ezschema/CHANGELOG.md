@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.16.0...ezschema-v0.17.0) (2026-12-31)
+
+
+### Features
+
+* T.map, an object of any names with values of one shape ([#127](https://github.com/Emerging-Patterns/thalia/issues/127)) ([9231d2f](https://github.com/Emerging-Patterns/thalia/commit/9231d2f3717b8d246796e0bf2e56668b64c5fd1f))
+
+
+### Bug Fixes
+
+* a JavaScript build lives through a large body that is refused ([#129](https://github.com/Emerging-Patterns/thalia/issues/129)) ([fc6c43f](https://github.com/Emerging-Patterns/thalia/commit/fc6c43fbad12baf8b77af7cc3b8e4467475c1026))
+
 ## [0.16.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.15.0...ezschema-v0.16.0) (2026-12-31)
 
 
