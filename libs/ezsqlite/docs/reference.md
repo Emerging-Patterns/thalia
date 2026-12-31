@@ -129,7 +129,15 @@ Every call answers a `Db.Reply(A)`, which is Base's `Result`: `Done{value}`, or 
 | `is_busy(refusal)` | another program kept the database busy for longer than `patience` |
 | `is_constraint(refusal)` | a constraint: UNIQUE, NOT NULL, CHECK, a foreign key, `RAISE(ABORT, ..)` |
 | `is_own(refusal)` | the step refused by itself, with `Db.refuse(A, "no such note")` |
+| `is_full(refusal)` | no room for what was to be written: the disk is full, or the database is at `max_page_count` |
+| `is_readonly(refusal)` | the database can't be written: the file or its directory is read-only |
+| `is_io(refusal)` | reading or writing its files failed |
+| `is_corrupt(refusal)` | the file is damaged, or is no database |
 | none of them | any other error, a row that isn't as declared, a SQLite before 3.45 |
+
+The reason comes from SQLite's number for the error, never from the text of it. A constraint's text names what SQLite names: `UNIQUE constraint failed: notes.title`, `NOT NULL constraint failed: notes.title`, `CHECK constraint failed: length(title) > 0`, and for a foreign key only `FOREIGN KEY constraint failed`.
+
+SQLite tells some failed reads (EIO) as `database disk image is malformed`, so `is_corrupt` can be a disk that failed rather than a file that is damaged: see the system's log before giving the file up.
 
 ## What doesn't compile
 
@@ -158,7 +166,8 @@ Db.at(note(), "txet", row)
 - writing steps take the writer and reading steps a reader, and only a database in WAL has readers
 - of the marked slow steps, fewer run at once than there are readers, when there are two or more, and one otherwise
 - a reading step that gets its turn while the WAL is being emptied gives it back and runs nothing with it, so the emptying waits only for the steps already running
-- queries after each other stop at the first that is refused, and a refusal is one of the four above
+- queries after each other stop at the first that is refused, and a refusal is one of those above
+- an error of SQLite's gets its reason from its number, and every number not named there is none of them
 - upgrades run once and in order
 
 That SQLite does what it says of transactions and JSON is trusted, as is the C that runs a statement off the loop ([sqlite/CHANGES.md](../sqlite/CHANGES.md)); [tests/](../tests) run it on real files, with several programs at once and with programs killed at any moment.

@@ -261,6 +261,22 @@ def is_constraint(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_c
 def is_own(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_own
   R.is_own(refusal)
 
+# whether there was no room for what was written
+def is_full(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_full
+  R.is_full(refusal)
+
+# whether the database can't be written to
+def is_readonly(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_readonly
+  R.is_readonly(refusal)
+
+# whether reading or writing its files failed
+def is_io(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_io
+  R.is_io(refusal)
+
+# whether the file is damaged or no database
+def is_corrupt(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_corrupt
+  R.is_corrupt(refusal)
+
 # a query and what follows it, unless it was refused
 def then(  # noqa: L001 re-export of R.then
   -A: Data,

@@ -4,6 +4,7 @@
 import Base
 import ./laws/AnEmptyingWaitsOnlyForRunningSteps.bend as AnEmptyingWaitsOnlyForRunningSteps
 import ./laws/ClosingTakesOneFirst.bend as ClosingTakesOneFirst
+import ./laws/ErrorsHaveTheirReason.bend as ErrorsHaveTheirReason
 import ./laws/ParametersGoByName.bend as ParametersGoByName
 import ./laws/QueriesNameWhatTheyAsk.bend as QueriesNameWhatTheyAsk
 import ./laws/ReadersNeedWal.bend as ReadersNeedWal
