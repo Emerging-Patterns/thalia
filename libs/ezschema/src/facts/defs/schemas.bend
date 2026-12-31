@@ -12,9 +12,10 @@ def fields_of(+refs: String, fields: List<&2, S.Field>) -> Value.Json:
   match fields:
     case Nil{}:
       Value.JNil{}
-    case Con{S.Field{name, says, presence, shape}, more}:
+    case Con{S.Field{name, says, presence, +shape}, more}:
       Value.JPair{name,
-        Object.extend(J.shown(presence, J.json_schema(refs, shape)),
+        Object.extend(J.shown(S.sent(presence, shape),
+          J.json_schema(refs, shape)),
           J.said(says)), fields_of(refs, more)}
 
 # the names of the fields that have to be there

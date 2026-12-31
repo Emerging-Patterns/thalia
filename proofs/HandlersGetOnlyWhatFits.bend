@@ -1,7 +1,7 @@
 # proofs of laws/HandlersGetOnlyWhatFits.bend
 import Base
 import ezhttp@0.54.0.0/src/http.bend as Http
-import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/defs/reads.bend as Reads
+import 0xc5e55043351cdf0f8efa120da1a9b207/src/facts/defs/reads.bend as Reads
 import ../laws/HandlersGetOnlyWhatFits.bend as Laws
 import ../laws/defs/Fits.bend as Defs
 import ../src/input.bend as I
