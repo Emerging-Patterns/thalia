@@ -1,0 +1,11 @@
+# This example's own dependencies, so that ezmcp is not one of thalia's.
+[package]
+name = "thalia-example-mcp"
+entry = "main.bend"
+[deps]
+[deps.ezmcp]
+hub = "ezmcp@0.18.0.0"
+[deps.ezhttp]
+hub = "ezhttp@0.60.0.0"
+[deps.ezjson]
+hub = "ezjson@1.14.0.0"

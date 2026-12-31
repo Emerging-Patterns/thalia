@@ -754,6 +754,21 @@ ez add Emerging-Patterns/thalia vX.Y.Z
 ez add Emerging-Patterns/thalia vX.Y.Z --package ezsqlite
 ```
 
+### An MCP server
+
+[examples/mcp](../examples/mcp/main.bend) is a list of notes whose routes are also the tools of an [MCP](https://modelcontextprotocol.io) server, on the same port under `/mcp`, so that a model adds, lists and deletes the notes that HTTP clients see. The tools come from the API's own `/openapi.json`, by [ezmcp](https://github.com/Emerging-Patterns/ezmcp)'s OpenAPI adapter, and a call goes through the same route with the same checks, without the network. There is no sign-in on it: whoever can reach the port can call every tool.
+
+In a clone of this repository:
+
+```bash
+ez fetch
+bend examples/mcp/main.bend -o mcp
+./mcp 8000
+claude mcp add --transport http notes http://127.0.0.1:8000/mcp
+```
+
+ezmcp is a dependency of the example only, in its own [ez.toml](../examples/mcp/ez.toml): thalia doesn't bring it. In a project of your own, `ez add Emerging-Patterns/ezmcp`.
+
 ## Benchmark
 
 `nix run .#bench` measures thalia, behind ezhttp's server, beside other frameworks and writes the table in the README. GitHub [runs it once a day](../.github/workflows/bench.yml), and a release takes the latest table. It is [ezhttp's benchmark](https://github.com/Emerging-Patterns/ezhttp/blob/main/docs/reference.md#benchmark), with [bench/main.bend](../bench/main.bend) for thalia. thalia meets the specifications but for two payloads, by its [laws](#guarantees-and-limits): a member of the body that no input is for is refused, and `"2"` is taken for the whole number it says.
