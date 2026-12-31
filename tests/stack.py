@@ -69,6 +69,18 @@ def first(head, part, frame):
 LIST = '{"v":[%s]}'
 OBJECT = '{"v":{%s}}'
 
+
+def nested(opened, inside, closed, n, frame):
+    """A value nested N deep, in `frame`."""
+    return (frame % (opened * n + inside + closed * n)).encode()
+
+
+# several times as deep as killed a JavaScript build. These need an ezjson whose
+# print does not use the stack a level, past 1.14.0
+ARRAYS = ("[", "", "]", 100000)
+OBJECTS = ('{"a":', "1", "}", 60000)
+
+
 def cases():
     """A name, the route, the body and the status of the answer, for each."""
     return [
@@ -116,6 +128,12 @@ def cases():
           ",".join('"%d":""' % i for i in range(SIZE // 5)))).encode(), 200),
         ("100,000 records a handler makes", "/made?n=100000", None, 200),
         ("100,000 records a handler writes as JSON", "/written?n=100000", None, 200),
+        ("deep arrays, as any value, sent back", "/echo/loose",
+         nested(*ARRAYS, LIST), 200),
+        ("deep objects, as any value, sent back", "/echo/loose",
+         nested(*OBJECTS, LIST), 200),
+        ("deep arrays, wrong, told in the error", "/list", nested(*ARRAYS, LIST), 422),
+        ("deep objects, wrong, told in the error", "/list", nested(*OBJECTS, LIST), 422),
         ("what is no list", "/list", many(lambda i: '"%d":1' % i, OBJECT), 422),
     ]
 
