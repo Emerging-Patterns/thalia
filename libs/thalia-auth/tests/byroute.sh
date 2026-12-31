@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # tests/byroute asked with and without a token: that what is open by a route's
 # id is what that route answers, however the target is written. Needs clang as
-# CC, curl and jq. Not evidence for any guarantee.
+# CC, curl, jq and python3; `tests/byroute.sh js` runs a JavaScript build, which
+# needs bun too. Not evidence for any guarantee.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 dir=$(mktemp -d)
-bend tests/byroute/main.bend -o "$dir/app"
-"$dir/app" 18769 &
+if [ "${1:-}" = js ]; then
+  bend tests/byroute/main.bend -o "$dir/app.js"
+  run=(bun "$dir/app.js")
+else
+  bend tests/byroute/main.bend -o "$dir/app"
+  run=("$dir/app")
+fi
+"${run[@]}" 18769 plain all >"$dir/log" &
 app=$!
 trap 'kill $app' EXIT
 at=http://127.0.0.1:18769
@@ -81,6 +88,10 @@ asked "$no" $at/openapi.jso%6E/x
 secured=$(jq -r '.paths | to_entries[] | .key as $path | .value | to_entries[]
   | select(.value.security) | "\(.key) \($path)"' "$dir/doc" | sort)
 want=$(printf '%s\n' 'delete /items/{id}' 'get /admin' 'get /items/export' \
-  'get /one' 'get /two' 'post /items' | sort)
+  'get /one' 'get /them' 'get /two' 'options /shut' 'post /items' | sort)
 [ "$secured" = "$want" ] || { echo "secured: $secured" >&2; exit 1; }
 [ "$(jq -r '.components.securitySchemes.HTTPBearer.scheme' "$dir/doc")" = bearer ]
+
+# needs of a route's own, the app's errors, the docs pages, a kept document and
+# random targets
+python3 tests/byroute.py "${run[@]}"
