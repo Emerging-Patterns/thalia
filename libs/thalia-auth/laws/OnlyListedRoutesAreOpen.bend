@@ -12,8 +12,8 @@
 # A closed request is judged as `bearer` judges one (OnlyGoodTokensGoOn): 401
 # without a good token, whether there is such a path or not.
 import Base
-import ezhttp@0.61.0.0/src/http.bend as Http
-import ezhttp@0.61.0.0/src/qs.bend as Qs
+import ezhttp@0.62.0.0/src/http.bend as Http
+import ezhttp@0.62.0.0/src/qs.bend as Qs
 import ../main.bend as Auth
 import ../src/openapi.bend as Openapi
 

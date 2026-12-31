@@ -1,7 +1,7 @@
 # proofs of laws/OwnRepliesCarryTheRules.bend
 import Base
-import ezhttp@0.61.0.0/src/cors.bend as Rules
-import ezhttp@0.61.0.0/src/http.bend as Http
+import ezhttp@0.62.0.0/src/cors.bend as Rules
+import ezhttp@0.62.0.0/src/http.bend as Http
 import ../laws/OwnRepliesCarryTheRules.bend as Laws
 import ../laws/RepliesVaryByOrigin.bend as Vary
 import ../main.bend as Cors

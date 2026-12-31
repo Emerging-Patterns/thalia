@@ -9,8 +9,8 @@
 # capitals (RFC 9110 §5.1); a cookie's is compared letter for letter. Errors and
 # the document call the five places by the same names.
 import Base
-import ezhttp@0.61.0.0/src/http.bend as Http
-import ezhttp@0.61.0.0/src/qs.bend as Qs
+import ezhttp@0.62.0.0/src/http.bend as Http
+import ezhttp@0.62.0.0/src/qs.bend as Qs
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
 import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S

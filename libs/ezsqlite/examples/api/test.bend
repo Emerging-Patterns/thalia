@@ -4,8 +4,8 @@
 #
 #   bend examples/api/test.bend
 import Base
-import ezhttp@0.61.0.0/src/http.bend as Msg
-import ezhttp@0.61.0.0/src/wirespec.bend as Wire
+import ezhttp@0.62.0.0/src/http.bend as Msg
+import ezhttp@0.62.0.0/src/wirespec.bend as Wire
 import ../../../../main.bend as T
 import ../../main.bend as Db
 import ./main.bend as Api

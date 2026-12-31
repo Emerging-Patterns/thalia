@@ -2,9 +2,9 @@
 # JavaScript build lives through them on the stack it is given.
 import Base
 import ezjson@1.15.0.0/main.bend as Json
-import ezhttp@0.61.0.0/main.bend as Http
-import ezhttp@0.61.0.0/src/http.bend as Msg
-import ezhttp@0.61.0.0/src/server.bend as Server
+import ezhttp@0.62.0.0/main.bend as Http
+import ezhttp@0.62.0.0/src/http.bend as Msg
+import ezhttp@0.62.0.0/src/server.bend as Server
 import ../main.bend as T
 
 def pair() -> T.Shape():

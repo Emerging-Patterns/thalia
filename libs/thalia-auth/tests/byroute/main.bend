@@ -10,9 +10,9 @@
 # is read without a token), pages (no such route; the docs pages and the
 # document are), or closed (the same, the document not)
 import Base
-import ezhttp@0.61.0.0/main.bend as Http
-import ezhttp@0.61.0.0/src/http.bend as Msg
-import ezhttp@0.61.0.0/src/server.bend as Server
+import ezhttp@0.62.0.0/main.bend as Http
+import ezhttp@0.62.0.0/src/http.bend as Msg
+import ezhttp@0.62.0.0/src/server.bend as Server
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ../../../../main.bend as T
 import ../../../thalia-docs/main.bend as Docs

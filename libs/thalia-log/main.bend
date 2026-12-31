@@ -4,8 +4,8 @@
 #
 #   T.serve_with([Log.requests()], ...)
 import Base
-import ezhttp@0.61.0.0/src/http.bend as Http
-import ezhttp@0.61.0.0/src/log.bend as Log
+import ezhttp@0.62.0.0/src/http.bend as Http
+import ezhttp@0.62.0.0/src/log.bend as Log
 import ./src/step.bend as Step
 
 # the plugin, writing with ezhttp's log. No law reaches it, as the log is

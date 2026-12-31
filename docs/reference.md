@@ -517,11 +517,11 @@ An app meets these names:
 
 | Import | What it has |
 | :-- | :-- |
-| `import ezhttp@0.61.0.0/main.bend as Http` | `Http.http.serve_forever_octets`, the server |
-| `import ezhttp@0.61.0.0/src/http.bend as Msg` | `Header` and `H`, `Request`, `Reply` |
-| `import ezhttp@0.61.0.0/src/log.bend as Log` | `log.err`, a line to stderr |
-| `import ezhttp@0.61.0.0/src/server.bend as Server` | `Raw`, the request a server's handler gets, `Answer`, `server.text` |
-| `import ezhttp@0.61.0.0/src/wirespec.bend as Wire` | `wire.octets` |
+| `import ezhttp@0.62.0.0/main.bend as Http` | `Http.http.serve_forever_octets`, the server |
+| `import ezhttp@0.62.0.0/src/http.bend as Msg` | `Header` and `H`, `Request`, `Reply` |
+| `import ezhttp@0.62.0.0/src/log.bend as Log` | `log.err`, a line to stderr |
+| `import ezhttp@0.62.0.0/src/server.bend as Server` | `Raw`, the request a server's handler gets, `Answer`, `server.text` |
+| `import ezhttp@0.62.0.0/src/wirespec.bend as Wire` | `wire.octets` |
 | `import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes` | `Bytes`, to name the type of a body |
 | `import ezjson@1.15.0.0/main.bend as Json` | `Json.obj` and the rest, to make a value of `object()` or `any()` |
 | `import ezjson@1.15.0.0/src/value.bend as Value` | `Value.Json`, the type of such a value |
@@ -534,8 +534,8 @@ Keep the test in a file of its own that imports the app's: the app's `main` is n
 
 ```bend
 import Base
-import ezhttp@0.61.0.0/src/http.bend as Msg
-import ezhttp@0.61.0.0/src/wirespec.bend as Wire
+import ezhttp@0.62.0.0/src/http.bend as Msg
+import ezhttp@0.62.0.0/src/wirespec.bend as Wire
 import ../../main.bend as T
 import ./main.bend as App
 
@@ -742,7 +742,7 @@ They are those of `Msg`, ezhttp's `src/http.bend`:
 **A plugin gets the target as it was sent, while a route is matched after percent-decoding.** A route at `/admin/stats` also answers `/%61dmin/stats`, so a plugin that asks `String.starts_with(target, "/admin/")` lets that request past. To compare as the routes do, cut the path off at the `?` with ezhttp's `Qs.target.path`, split it at each `/`, and only then decode each part with `Qs.unquote`: a `%2F` is part of a part, not a `/` between two. This asks a bearer token of every path under `/admin`, and of no other:
 
 ```bend
-import ezhttp@0.61.0.0/src/qs.bend as Qs
+import ezhttp@0.62.0.0/src/qs.bend as Qs
 
 # whether a path's first part, decoded, is "admin"
 def admin.first(parts: List<&2, String>) -> Bool:

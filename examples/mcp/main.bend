@@ -8,17 +8,17 @@
 # The last line gives it to Claude Code; /mcp is the MCP endpoint. There is no
 # sign-in: whoever can reach the port can call every tool.
 import Base
-import ezhttp@0.61.0.0/main.bend as Http
-import ezhttp@0.61.0.0/src/http.bend as Msg
-import ezhttp@0.61.0.0/src/qs.bend as Qs
-import ezhttp@0.61.0.0/src/server.bend as Server
-import ezhttp@0.61.0.0/src/wirespec.bend as Wire
+import ezhttp@0.62.0.0/main.bend as Http
+import ezhttp@0.62.0.0/src/http.bend as Msg
+import ezhttp@0.62.0.0/src/qs.bend as Qs
+import ezhttp@0.62.0.0/src/server.bend as Server
+import ezhttp@0.62.0.0/src/wirespec.bend as Wire
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
-import ezmcp@0.21.0.0/main.bend as Mcp
-import ezmcp@0.21.0.0/src/openapi.bend as Openapi
-import ezmcp@0.21.0.0/src/rpc.bend as Rpc
-import ezmcp@0.21.0.0/src/server.bend as Tools
+import ezmcp@0.22.0.0/main.bend as Mcp
+import ezmcp@0.22.0.0/src/openapi.bend as Openapi
+import ezmcp@0.22.0.0/src/rpc.bend as Rpc
+import ezmcp@0.22.0.0/src/server.bend as Tools
 import ../../main.bend as T
 
 # a note, as a client sees one
