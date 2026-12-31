@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.15.0...ezschema-v0.16.0) (2026-12-31)
+
+
+### Performance Improvements
+
+* a strict record is read straight from the octets ([#123](https://github.com/Emerging-Patterns/thalia/issues/123)) ([eee7efa](https://github.com/Emerging-Patterns/thalia/commit/eee7efa8a1a475116327268d36f5d32b82a9c18d))
+
 ## [0.15.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.14.0...ezschema-v0.15.0) (2026-12-31)
 
 

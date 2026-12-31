@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.32.0](https://github.com/Emerging-Patterns/thalia/compare/v0.31.0...v0.32.0) (2026-12-31)
+
+
+### Performance Improvements
+
+* a strict record is read straight from the octets ([#123](https://github.com/Emerging-Patterns/thalia/issues/123)) ([eee7efa](https://github.com/Emerging-Patterns/thalia/commit/eee7efa8a1a475116327268d36f5d32b82a9c18d))
+* header inputs are looked for without a lower-case copy of each name ([#125](https://github.com/Emerging-Patterns/thalia/issues/125)) ([319012a](https://github.com/Emerging-Patterns/thalia/commit/319012a6f3f2314a99642ccbda2fad2733c8d575))
+
 ## [0.31.0](https://github.com/Emerging-Patterns/thalia/compare/v0.30.0...v0.31.0) (2026-12-31)
 
 

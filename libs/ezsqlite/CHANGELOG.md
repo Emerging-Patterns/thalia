@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.26.0...ezsqlite-v0.27.0) (2026-12-31)
+
+
+### Performance Improvements
+
+* a strict record is read straight from the octets ([#123](https://github.com/Emerging-Patterns/thalia/issues/123)) ([eee7efa](https://github.com/Emerging-Patterns/thalia/commit/eee7efa8a1a475116327268d36f5d32b82a9c18d))
+
 ## [0.26.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.25.0...ezsqlite-v0.26.0) (2026-12-31)
 
 

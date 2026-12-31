@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.12.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.11.0...thalia-docs-v0.12.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* thalia-docs serves Scalar or Swagger UI instead of a page of its own ([#126](https://github.com/Emerging-Patterns/thalia/issues/126))
+
+### Features
+
+* thalia-docs serves Scalar or Swagger UI instead of a page of its own ([#126](https://github.com/Emerging-Patterns/thalia/issues/126)) ([c01cdde](https://github.com/Emerging-Patterns/thalia/commit/c01cdde0a5c8058d673a35a0d7a423c2cb659375))
+
 ## [0.11.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.10.0...thalia-docs-v0.11.0) (2026-12-31)
 
 
