@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.19.0...ezsqlite-v0.20.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* on ezhttp 0.54, unfinished requests take a tenth of the memory ([0b5a1e0](https://github.com/Emerging-Patterns/thalia/commit/0b5a1e0439cc82409dedbbef0e3b831c80f06624))
+
 ## [0.19.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.18.0...ezsqlite-v0.19.0) (2026-12-31)
 
 
