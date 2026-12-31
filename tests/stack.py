@@ -115,6 +115,7 @@ def cases():
          ('{"v":{"in":{"l":[%s],"m":{%s}}}}' % (",".join(['""'] * (SIZE // 2)),
           ",".join('"%d":""' % i for i in range(SIZE // 5)))).encode(), 200),
         ("100,000 records a handler makes", "/made?n=100000", None, 200),
+        ("100,000 records a handler writes as JSON", "/written?n=100000", None, 200),
         ("what is no list", "/list", many(lambda i: '"%d":1' % i, OBJECT), 422),
     ]
 

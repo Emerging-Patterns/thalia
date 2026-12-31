@@ -1,6 +1,7 @@
 # A server for tests/stack.sh: bodies and answers of many items, to see that a
 # JavaScript build lives through them on the stack it is given.
 import Base
+import ezjson@1.14.0.0/main.bend as Json
 import ezhttp@0.61.0.0/main.bend as Http
 import ezhttp@0.61.0.0/src/http.bend as Msg
 import ezhttp@0.61.0.0/src/server.bend as Server
@@ -77,6 +78,10 @@ def made(left: Nat, done: List<&2, T.Of(pair())>) -> List<&2, T.Of(pair())>:
 def many(+n: U32) -> IO(T.Reply<T.Of(T.list(pair()))>):
   IO.pure(T.Reply<T.Of(T.list(pair()))>, T.Ok{made(U32.to_nat(n), [])})
 
+# the same, as JSON the handler writes by itself
+def written(+n: U32) -> IO(T.Reply<String>):
+  IO.pure(T.Reply<String>, T.Ok{Json.print(T.json(T.list(pair()), made(U32.to_nat(n), [])))})
+
 def routes() -> List<&1, T.Route()>:
   [T.post("/list", "list", "In.", [T.body(T.field("v", T.list(T.text())))], T.text(), in.list),
     T.post("/map", "map", "In.", [T.body(T.field("v", T.map(T.list(T.text()))))], T.text(), in.map),
@@ -94,6 +99,7 @@ def routes() -> List<&1, T.Route()>:
     T.post("/echo/picks", "echo_picks", "In.", [T.body(T.field("v", T.list(T.one_of(["a", "b"]))))], T.list(T.one_of(["a", "b"])), echo.picks),
     T.post("/echo/outer", "echo_outer", "In.", [T.body(T.field("v", outer()))], outer(), echo.outer),
     T.get("/made", "made", "In.", [T.query(T.field("n", T.whole()))], T.list(pair()), many),
+    T.get("/written", "written", "In.", [T.query(T.field("n", T.whole()))], T.text(), written),
     T.post("/bad", "bad", "In.", [T.body(T.field("v", T.list(T.text())))], T.list(T.one_of(["a", "b"])),
       in.bad)]
 
