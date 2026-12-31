@@ -6,11 +6,11 @@ import ezhttp@0.61.0.0/src/http.bend as Http
 import ezhttp@0.61.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/quick.bend as Quick
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/walk.bend as Walk
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/flat.bend as Flat
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/shape.bend as S
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/check.bend as Check
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/quick.bend as Quick
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/walk.bend as Walk
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/flat.bend as Flat
 import ./cookies.bend as Cookies
 import ./unicode.bend as Unicode
 

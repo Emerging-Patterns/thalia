@@ -13,12 +13,12 @@
 # Declaring is telling, not checking what the handler does.
 import Base
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/number.bend as N
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/object.bend as Object
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/declared.bend as Shapes
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/defs/objects.bend as Members
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/shape.bend as S
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/check.bend as Check
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/number.bend as N
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/object.bend as Object
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/declared.bend as Shapes
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/defs/objects.bend as Members
 import ./defs/Headers.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I

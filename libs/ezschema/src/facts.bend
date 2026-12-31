@@ -19,6 +19,7 @@ import ./facts/spread.bend as Spread
 import ./flat.bend as Flat
 import ./facts/flat.bend as FlatFacts
 import ./facts/quickflat.bend as Loops
+import ./facts/wrote.bend as Wrote
 import ./facts/reads.bend as Reading
 import ./facts/round_trip.bend as RoundTrip
 import ./facts/sound_values.bend as Sound
@@ -1110,3 +1111,15 @@ law there_read:
 # it is read as it was written
 def there_read(shape, value, way, _input, proper, fit, plain):
   value_there(shape, value, way, proper, fit, plain)
+
+# --- writing by a loop ---
+
+# what the loop writes of a value is what `S.json` does
+law written_same:
+  for +shape: S.Shape
+  for +value: S.Of(shape)
+  {Flat.json(shape, value) == S.json(shape, value) : Value.Json}
+
+# by `Wrote.json_same`
+def written_same(shape, value):
+  Wrote.json_same(shape, value)

@@ -24,6 +24,7 @@ import ./src/check.bend as Check
 import ./src/object.bend as Object
 import ./src/quick.bend as Quick
 import ./src/json_schema.bend as J
+import ./src/flat.bend as Flat
 import ./src/facts.bend as _Facts
 
 # --- what a value may be ---
@@ -198,13 +199,13 @@ def is_less(one: N.Int, two: N.Int) -> Bool:  # noqa: L001 re-export of N.less
 
 # --- writing ---
 
-# a value as JSON
-def json(+shape: S.Shape, value: S.Of(shape)) -> Value.Json:  # noqa: L001 re-export of S.json
-  S.json(shape, value)
+# a value as JSON: S.json of it, by loops, so a list in it may be of any length
+def json(+shape: S.Shape, value: S.Of(shape)) -> Value.Json:
+  Flat.json(shape, value)
 
 # a value as the text of its JSON
 def print(+shape: S.Shape, value: S.Of(shape)) -> String:
-  Json.print(S.json(shape, value))
+  Json.print(Flat.json(shape, value))
 
 # --- reading ---
 

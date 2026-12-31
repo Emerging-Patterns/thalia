@@ -1,8 +1,8 @@
 # proofs of laws/AllowNamesTheMethods.bend
 import Base
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/declared.bend as Shapes
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/bools.bend as Bools
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/text.bend as Text
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/declared.bend as Shapes
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/bools.bend as Bools
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/text.bend as Text
 import ../laws/AllowNamesTheMethods.bend as Laws
 import ../laws/defs/Finding.bend as Defs
 import ../src/document.bend as D

@@ -1,6 +1,6 @@
 # proofs of laws/ErrorsHaveTheirReason.bend
 import Base
-import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/bools.bend as Bools
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/bools.bend as Bools
 import ../src/reply.bend as R
 import ../src/rows.bend as Rows
 import ../laws/ErrorsHaveTheirReason.bend as Laws
