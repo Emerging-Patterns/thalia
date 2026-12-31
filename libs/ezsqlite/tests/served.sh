@@ -85,6 +85,13 @@ kill -0 $api
 kill $api
 wait $api || true
 
+# a file that doesn't open ends the program, with a status that says so
+printf 'not a database %.0s' {1..100} > "$dir/other.db"
+status=0
+timeout 10 "$dir/api" 18767 "$dir/other.db" 2> "$dir/api.err" || status=$?
+[ $status = 1 ] || { echo "a file that is no database: ended with $status" >&2; exit 1; }
+logged 'not open: database: file is not a database'
+
 # A query of seconds holds up no other request. The margin is wide: the query
 # takes some 4 s, and /health has 2 s where it needs milliseconds.
 bend tests/slow.bend -o "$dir/slow"

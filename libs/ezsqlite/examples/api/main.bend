@@ -143,11 +143,13 @@ def closed(got: Db.Reply(Unit)) -> IO(Unit):
     case Fail{refusal}:
       IO.print("not closed: " ++ Db.why(refusal))
 
-# serves, once the file is open, and closes it when the serve is told to stop
+# serves, once the file is open, and closes it when the serve is told to stop.
+# A file that doesn't open ends the program with status 1, so that whatever runs
+# it sees that it isn't serving
 @unsafe def with(args: List<String>, opened: Db.Reply(Db.Db)) -> IO(Unit):
   match opened:
     case Fail{refusal}:
-      IO.print("not open: " ++ Db.why(refusal))
+      IO.die(Unit, 1, "not open: " ++ Db.why(refusal))
     case Done{+db}:
       do IO<Unit>:
         Http.http.serve_forever_octets(~Db.Db, ~handle, db, "127.0.0.1",
