@@ -66,6 +66,7 @@ function sqlite_lib() {
     sqlite3_step: { args: ["ptr"], returns: "i32" },
     sqlite3_bind_parameter_count: { args: ["ptr"], returns: "i32" },
     sqlite3_clear_bindings: { args: ["ptr"], returns: "i32" },
+    sqlite3_file_control: { args: ["ptr", "ptr", "i32", "ptr"], returns: "i32" },
     sqlite3_bind_int64: { args: ["ptr", "i32", "i64"], returns: "i32" },
     sqlite3_bind_null: { args: ["ptr", "i32"], returns: "i32" },
     sqlite3_bind_text: { args: ["ptr", "i32", "ptr", "i32", "i64"], returns: "i32" },
@@ -178,6 +179,32 @@ function sqlite_open(path) {
   }
   st.dbs.set(id, { db, stmts: 0, kept: new Map() });
   return io_done(id);
+}
+
+// The bytes of the WAL, as db_wal_size_run answers: xFileSize is the seventh member of the file's
+// sqlite3_io_methods, after an int and five functions.
+function sqlite_wal_size(id) {
+  const l = sqlite_lib();
+  const d = l === null ? undefined : sqlite_state().dbs.get(id);
+  if (d === undefined) {
+    return 0;
+  }
+  const main = sqlite_cstr(sqlite_utf8("main"));
+  const out = new BigUint64Array(1);
+  const at = l.ffi.ptr(out);
+  if (l.s.sqlite3_file_control(d.db, l.ffi.ptr(main), 28, at) !== SQLITE_OK || out[0] === 0n) {
+    return 0;
+  }
+  const methods = l.ffi.read.ptr(Number(out[0]), 0);
+  if (!methods) {
+    return 0;
+  }
+  const size = new BigInt64Array(1);
+  const ask = l.ffi.CFunction({ ptr: l.ffi.read.ptr(methods, 48), args: ["ptr", "ptr"], returns: "i32" });
+  if (ask(Number(out[0]), l.ffi.ptr(size)) !== SQLITE_OK) {
+    return 0;
+  }
+  return size[0] > 0xffffffffn ? 0xffffffff : Number(size[0]);
 }
 
 function sqlite_close(id) {
@@ -436,6 +463,7 @@ io_eff(CID(db.open), sqlite_open);
 io_eff(CID(db.close), sqlite_close);
 io_eff(CID(stmt.prepare), (dbid, sql) => sqlite_prepare(dbid, sql, false));
 io_eff(CID(stmt.prepare.kept), sqlite_prepare_kept);
+io_eff(CID(db.wal.size), sqlite_wal_size);
 io_eff(CID(stmt.finalize), sqlite_finalize);
 io_eff(CID(stmt.bind.int), sqlite_bind_int);
 io_eff(CID(stmt.bind.text), sqlite_bind_text);

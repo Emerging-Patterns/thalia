@@ -42,12 +42,12 @@ A query runs within a step. Its arguments follow by name, in the order they are 
 
 ## Steps
 
-A step is one transaction, and has the connection to itself.
+A step is one transaction, and has a connection to itself.
 
 | Step | |
 | :-- | :-- |
 | `write(A, db, conn => ..)` | all it did is kept when it answers `Done`, nothing when it refuses |
-| `read(A, db, conn => ..)` | all it sees is of one moment; nothing it does is kept |
+| `read(A, db, conn => ..)` | all it sees is of one moment; it changes nothing: a change in it is refused |
 
 `then` hands a query's answer to the next one, or stops at a refusal; `reading` does so with an end that needs no IO:
 
@@ -55,13 +55,32 @@ A step is one transaction, and has the connection to itself.
 Db.then(A, B, first, a => second(a))
 ```
 
-A step must not start another one on the same database: it would wait for itself. Use a `Conn` only inside its step, one query after the other: kept or forked, its queries would run outside the transaction, or hold up the whole program.
+Writing steps take turns on one connection. Reading steps have two others, so they go on beside each other and beside a write. A reading step sees what was committed when it began: after a `write` has answered, every step that begins sees it, and one that began earlier doesn't.
+
+`open_with(readers, path, ..)` takes another number than 2. It is how many reading steps run at once: with two, one slow query no longer holds up the other reads, and two slow ones do. Each reader takes about 2 MB per open database once it has read much. With 0 there are none, and all steps take turns on one connection, so one slow query holds up every step.
+
+A query that changes (`change`, `insert`, `insert_all`) is refused in a `read` step, with a message that says to use `write`.
+
+A database has readers only in WAL, which `open` puts a file into. `:memory:`, a temporary database and a file system without WAL have none, and there all steps take turns. SQLite only starts its `-wal` file over when no step is reading it, so reading steps that overlap without a pause would keep it growing. Once it is over 64 MiB, a writing step has it emptied: after its answer is given, new reading steps wait, those running end, and the file is cut to nothing. The next writes wait meanwhile. This takes tens of milliseconds and as long as the longest reading step still running, but no longer than `patience` (1 s if that is less). A step that runs longer than that, or another program that reads the file, keeps it from being emptied: then writing goes on, the file grows, and it is tried again 16 MiB later, so such a program, if it never stops reading, grows the file without end. Once nothing is in the way the file is cut back to 64 MiB or less.
+
+A step can't start another on the same database, nor close it: that is refused, as it would wait for itself. A program built to JavaScript, and a computation that a step forks and waits for, are not told so and wait for ever. Use a `Conn` only inside its step, one query after the other: kept or forked, its queries would run outside the transaction, or hold up the whole program.
+
+## What changed
+
+For a program written for the version with one connection:
+
+- A change (`change`, `insert`, `insert_all`) in a `read` step is refused. Use `write`.
+- A step inside a step of the same database is refused, where it waited for ever.
+- What a step sets on its connection stays on the writer: `PRAGMA` settings, `ATTACH`, and temp tables, views and triggers. A `read` step runs on another connection and doesn't see them. Those that change what a read gives are `case_sensitive_like`, `reverse_unordered_selects` and `trusted_schema`, and with `ATTACH` or a temp object a read that names it is refused as `no such table`. `PRAGMA locking_mode = EXCLUSIVE` shuts the other connections out: steps are refused as busy.
+- A database in WAL has three connections.
+
+`open_with(0, path, ..)` goes back to one connection, where reads see all of the above. The two refusals stay.
 
 ## While a query runs
 
 A statement that took long lately, or wasn't run yet, runs off the program's event loop, so requests that need no database are answered meanwhile. Quick ones stay on the loop, as a hand-off costs more than they do. This is for a program built with `bend -o` to a native binary; on the JavaScript lane every statement runs in place.
 
-- A database is one connection, so other steps on it wait their turn, without holding up anything else.
+- A slow step holds its own connection: other reading steps go on while there is a reader left, and writing steps wait their turn, without holding up anything else.
 - A statement that was quick and turns slow (other parameters, a cold disk) holds up the program once, and is moved off the loop for its next runs.
 
 ## Opening
@@ -72,7 +91,7 @@ One `open` takes about 240 queries: past that the build fails with `an arity ove
 
 An upgrade is a list of statements. The list only grows: a file remembers in `user_version` how many it had. One that had more than the program knows is refused.
 
-`close(db)` waits for the running step.
+`close(db)` waits for the running steps.
 
 ## Answers
 
@@ -108,6 +127,8 @@ Db.at(note(), "txet", row)
 - each value goes by its parameter's name
 - rows read back as the values their columns hold, none left out and in order
 - a step is kept whole or not at all, and is tried again while the database is busy
+- a change in a reading step is refused before SQLite hears of it
+- writing steps take the writer and reading steps a reader, and only a database in WAL has readers
 - queries after each other stop at the first that is refused, and a refusal is one of the four above
 - upgrades run once and in order
 

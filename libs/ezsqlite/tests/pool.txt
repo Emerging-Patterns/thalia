@@ -1,0 +1,22 @@
+write: 1
+read after it: 1
+a change in a reading step: refused, a reading step changes nothing: use Db.write for this query
+nothing came of it: 1
+read in read: refused, a step can't start inside a step of the same database
+write in read: refused, a step can't start inside a step of the same database
+read in write: refused, a step can't start inside a step of the same database
+write in write: refused, a step can't start inside a step of the same database
+close in a step: refused, a step can't start inside a step of the same database
+close in a step, then: 0
+still open: 1
+write beside them: 1
+read beside them: 2
+the reading step goes on
+changed in the step that saw one moment: 0
+slow: 3000000
+slow: 3000000
+close: done
+memory: write: 1
+memory: read after it: 1
+memory: a change in a reading step: refused, a reading step changes nothing: use Db.write for this query
+memory: close: done

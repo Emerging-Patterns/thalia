@@ -3,8 +3,11 @@ import Base
 import ./LAWS.bend as Laws
 import ./proofs/ParametersGoByName.bend as ParametersGoByName
 import ./proofs/QueriesNameWhatTheyAsk.bend as QueriesNameWhatTheyAsk
+import ./proofs/ReadersNeedWal.bend as ReadersNeedWal
+import ./proofs/ReadingStepsChangeNothing.bend as ReadingStepsChangeNothing
 import ./proofs/RowsReadBack.bend as RowsReadBack
 import ./proofs/StepsAreWholeOrNothing.bend as StepsAreWholeOrNothing
 import ./proofs/StepsStopAtARefusal.bend as StepsStopAtARefusal
 import ./proofs/TextsAreCutWhole.bend as TextsAreCutWhole
+import ./proofs/TheWalIsBounded.bend as TheWalIsBounded
 import ./proofs/UpgradesRunOnceInOrder.bend as UpgradesRunOnceInOrder

@@ -4,8 +4,11 @@
 import Base
 import ./laws/ParametersGoByName.bend as ParametersGoByName
 import ./laws/QueriesNameWhatTheyAsk.bend as QueriesNameWhatTheyAsk
+import ./laws/ReadersNeedWal.bend as ReadersNeedWal
+import ./laws/ReadingStepsChangeNothing.bend as ReadingStepsChangeNothing
 import ./laws/RowsReadBack.bend as RowsReadBack
 import ./laws/StepsAreWholeOrNothing.bend as StepsAreWholeOrNothing
 import ./laws/StepsStopAtARefusal.bend as StepsStopAtARefusal
 import ./laws/TextsAreCutWhole.bend as TextsAreCutWhole
+import ./laws/TheWalIsBounded.bend as TheWalIsBounded
 import ./laws/UpgradesRunOnceInOrder.bend as UpgradesRunOnceInOrder

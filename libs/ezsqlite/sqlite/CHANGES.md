@@ -29,3 +29,5 @@ as published; the two files in `effs/` are changed.
 - Three more functions of libsqlite3 are loaded: `sqlite3_db_mutex`,
   `sqlite3_mutex_enter`, `sqlite3_mutex_leave`.
 - The build fails when Bend's `io_work` is missing or of another type.
+- `db.wal.size(db)` answers the bytes of the database's WAL, from the file that
+  `sqlite3_file_control` hands out; `sqlite3_file_control` is loaded for it.
