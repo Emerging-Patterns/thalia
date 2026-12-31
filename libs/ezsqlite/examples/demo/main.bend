@@ -79,7 +79,7 @@ def tell(
 def with(opened: Db.Reply(Db.Db)) -> IO(Unit):
   match opened:
     case Fail{refusal}:
-      IO.print("not open: " ++ Db.why(refusal))
+      IO.die(Unit, 1, "not open: " ++ Db.why(refusal))
     case Done{+db}:
       do IO<Unit>:
         tell("two notes, the second is", Db.list(note()), both(db, "one", "two"))

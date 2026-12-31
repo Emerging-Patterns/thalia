@@ -6,7 +6,7 @@ a 2 for a flag: refused other, a row is not as declared: [{"type":"bool_type","l
 a NUL: [{"length":1,"bytes":3,"back":"a\u0000b"}]
 a refusal that ABORTs, then more, then No: refused its own, no
   has: [{"id":1,"text":"one","done":true}]
-a refusal that ROLLBACKs, then more, then No: refused other, database: attempt to write a readonly database
+a refusal that ROLLBACKs, then more, then No: refused read-only, database: attempt to write a readonly database
   has: [{"id":1,"text":"one","done":true}]
 a refusal that ROLLBACKs, then more, then Ok: refused other, database: cannot commit - no transaction is active
 a write before a refusal that ROLLBACKs, then Ok: refused other, database: cannot commit - no transaction is active

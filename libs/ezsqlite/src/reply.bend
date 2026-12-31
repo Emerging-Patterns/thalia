@@ -3,11 +3,18 @@
 import Base
 
 # why there is no value: another connection has the lock, what was written
-# breaks a constraint, the step itself said no, or anything else
+# breaks a constraint, the step itself said no, there is no room, nothing may be
+# written, the disk failed, the file is no sound database, it has been closed, or
+# anything else
 type Reason is Data:
   Busy{}
   Broken{}
   Own{}
+  Full{}
+  ReadOnly{}
+  Io{}
+  Corrupt{}
+  Closed{}
   Other{}
 
 # the reason, and what it says to people
@@ -41,6 +48,55 @@ def is_own(refusal: Refusal) -> Bool:
       True{}
     case _:
       False{}
+
+# whether the database or its disk had no room for what was written
+def is_full(refusal: Refusal) -> Bool:
+  match refusal:
+    case Refusal{Full{}, _}:
+      True{}
+    case _:
+      False{}
+
+# whether the database can't be written to
+def is_readonly(refusal: Refusal) -> Bool:
+  match refusal:
+    case Refusal{ReadOnly{}, _}:
+      True{}
+    case _:
+      False{}
+
+# whether reading or writing its files failed
+def is_io(refusal: Refusal) -> Bool:
+  match refusal:
+    case Refusal{Io{}, _}:
+      True{}
+    case _:
+      False{}
+
+# whether the file is damaged, or no database. SQLite says so of some reads that
+# the disk failed, too
+def is_corrupt(refusal: Refusal) -> Bool:
+  match refusal:
+    case Refusal{Corrupt{}, _}:
+      True{}
+    case _:
+      False{}
+
+# whether the database has been closed
+def is_closed(refusal: Refusal) -> Bool:
+  match refusal:
+    case Refusal{Closed{}, _}:
+      True{}
+    case _:
+      False{}
+
+# the status of a server that could not do as asked: 503 while the database is
+# busy, has no room, can't be written or is closed, as by a server that stops:
+# the same request may do later. 500 else
+def status(+refusal: Refusal) -> U32:
+  Bool.pick(U32, Bool.or(is_busy(refusal),
+    Bool.or(is_full(refusal),
+      Bool.or(is_readonly(refusal), is_closed(refusal)))), 503, 500)
 
 # what it says to people
 def why(refusal: Refusal) -> String:

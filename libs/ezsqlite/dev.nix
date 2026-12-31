@@ -17,6 +17,6 @@ in {
     wrap = tested "tests/wrap.sh" { inherit env; };
     # examples/api, thalia over a file, as a server that is asked. Not evidence
     # either.
-    served = tested "tests/served.sh" { tools = [ pkgs.curl ]; inherit env; };
+    served = tested "tests/served.sh" { tools = [ pkgs.curl pkgs.python3 ]; inherit env; };
   };
 }

@@ -1,0 +1,8 @@
+a first one: done
+the same again: a constraint, database: UNIQUE constraint failed: notes.title
+without a title: a constraint, database: NOT NULL constraint failed: notes.title
+by no author: a constraint, database: FOREIGN KEY constraint failed
+with an empty title: a constraint, database: CHECK constraint failed: length(title) > 0
+while nothing may be written: read-only, database: attempt to write a readonly database
+with no room: full, database: database or disk is full
+not a database: corrupt, database: file is not a database

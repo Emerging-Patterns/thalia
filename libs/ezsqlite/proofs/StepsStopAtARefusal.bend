@@ -18,7 +18,7 @@ def Laws.own_is_told(_A, _why):
   {==}
 
 def Laws.reasons_differ(_why):
-  ({==}, ({==}, ({==}, {==})))
+  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))))
 
 def Laws.why_is_said(_reason, _why):
   {==}

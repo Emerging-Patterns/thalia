@@ -179,11 +179,23 @@ def rows(
 def is_busy(+code: U32) -> Bool:  # noqa: L001 SQLite's numbers: tested (tests/values.bend)
   Bool.or(U32.is_eq(U32.and(code, 255), 5), U32.is_eq(U32.and(code, 255), 6))
 
-# why, by the number of SQLite's error
-def reason(+code: U32) -> R.Reason:  # noqa: L001 SQLite's numbers: tested (tests/values.bend)
-  Bool.pick(R.Reason, is_busy(code), R.Busy{},
-    Bool.pick(R.Reason, U32.is_eq(U32.and(code, 255), 19), R.Broken{},
-      R.Other{}))
+# why, by SQLite's primary number of an error: BUSY, LOCKED, READONLY, IOERR,
+# CORRUPT, FULL, CONSTRAINT and NOTADB
+def reason.of(+primary: U32) -> R.Reason:
+  Bool.pick(R.Reason, U32.is_eq(primary, 5), R.Busy{},
+    Bool.pick(R.Reason, U32.is_eq(primary, 6), R.Busy{},
+      Bool.pick(R.Reason, U32.is_eq(primary, 8), R.ReadOnly{},
+        Bool.pick(R.Reason, U32.is_eq(primary, 10), R.Io{},
+          Bool.pick(R.Reason, U32.is_eq(primary, 11), R.Corrupt{},
+            Bool.pick(R.Reason, U32.is_eq(primary, 13), R.Full{},
+              Bool.pick(R.Reason, U32.is_eq(primary, 19), R.Broken{},
+                Bool.pick(R.Reason, U32.is_eq(primary, 26), R.Corrupt{},
+                  R.Other{}))))))))
+
+# why, by the number of SQLite's error: an extended one says more in its upper
+# bytes, and its primary number is the lowest
+def reason(+code: U32) -> R.Reason:
+  reason.of(U32.and(code, 255))
 
 # an error of SQLite's, told
 def refused(  # noqa: L001 SQLite's numbers: tested (tests/values.bend)

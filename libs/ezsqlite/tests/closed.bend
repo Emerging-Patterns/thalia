@@ -2,6 +2,7 @@
 # back. What is printed is in tests/closed.txt.
 import Base
 import ../main.bend as Db
+import ./reasons.bend as Reasons
 
 def upgrades() -> List<&2, List<&2, String>>:
   [["CREATE TABLE t (n INT NOT NULL)", "INSERT INTO t VALUES (1)"]]
@@ -37,8 +38,9 @@ def said(says: String, got: Db.Reply(U32)) -> IO(Unit):
   match got:
     case Done{_}:
       IO.print(says ++ ": done")
-    case Fail{refusal}:
-      IO.print(says ++ ": refused, " ++ Db.why(refusal))
+    case Fail{+refusal}:
+      IO.print(says ++ ": refused " ++ Reasons.reason(refusal) ++ ", "
+        ++ Db.why(refusal))
 
 def told(says: String, step: IO(Db.Reply(U32))) -> IO(Unit):
   IO.bind(Db.Reply(U32), Unit, step, got => said(says, got))
@@ -47,8 +49,9 @@ def closed(says: String, got: Db.Reply(Unit)) -> IO(Unit):
   match got:
     case Done{_}:
       IO.print(says ++ ": done")
-    case Fail{refusal}:
-      IO.print(says ++ ": refused, " ++ Db.why(refusal))
+    case Fail{+refusal}:
+      IO.print(says ++ ": refused " ++ Reasons.reason(refusal) ++ ", "
+        ++ Db.why(refusal))
 
 def shut(says: String, db: Db.Db) -> IO(Unit):
   IO.bind(Db.Reply(Unit), Unit, Db.close(db), got => closed(says, got))

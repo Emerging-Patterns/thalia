@@ -120,6 +120,10 @@ An upgrade is a list of statements. The list only grows: a file remembers in `us
 
 `close(db)` lets the running steps end first, and those that wait for their turn. After it, `read`, `write`, `read_slow` and `close` itself answer `Fail` at once, and `Db.why` of it is `the database is closed`: a request that arrives while a server stops gets that. A step asked for while `close` still waits either runs or gets the same answer when `close` is done.
 
+## The file under a running program
+
+Don't move, replace or delete a database file that a program has open, or its `-wal` and `-shm` files. The program goes on with the file it opened: writes are still answered `Done`, some reads are refused with `disk I/O error`, and writes that were answered can be gone once it ends. ezsqlite does not check for this. Stop the program first. To copy a database that is in use, have another program use SQLite's [backup](https://sqlite.org/backup.html) (`sqlite3 notes.db ".backup copy.db"`) or [`VACUUM INTO`](https://sqlite.org/lang_vacuum.html#vacuuminto) (`sqlite3 notes.db "VACUUM INTO 'copy.db'"`), not copy the file. A step is a transaction, and SQLite takes no `VACUUM` in one.
+
 ## Answers
 
 Every call answers a `Db.Reply(A)`, which is Base's `Result`: `Done{value}`, or `Fail{refusal}`. `Db.why(refusal)` is its text, and one of these is so:
@@ -129,7 +133,26 @@ Every call answers a `Db.Reply(A)`, which is Base's `Result`: `Done{value}`, or 
 | `is_busy(refusal)` | another program kept the database busy for longer than `patience` |
 | `is_constraint(refusal)` | a constraint: UNIQUE, NOT NULL, CHECK, a foreign key, `RAISE(ABORT, ..)` |
 | `is_own(refusal)` | the step refused by itself, with `Db.refuse(A, "no such note")` |
+| `is_full(refusal)` | no room for what was to be written: the disk is full, or the database is at `max_page_count` |
+| `is_readonly(refusal)` | the database can't be written: the file or its directory is read-only |
+| `is_io(refusal)` | reading or writing its files failed |
+| `is_corrupt(refusal)` | the file is damaged, or is no database |
+| `is_closed(refusal)` | the database has been closed: a request that arrives while a server stops |
 | none of them | any other error, a row that isn't as declared, a SQLite before 3.45 |
+
+The reason comes from SQLite's number for the error, never from the text of it. A constraint's text names what SQLite names: `UNIQUE constraint failed: notes.title`, `NOT NULL constraint failed: notes.title`, `CHECK constraint failed: length(title) > 0`, and for a foreign key only `FOREIGN KEY constraint failed`.
+
+SQLite tells some failed reads (EIO) as `database disk image is malformed`, so `is_corrupt` can be a disk that failed rather than a file that is damaged: see the system's log before giving the file up.
+
+### Behind a server
+
+Log `Db.why(refusal)` for whoever runs the server, and keep it from the client: it can name tables and columns, quote a `CHECK`, and a row that isn't as declared is told with its values. `Db.status(refusal)` is the status to answer with, 503 while the database is busy, full, read-only or closed, and 500 else. ezhttp's `log.err` writes a line that is dropped when stderr can't take it, where `IO.print_err` would end the server. [examples/api](../examples/api/main.bend) does it so:
+
+```
+case Fail{+refusal}:
+  IO.bind(Unit, T.Reply<A>, Log.log.err(Db.why(refusal)), _u =>
+    IO.pure(T.Reply<A>, T.No{Db.status(refusal), "the database refused"}))
+```
 
 ## What doesn't compile
 
@@ -158,7 +181,8 @@ Db.at(note(), "txet", row)
 - writing steps take the writer and reading steps a reader, and only a database in WAL has readers
 - of the marked slow steps, fewer run at once than there are readers, when there are two or more, and one otherwise
 - a reading step that gets its turn while the WAL is being emptied gives it back and runs nothing with it, so the emptying waits only for the steps already running
-- queries after each other stop at the first that is refused, and a refusal is one of the four above
+- queries after each other stop at the first that is refused, and a refusal is one of those above
+- an error of SQLite's gets its reason from its number, and every number not named there is none of them
 - upgrades run once and in order
 
 That SQLite does what it says of transactions and JSON is trusted, as is the C that runs a statement off the loop ([sqlite/CHANGES.md](../sqlite/CHANGES.md)); [tests/](../tests) run it on real files, with several programs at once and with programs killed at any moment.
