@@ -2,7 +2,7 @@
 # compiler, so that a route there is has none of it.
 import Base
 import ./headers.bend as Headers
-import ezhttp@0.60.0.0/src/safe.bend as Safe
+import ezhttp@0.61.0.0/src/safe.bend as Safe
 import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
 import 0x88ca80229914d32ca7fe373fd1d1be7c/src/declared.bend as Shapes
 import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/defs/schemas.bend as Names

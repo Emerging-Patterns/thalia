@@ -1,6 +1,6 @@
 # proofs of laws/NeedsComeFirst.bend
 import Base
-import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Http
 import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/bools.bend as Bools
 import 0x88ca80229914d32ca7fe373fd1d1be7c/main.bend as E
 import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S

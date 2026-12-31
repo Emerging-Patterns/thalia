@@ -7,9 +7,9 @@
 #                                on them after 1 s: they are let go only once
 #                                `close` is asked, with the WAL still to empty
 import Base
-import ezhttp@0.60.0.0/main.bend as Http
-import ezhttp@0.60.0.0/src/http.bend as Msg
-import ezhttp@0.60.0.0/src/server.bend as Server
+import ezhttp@0.61.0.0/main.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Msg
+import ezhttp@0.61.0.0/src/server.bend as Server
 import ../../../main.bend as T
 import ../main.bend as Db
 

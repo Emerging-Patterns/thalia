@@ -1,6 +1,6 @@
 # The proofs of laws/HandlersHeadersAreSent.bend.
 import Base
-import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
@@ -16,7 +16,7 @@ import ../src/headers.bend as Headers
 import ../src/route.bend as R
 import ../src/value.bend as V
 import ../src/declared.bend as Declared
-import ezhttp@0.60.0.0/src/safe.bend as Safe
+import ezhttp@0.61.0.0/src/safe.bend as Safe
 
 # an `or` with nothing
 law or_false:

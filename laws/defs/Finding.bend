@@ -1,6 +1,6 @@
 # The routes that a path is known to, and those that answer a request.
 import Base
-import ezhttp@0.60.0.0/src/qs.bend as Qs
+import ezhttp@0.61.0.0/src/qs.bend as Qs
 import ../../src/document.bend as D
 import ../../src/route.bend as R
 

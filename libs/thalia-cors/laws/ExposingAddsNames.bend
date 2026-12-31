@@ -3,7 +3,7 @@
 # those it can't. `exposing(names, cfg)` adds these names to those of `cfg`, in
 # their order, and changes nothing else of who may ask or with what.
 import Base
-import ezhttp@0.60.0.0/src/cors.bend as Rules
+import ezhttp@0.61.0.0/src/cors.bend as Rules
 import ../main.bend as Cors
 
 # LAW: the names are added after those there were, and the rest is the same

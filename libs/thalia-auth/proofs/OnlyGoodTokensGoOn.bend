@@ -1,6 +1,6 @@
 # proofs of laws/OnlyGoodTokensGoOn.bend
 import Base
-import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Http
 import ../laws/OnlyGoodTokensGoOn.bend as Laws
 import ../main.bend as Auth
 

@@ -1,7 +1,7 @@
 # What src/media.bend finds in a request's headers is what laws/defs/Media.bend
 # says of them.
 import Base
-import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Http
 import ../../laws/defs/Media.bend as Defs
 import ../../src/input.bend as I
 import ../../src/media.bend as M

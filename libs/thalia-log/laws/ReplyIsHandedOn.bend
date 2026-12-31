@@ -5,7 +5,7 @@
 # any writer of the line. That main.bend gives the plugin ezhttp's `log.out`,
 # and that the clock does what Base says of it, is not proved.
 import Base
-import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Http
 import ../src/step.bend as Step
 import ../src/line.bend as Line
 

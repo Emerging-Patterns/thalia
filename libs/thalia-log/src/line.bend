@@ -1,7 +1,7 @@
 # The line that the log has for a request.
 import Base
-import ezhttp@0.60.0.0/src/http.bend as Http
-import ezhttp@0.60.0.0/src/qs.bend as Qs
+import ezhttp@0.61.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/qs.bend as Qs
 
 # --- what is escaped ---
 

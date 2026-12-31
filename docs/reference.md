@@ -481,11 +481,11 @@ An app meets these names:
 
 | Import | What it has |
 | :-- | :-- |
-| `import ezhttp@0.60.0.0/main.bend as Http` | `Http.http.serve_forever_octets`, the server |
-| `import ezhttp@0.60.0.0/src/http.bend as Msg` | `Header` and `H`, `Request`, `Reply` |
-| `import ezhttp@0.60.0.0/src/log.bend as Log` | `log.err`, a line to stderr |
-| `import ezhttp@0.60.0.0/src/server.bend as Server` | `Raw`, the request a server's handler gets, `Answer`, `server.text` |
-| `import ezhttp@0.60.0.0/src/wirespec.bend as Wire` | `wire.octets` |
+| `import ezhttp@0.61.0.0/main.bend as Http` | `Http.http.serve_forever_octets`, the server |
+| `import ezhttp@0.61.0.0/src/http.bend as Msg` | `Header` and `H`, `Request`, `Reply` |
+| `import ezhttp@0.61.0.0/src/log.bend as Log` | `log.err`, a line to stderr |
+| `import ezhttp@0.61.0.0/src/server.bend as Server` | `Raw`, the request a server's handler gets, `Answer`, `server.text` |
+| `import ezhttp@0.61.0.0/src/wirespec.bend as Wire` | `wire.octets` |
 | `import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes` | `Bytes`, to name the type of a body |
 | `import ezjson@1.14.0.0/main.bend as Json` | `Json.obj` and the rest, to make a value of `object()` or `any()` |
 | `import ezjson@1.14.0.0/src/value.bend as Value` | `Value.Json`, the type of such a value |
@@ -498,8 +498,8 @@ Keep the test in a file of its own that imports the app's: the app's `main` is n
 
 ```bend
 import Base
-import ezhttp@0.60.0.0/src/http.bend as Msg
-import ezhttp@0.60.0.0/src/wirespec.bend as Wire
+import ezhttp@0.61.0.0/src/http.bend as Msg
+import ezhttp@0.61.0.0/src/wirespec.bend as Wire
 import ../../main.bend as T
 import ./main.bend as App
 

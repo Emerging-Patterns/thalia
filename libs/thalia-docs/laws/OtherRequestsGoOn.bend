@@ -3,8 +3,8 @@
 # couldn't be read all go on to what answers, which is asked once, and its
 # reply is handed on as it is: as if the plugin weren't there.
 import Base
-import ezhttp@0.60.0.0/src/http.bend as Http
-import ezhttp@0.60.0.0/src/qs.bend as Qs
+import ezhttp@0.61.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/qs.bend as Qs
 import ../main.bend as Docs
 
 # LAW: a method other than GET and HEAD goes on, whatever the path

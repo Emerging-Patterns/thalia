@@ -6,8 +6,8 @@
 # the others by Cors). The `cfg` they are given is `opened`, which takes
 # `credentials` off beside a `*` (laws/StarSendsNoCookies.bend).
 import Base
-import ezhttp@0.60.0.0/src/cors.bend as Rules
-import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/cors.bend as Rules
+import ezhttp@0.61.0.0/src/http.bend as Http
 import ../main.bend as Cors
 
 # LAW: a preflight is answered by the rules, and what answers isn't asked

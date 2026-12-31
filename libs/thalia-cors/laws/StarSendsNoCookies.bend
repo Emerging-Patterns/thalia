@@ -7,8 +7,8 @@
 #
 # also rests on: ezhttp's laws by `Cors` (which origins get which headers)
 import Base
-import ezhttp@0.60.0.0/src/cors.bend as Rules
-import ezhttp@0.60.0.0/src/http.bend as Http
+import ezhttp@0.61.0.0/src/cors.bend as Rules
+import ezhttp@0.61.0.0/src/http.bend as Http
 import ./defs/Open.bend as Open
 import ../main.bend as Cors
 

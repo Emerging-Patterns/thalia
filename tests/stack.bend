@@ -1,9 +1,9 @@
 # A server for tests/stack.sh: bodies and answers of many items, to see that a
 # JavaScript build lives through them on the stack it is given.
 import Base
-import ezhttp@0.60.0.0/main.bend as Http
-import ezhttp@0.60.0.0/src/http.bend as Msg
-import ezhttp@0.60.0.0/src/server.bend as Server
+import ezhttp@0.61.0.0/main.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Msg
+import ezhttp@0.61.0.0/src/server.bend as Server
 import ../main.bend as T
 
 def pair() -> T.Shape():

@@ -20,7 +20,7 @@ ez init myapp
 git add -A
 ez add Emerging-Patterns/thalia
 ez add Emerging-Patterns/thalia --package thalia-cors
-ez add ezhttp@0.60.0.0
+ez add ezhttp@0.61.0.0
 ```
 
 ## Usage
@@ -29,9 +29,9 @@ Put this in `main.bend`, with the lines `ez add` printed in place of those with 
 
 ```bend
 import Base
-import ezhttp@0.60.0.0/main.bend as Http
-import ezhttp@0.60.0.0/src/http.bend as Msg
-import ezhttp@0.60.0.0/src/server.bend as Server
+import ezhttp@0.61.0.0/main.bend as Http
+import ezhttp@0.61.0.0/src/http.bend as Msg
+import ezhttp@0.61.0.0/src/server.bend as Server
 import 0x.../main.bend as T  # the line ez add printed for thalia
 import 0x.../main.bend as Cors  # the line ez add printed for thalia-cors
 
