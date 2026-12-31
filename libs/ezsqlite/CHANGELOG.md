@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.21.0...ezsqlite-v0.22.0) (2026-12-31)
+
+
+### Features
+
+* reading steps of ezsqlite run beside each other, on two connections ([#107](https://github.com/Emerging-Patterns/thalia/issues/107)) ([2f589d7](https://github.com/Emerging-Patterns/thalia/commit/2f589d7530ff344d072e72df62ce006b27cc9a5c))
+
 ## [0.21.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.20.0...ezsqlite-v0.21.0) (2026-12-31)
 
 
