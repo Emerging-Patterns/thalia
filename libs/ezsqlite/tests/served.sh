@@ -36,3 +36,30 @@ kill $api
 wait $api || true
 serve
 asked '[{"id":1,"text":"milk"},{"id":2,"text":"eggs"}] 200' $at/notes
+kill $api
+wait $api || true
+
+# A query of seconds holds up no other request. The margin is wide: the query
+# takes some 4 s, and /health has 2 s where it needs milliseconds.
+bend tests/slow.bend -o "$dir/slow"
+(cd "$dir" && exec ./slow) &
+api=$!
+at=http://127.0.0.1:18768
+for i in $(seq 50); do curl -s -m 5 -o /dev/null $at/health && break; sleep 0.1; done
+kill -0 $api
+beside() {
+  curl -s -m 100 -o "$dir/slow.txt" $at/slow &
+  counting=$!
+  sleep 0.3
+  asked '[] 200' -m 2 $at/health
+  kill -0 $counting || { echo "/slow ended before /health was asked" >&2; exit 1; }
+  wait $counting
+  [ "$(cat "$dir/slow.txt")" = '[{"n":30000000}]' ] || { cat "$dir/slow.txt" >&2; exit 1; }
+}
+beside
+# once more, now that the query is known to be slow
+beside
+# a client that hangs up in the middle leaves the database to the next one
+curl -s -m 0.5 $at/slow && exit 1
+asked '[] 200' -m 2 $at/health
+asked '[{"n":30000000}] 200' -m 100 $at/slow

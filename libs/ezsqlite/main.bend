@@ -24,15 +24,25 @@
 #
 # Trusted, not proved: SQLite, from 3.45 on for floats in JSON, does what it
 # says of BEGIN IMMEDIATE, COMMIT, ROLLBACK, `user_version` and JSON; the order
-# of a query's rows stays when they are read out of it; bend-kit-sqlite hands
-# texts on as they are; ezjson and ezschema by their own laws. This file is not
-# in the laws, as it does the talking to SQLite: tests/ run it on real files.
+# of a query's rows stays when they are read out of it; the binding in sqlite/
+# (bend-kit-sqlite, with a change: sqlite/CHANGES.md) hands texts on as they
+# are; ezjson and ezschema by their own laws. This file is not in the laws, as
+# it does the talking to SQLite: tests/ run it on real files.
+#
+# Also trusted, in C (sqlite/effs/sqlite.c): a step of SQLite's that is likely
+# to be long runs off Bend's event loop, on a helper thread, so the program's
+# other work goes on. That rests on `io_work`, which Bend's runtime does not
+# document, on the helper touching nothing of Bend's, and on a statement being
+# out of reach of every effect while it runs. A step here has its connection to
+# itself (`lock`), so no query waits on SQLite for another's on the loop. That
+# holds for a `Conn` used only inside its step: don't keep one, and don't fork
+# queries on one.
 #
 # Not here: blobs (JSON has none; a query for one is refused), and more than one
 # step at a time on a connection. A step that reads may write, and what it wrote
 # is gone when it ends.
 import Base
-import bend-kit-sqlite@0.1.1.0/sqlite.bend as Sql
+import ./sqlite/sqlite.bend as Sql
 import 0xaa99869ba421a12e3a77725fd6c81dfd/main.bend as E
 import 0xaa99869ba421a12e3a77725fd6c81dfd/src/shape.bend as S
 import 0xaa99869ba421a12e3a77725fd6c81dfd/src/number.bend as N
@@ -349,7 +359,7 @@ type Conn is Data:  # noqa: L001 holds a handle (trusted above)
   Conn{handle: U32}
 
 # what an effect of SQLite's answers: its value, or a code and a message
-def Res(-A: Type) -> Type:  # noqa: L001 what bend-kit-sqlite's effects answer
+def Res(-A: Type) -> Type:  # noqa: L001 what the binding's effects answer
   Result<&1, &1, U32 & String, A>
 
 # what an effect of SQLite's gives the next one

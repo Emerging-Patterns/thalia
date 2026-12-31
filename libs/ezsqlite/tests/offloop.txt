@@ -1,0 +1,19 @@
+table: no row
+  finalize: done
+insert: no row
+  finalize: done
+again: 19 UNIQUE constraint failed: t.x
+  finalize: done
+insert: 19 UNIQUE constraint failed: t.x
+  finalize: done
+while it runs
+  finalize: 21 bad handle
+  reset: 21 bad handle
+  bind: 21 bad handle
+  step: 21 bad handle
+  column: 21 bad handle
+  close: 5 database has open statements
+the step: a row
+its number: 3000000
+finalize: done
+the program ends in the middle of a write
