@@ -5,7 +5,7 @@ import ezhttp@0.61.0.0/src/http.bend as Http
 import ezhttp@0.61.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/declared.bend as Shapes
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/declared.bend as Shapes
 import ./declared.bend as Declared
 import ./document.bend as D
 import ./headers.bend as Headers

@@ -5,6 +5,7 @@ import ezjson@1.14.0.0/src/value.bend as Value
 import ../laws/ValuesAreWrittenAsJson.bend as Laws
 import ../src/facts/defs/values.bend as Defs
 import ../src/shape.bend as S
+import ../src/flat.bend as Flat
 import ../src/facts/writes.bend as Writes
 import ../src/facts/wrote.bend as Wrote
 
@@ -105,8 +106,12 @@ def Laws.none_left_out(name, _says, of, rest, others):
 def Laws.put_first(_name, _value, _members):
   {==}
 
-def Laws.text_printed(_shape, _value):
-  {==}
+def Laws.text_printed(shape, value):
+  Equal.cong(Value.Json, String, x => Json.print(x), Flat.json(shape, value), S.json(shape, value),
+    Wrote.json_same(shape, value))
+
+def Laws.json_given(shape, value):
+  Wrote.json_same(shape, value)
 
 def Laws.looped_written(shape, value):
   Wrote.json_same(shape, value)

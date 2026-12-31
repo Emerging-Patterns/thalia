@@ -140,6 +140,12 @@ law text_printed:
   for +value: S.Of(shape)
   {E.print(shape, value) == Json.print(S.json(shape, value)) : String}
 
+# LAW: a value as JSON, as an app asks for it, is that
+law json_given:
+  for +shape: S.Shape
+  for +value: S.Of(shape)
+  {E.json(shape, value) == S.json(shape, value) : Value.Json}
+
 # LAW: a loop writes the same, so an answer may have any number of items
 law looped_written:
   for +shape: S.Shape

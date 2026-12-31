@@ -2,11 +2,11 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/number.bend as N
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/shape.bend as S
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/bools.bend as Bools
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/flat.bend as Flat
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/wrote.bend as Wrote
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/number.bend as N
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/shape.bend as S
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/bools.bend as Bools
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/flat.bend as Flat
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/wrote.bend as Wrote
 import ../../laws/OnlyJsonIsSent.bend as Laws
 import ../../main.bend as T
 import ../../src/route.bend as R
@@ -302,9 +302,8 @@ def refused(status, answer, value, open, same, none):
       %Equal.sym(Bool, V.loose(answer), True{}, same) :
         {T.judged(V.fit(_, S.json(answer, value)), status, answer,
           S.json(answer, value)) == Laws.refused() : R.Said}
-      %Equal.sym(Bool, V.is_value.loop(S.json(answer, value), V.Whole{}, True{}),
-          V.is_value(S.json(answer, value), V.Whole{}),
-            Answered.is_value_same(S.json(answer, value), V.Whole{}, True{})) :
+      %Equal.sym(Bool, V.is_value.deep(S.json(answer, value)),
+          V.is_value(S.json(answer, value), V.Whole{}), Answered.is_value_whole(S.json(answer, value))) :
         {T.judged(_, status, answer, S.json(answer, value)) == Laws.refused() : R.Said}
       %Equal.sym(Bool, V.is_value(S.json(answer, value), V.Whole{}), False{},
         none) : {T.judged(_, status, answer, S.json(answer, value))

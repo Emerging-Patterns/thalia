@@ -2,9 +2,9 @@
 import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/number.bend as N
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/shape.bend as S
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/bools.bend as Bools
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/number.bend as N
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/shape.bend as S
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/bools.bend as Bools
 import ./lemmas/Answered.bend as Answered
 import ../laws/OnlyJsonIsSent.bend as Laws
 import ../main.bend as T
@@ -39,6 +39,6 @@ def Laws.defaults_found(_place, _name, _says, _default, _of, _rest, _more):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))
 
 def Laws.loose_shapes(_name, _says, _of, _rest, _presence, default):
-  +same = {Answered.is_value_same(default, V.Whole{}, True{})
-    : {V.is_value.loop(default, V.Whole{}, True{}) == V.is_value(default, V.Whole{}) : Bool}}
+  +same = {Answered.is_value_whole(default)
+    : {V.is_value.deep(default) == V.is_value(default, V.Whole{}) : Bool}}
   (same, (same, ({==}, ({==}, ({==}, {==})))))

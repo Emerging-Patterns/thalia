@@ -1,7 +1,7 @@
 # proofs of laws/ClosingTakesOneFirst.bend
 import Base
 import ../src/pool.bend as Pool
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/facts/bools.bend as Bools
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/bools.bend as Bools
 import ../laws/ClosingTakesOneFirst.bend as Laws
 
 def Laws.a_close_takes_first_what_there_is_one_of(readers, marks):

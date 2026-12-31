@@ -4,8 +4,9 @@ import Base
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ./reply.bend as R
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/shape.bend as S
-import 0xc0d6fb9a85190e01ca45930f6c0d39dc/src/check.bend as Check
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/shape.bend as S
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/check.bend as Check
+import 0x2fe213fc28ca43d961ca4769e2026d80/src/flat.bend as Flat
 import ./text.bend as Text
 import ./query.bend as Q
 
@@ -20,12 +21,12 @@ def trouble(  # noqa: L001 by Q.trouble, which has laws
   Q.trouble(asks, gives, Text.used(Text.cut(txt)), Text.closed(txt, False{}))
 
 # the parameters of a query in JSON, when it asks for any
-def args(+asks: S.Shape, value: S.Of(asks)) -> Maybe<&2, String>:  # noqa: L001 prints S.json, which has laws
+def args(+asks: S.Shape, value: S.Of(asks)) -> Maybe<&2, String>:  # noqa: L001 prints Flat.json, which has laws
   match asks value:
     case S.End{} _:
       None{}
     case +asks value:
-      Some{Json.print(S.json(asks, value))}
+      Some{Json.print(Flat.json(asks, value))}
 
 # --- rows ---
 
