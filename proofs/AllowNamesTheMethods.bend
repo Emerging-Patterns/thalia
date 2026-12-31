@@ -99,7 +99,7 @@ def known_then(routes, parts, seen, method, X, f, g, ih):
       %or_none(Shapes.has(method, seen)) :
         {f(seen) == g(_) : X}
       ih(seen)
-    case Con{R.Route{D.Doc{+of, +path, _, _, _, _, _, _, _, _}, _}, more}:
+    case Con{R.Route{+of, +path, _}, more}:
       +known = {Defs.known(path, parts) : Bool}
       +now = {Bool.pick(List<&2, String>, known, of <> seen, seen)
         : List<&2, String>}

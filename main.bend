@@ -496,8 +496,9 @@ def route(
   +answer: S.Shape,
   handler: I.Takes(inputs, IO(Reply<S.Of(answer)>))
 ) -> R.Route<routed(Declared.refused(status, path, inputs, answer))>:
-  R.Route{D.Doc{verb, path, id, says, inputs, status, answer, [], [], ""},
-    asked => on(inputs, status, answer, handler, asked)}
+  R.Route{verb, path, _u =>
+    (R.About{id, says, inputs, status, answer, [], [], ""},
+      asked => on(inputs, status, answer, handler, asked))}
 
 # a GET that answers 200
 def get(
@@ -693,11 +694,11 @@ def route_for(  # noqa: S009 what `route` takes, and the need
 ) -> R.Route<Needing(A, need, status, path, inputs, answer)>:
   match need:
     case Needs{+needed, +missing, others, find}:
-      R.Route{D.Doc{verb, path, id, says,
-          List.append(&2, I.Input, needed, inputs), status, answer,
-          missing <> others, [], ""},
-        asked => needing(A, needed, missing, find, asked,
-          value => rest => on(inputs, status, answer, handler(value), rest))}
+      R.Route{verb, path, _u =>
+        (R.About{id, says, List.append(&2, I.Input, needed, inputs), status,
+            answer, missing <> others, [], ""},
+          asked => needing(A, needed, missing, find, asked,
+            value => rest => on(inputs, status, answer, handler(value), rest)))}
 
 # --- a route's own refusals ---
 
@@ -723,12 +724,16 @@ def wrongly(
       Declared.misrefused(List.append(&2, Declared.Refusal(), had, refused),
         status, inputs)
 
-# what is told of a route, with these refusals after those it has
-def telling(doc: D.Doc, refused: List<&2, Declared.Refusal()>) -> D.Doc:
-  match doc:
-    case D.Doc{verb, path, id, says, inputs, status, answer, had, sends, tag}:
-      D.Doc{verb, path, id, says, inputs, status, answer,
-        List.append(&2, Declared.Refusal(), had, refused), sends, tag}
+# what a route tells of and does, with these refusals after those it has
+def telling(
+  got: R.About & (R.Asked -> IO(R.Said)),
+  refused: List<&2, Declared.Refusal()>
+) -> R.About & (R.Asked -> IO(R.Said)):
+  (about, run) = got
+  match about:
+    case R.About{id, says, inputs, status, answer, had, sends, tag}:
+      (R.About{id, says, inputs, status, answer,
+        List.append(&2, Declared.Refusal(), had, refused), sends, tag}, run)
 
 # how a route is declared once it says these refusals too
 def Refused(
@@ -736,8 +741,8 @@ def Refused(
   route: Route()
 ) -> R.Declaration:
   match route:
-    case R.Route{doc, _}:
-      refusing(wrongly(refused, doc))
+    case R.Route{verb, path, more}:
+      refusing(wrongly(refused, R.whole(verb, path, more(Unit{}))))
     case R.Group{_, _}:
       R.RefusalsDeclaredWrong{"a group takes no refusals: give them to its routes"}
     case R.Never{gone, _}:
@@ -751,8 +756,8 @@ def refuses(
   route: Route()
 ) -> R.Route<Refused(refused, route)>:
   match route:
-    case R.Route{doc, run}:
-      R.Route{telling(doc, refused), run}
+    case R.Route{verb, path, more}:
+      R.Route{verb, path, _u => telling(more(Unit{}), refused)}
     case R.Group{tag, routes}:
       R.Group{tag, routes}
     case R.Never{gone, _}:
@@ -782,11 +787,15 @@ def sending(trouble: Maybe<&2, String>) -> R.Declaration:
       R.HeadersDeclaredWrong{why}
 
 # the headers a route has declared and these after them
-def heading(doc: D.Doc, sends: List<&2, Declared.Sent()>) -> D.Doc:
-  match doc:
-    case D.Doc{verb, path, id, says, inputs, status, answer, refused, had, tag}:
-      D.Doc{verb, path, id, says, inputs, status, answer, refused,
-        List.append(&2, Declared.Sent(), had, sends), tag}
+def heading(
+  got: R.About & (R.Asked -> IO(R.Said)),
+  sends: List<&2, Declared.Sent()>
+) -> R.About & (R.Asked -> IO(R.Said)):
+  (about, run) = got
+  match about:
+    case R.About{id, says, inputs, status, answer, refused, had, tag}:
+      (R.About{id, says, inputs, status, answer, refused,
+        List.append(&2, Declared.Sent(), had, sends), tag}, run)
 
 # what is wrong with these headers beside those a route has already
 def misheaded(
@@ -803,8 +812,8 @@ def Declaring(
   route: Route()
 ) -> R.Declaration:
   match route:
-    case R.Route{doc, _}:
-      sending(misheaded(sends, doc))
+    case R.Route{verb, path, more}:
+      sending(misheaded(sends, R.whole(verb, path, more(Unit{}))))
     case R.Group{_, _}:
       R.HeadersDeclaredWrong{"a group takes no headers: give them to its routes"}
     case R.Never{gone, _}:
@@ -818,8 +827,8 @@ def sends(
   route: Route()
 ) -> R.Route<Declaring(sends, route)>:
   match route:
-    case R.Route{doc, run}:
-      R.Route{heading(doc, sends), run}
+    case R.Route{verb, path, more}:
+      R.Route{verb, path, _u => heading(more(Unit{}), sends)}
     case R.Group{tag, routes}:
       R.Group{tag, routes}
     case R.Never{gone, _}:

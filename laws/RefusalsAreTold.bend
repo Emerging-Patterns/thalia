@@ -47,12 +47,14 @@ law refusals_kept:
   for +answer: S.Shape
   for +had: List<&2, Declared.Refusal()>
   for run: R.Asked -> IO(R.Said)
-  {T.refuses(refused, R.Route{D.Doc{verb, path, id, says, inputs, status,
-      answer, had, sends, tag}, run})
-    == R.Route{D.Doc{verb, path, id, says, inputs, status, answer,
-      List.append(&2, Declared.Refusal(), had, refused), sends, tag}, run}
-    : R.Route<T.Refused(refused, R.Route{D.Doc{verb, path, id, says, inputs,
-      status, answer, had, sends, tag}, run})>}
+  {T.refuses(refused, R.made(R.Sound{}, D.Doc{verb, path, id, says, inputs,
+      status, answer, had, sends, tag}, run))
+    == R.made(T.Refused(refused, R.made(R.Sound{}, D.Doc{verb, path, id, says,
+        inputs, status, answer, had, sends, tag}, run)),
+      D.Doc{verb, path, id, says, inputs, status, answer,
+        List.append(&2, Declared.Refusal(), had, refused), sends, tag}, run)
+    : R.Route<T.Refused(refused, R.made(R.Sound{}, D.Doc{verb, path, id, says,
+      inputs, status, answer, had, sends, tag}, run))>}
 
 # LAW: what the document says of a route besides its answers is what it says of
 # the one that declares no refusal
@@ -152,7 +154,7 @@ law declared_type:
   for +answer: S.Shape
   for +had: List<&2, Declared.Refusal()>
   for run: R.Asked -> IO(R.Said)
-  {T.Refused(refused, R.Route{D.Doc{verb, path, id, says, inputs, status,
-      answer, had, sends, tag}, run})
+  {T.Refused(refused, R.made(R.Sound{}, D.Doc{verb, path, id, says, inputs, status,
+      answer, had, sends, tag}, run))
     == T.refusing(Declared.misrefused(List.append(&2, Declared.Refusal(),
       had, refused), status, inputs)) : R.Declaration}

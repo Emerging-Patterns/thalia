@@ -30,6 +30,35 @@ def passed(slots, same, id, rest, wants, none, ih):
     case Some{_} True{}:
       Empty.absurd({Some{id} == wants : Maybe<&2, String>}, Bools.absurd(none))
 
+# a route that doesn't answer is not the one chosen, whatever else is told of
+# it
+law passed_route:
+  for +of: String
+  for +path: String
+  for got: R.About & (R.Asked -> IO(R.Said))
+  for -docs: List<&2, D.Doc>
+  for +verb: String
+  for +parts: List<&2, String>
+  for -wants: Maybe<&2, String>
+  for +none: {Bool.and(Defs.known(path, parts), String.eq(of, verb)) == False{}
+    : Bool}
+  for ih: {R.chosen(docs, verb, parts) == wants : Maybe<&2, String>}
+  {R.chosen(R.whole(of, path, got) <> docs, verb, parts) == wants
+    : Maybe<&2, String>}
+
+def passed_route(of, path, got, docs, verb, parts, wants, none, ih):
+  (about, run) = got
+  match about:
+    case R.About{+id, _, _, _, _, _, _, _}:
+      +slots = R.slots(String.split(path, '/'), parts)
+      %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(path, parts),
+        R.slots(String.split(path, '/'), parts),
+        Near.matched_slots(path, parts)) :
+        {R.chosen.at(_, String.eq(of, verb), id,
+          _u => R.chosen(docs, verb, parts)) == wants : Maybe<&2, String>}
+      passed(slots, String.eq(of, verb), id, _u => R.chosen(docs, verb, parts),
+        wants, none, ih)
+
 # routes that don't answer leave it to what comes after them. "None of these
 # answers" is said as `h` of it, as FirstRouteAnswers' `skipped` says it, so
 # that the two halves of a group and what follows it are told apart without
@@ -51,17 +80,10 @@ def over(routes, rest, verb, parts, wants, h, top, none, ih):
   match routes:
     case Nil{}:
       ih(none)
-    case Con{R.Route{D.Doc{+of, +path, +id, _, _, _, _, _, _, _}, _}, more}:
-      +slots = R.slots(String.split(path, '/'), parts)
+    case Con{R.Route{+of, +path, about}, more}:
       +this = {Bool.and(Defs.known(path, parts), String.eq(of, verb)) : Bool}
-      %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(path, parts),
-        R.slots(String.split(path, '/'), parts),
-        Near.matched_slots(path, parts)) :
-        {R.chosen.at(_, String.eq(of, verb), id,
-          _u => R.chosen(R.told(more, rest), verb, parts)) == wants
-          : Maybe<&2, String>}
-      passed(slots, String.eq(of, verb), id,
-        _u => R.chosen(R.told(more, rest), verb, parts), wants,
+      passed_route(of, path, about(Unit{}), R.told(more, rest), verb, parts,
+        wants,
         First.not_this(this, Defs.any_answers(more, verb, parts), h, top, none),
         over(more, rest, verb, parts, wants, h, top,
           First.nor_after(this, Defs.any_answers(more, verb, parts), h, top,
@@ -116,22 +138,13 @@ def Laws.first_chosen(
           _u => R.chosen(R.told(after, rest), verb, parts)) == Some{id}
           : Maybe<&2, String>}
       {==}
-    case Con{R.Route{D.Doc{+of, +at, +other, _, _, _, _, _, _, _}, _}, more}:
-      +slots = R.slots(String.split(at, '/'), parts)
+    case Con{R.Route{+of, +at, about}, more}:
       +this = {Bool.and(Defs.known(at, parts), String.eq(of, verb)) : Bool}
-      %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(at, parts),
-        R.slots(String.split(at, '/'), parts),
-        Near.matched_slots(at, parts)) :
-        {R.chosen.at(_, String.eq(of, verb), other,
-          _u => R.chosen(R.told(List.append(&1, R.Route<R.Sound{}>, more,
-          R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused,
-            sends, tag}, run} <> after), rest), verb, parts))
-          == Some{id} : Maybe<&2, String>}
-      passed(slots, String.eq(of, verb), other,
-        _u => R.chosen(R.told(List.append(&1, R.Route<R.Sound{}>, more,
-          R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused,
-            sends, tag}, run} <> after), rest), verb, parts),
-        Some{id},
+      passed_route(of, at, about(Unit{}),
+        R.told(List.append(&1, R.Route<R.Sound{}>, more,
+          R.made(R.Sound{}, D.Doc{verb, path, id, says, inputs, status, answer,
+            refused, sends, tag}, run) <> after), rest),
+        verb, parts, Some{id},
         Bools.neither_left(this, Defs.any_answers(more, verb, parts), none),
         Laws.first_chosen(more, verb, path, id, says, inputs, status, answer,
           refused, sends, tag, run, after, rest, parts, pairs,
@@ -139,8 +152,8 @@ def Laws.first_chosen(
           has, same))
     case Con{R.Group{_, inner}, more}:
       over(inner, R.told(List.append(&1, R.Route<R.Sound{}>, more,
-          R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused,
-            sends, tag}, run} <> after), rest),
+          R.made(R.Sound{}, D.Doc{verb, path, id, says, inputs, status, answer, refused,
+            sends, tag}, run) <> after), rest),
         verb, parts, Some{id},
         had => Bool.or(had, Defs.any_answers(more, verb, parts)), {==}, none,
         later => Laws.first_chosen(more, verb, path, id, says, inputs, status,

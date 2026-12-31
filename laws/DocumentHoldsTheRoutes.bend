@@ -54,6 +54,23 @@ law document_only_got:
   {R.serve(title, version, routes, method, "/openapi.json", headers, body)
     == IO.pure(Http.Reply, R.not_allowed(["GET"])) : IO(Http.Reply)}
 
+# LAW: a route made of a doc is told of as that doc, before those after it
+law docs_made:
+  for +doc: D.Doc
+  for run: R.Asked -> IO(R.Said)
+  for more: List<&1, R.Route<R.Sound{}>>
+  {R.docs(R.made(R.Sound{}, doc, run) <> more) == doc <> R.docs(more)
+    : List<&2, D.Doc>}
+
+# LAW: to who asks which route a request is for too
+law told_made:
+  for +doc: D.Doc
+  for run: R.Asked -> IO(R.Said)
+  for more: List<&1, R.Route<R.Sound{}>>
+  for -rest: List<&2, D.Doc>
+  {R.told(R.made(R.Sound{}, doc, run) <> more, rest)
+    == doc <> R.told(more, rest) : List<&2, D.Doc>}
+
 # LAW: what is told of a route is what it is declared with, and what it does is
 # done with the same inputs, status and answer
 law route_told:
@@ -66,8 +83,9 @@ law route_told:
   for +answer: S.Shape
   for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   {T.route(verb, path, id, says, inputs, status, answer, handler)
-    == R.Route{D.Doc{verb, path, id, says, inputs, status, answer, [], [], ""},
-      asked => T.on(inputs, status, answer, handler, asked)}
+    == R.made(T.routed(Declared.refused(status, path, inputs, answer)),
+      D.Doc{verb, path, id, says, inputs, status, answer, [], [], ""},
+      asked => T.on(inputs, status, answer, handler, asked))
     : R.Route<T.routed(Declared.refused(status, path, inputs, answer))>}
 
 # LAW: `get` is a route of GET that answers 200

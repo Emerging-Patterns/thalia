@@ -10,7 +10,7 @@ law found_same:
   for +slots: Maybe<&2, List<&2, Qs.Kv()>>
   for +same: Bool
   for +verb: String
-  for run: R.Asked -> IO(R.Said)
+  for run: Unit -> R.About & (R.Asked -> IO(R.Said))
   for -one: List<&2, String> -> R.Found
   for -two: List<&2, String> -> R.Found
   for +seen: List<&2, String>
@@ -43,7 +43,7 @@ def same_after(routes, verb, parts, seen, one, two, ih):
   match routes:
     case Nil{}:
       ih(seen)
-    case Con{R.Route{D.Doc{+of, +path, _, _, _, _, _, _, _, _}, run}, more}:
+    case Con{R.Route{+of, +path, run}, more}:
       found_same(R.matched(path, parts), String.eq(of, verb), of, run,
         saw => R.find.then(more, verb, parts, saw, one),
         saw => R.find.then(more, verb, parts, saw, two), seen,
@@ -73,7 +73,7 @@ def joined(one, two, verb, parts, seen, next):
   match one:
     case Nil{}:
       {==}
-    case Con{R.Route{D.Doc{+of, +path, _, _, _, _, _, _, _, _}, run}, more}:
+    case Con{R.Route{+of, +path, run}, more}:
       found_same(R.matched(path, parts), String.eq(of, verb), of, run,
         saw => R.find.then(more, verb, parts, saw,
           later => R.find.then(two, verb, parts, later, next)),

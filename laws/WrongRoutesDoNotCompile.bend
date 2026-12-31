@@ -89,7 +89,7 @@ law served_refusals_right:
   for +refused: List<&2, Declared.Refusal()>
   for +doc: D.Doc
   for run: R.Asked -> IO(R.Said)
-  for +served: {T.Refused(refused, R.Route{doc, run}) == R.Sound{}
+  for +served: {T.Refused(refused, R.made(R.Sound{}, doc, run)) == R.Sound{}
     : R.Declaration}
   {T.wrongly(refused, doc) == None{} : Maybe<&2, String>}
 
@@ -98,7 +98,7 @@ law served_headers_right:
   for +sends: List<&2, Declared.Sent()>
   for +doc: D.Doc
   for run: R.Asked -> IO(R.Said)
-  for +served: {T.Declaring(sends, R.Route{doc, run}) == R.Sound{}
+  for +served: {T.Declaring(sends, R.made(R.Sound{}, doc, run)) == R.Sound{}
     : R.Declaration}
   {T.misheaded(sends, doc) == None{} : Maybe<&2, String>}
 

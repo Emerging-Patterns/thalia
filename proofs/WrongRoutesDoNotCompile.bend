@@ -130,10 +130,14 @@ def Laws.served_is_right(status, path, inputs, answer, served):
   routed_sound(Declared.refused(status, path, inputs, answer), served)
 
 def Laws.served_refusals_right(refused, doc, _run, served):
-  refusing_sound(T.wrongly(refused, doc), served)
+  match doc:
+    case D.Doc{_, _, _, _, _, _, _, _, _, _}:
+      refusing_sound(T.wrongly(refused, doc), served)
 
 def Laws.served_headers_right(sends, doc, _run, served):
-  sending_sound(T.misheaded(sends, doc), served)
+  match doc:
+    case D.Doc{_, _, _, _, _, _, _, _, _, _}:
+      sending_sound(T.misheaded(sends, doc), served)
 
 def Laws.wrong_says_why(_why):
   (({==}, {==}), {==})
