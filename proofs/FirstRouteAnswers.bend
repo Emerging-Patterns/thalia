@@ -126,13 +126,13 @@ def Laws.first_found(
       %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(at, parts),
         R.slots(String.split(at, '/'), parts), Near.matched_slots(at, parts)) :
         {R.found(_, String.eq(of, verb), of, other,
-          saw => R.find(List.append(&1, R.Route, more, R.Route{D.Doc{verb, path,
+          saw => R.find(List.append(&1, R.Route<R.Sound{}>, more, R.Route{D.Doc{verb, path,
             id, says, inputs, status, answer, refused, sends}, run} <> after), verb,
             parts, saw),
           seen) == R.Here{run, pairs} : R.Found}
       passed_first(R.slots(String.split(at, '/'), parts), String.eq(of, verb),
         of, other,
-        saw => R.find(List.append(&1, R.Route, more, R.Route{D.Doc{verb, path,
+        saw => R.find(List.append(&1, R.Route<R.Sound{}>, more, R.Route{D.Doc{verb, path,
           id, says, inputs, status, answer, refused, sends}, run} <> after), verb, parts,
           saw),
         seen, R.Here{run, pairs},

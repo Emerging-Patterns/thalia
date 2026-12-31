@@ -25,44 +25,20 @@ import ../src/declared.bend as Declared
 import ./lemmas/Operations.bend as Operations
 import ./lemmas/Statuses.bend as Numbers
 
-# the route that is taken is the one told of, when there is no trouble
-law told:
-  for +trouble: Maybe<&2, String>
-  for +refused: List<&2, Declared.Refusal()>
-  for +doc: D.Doc
-  for run: R.Asked -> IO(R.Said)
-  for +sound: {trouble == None{} : Maybe<&2, String>}
-  {Refusals.taken(trouble, T.declaring(trouble, refused, doc, run), sound)
-    == R.Route{T.telling(doc, refused), run} : R.Route}
-
-# by the cases of trouble
-def told(trouble, refused, doc, run, sound):
-  match trouble:
-    case None{}:
-      {==}
-    case Some{why}:
-      Empty.absurd({Refusals.taken(Some{why},
-          T.declaring(Some{why}, refused, doc, run), sound)
-        == R.Route{T.telling(doc, refused), run} : R.Route},
-        Refusals.impossible(why, sound))
-
 def Laws.refusals_kept(
-  refused,
-  sends,
-  verb,
-  path,
-  id,
-  says,
-  inputs,
-  status,
-  answer,
-  had,
-  run,
-  sound
+  _refused,
+  _sends,
+  _verb,
+  _path,
+  _id,
+  _says,
+  _inputs,
+  _status,
+  _answer,
+  _had,
+  _run
 ):
-  told(Declared.misrefused(List.append(&2, Declared.Refusal(), had, refused),
-    status, inputs), refused,
-    D.Doc{verb, path, id, says, inputs, status, answer, had, sends}, run, sound)
+  {==}
 
 # the last member doesn't change what is found under another name
 law last_apart:
@@ -865,30 +841,17 @@ def Laws.right_compiles(status, inputs, code, _says, ge, lt, other, free):
       : Maybe<&2, String>}
   {==}
 
-# the two types of each case of trouble are one
-law typed_same:
-  for +trouble: Maybe<&2, String>
-  {T.Refusing(trouble) == Refusals.typed(trouble) : Type}
-
-def typed_same(trouble):
-  match trouble:
-    case None{}:
-      {==}
-    case Some{_}:
-      {==}
-
 def Laws.declared_type(
-  refused,
-  sends,
+  _refused,
+  _sends,
   _verb,
   _path,
   _id,
   _says,
-  inputs,
-  status,
+  _inputs,
+  _status,
   _answer,
-  had,
+  _had,
   _run
 ):
-  typed_same(Declared.misrefused(List.append(&2, Declared.Refusal(), had,
-    refused), status, inputs))
+  {==}

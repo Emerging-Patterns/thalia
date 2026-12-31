@@ -420,48 +420,23 @@ def on(
 
 # --- routes ---
 
-# a route: a method, a path, and what is done
-def Route() -> Type:  # noqa: L001 re-export of the type R.Route
-  R.Route
+# a route: a method, a path, and what is done. One declared wrong is no
+# `Route()`: its type says why
+def Route() -> Type:
+  R.Route<R.Sound{}>
 
-# nothing is of this type: the compiler shows it, with the reason, for a route
-# that is not declared right
-type RouteDeclaredWrong<-why: String> is Data:
-
-# the type of a route's handler: a function of its inputs
-def Handler(
-  trouble: Maybe<&2, String>,
-  inputs: List<&2, I.Input>,
-  answer: S.Shape
-) -> Type:
+# how a route is declared, by what is wrong with its path, inputs or status
+def routed(trouble: Maybe<&2, String>) -> R.Declaration:
   match trouble:
     case None{}:
-      I.Takes(inputs, IO(Reply<S.Of(answer)>))
+      R.Sound{}
     case Some{why}:
-      RouteDeclaredWrong<why>
-
-# what follows from a route that is declared wrong: there is none
-def never(-A: Type, -why: String, none: RouteDeclaredWrong<why>) -> A:
-  match none:
-
-# what a route of these inputs does, when it is declared right
-def does(
-  trouble: Maybe<&2, String>,
-  +inputs: List<&2, I.Input>,
-  +status: U32,
-  +answer: S.Shape,
-  handler: Handler(trouble, inputs, answer)
-) -> R.Asked -> IO(R.Said):
-  match trouble:
-    case None{}:
-      asked => on(inputs, status, answer, handler, asked)
-    case Some{+why}:
-      never(R.Asked -> IO(R.Said), why, handler)
+      R.RouteDeclaredWrong{why}
 
 # a route. `id` is its operationId, `says` is its description in the document and
-# `status` is that of an answer. The compiler has seen that it is declared
-# right, so that is only gone through again for the route that is asked: a
-# server makes all its routes for every request
+# `status` is that of an answer. That it is declared right is part of its type,
+# which the compiler works out: a server, which makes all its routes for every
+# request, doesn't
 def route(
   verb: String,
   +path: String,
@@ -470,11 +445,10 @@ def route(
   +inputs: List<&2, I.Input>,
   +status: U32,
   +answer: S.Shape,
-  handler: Handler(Declared.refused(status, path, inputs, answer), inputs, answer)
-) -> R.Route:
+  handler: I.Takes(inputs, IO(Reply<S.Of(answer)>))
+) -> R.Route<routed(Declared.refused(status, path, inputs, answer))>:
   R.Route{D.Doc{verb, path, id, says, inputs, status, answer, [], []},
-    asked => does(Declared.refused(status, path, inputs, answer), inputs,
-      status, answer, handler)(asked)}
+    asked => on(inputs, status, answer, handler, asked)}
 
 # a GET that answers 200
 def get(
@@ -483,8 +457,8 @@ def get(
   says: String,
   +inputs: List<&2, I.Input>,
   +answer: S.Shape,
-  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
-) -> R.Route:
+  handler: I.Takes(inputs, IO(Reply<S.Of(answer)>))
+) -> R.Route<routed(Declared.trouble(path, inputs, answer))>:
   route("GET", path, id, says, inputs, 200, answer, handler)
 
 # a POST that answers 200
@@ -494,8 +468,8 @@ def post(
   says: String,
   +inputs: List<&2, I.Input>,
   +answer: S.Shape,
-  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
-) -> R.Route:
+  handler: I.Takes(inputs, IO(Reply<S.Of(answer)>))
+) -> R.Route<routed(Declared.trouble(path, inputs, answer))>:
   route("POST", path, id, says, inputs, 200, answer, handler)
 
 # a PUT that answers 200
@@ -505,8 +479,8 @@ def put(
   says: String,
   +inputs: List<&2, I.Input>,
   +answer: S.Shape,
-  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
-) -> R.Route:
+  handler: I.Takes(inputs, IO(Reply<S.Of(answer)>))
+) -> R.Route<routed(Declared.trouble(path, inputs, answer))>:
   route("PUT", path, id, says, inputs, 200, answer, handler)
 
 # a PATCH that answers 200
@@ -516,8 +490,8 @@ def patch(
   says: String,
   +inputs: List<&2, I.Input>,
   +answer: S.Shape,
-  handler: Handler(Declared.trouble(path, inputs, answer), inputs, answer)
-) -> R.Route:
+  handler: I.Takes(inputs, IO(Reply<S.Of(answer)>))
+) -> R.Route<routed(Declared.trouble(path, inputs, answer))>:
   route("PATCH", path, id, says, inputs, 200, answer, handler)
 
 # a DELETE that answers 204, which has no body: so it takes no shape, and its
@@ -527,8 +501,8 @@ def delete(
   id: String,
   says: String,
   +inputs: List<&2, I.Input>,
-  handler: Handler(Declared.trouble(path, inputs, record([])), inputs, record([]))
-) -> R.Route:
+  handler: I.Takes(inputs, IO(Reply<S.Of(record([]))>))
+) -> R.Route<routed(Declared.trouble(path, inputs, record([])))>:
   route("DELETE", path, id, says, inputs, 204, record([]), handler)
 
 # --- a route's own refusals ---
@@ -537,18 +511,13 @@ def delete(
 def Refusal() -> Data:
   Declared.Refusal()
 
-# nothing a route can be: the compiler shows it, with the reason, for refusals
-# that are not declared right
-type RefusalsDeclaredWrong<-why: String> is Type:
-  RefusalsDeclaredWrong{}
-
-# a route, when there is no trouble with its refusals
-def Refusing(trouble: Maybe<&2, String>) -> Type:
+# how a route is declared, by what is wrong with its refusals
+def refusing(trouble: Maybe<&2, String>) -> R.Declaration:
   match trouble:
     case None{}:
-      R.Route
+      R.Sound{}
     case Some{why}:
-      RefusalsDeclaredWrong<why>
+      R.RefusalsDeclaredWrong{why}
 
 # what is wrong with these refusals beside those a route has already
 def wrongly(
@@ -567,24 +536,14 @@ def telling(doc: D.Doc, refused: List<&2, Declared.Refusal()>) -> D.Doc:
       D.Doc{verb, path, id, says, inputs, status, answer,
         List.append(&2, Declared.Refusal(), had, refused), sends}
 
-# a route that says these refusals too, when there is no trouble
-def declaring(
-  trouble: Maybe<&2, String>,
+# how a route is declared once it says these refusals too
+def Refused(
   refused: List<&2, Declared.Refusal()>,
-  doc: D.Doc,
-  run: R.Asked -> IO(R.Said)
-) -> Refusing(trouble):
-  match trouble:
-    case None{}:
-      R.Route{telling(doc, refused), run}
-    case Some{_}:
-      RefusalsDeclaredWrong{}
-
-# the type of `refuses`: a route, unless its refusals are declared wrong
-def Refused(refused: List<&2, Declared.Refusal()>, route: R.Route) -> Type:
+  route: Route()
+) -> R.Declaration:
   match route:
     case R.Route{doc, _}:
-      Refusing(wrongly(refused, doc))
+      refusing(wrongly(refused, doc))
     case R.Never{gone, _}:
       match gone:
 
@@ -593,11 +552,11 @@ def Refused(refused: List<&2, Declared.Refusal()>, route: R.Route) -> Type:
 # `T.refuses([(404, "No such note.")], T.get(..))`
 def refuses(
   +refused: List<&2, Refusal()>,
-  route: R.Route
-) -> Refused(refused, route):
+  route: Route()
+) -> R.Route<Refused(refused, route)>:
   match route:
-    case R.Route{+doc, run}:
-      declaring(wrongly(refused, doc), refused, doc, run)
+    case R.Route{doc, run}:
+      R.Route{telling(doc, refused), run}
     case R.Never{gone, _}:
       match gone:
 
@@ -607,18 +566,13 @@ def refuses(
 def Sent() -> Data:
   Declared.Sent()
 
-# nothing a route can be: the compiler shows it, with the reason, for headers
-# that are not declared right
-type HeadersDeclaredWrong<-why: String> is Type:
-  HeadersDeclaredWrong{}
-
-# a route, when there is no trouble with its headers
-def Sending(trouble: Maybe<&2, String>) -> Type:
+# how a route is declared, by what is wrong with its headers
+def sending(trouble: Maybe<&2, String>) -> R.Declaration:
   match trouble:
     case None{}:
-      R.Route
+      R.Sound{}
     case Some{why}:
-      HeadersDeclaredWrong<why>
+      R.HeadersDeclaredWrong{why}
 
 # the headers a route has declared and these after them
 def heading(doc: D.Doc, sends: List<&2, Declared.Sent()>) -> D.Doc:
@@ -636,24 +590,14 @@ def misheaded(
     case D.Doc{_, _, _, _, _, _, _, _, had}:
       Declared.missent(List.append(&2, Declared.Sent(), had, sends))
 
-# a route that says these headers too, when there is no trouble
-def noting(
-  trouble: Maybe<&2, String>,
+# how a route is declared once it says these headers too
+def Declaring(
   sends: List<&2, Declared.Sent()>,
-  doc: D.Doc,
-  run: R.Asked -> IO(R.Said)
-) -> Sending(trouble):
-  match trouble:
-    case None{}:
-      R.Route{heading(doc, sends), run}
-    case Some{_}:
-      HeadersDeclaredWrong{}
-
-# the type of `sends`: a route, unless its headers are declared wrong
-def Declaring(sends: List<&2, Declared.Sent()>, route: R.Route) -> Type:
+  route: Route()
+) -> R.Declaration:
   match route:
     case R.Route{doc, _}:
-      Sending(misheaded(sends, doc))
+      sending(misheaded(sends, doc))
     case R.Never{gone, _}:
       match gone:
 
@@ -662,20 +606,20 @@ def Declaring(sends: List<&2, Declared.Sent()>, route: R.Route) -> Type:
 # `T.sends([(201, "Location", "Where the note is.")], T.post(..))`
 def sends(
   +sends: List<&2, Sent()>,
-  route: R.Route
-) -> Declaring(sends, route):
+  route: Route()
+) -> R.Route<Declaring(sends, route)>:
   match route:
-    case R.Route{+doc, run}:
-      noting(misheaded(sends, doc), sends, doc, run)
+    case R.Route{doc, run}:
+      R.Route{heading(doc, sends), run}
     case R.Never{gone, _}:
       match gone:
 
 # what these routes, and the document of them at /openapi.json, answer to a
 # request, whose body is the octets that arrived
-def serve(  # noqa: L001 re-export of R.serve
+def serve(
   title: String,
   version: String,
-  routes: List<&1, R.Route>,
+  routes: List<&1, Route()>,
   method: String,
   target: String,
   headers: List<&2, Http.Header>,
@@ -695,7 +639,7 @@ def serve_with(
   plugins: List<&1, P.Plugin()>,
   title: String,
   version: String,
-  routes: List<&1, R.Route>,
+  routes: List<&1, Route()>,
   +method: String,
   +target: String,
   +headers: List<&2, Http.Header>,

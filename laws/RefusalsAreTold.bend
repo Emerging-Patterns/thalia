@@ -8,8 +8,9 @@
 # as before. Each refusal's status is 400 to 599, is not the status of the
 # route's own answer, is declared once, and is not 422 when the route has
 # inputs, which the document already answers with the errors' shape. For any
-# other list what `refuses` gives is no route but a RefusalsDeclaredWrong, which
-# no list of routes takes, and the compiler shows it with the reason.
+# other list the route `refuses` gives has a type that says
+# RefusalsDeclaredWrong, with the reason, which no list of routes takes, and the
+# compiler shows it.
 #
 # Not promised: that a handler refuses with no other status than those
 # declared, or with one of them at all. Declaring is telling, not checking what
@@ -31,8 +32,8 @@ import ../src/document.bend as D
 import ../src/route.bend as R
 import ../src/declared.bend as Declared
 
-# LAW: a route declared right has its refusals after those it had, and is the
-# same in all else, what it runs included
+# LAW: a route has its refusals after those it had, and is the same in all else,
+# what it runs included
 law refusals_kept:
   for +refused: List<&2, Declared.Refusal()>
   for +sends: List<&2, Declared.Sent()>
@@ -45,16 +46,12 @@ law refusals_kept:
   for +answer: S.Shape
   for +had: List<&2, Declared.Refusal()>
   for run: R.Asked -> IO(R.Said)
-  for +sound: {Declared.misrefused(List.append(&2, Declared.Refusal(), had,
-    refused), status, inputs) == None{} : Maybe<&2, String>}
-  {Refusals.taken(
-      T.wrongly(refused, D.Doc{verb, path, id, says, inputs, status, answer,
-        had, sends}),
-      T.refuses(refused, R.Route{D.Doc{verb, path, id, says, inputs, status,
-        answer, had, sends}, run}),
-      sound)
+  {T.refuses(refused, R.Route{D.Doc{verb, path, id, says, inputs, status,
+      answer, had, sends}, run})
     == R.Route{D.Doc{verb, path, id, says, inputs, status, answer,
-      List.append(&2, Declared.Refusal(), had, refused), sends}, run} : R.Route}
+      List.append(&2, Declared.Refusal(), had, refused), sends}, run}
+    : R.Route<T.Refused(refused, R.Route{D.Doc{verb, path, id, says, inputs,
+      status, answer, had, sends}, run})>}
 
 # LAW: what the document says of a route besides its answers is what it says of
 # the one that declares no refusal
@@ -137,8 +134,8 @@ law right_compiles:
   {Declared.misrefused([(code, says)], status, inputs) == None{}
     : Maybe<&2, String>}
 
-# LAW: the type of a route with its refusals is a route only when the list is
-# declared right, and else one that no list of routes takes, with the reason
+# LAW: the type of a route with its refusals says whether the list is declared
+# right, and if not, why
 law declared_type:
   for +refused: List<&2, Declared.Refusal()>
   for +sends: List<&2, Declared.Sent()>
@@ -153,5 +150,5 @@ law declared_type:
   for run: R.Asked -> IO(R.Said)
   {T.Refused(refused, R.Route{D.Doc{verb, path, id, says, inputs, status,
       answer, had, sends}, run})
-    == Refusals.typed(Declared.misrefused(List.append(&2, Declared.Refusal(),
-      had, refused), status, inputs)) : Type}
+    == T.refusing(Declared.misrefused(List.append(&2, Declared.Refusal(),
+      had, refused), status, inputs)) : R.Declaration}

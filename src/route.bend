@@ -22,15 +22,25 @@ type Said is Data:
   Said{status: U32, body: Value.Json}
   Headed{headers: List<&2, Headers.Field()>, status: U32, body: Value.Json}
 
+# how a route is declared: right, or wrong, with the reason
+type Declaration is Data:
+  Sound{}
+  RouteDeclaredWrong{why: String}
+  RefusalsDeclaredWrong{why: String}
+  HeadersDeclaredWrong{why: String}
+
 # a route: what is told of it, and what it does.
 #
 # `Never` is of nothing, as nothing is Empty. It is there for the compiler: a
 # type that holds itself is kept behind one word, another has each of its parts
 # kept apart, and a function, a list of routes too, can't be built with more
 # than 247 words at hand. Without it a list of about 30 routes didn't build
-type Route is Type:
+#
+# Its type says how it is declared, so that only the compiler has to look: what
+# is served is a `Route<Sound{}>`, and nothing is looked at while it is
+type Route<-declared: Declaration> is Type:
   Route{doc: D.Doc, run: Asked -> IO(Said)}
-  Never{gone: Empty, of: Route}
+  Never{gone: Empty, of: Route<declared>}
 
 # --- finding ---
 
@@ -175,7 +185,7 @@ def found(
 
 # the first route of this path and method, or the methods of those of the path
 def find(
-  routes: List<&1, Route>,
+  routes: List<&1, Route<Sound{}>>,
   +verb: String,
   +parts: List<&2, String>,
   seen: List<&2, String>
@@ -200,7 +210,7 @@ def parts(texts: List<&2, String>) -> List<&2, String>:
 # --- answering ---
 
 # what is told of the routes
-def docs(routes: List<&1, Route>) -> List<&2, D.Doc>:
+def docs(routes: List<&1, Route<Sound{}>>) -> List<&2, D.Doc>:
   match routes:
     case Nil{}:
       Nil{}
@@ -310,7 +320,7 @@ def serve.on(
   is_document: Bool,
   is_get: Bool,
   told: List<&2, D.Doc> -> Value.Json,
-  routes: List<&1, Route>,
+  routes: List<&1, Route<Sound{}>>,
   verb: String,
   +target: String,
   headers: List<&2, Http.Header>,
@@ -331,7 +341,7 @@ def serve.on(
 def serve(
   title: String,
   version: String,
-  routes: List<&1, Route>,
+  routes: List<&1, Route<Sound{}>>,
   method: String,
   +target: String,
   headers: List<&2, Http.Header>,

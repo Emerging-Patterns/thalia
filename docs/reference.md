@@ -313,7 +313,7 @@ T.make(echoed())("length", 2, "text", "hi")
 - observed : TheNextFieldIs<"text", "length">
 ```
 
-So is a route:
+So is a route that is served:
 
 - whose path and inputs don't agree
 - at `/openapi.json`, where the document is
@@ -322,20 +322,27 @@ So is a route:
 - with a shape named `ValidationError`, `HTTPValidationError` or `HTTPRefusal`, as the document's own shapes are
 - with a shape whose name is empty or has more than letters, digits, `.`, `-` and `_`
 - with a status outside 200 to 599, or one the compiler can't work out
-- whose handler is of other types than its own:
+- with [refusals](#refusals-in-the-document) or [headers](#headers-on-an-answer) declared wrong
+- whose handler is of other types than its own
+
+The compiler says which in the route's type, `T.serve` and the lists of routes
+taking only a `T.Route()`:
 
 ```
 T.get("/echo/{words}", "echo", "", [T.path(T.field("text", T.text()))], echoed(), echo)
-- expected : RouteDeclaredWrong<"a {name} in the path has no path input">
+- expected : src/route.Route<src/route.Sound{}>
+- observed : src/route.Route<src/route.RouteDeclaredWrong{"a {name} in the path has no path input"}>
 ```
-
-And a route whose [refusals](#refusals-in-the-document) are declared wrong:
 
 ```
 T.refuses([(200, "Fine.")], T.get("/notes", "list", "", [], T.list(note()), list))
-- expected : src/route.Route
-- observed : T.RefusalsDeclaredWrong<"a refusal's status is not 400 to 599">
+- expected : src/route.Route<src/route.Sound{}>
+- observed : src/route.Route<src/route.RefusalsDeclaredWrong{"a refusal's status is not 400 to 599"}>
 ```
+
+A route declared wrong that no program takes as a `T.Route()` type-checks, but
+can't be served. The compiler alone looks: a server does none of this while it
+runs.
 
 ## A handler of several steps
 

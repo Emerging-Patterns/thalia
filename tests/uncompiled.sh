@@ -123,10 +123,17 @@ EOF
 done
 for name in ValidationError HTTPValidationError HTTPRefusal; do
   says "are the document's own shapes" <<EOF
+def none() -> IO(T.Reply<List<&2, String>>):
+  IO.pure(T.Reply<List<&2, String>>, T.Ok{[]})
 def one() -> T.Route():
-  T.get("/", "echo", "", [], T.list(T.named("$name", T.text())), back("ran"))
+  T.get("/", "echo", "", [], T.list(T.named("$name", T.text())), none())
 EOF
 done
+# a wrong handler is said before a wrong declaration, and either stops it
+says 'observed : @-R:Type -> @k:(@_:T.Reply<String>' <<'EOF'
+def one() -> T.Route():
+  T.get("/", "echo", "", [], T.list(T.named("HTTPRefusal", T.text())), back("ran"))
+EOF
 says "are the document's own shapes" <<'EOF'
 def one() -> T.Route():
   T.get("/", "echo", "", [T.query(T.field("t", T.named("ValidationError", T.text())))], T.text(), back)

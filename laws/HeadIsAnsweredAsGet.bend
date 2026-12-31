@@ -10,7 +10,7 @@ import ../src/route.bend as R
 law head_as_get:
   for title: String
   for version: String
-  for routes: List<&1, R.Route>
+  for routes: List<&1, R.Route<R.Sound{}>>
   for +target: String
   for headers: List<&2, Http.Header>
   for body: Bytes.Bytes
