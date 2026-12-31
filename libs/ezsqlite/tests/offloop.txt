@@ -2,9 +2,9 @@ table: no row
   finalize: done
 insert: no row
   finalize: done
-again: 19 UNIQUE constraint failed: t.x
+again: 2067 UNIQUE constraint failed: t.x
   finalize: done
-insert: 19 UNIQUE constraint failed: t.x
+insert: 2067 UNIQUE constraint failed: t.x
   finalize: done
 while it runs
   finalize: 21 bad handle

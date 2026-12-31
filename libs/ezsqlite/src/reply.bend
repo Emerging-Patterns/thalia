@@ -3,13 +3,13 @@
 import Base
 
 # why there is no value: another connection has the lock, what was written
-# breaks a constraint, the step itself said no, there is no room, nothing may be
+# breaks a constraint, which SQLite's extended number says, the step itself said no, there is no room, nothing may be
 # written, the disk failed, the file is no sound database, it has been closed, or
 # anything else. `Told` is the step's own no too (`stop`): the status a client is
 # to get and where in what it sent the fault is
 type Reason is Data:
   Busy{}
-  Broken{}
+  Broken{code: U32}
   Own{}
   Full{}
   ReadOnly{}
@@ -38,8 +38,26 @@ def is_busy(refusal: Refusal) -> Bool:
 # whether a constraint would have been broken
 def is_constraint(refusal: Refusal) -> Bool:
   match refusal:
-    case Refusal{Broken{}, _}:
+    case Refusal{Broken{_}, _}:
       True{}
+    case _:
+      False{}
+
+# whether it is a value that was to be the only one of its kind and isn't:
+# UNIQUE (2067), PRIMARY KEY (1555) or a rowid (2579)
+def is_unique(refusal: Refusal) -> Bool:
+  match refusal:
+    case Refusal{Broken{+code}, _}:
+      Bool.or(U32.is_eq(code, 2067),
+        Bool.or(U32.is_eq(code, 1555), U32.is_eq(code, 2579)))
+    case _:
+      False{}
+
+# whether it is a foreign key (787)
+def is_foreign(refusal: Refusal) -> Bool:
+  match refusal:
+    case Refusal{Broken{code}, _}:
+      U32.is_eq(code, 787)
     case _:
       False{}
 
@@ -169,6 +187,58 @@ def answer(
   no: U32 -> List<&2, String> -> String -> R
 ) -> IO(R):
   IO.bind(Reply(A), R, step, got => answer.on(A, R, got, log, ok, no))
+
+# a refusal as a `stop` of this status, place and message, when it is the one
+# meant; any other as it is
+def as_stop(
+  meant: Bool,
+  refusal: Refusal,
+  status: U32,
+  at: List<&2, String>,
+  msg: String
+) -> Refusal:
+  match meant:
+    case True{}:
+      Refusal{Told{status, at}, msg}
+    case False{}:
+      refusal
+
+# what was answered, one kind of refusal made a `stop`
+def stopped_on(
+  -A: Data,
+  got: Reply(A),
+  meant: Refusal -> Bool,
+  status: U32,
+  at: List<&2, String>,
+  msg: String
+) -> Reply(A):
+  match got:
+    case Done{value}:
+      Done{value}
+    case Fail{+refusal}:
+      Fail{as_stop(meant(refusal), refusal, status, at, msg)}
+
+# `step`, a UNIQUE, PRIMARY KEY or rowid that it breaks told as `stop` does
+def on_unique(
+  -A: Data,
+  step: IO(Reply(A)),
+  status: U32,
+  at: List<&2, String>,
+  msg: String
+) -> IO(Reply(A)):
+  IO.bind(Reply(A), Reply(A), step, got => IO.pure(Reply(A),
+    stopped_on(A, got, refusal => is_unique(refusal), status, at, msg)))
+
+# the same for a foreign key
+def on_foreign(
+  -A: Data,
+  step: IO(Reply(A)),
+  status: U32,
+  at: List<&2, String>,
+  msg: String
+) -> IO(Reply(A)):
+  IO.bind(Reply(A), Reply(A), step, got => IO.pure(Reply(A),
+    stopped_on(A, got, refusal => is_foreign(refusal), status, at, msg)))
 
 def then.on(
   -A: Data,

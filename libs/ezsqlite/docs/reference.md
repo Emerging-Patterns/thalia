@@ -68,6 +68,51 @@ Db.stop(U32, 409, ["email"], "has already been taken")
 
 `Db.refuse(A, why)` is the answer of a step that refuses with a text only, a `Db.Reply(A)` and not a step: in a step give it with `IO.pure`.
 
+### A constraint that is the client's fault
+
+A title that is taken, or an id that names nothing, is for the client to hear of. `on_unique` and `on_foreign` make a `stop` of those two, with a status, a place and a message, and leave every other refusal as it is:
+
+| | Makes a `stop` of |
+| :-- | :-- |
+| `on_unique(A, step, status, at, msg)` | UNIQUE (SQLite's 2067), PRIMARY KEY (1555) and a rowid (2579) |
+| `on_foreign(A, step, status, at, msg)` | FOREIGN KEY (787) |
+
+A NOT NULL, a CHECK or a trigger's `RAISE` that breaks is your program's fault: it stays a 500 whose `why` is logged. `is_constraint` is true of all of them.
+
+```bend
+def items() -> List<&2, List<&2, String>>:
+  [["CREATE TABLE items (id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE)",
+    "CREATE TABLE loans (item INT PRIMARY KEY REFERENCES items(id), who TEXT NOT NULL)"]]
+
+def shelve() -> Db.Query():
+  Db.change([Db.field("title", Db.text())], Db.nothing(),
+    "INSERT INTO items (title) VALUES (:title)")
+
+def lend() -> Db.Query():
+  Db.change([Db.field("item", Db.whole()), Db.field("who", Db.text())],
+    Db.nothing(), "INSERT INTO loans (item, who) VALUES (:item, :who)")
+
+# a new item: 409 for a title that another has
+def shelved(+db: Db.Db, +title: String) -> IO(Db.Reply(U32)):
+  Db.on_unique(U32,
+    Db.write(U32, db, conn => Db.run(shelve(), conn)("title", title)),
+    409, ["title"], "has already been taken")
+
+# a loan: 404 for an item that isn't there, 409 for one that is lent
+def lent(+db: Db.Db, +item: U32, +who: String) -> IO(Db.Reply(U32)):
+  Db.on_unique(U32,
+    Db.on_foreign(U32,
+      Db.write(U32, db, conn => Db.run(lend(), conn)("item", item, "who", who)),
+      404, ["item"], "no such item"),
+    409, ["item"], "is lent already")
+```
+
+`Db.answer` then answers them as it does any `stop`.
+
+Give them the whole `write`, as above. A query inside the step can be given to them too, which says which of several queries broke, but not for a foreign key that is [deferred](https://sqlite.org/foreignkeys.html#fk_deferred) (`DEFERRABLE INITIALLY DEFERRED`): SQLite tells of an ordinary one as the statement runs, and of a deferred one only at COMMIT, after the step has answered. Around the `write`, both are seen. Either way nothing the step wrote is kept.
+
+A foreign key breaks from both ends: taking an item away that a loan still points to is refused as one too, so there the message is another, such as 409.
+
 Writing steps take turns on one connection. Reading steps have two others, so they go on beside each other and beside a write. A reading step sees what was committed when it began: after a `write` has answered, every step that begins sees it, and one that began earlier doesn't.
 
 `open_with(readers, path, ..)` takes another number than 2. It is how many reading steps run at once: with two, one slow query no longer holds up the other reads, and two slow ones do. Each reader takes about 2 MB per open database once it has read much. With 0 there are none, and all steps take turns on one connection, so one slow query holds up every step.
@@ -133,7 +178,7 @@ Every call answers a `Db.Reply(A)`, which is Base's `Result`: `Done{value}`, or 
 | | When |
 | :-- | :-- |
 | `is_busy(refusal)` | another program kept the database busy for longer than `patience` |
-| `is_constraint(refusal)` | a constraint: UNIQUE, NOT NULL, CHECK, a foreign key, `RAISE(ABORT, ..)` |
+| `is_constraint(refusal)` | a constraint: UNIQUE, NOT NULL, CHECK, a foreign key, `RAISE(ABORT, ..)`; [which of them](#a-constraint-that-is-the-clients-fault) decides what `on_unique` and `on_foreign` take |
 | `is_own(refusal)` | the step refused by itself, with `Db.stop` or `Db.refuse` |
 | `is_full(refusal)` | no room for what was to be written: the disk is full, or the database is at `max_page_count` |
 | `is_readonly(refusal)` | the database can't be written: the file or its directory is read-only |
@@ -193,6 +238,7 @@ Db.at(note(), "txet", row)
 - a reading step that gets its turn while the WAL is being emptied gives it back and runs nothing with it, so the emptying waits only for the steps already running
 - queries after each other stop at the first that is refused, and a refusal is one of those above
 - an error of SQLite's gets its reason from its number, and every number not named there is none of them
+- `on_unique` takes a UNIQUE, a PRIMARY KEY and a rowid by their numbers, `on_foreign` a foreign key, and both change nothing else; what a refused step wrote is not kept, with them or without
 - a step that stops is refused with the status, place and message it was given, and they are what `Db.answer` answers with; whatever else is refused is logged once and answered by its reason alone
 - upgrades run once and in order
 

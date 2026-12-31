@@ -638,6 +638,8 @@ goes to the log and the client gets a status and "the database refused". To
 name the field that is at fault, answer with a problem instead:
 `status => at => msg => T.Wrong{status, [T.Problem{"value_error", at, msg}]}`.
 
+For a title that is taken, or an id that names nothing, ezsqlite's [`on_unique` and `on_foreign`](../libs/ezsqlite/docs/reference.md#a-constraint-that-is-the-clients-fault) make that `stop` of the constraint that broke.
+
 Here `note()` is a row's shape and `one()` the query for one id, as in
 [ezsqlite's examples/api](../libs/ezsqlite/examples/api/main.bend). `show(db)`
 is then the handler of a route with one path input. Note the

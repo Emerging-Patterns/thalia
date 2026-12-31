@@ -31,3 +31,7 @@ as published; the two files in `effs/` are changed.
 - The build fails when Bend's `io_work` is missing or of another type.
 - `db.wal.size(db)` answers the bytes of the database's WAL, from the file that
   `sqlite3_file_control` hands out; `sqlite3_file_control` is loaded for it.
+- A database is opened with `SQLITE_OPEN_EXRESCODE`, in `sqlite.c` and in
+  `sqlite.js`: an error comes with SQLite's extended result code, such as 2067
+  for UNIQUE where 19 says only that a constraint failed. The lowest byte is the
+  code as before. The flag is SQLite 3.37's; ezsqlite wants 3.45 anyway.

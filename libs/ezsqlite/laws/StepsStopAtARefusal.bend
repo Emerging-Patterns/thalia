@@ -74,7 +74,7 @@ law reasons_differ:
   ({told(R.Refusal{R.Busy{}, why})
       == [True{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}]
       : List<&2, Bool>}
-    & {told(R.Refusal{R.Broken{}, why})
+    & {told(R.Refusal{R.Broken{275}, why})
       == [False{}, True{}, False{}, False{}, False{}, False{}, False{}, False{}]
       : List<&2, Bool>}
     & {told(R.Refusal{R.Own{}, why})
