@@ -1,6 +1,6 @@
 # The bearer token in a request's headers (RFC 6750 §2.1).
 import Base
-import ezhttp@0.50.0.0/src/http.bend as Http
+import ezhttp@0.51.0.0/src/http.bend as Http
 
 # a value before these, when it is one of them
 def values.with(
