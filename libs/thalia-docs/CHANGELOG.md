@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.8.0...thalia-docs-v0.9.0) (2026-12-31)
+
+
+### Features
+
+* T.cookie, an input read from the Cookie header ([#103](https://github.com/Emerging-Patterns/thalia/issues/103)) ([6e904b2](https://github.com/Emerging-Patterns/thalia/commit/6e904b293b9f72a7f77d8eea0637547975dd0376))
+
 ## [0.8.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-docs-v0.7.0...thalia-docs-v0.8.0) (2026-12-31)
 
 

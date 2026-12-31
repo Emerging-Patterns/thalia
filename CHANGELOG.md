@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.26.0](https://github.com/Emerging-Patterns/thalia/compare/v0.25.0...v0.26.0) (2026-12-31)
+
+
+### Features
+
+* T.cookie, an input read from the Cookie header ([#103](https://github.com/Emerging-Patterns/thalia/issues/103)) ([6e904b2](https://github.com/Emerging-Patterns/thalia/commit/6e904b293b9f72a7f77d8eea0637547975dd0376))
+
+
+### Bug Fixes
+
+* a field that may be missing and null says null once in a schema ([#101](https://github.com/Emerging-Patterns/thalia/issues/101)) ([18cb8c9](https://github.com/Emerging-Patterns/thalia/commit/18cb8c92fd151d4fb6256ca6f901a79f974abe35))
+
 ## [0.25.0](https://github.com/Emerging-Patterns/thalia/compare/v0.24.0...v0.25.0) (2026-12-31)
 
 

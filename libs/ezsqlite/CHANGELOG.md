@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.20.0...ezsqlite-v0.21.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* a field that may be missing and null says null once in a schema ([#101](https://github.com/Emerging-Patterns/thalia/issues/101)) ([18cb8c9](https://github.com/Emerging-Patterns/thalia/commit/18cb8c92fd151d4fb6256ca6f901a79f974abe35))
+
 ## [0.20.0](https://github.com/Emerging-Patterns/thalia/compare/ezsqlite-v0.19.0...ezsqlite-v0.20.0) (2026-12-31)
 
 
