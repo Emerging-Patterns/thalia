@@ -1,7 +1,6 @@
 {
   "ezschema": "emerging-ezschema",
   "ezsqlite": "emerging-ezsqlite",
-  "thalia-auth": "thalia-plugin-auth",
   "thalia-cors": "thalia-plugin-cors",
   "thalia-docs": "thalia-plugin-docs",
   "thalia-log": "thalia-plugin-log"
