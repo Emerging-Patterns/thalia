@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-log-v0.9.0...thalia-log-v0.10.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* on ezhttp 0.54, unfinished requests take a tenth of the memory ([0b5a1e0](https://github.com/Emerging-Patterns/thalia/commit/0b5a1e0439cc82409dedbbef0e3b831c80f06624))
+
 ## [0.9.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-log-v0.8.0...thalia-log-v0.9.0) (2026-12-31)
 
 

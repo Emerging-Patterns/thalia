@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.13.0...thalia-auth-v0.14.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* on ezhttp 0.54, unfinished requests take a tenth of the memory ([0b5a1e0](https://github.com/Emerging-Patterns/thalia/commit/0b5a1e0439cc82409dedbbef0e3b831c80f06624))
+
 ## [0.13.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-auth-v0.12.0...thalia-auth-v0.13.0) (2026-12-31)
 
 
