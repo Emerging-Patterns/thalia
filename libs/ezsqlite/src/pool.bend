@@ -55,3 +55,16 @@ def calm(+size: U32, due: U32) -> U32:
 # only in WAL does a reader go on while another connection writes
 def readers(mode: String, asked: U32) -> U32:
   Bool.pick(U32, String.eq(mode, "wal"), asked, 0)
+
+# how many marked steps run at once beside this many readers: all of them but
+# one, so that a step that isn't marked has one, and one at the least
+def slow(readers: Nat) -> Nat:
+  match readers:
+    case 0n:
+      1n
+    case 1n+one:
+      match one:
+        case 0n:
+          1n
+        case 1n+more:
+          1n+more

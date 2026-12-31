@@ -7,6 +7,7 @@ import ./laws/QueriesNameWhatTheyAsk.bend as QueriesNameWhatTheyAsk
 import ./laws/ReadersNeedWal.bend as ReadersNeedWal
 import ./laws/ReadingStepsChangeNothing.bend as ReadingStepsChangeNothing
 import ./laws/RowsReadBack.bend as RowsReadBack
+import ./laws/SlowStepsLeaveAReader.bend as SlowStepsLeaveAReader
 import ./laws/StepsAreWholeOrNothing.bend as StepsAreWholeOrNothing
 import ./laws/StepsStopAtARefusal.bend as StepsStopAtARefusal
 import ./laws/TextsAreCutWhole.bend as TextsAreCutWhole

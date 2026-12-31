@@ -1,0 +1,140 @@
+-- three readers
+turns: 2
+twelve asked: 12 answered, at most 2 at once
+marked steps began in the order 123456
+an unmarked step beside them: answered
+held: 1
+held: 1
+held: 1
+marked in marked: refused, a step can't start inside a step of the same database
+unmarked in marked: refused, a step can't start inside a step of the same database
+write in marked: refused, a step can't start inside a step of the same database
+marked in unmarked: refused, a step can't start inside a step of the same database
+marked in write: refused, a step can't start inside a step of the same database
+marked in a step, no turn free: refused, a step can't start inside a step of the same database
+answered: 1
+refused by the step: refused, no
+a change in it: refused, a reading step changes nothing: use Db.write for this query
+a query that fails: refused, database: integer overflow
+a step in it: refused, a step can't start inside a step of the same database
+turns free after them: 2
+of 5000 with failures mixed in, answered: 1000
+turns free after them: 2
+and then: 12 answered, at most 2 at once
+close: done
+close: marked steps over when it returned: 3
+running or waiting: 1
+running or waiting: 1
+running or waiting: 1
+-- two readers
+turns: 1
+twelve asked: 12 answered, at most 1 at once
+marked steps began in the order 123456
+an unmarked step beside them: answered
+held: 1
+held: 1
+held: 1
+marked in marked: refused, a step can't start inside a step of the same database
+unmarked in marked: refused, a step can't start inside a step of the same database
+write in marked: refused, a step can't start inside a step of the same database
+marked in unmarked: refused, a step can't start inside a step of the same database
+marked in write: refused, a step can't start inside a step of the same database
+marked in a step, no turn free: refused, a step can't start inside a step of the same database
+answered: 1
+refused by the step: refused, no
+a change in it: refused, a reading step changes nothing: use Db.write for this query
+a query that fails: refused, database: integer overflow
+a step in it: refused, a step can't start inside a step of the same database
+turns free after them: 1
+of 5000 with failures mixed in, answered: 1000
+turns free after them: 1
+and then: 12 answered, at most 1 at once
+close: done
+close: marked steps over when it returned: 3
+running or waiting: 1
+running or waiting: 1
+running or waiting: 1
+-- one reader
+turns: 1
+twelve asked: 12 answered, at most 1 at once
+marked steps began in the order 123456
+an unmarked step beside them: waits
+held: 1
+held: 1
+held: 1
+marked in marked: refused, a step can't start inside a step of the same database
+unmarked in marked: refused, a step can't start inside a step of the same database
+write in marked: refused, a step can't start inside a step of the same database
+marked in unmarked: refused, a step can't start inside a step of the same database
+marked in write: refused, a step can't start inside a step of the same database
+marked in a step, no turn free: refused, a step can't start inside a step of the same database
+answered: 1
+refused by the step: refused, no
+a change in it: refused, a reading step changes nothing: use Db.write for this query
+a query that fails: refused, database: integer overflow
+a step in it: refused, a step can't start inside a step of the same database
+turns free after them: 1
+of 5000 with failures mixed in, answered: 1000
+turns free after them: 1
+and then: 12 answered, at most 1 at once
+close: done
+close: marked steps over when it returned: 3
+running or waiting: 1
+running or waiting: 1
+running or waiting: 1
+-- no readers
+turns: 1
+twelve asked: 12 answered, at most 1 at once
+marked steps began in the order 123456
+an unmarked step beside them: waits
+held: 1
+held: 1
+held: 1
+marked in marked: refused, a step can't start inside a step of the same database
+unmarked in marked: refused, a step can't start inside a step of the same database
+write in marked: refused, a step can't start inside a step of the same database
+marked in unmarked: refused, a step can't start inside a step of the same database
+marked in write: refused, a step can't start inside a step of the same database
+marked in a step, no turn free: refused, a step can't start inside a step of the same database
+answered: 1
+refused by the step: refused, no
+a change in it: refused, a reading step changes nothing: use Db.write for this query
+a query that fails: refused, database: integer overflow
+a step in it: refused, a step can't start inside a step of the same database
+turns free after them: 1
+of 5000 with failures mixed in, answered: 1000
+turns free after them: 1
+and then: 12 answered, at most 1 at once
+close: done
+close: marked steps over when it returned: 3
+running or waiting: 1
+running or waiting: 1
+running or waiting: 1
+-- not in WAL
+turns: 1
+twelve asked: 12 answered, at most 1 at once
+marked steps began in the order 123456
+an unmarked step beside them: waits
+held: 1
+held: 1
+held: 1
+marked in marked: refused, a step can't start inside a step of the same database
+unmarked in marked: refused, a step can't start inside a step of the same database
+write in marked: refused, a step can't start inside a step of the same database
+marked in unmarked: refused, a step can't start inside a step of the same database
+marked in write: refused, a step can't start inside a step of the same database
+marked in a step, no turn free: refused, a step can't start inside a step of the same database
+answered: 1
+refused by the step: refused, no
+a change in it: refused, a reading step changes nothing: use Db.write for this query
+a query that fails: refused, database: integer overflow
+a step in it: refused, a step can't start inside a step of the same database
+turns free after them: 1
+of 5000 with failures mixed in, answered: 1000
+turns free after them: 1
+and then: 12 answered, at most 1 at once
+close: done
+close: marked steps over when it returned: 3
+running or waiting: 1
+running or waiting: 1
+running or waiting: 1
