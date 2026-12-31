@@ -285,3 +285,34 @@ def errors() -> T.Errors():
   T.errors(problem(), told)
 EOF
 done
+# routes behind a need
+need() {
+  {
+    echo 'type User is Data:'
+    echo '  User{name: String}'
+    echo 'def who(+name: String) -> IO(T.Reply<User>):'
+    echo '  IO.pure(T.Reply<User>, T.Ok{User{name}})'
+    echo 'def me(user: User) -> IO(T.Reply<String>):'
+    echo '  User{name} = user'
+    echo '  back(name)'
+    echo 'def signed() -> T.Needs<User>:'
+    echo "  T.Needs{[T.$2(T.field(\"$3\", T.text()))], ($4, \"no\"), [], who}"
+    echo 'def one() -> T.Route():'
+    echo "  T.route_for(User, signed(), \"GET\", \"/me\", \"me\", \"\", [$5], 200, T.text(), $6)"
+  } | says "$1"
+}
+need 'ALL PROOFS CHECK' header Remote-User 401 '' 'user => me(user)'
+need "a need's input is in the body" body user 401 '' 'user => me(user)'
+need 'a path input has no {name} in the path' path user 401 '' 'user => me(user)'
+need 'two header inputs have the same name' header Remote-User 401 \
+  'T.header(T.field("remote-user", T.text()))' 'user => other => me(user)'
+need "a refusal's status is not 400 to 599" header Remote-User 200 '' 'user => me(user)'
+# a handler that takes what a need finds is no handler of a route without one
+says 'observed : @user:User' <<'EOF'
+type User is Data:
+  User{name: String}
+def me(user: User) -> IO(T.Reply<String>):
+  back("ran")
+def one() -> T.Route():
+  T.get("/me", "me", "", [], T.text(), me)
+EOF

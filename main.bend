@@ -16,6 +16,9 @@
 #
 #   T.serve("demo", "1.0", routes(), method, target, headers, body)
 #
+# `route_for` is a route whose handler also gets something worked out from the
+# request first, such as who asks: see `Needs`.
+#
 # A request that doesn't fit never gets to its handler, and a handler that
 # doesn't fit its route doesn't compile. This file is the whole public
 # interface; everything under src/ is internal.
@@ -545,6 +548,151 @@ def delete(
   handler: I.Takes(inputs, IO(Reply<S.Of(record([]))>))
 ) -> R.Route<routed(Declared.trouble(path, inputs, record([])))>:
   route("DELETE", path, id, says, inputs, 204, record([]), handler)
+
+# --- routes that need something of a request first ---
+
+# something a route's handler needs, worked out from a request before the route
+# looks at it: the inputs it is read from (query, header and cookie ones), the
+# refusal when one of them is missing or doesn't fit, or a header of theirs comes
+# twice, the other refusals `find` gives, and `find`, which gets the inputs as a
+# handler does and answers with the value or a refusal. A refusal is sent with the headers put on it; headers
+# put on a value are not sent
+type Needs<-A: Data> is Type:
+  Needs{inputs: List<&2, I.Input>, missing: Declared.Refusal(),
+    others: List<&2, Declared.Refusal()>,
+    find: I.Takes(inputs, IO(Reply<A>))}
+
+# what `find` said: the handler runs on a value, and a refusal is the answer
+def found(
+  -A: Data,
+  got: Reply<A>,
+  headers: List<&2, Headers.Field()>,
+  next: A -> IO(R.Said)
+) -> IO(R.Said):
+  match got:
+    case No{status, why}:
+      IO.pure(R.Said, R.Turned{headers, status, Json.str(why)})
+    case Wrong{status, problems}:
+      IO.pure(R.Said, R.Turned{headers, status,
+        Json.arr_of(~Problem, ~entry, problems)})
+    case Ok{value}:
+      next(value)
+    case Headed{more, reply}:
+      found(A, reply, List.append(&2, Headers.Field(), headers, more), next)  # noqa: U004 a few
+
+# the need's refusal for inputs that aren't there as they should be
+def unread(missing: Declared.Refusal()) -> IO(R.Said):
+  (status, why) = missing
+  IO.pure(R.Said, R.Refused{status, Json.str(why)})
+
+# `find` on the need's inputs, unless a header of theirs came twice or they
+# don't all fit
+def met(
+  -A: Data,
+  inputs: List<&2, I.Input>,
+  missing: Declared.Refusal(),
+  find: I.Takes(inputs, IO(Reply<A>)),
+  doubled: Bool,
+  given: Check.Read<I.Given(inputs)>,
+  next: A -> IO(R.Said)
+) -> IO(R.Said):
+  match doubled given:
+    case True{} _:
+      unread(missing)
+    case False{} Check.Wrong{_}:
+      unread(missing)
+    case False{} Check.Good{values}:
+      IO.bind(Reply<A>, R.Said, I.run(inputs, IO(Reply<A>), find, values),
+        got => found(A, got, Nil{}, next))
+
+# a request once what a route needs of it is found; the body is left as it came
+def needing(
+  -A: Data,
+  +inputs: List<&2, I.Input>,
+  missing: Declared.Refusal(),
+  find: I.Takes(inputs, IO(Reply<A>)),
+  asked: R.Asked,
+  next: A -> R.Asked -> IO(R.Said)
+) -> IO(R.Said):
+  R.Asked{+path, +query, +headers, body} = asked
+  met(A, inputs, missing, find, I.twice(inputs, headers),
+    I.given(inputs, path, query, headers, Bytes.from_string("")),
+    value => next(value, R.Asked{path, query, headers, body}))
+
+# the first of two things that are wrong
+def first_wrong(
+  one: Maybe<&2, String>,
+  two: Maybe<&2, String>
+) -> Maybe<&2, String>:
+  match one:
+    case None{}:
+      two
+    case Some{why}:
+      Some{why}
+
+# what is wrong with where a need's inputs are
+def misplaced(body: Bool) -> Maybe<&2, String>:
+  match body:
+    case True{}:
+      Some{"a need's input is in the body, which is the route's to read"}
+    case False{}:
+      None{}
+
+# what is wrong with a route that has this need: with the route as it is
+# without one, with the need's inputs alone, with both together, or with the
+# refusals
+def unfit(
+  +needed: List<&2, I.Input>,
+  refused: List<&2, Declared.Refusal()>,
+  +status: U32,
+  +path: String,
+  +inputs: List<&2, I.Input>,
+  +answer: S.Shape
+) -> Maybe<&2, String>:
+  +all = List.append(&2, I.Input, needed, inputs)
+  first_wrong(Declared.refused(status, path, inputs, answer),
+    first_wrong(misplaced(I.body.any(needed)),
+      first_wrong(Declared.trouble("/", needed, E.record([])),
+        first_wrong(Declared.trouble(path, all, answer),
+          Declared.misrefused(refused, status, all)))))
+
+# how a route with a need is declared
+def Needing(
+  -A: Data,
+  need: Needs<A>,
+  status: U32,
+  path: String,
+  inputs: List<&2, I.Input>,
+  answer: S.Shape
+) -> R.Declaration:
+  match need:
+    case Needs{needed, missing, others, _}:
+      routed(unfit(needed, missing <> others, status, path, inputs, answer))
+
+# a route whose handler first gets what `need` finds in the request. The need's
+# refusal comes before the route's own inputs are looked at. The document tells
+# of the need's inputs and refusals on the route:
+# `T.route_for(User, signed_in(), "GET", "/me", "me", "Who you are.", [], 200,
+#   T.text(), user => me(user))`
+def route_for(  # noqa: S009 what `route` takes, and the need
+  -A: Data,
+  need: Needs<A>,
+  verb: String,
+  +path: String,
+  id: String,
+  says: String,
+  +inputs: List<&2, I.Input>,
+  +status: U32,
+  +answer: S.Shape,
+  handler: @+value: A -> I.Takes(inputs, IO(Reply<S.Of(answer)>))
+) -> R.Route<Needing(A, need, status, path, inputs, answer)>:
+  match need:
+    case Needs{+needed, +missing, others, find}:
+      R.Route{D.Doc{verb, path, id, says,
+          List.append(&2, I.Input, needed, inputs), status, answer,
+          missing <> others, []},
+        asked => needing(A, needed, missing, find, asked,
+          value => rest => on(inputs, status, answer, handler(value), rest))}
 
 # --- a route's own refusals ---
 
