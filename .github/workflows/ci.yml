@@ -7,5 +7,18 @@ on:
     branches: [main]
 
 jobs:
+  # A release leaves every package on one ezhttp, ezjson and ezschema. Not in the
+  # flake, which sees no tags.
+  one-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - run: .github/one-version.sh
+
   check:
+    # the branch rule asks for `check / check`, which never comes if this is
+    # skipped
+    needs: one-version
     uses: Emerging-Patterns/actions/.github/workflows/nix-flake-check.yml@5886e025a23020c621d163fde564afb98f56f672
