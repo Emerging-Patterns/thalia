@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.15.0...thalia-cors-v0.16.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* "*" among the origins allows no cookies (thalia-cors) ([#104](https://github.com/Emerging-Patterns/thalia/issues/104)) ([c376b23](https://github.com/Emerging-Patterns/thalia/commit/c376b2374be0c52d09f6c10a92aa26b40a566477))
+
 ## [0.15.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.14.0...thalia-cors-v0.15.0) (2026-12-31)
 
 
