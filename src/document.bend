@@ -667,15 +667,22 @@ def inputs.named(inputs: List<&2, I.Input>) -> List<&2, Object.Member()>:
       List.append(&2, Object.Member(), J.named(shapes(), shape),
         inputs.named(more))
 
-# the named shapes in all routes
-def components(docs: List<&2, Doc>) -> List<&2, Object.Member()>:
+# the named shapes in all routes, before those of `base`
+def components.from(
+  docs: List<&2, Doc>,
+  base: List<&2, Object.Member()>
+) -> List<&2, Object.Member()>:
   match docs:
     case Nil{}:
-      J.named(shapes(), refusal())
+      base
     case Con{Doc{_, _, _, _, +inputs, _, answer, refused, sends}, more}:
       List.concat(&2, Object.Member(), [J.named(shapes(), answer),
         inputs.named(inputs), refused.named(refused, I.body.any(inputs)),
-        components(more)])
+        components.from(more, base)])
+
+# the named shapes in all routes, and that of a validation error
+def components(docs: List<&2, Doc>) -> List<&2, Object.Member()>:
+  components.from(docs, J.named(shapes(), refusal()))
 
 # --- what is told of ---
 
@@ -751,15 +758,43 @@ def unique(+docs: List<&2, Doc>) -> List<&2, Doc>:
   +deep = depth(List.length(&2, Keyed, names))
   ids.once(docs, 0n, deep, grow(deep, 1, names))
 
-# the document of these routes
-def document(
+# the document of these routes with these schemas under `components`
+def framed(
   title: String,
   version: String,
-  +docs: List<&2, Doc>
+  docs: List<&2, Doc>,
+  schemas: Value.Json
 ) -> Value.Json:
   +told = keyed(unique(listed(docs)), 0n)
   Json.obj([("openapi", Json.str("3.1.0")),
     ("info", Json.obj([("title", Json.str(title)),
       ("version", Json.str(version))])),
     ("paths", pathed(told)),
-    ("components", Json.obj([("schemas", Object.object(components(docs)))]))])
+    ("components", Json.obj([("schemas", schemas)]))])
+
+# the document of these routes
+def document(
+  title: String,
+  version: String,
+  +docs: List<&2, Doc>
+) -> Value.Json:
+  framed(title, version, docs, Object.object(components(docs)))
+
+# the schemas when errors have this shape. Every answer refers to the same two
+# names, so it stands under those: of a name that comes twice the first stays
+def reshaped(
+  +shape: S.Shape,
+  docs: List<&2, Doc>
+) -> List<&2, Object.Member()>:
+  +error = J.json_schema(shapes(), shape)
+  ("HTTPValidationError", error) <> ("HTTPRefusal", error)
+    <> components.from(docs, J.named(shapes(), shape))
+
+# the document of these routes when errors have this shape
+def shaped(
+  title: String,
+  version: String,
+  +shape: S.Shape,
+  +docs: List<&2, Doc>
+) -> Value.Json:
+  framed(title, version, docs, Object.object(reshaped(shape, docs)))

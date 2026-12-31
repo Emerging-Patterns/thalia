@@ -17,10 +17,14 @@ type Asked is Type:
   Asked{path: List<&2, Qs.Kv()>, query: List<&2, Qs.Kv()>,
     headers: List<&2, Http.Header>, body: Bytes.Bytes}
 
-# an answer before it is written, and one with headers of its handler's
+# an answer before it is written, and one with headers of its handler's. A
+# refusal, a handler's or one of thalia's own, is marked as one where it is
+# made, by its reason: `Turned` is a handler's with room for headers
 type Said is Data:
   Said{status: U32, body: Value.Json}
   Headed{headers: List<&2, Headers.Field()>, status: U32, body: Value.Json}
+  Refused{status: U32, why: Value.Json}
+  Turned{headers: List<&2, Headers.Field()>, status: U32, why: Value.Json}
 
 # how a route is declared: right, or wrong, with the reason
 type Declaration is Data:
@@ -260,20 +264,29 @@ def adorned(
     case True{} _ reply:
       reply
 
+# an answer with its handler's headers as it is sent
+def headed(
+  +headers: List<&2, Headers.Field()>,
+  +status: U32,
+  body: Value.Json
+) -> Http.Reply:
+  adorned(Headers.sound(headers), Declared.is_status(status), headers,
+    written(Declared.bodiless(status), Declared.is_status(status), status,
+      body))
+
 # an answer as it is sent
 def reply(said: Said) -> Http.Reply:
   match said:
     case Said{+status, body}:
       written(Declared.bodiless(status), Declared.is_status(status), status,
         body)
-    case Headed{+headers, +status, body}:
-      adorned(Headers.sound(headers), Declared.is_status(status), headers,
-        written(Declared.bodiless(status), Declared.is_status(status), status,
-          body))
-
-# an answer that needs no handler
-def refuse(status: U32, why: String) -> IO(Http.Reply):
-  IO.pure(Http.Reply, reply(Said{status, detail(Json.str(why))}))
+    case Headed{headers, status, body}:
+      headed(headers, status, body)
+    case Refused{+status, why}:
+      written(Declared.bodiless(status), Declared.is_status(status), status,
+        detail(why))
+    case Turned{headers, status, why}:
+      headed(headers, status, detail(why))
 
 # each of these texts once
 def once(texts: List<&2, String>) -> List<&2, String>:
@@ -288,14 +301,22 @@ def once(texts: List<&2, String>) -> List<&2, String>:
 def allowed(+verbs: List<&2, String>) -> List<&2, String>:
   once(I.with(String, Shapes.has("GET", verbs), "HEAD", verbs))
 
+# a reply that names the methods its path is for, before its other headers
+def allowing(verbs: List<&2, String>, reply: Http.Reply) -> Http.Reply:
+  match reply:
+    case Http.Reply{status, headers, body}:
+      Http.Reply{status,
+        Http.H{"allow", String.join(allowed(verbs), ", ")} <> headers, body}
+    case Http.Torn{why}:
+      Http.Torn{why}
+
 # why a path isn't answered for a method, and the methods that it is for
 def not_allowed(verbs: List<&2, String>) -> Http.Reply:
-  Http.Reply{405, [Http.H{"allow", String.join(allowed(verbs), ", ")},
-    Http.H{"content-type", "application/json"}],
-    Json.print(detail(Json.str("Method Not Allowed")))}
+  allowing(verbs, reply(Refused{405, Json.str("Method Not Allowed")}))
 
-# what the route that was found answers
-def answer(
+# what the route that was found answers, each answer written by `render`
+def answer.by(
+  render: Said -> Http.Reply,
   found: Found,
   query: List<&2, Qs.Kv()>,
   headers: List<&2, Http.Header>,
@@ -304,43 +325,54 @@ def answer(
   match found:
     case Here{run, path}:
       IO.bind(Said, Http.Reply, run(Asked{path, query, headers, body}),
-        said => IO.pure(Http.Reply, reply(said)))
+        said => IO.pure(Http.Reply, render(said)))
     case Elsewhere{Nil{}}:
-      refuse(404, "Not Found")
-    case Elsewhere{verbs}:
-      IO.pure(Http.Reply, not_allowed(verbs))
+      IO.pure(Http.Reply, render(Refused{404, Json.str("Not Found")}))
+    case Elsewhere{+verbs}:
+      IO.pure(Http.Reply, allowing(verbs,
+        render(Refused{405, Json.str("Method Not Allowed")})))
+
+# what the route that was found answers
+def answer(
+  found: Found,
+  query: List<&2, Qs.Kv()>,
+  headers: List<&2, Http.Header>,
+  body: Bytes.Bytes
+) -> IO(Http.Reply):
+  answer.by(said => reply(said), found, query, headers, body)
 
 # HEAD is answered as GET; the server leaves the body out
 def verb(+method: String) -> String:
   Bool.pick(String, String.eq(method, "HEAD"), "GET", method)
 
 # the document, which `told` makes of what is told of the routes, or what the
-# route that is found answers
+# route that is found answers, each answer written by `render`
 def serve.on(
   is_document: Bool,
   is_get: Bool,
+  render: Said -> Http.Reply,
   told: List<&2, D.Doc> -> Value.Json,
   routes: List<&1, Route<Sound{}>>,
   verb: String,
   +target: String,
-  headers: List<&2, Http.Header>,
-  body: Bytes.Bytes
+  rest: List<&2, Http.Header> & Bytes.Bytes
 ) -> IO(Http.Reply):
   match is_document is_get:
     case True{} True{}:
-      IO.pure(Http.Reply, reply(Said{200, told(docs(routes))}))
+      IO.pure(Http.Reply, render(Said{200, told(docs(routes))}))
     case True{} False{}:
-      IO.pure(Http.Reply, not_allowed(["GET"]))
+      IO.pure(Http.Reply, allowing(["GET"],
+        render(Refused{405, Json.str("Method Not Allowed")})))
     case False{} _:
-      answer(find(routes, verb,
+      (headers, body) = rest
+      answer.by(render, find(routes, verb,
           parts(String.split(Qs.target.path(target), '/')), Nil{}),
         Qs.parse(Qs.target.query(target)), headers, body)
 
-# what these routes, and the document of them at /openapi.json, answer to a
-# request
-def serve(
-  title: String,
-  version: String,
+# `serve`, with what makes the document and what writes an answer
+def serve.by(
+  render: Said -> Http.Reply,
+  told: List<&2, D.Doc> -> Value.Json,
   routes: List<&1, Route<Sound{}>>,
   method: String,
   +target: String,
@@ -349,5 +381,18 @@ def serve(
 ) -> IO(Http.Reply):
   +verb = verb(method)
   serve.on(String.eq(Qs.target.path(target), "/openapi.json"),
-    String.eq(verb, "GET"), docs => D.document(title, version, docs), routes,
-    verb, target, headers, body)
+    String.eq(verb, "GET"), render, told, routes, verb, target, (headers, body))
+
+# what these routes, and the document of them at /openapi.json, answer to a
+# request
+def serve(
+  title: String,
+  version: String,
+  routes: List<&1, Route<Sound{}>>,
+  method: String,
+  target: String,
+  headers: List<&2, Http.Header>,
+  body: Bytes.Bytes
+) -> IO(Http.Reply):
+  serve.by(said => reply(said), docs => D.document(title, version, docs),
+    routes, method, target, headers, body)

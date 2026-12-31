@@ -49,6 +49,23 @@ A record's value is a tuple of its fields' values in their order, with `Unit{}` 
 
 An `E.Int()` is `plus(size)` or `minus(size)`; `size`, `is_below` and `is_less` ask it. An `E.Decimal()` is `digits("12.40")`, and `digits.of` gives them back.
 
+## Kinds of errors
+
+Each error's `type` is its kind. A program tells errors apart by it; `msg` is for people and may be worded anew.
+
+| Kind | What is wrong |
+| :-- | :-- |
+| `missing` | a field that has to be there isn't |
+| `json_invalid` | the text is no JSON |
+| `string_type`, `int_type`, `float_type`, `bool_type`, `list_type`, `dict_type`, `model_attributes_type` | not a text, a whole number, a decimal number, a flag, a list, an `object()`, a record |
+| `int_parsing`, `float_parsing`, `bool_parsing`, `datetime_parsing` | a value that can't be read as a whole number, a decimal number, a flag, a date-time |
+| `int_from_float` | a number with a fraction where a whole one is due |
+| `greater_than_equal`, `less_than_equal` | a number below its least, above its most |
+| `string_too_short`, `string_too_long` | a text of too few, of too many characters |
+| `enum` | a text that is none of the shape's names |
+| `extra_forbidden` | a member that a strict record has no field for |
+| `duplicate_forbidden` | a name that came twice |
+
 ## Writing and reading
 
 | | |

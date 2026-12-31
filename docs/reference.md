@@ -84,7 +84,7 @@ Errors have the form pydantic's have: under `detail` a list, each with its `type
 The handler takes one argument for each input, of the input's type, and each is
 written with a `+`, such as `+name: String`. Without it the route doesn't
 compile. A route with no inputs takes the answer itself, such as `health()`.
-It answers `T.Ok{value}`, or refuses with `T.No{status, why}`, either [with headers](#headers-on-an-answer) if it has some.
+It answers `T.Ok{value}`, or refuses with `T.No{status, why}` or with [problems of its own](#errors-of-your-own-shape), each [with headers](#headers-on-an-answer) if it has some.
 
 Every request makes `routes()` anew, and Bend works an argument out when the
 call is made. So what `health()` computes before its first step of IO is computed
@@ -116,6 +116,53 @@ T.delete("/notes/{id}", "drop", "Takes a note away.",
 ## Statuses
 
 The status of a `route` is 200 to 599. A handler refuses with `T.No{status, why}`; one outside that range is sent as 500, since a client would not take it for the answer. A 204, a 205 and a 304 have no body in HTTP: they are sent with none and no `content-type`, whatever the handler answers, and the document gives a route of one no content. A route with inputs whose own status is 422 has one answer under 422 in the document, `anyOf` its own and the errors'.
+
+## Errors of your own shape
+
+A client that expects its errors in a form of its own gets them so. `T.errors(shape, told)` is a shape and a function that makes a value of it, and `T.serve_errors` answers as `T.serve_with` does, with every error in that shape:
+
+```
+def problem() -> T.Shape():
+  T.named("Problem", T.record([T.field("status", T.whole()),
+    T.field("message", T.text())]))
+
+def first(problems: List<&2, T.Problem>) -> String:
+  match problems:
+    case Nil{}:
+      "Wrong request"
+    case Con{T.Problem{_, _, msg}, _}:
+      msg
+
+def message(why: T.Why) -> String:
+  match why:
+    case T.Reason{text}:
+      text
+    case T.Problems{problems}:
+      first(problems)
+
+def problem_of(+status: U32, +why: T.Why) -> T.Of(problem()):
+  T.make(problem())("status", status, "message", message(why))
+
+def errors() -> T.Errors():
+  T.errors(problem(), problem_of)
+
+T.serve_errors(errors(), [], "demo", "1.0", routes(), method, target, headers, body)
+```
+
+The function gets the status that is sent and why, both written with a `+` as a handler's arguments are:
+
+| `why` | From |
+| :-- | :-- |
+| `T.Reason{text}` | a handler's `T.No`, a 404, a 405, a 415 |
+| `T.Problems{list}` | a 422, a handler's `T.Wrong`, an answer that isn't of its shape |
+
+A `T.Problem{kind, loc, msg}` is one entry of the usual `detail` list: `kind` its `type`, such as `missing`, `loc` the way to the place, such as `["body", "email"]` (a place in a list is its number, as a text), and `msg` what is said of it. A program tells errors apart by `kind`, which is the stable part; `msg` is for people and may be worded anew. The [kinds](../libs/ezschema/docs/reference.md#kinds-of-errors) are ezschema's; thalia adds `json_type`, for an answer that holds what is no JSON value.
+
+A handler that refuses for more than one thing, or for one field, answers `T.Wrong{status, [T.Problem{"value_error", ["body", "email"], "is taken"}]}`, with `value_error` or a kind of its own. It has the status and headers of a `T.No`, and without a shape of your own it is sent as `{"detail": [..]}`, each entry with its kind as `type`. A program that matches every case of `T.Reply` needs one for it.
+
+Only the body changes: status and headers are as they were. In `/openapi.json` the two errors' shapes, `HTTPValidationError` and `HTTPRefusal`, are then yours; the shape can't use those names or `ValidationError`. When an error can't be put into your shape, the reply is the one you would get without it: a value that isn't of the shape after all, such as a text longer than `T.text.between` allows, a status that is none, or a header that can't be sent. Those are the replies the document doesn't describe. What a plugin answers itself is its own.
+
+The few requests ezhttp's server answers before thalia sees them (400, 408, 413 and 431) keep their form; ezhttp's `adorn`, given to the server, can shape them.
 
 ## Inputs
 

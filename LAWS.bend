@@ -17,6 +17,7 @@ import ./laws/DocumentHoldsTheRoutes.bend as DocumentHoldsTheRoutes
 import ./laws/DocumentTellsTheAnswers.bend as DocumentTellsTheAnswers
 import ./laws/DocumentTellsTheInputs.bend as DocumentTellsTheInputs
 import ./laws/ErrorsSayWhatIsWrong.bend as ErrorsSayWhatIsWrong
+import ./laws/ErrorsTakeTheAppsShape.bend as ErrorsTakeTheAppsShape
 import ./laws/FirstRouteAnswers.bend as FirstRouteAnswers
 import ./laws/HandlersGetOnlyWhatFits.bend as HandlersGetOnlyWhatFits
 import ./laws/HeadIsAnsweredAsGet.bend as HeadIsAnsweredAsGet

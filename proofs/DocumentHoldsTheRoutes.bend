@@ -25,9 +25,9 @@ def Laws.document_served(_title, _version, _routes, _headers, _body):
 
 def Laws.document_only_got(title, version, routes, method, headers, body, other):
   %Equal.sym(Bool, String.eq(R.verb(method), "GET"), False{}, other) :
-    {R.serve.on(True{}, _, docs => D.document(title, version, docs), routes,
-      R.verb(method),
-      "/openapi.json", headers, body) == IO.pure(Http.Reply, R.not_allowed(["GET"]))
+    {R.serve.on(True{}, _, said => R.reply(said),
+      docs => D.document(title, version, docs), routes, R.verb(method),
+      "/openapi.json", (headers, body)) == IO.pure(Http.Reply, R.not_allowed(["GET"]))
       : IO(Http.Reply)}
   {==}
 
