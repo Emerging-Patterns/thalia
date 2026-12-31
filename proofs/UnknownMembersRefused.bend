@@ -5,9 +5,9 @@ import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/bools.bend as Bools
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/defs/reads.bend as Reads
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/bools.bend as Bools
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/defs/reads.bend as Reads
 import ../laws/UnknownMembersRefused.bend as Laws
 import ../laws/defs/Bodies.bend as Defs
 import ../src/input.bend as I
@@ -16,6 +16,7 @@ import ezjson@1.14.0.0/src/octets.bend as Octets
 import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
 import ./lemmas/Parsed.bend as Parsed
 import ./lemmas/WalkedGiven.bend as Walked
+import ./lemmas/Flattened.bend as Flattened
 
 def Laws.unknown_told(key, value, more, known, other):
   %Equal.sym(Bool, List.contains(~String, ~String.eq, known, key), False{},
@@ -152,11 +153,16 @@ law take_known:
 def take_known(inputs, path, query, headers, body, known, wrong, good):
   match wrong:
     case Nil{}:
+      +all = {List.append(&2, Value.Json, I.strays(body, known), I.doubled(body, known)) : List<&2, Value.Json>}
+      +got = {I.gather(inputs, I.Asked{path, query, headers, Some{body}}) : Check.Read<I.Given(inputs)>}
+      +read = {Equal.trans(Bool, is_good(I.Given(inputs), I.before(I.Given(inputs), got, all)),
+          is_good(I.Given(inputs), I.before(I.Given(inputs), got, I.beyond(body, known))), True{},
+          Equal.cong(List<&2, Value.Json>, Bool, x => is_good(I.Given(inputs), I.before(I.Given(inputs), got, x)),
+            all, I.beyond(body, known),
+            Equal.sym(List<&2, Value.Json>, I.beyond(body, known), all, Flattened.beyond_same(body, known))),
+          good) : {is_good(I.Given(inputs), I.before(I.Given(inputs), got, all)) == True{} : Bool}}
       none_told(body, known, first_silent(I.strays(body, known),
-        I.doubled(body, known), before_none(I.Given(inputs),
-          I.gather(inputs, I.Asked{path, query, headers, Some{body}}),
-          List.append(&2, Value.Json, I.strays(body, known),
-            I.doubled(body, known)), good)))
+        I.doubled(body, known), before_none(I.Given(inputs), got, all, read)))
     case Con{+error, +errors}:
       Empty.absurd({Defs.all_known(body, known) == True{} : Bool},
         Bools.impossible(Equal.trans(Bool, False{}, is_good(I.Given(inputs),

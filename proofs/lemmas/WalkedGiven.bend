@@ -11,18 +11,21 @@ import ezjson@1.14.0.0/src/utf8.bend as Utf8
 import ezjson@1.14.0.0/src/value.bend as Value
 import ezjson@1.14.0.0/src/facts/octets.bend as JsonFacts
 import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/quick.bend as Quick
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/walk.bend as Walk
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts.bend as Facts
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/bools.bend as Bools
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/text.bend as Text
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/walk.bend as Walks
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/facts/defs/walked.bend as Walked
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/declared.bend as Shapes
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/quick.bend as Quick
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/walk.bend as Walk
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts.bend as Facts
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/bools.bend as Bools
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/text.bend as Text
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/walk.bend as Walks
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/defs/walked.bend as Walked
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/declared.bend as Shapes
 import ../../src/input.bend as I
 import ../../src/unicode.bend as U
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/flat.bend as Flat
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/flat.bend as FlatFacts
+import ./Flattened.bend as Flattened
 import ./Parsed.bend as Parsed
 import ./Scanned.bend as Scanned
 
@@ -738,9 +741,9 @@ def first_part(-P: Type, -Q: Type, both: P & Q) -> P:
 # the inputs of a record that was read well are gathered as it was read
 def gathered(
   inputs: List<&2, I.Input>,
-  path: List<&2, Qs.Kv()>,
-  query: List<&2, Qs.Kv()>,
-  headers: List<&2, Http.Header>,
+  +path: List<&2, Qs.Kv()>,
+  +query: List<&2, Qs.Kv()>,
+  +headers: List<&2, Http.Header>,
   +json: Value.Json,
   +value: S.Of(I.body.shape(inputs)),
   +bodies: {bodies(inputs) == True{} : Bool},
@@ -810,6 +813,14 @@ def gathered(
           Facts.quick_field(presence, of, named, got, json), fielded)
         : {Quick.field(presence, of, named, got, json) == Check.Good{one}
           : Check.Read<S.Held(presence, S.Of(of))>}}
+      +head = {Quick.field(presence, of, named, got, json) : Check.Read<S.Held(presence, S.Of(of))>}
+      +tail = {I.gather(more, I.Asked{path, query, headers, Some{json}}) : Check.Read<I.Given(more)>}
+      %Equal.sym(Check.Read<Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => I.Given(more)>>,
+          Flat.both(S.Held(presence, S.Of(of)), I.Given(more), head, tail),
+          Check.both(S.Held(presence, S.Of(of)), I.Given(more), head, tail),
+          FlatFacts.both_same(S.Held(presence, S.Of(of)), I.Given(more), head, tail)) :
+        {_ == Check.Good{(one, I.body.given(more, others))}
+          : Check.Read<Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => I.Given(more)>>}
       %Equal.sym(Check.Read<S.Held(presence, S.Of(of))>, Quick.field(presence, of, named, got, json),
           Check.Good{one}, quick) :
         {Check.both(S.Held(presence, S.Of(of)), I.Given(more), _,
@@ -875,8 +886,13 @@ def took(
     == Check.Good{I.body.given(inputs, value)} : Check.Read<I.Given(inputs)>}:
   %Equal.sym(Check.Read<I.Given(inputs)>, I.gather(inputs, I.Asked{path, query, headers, Some{json}}),
       Check.Good{I.body.given(inputs, value)}, good) :
-    {I.before(I.Given(inputs), _, List.append(&2, Value.Json, I.strays(json, I.names(I.Body{}, inputs)),
-        I.doubled(json, I.names(I.Body{}, inputs)))) == Check.Good{I.body.given(inputs, value)}
+    {I.before(I.Given(inputs), _, I.beyond(json, I.names(I.Body{}, inputs))) == Check.Good{I.body.given(inputs, value)}
+      : Check.Read<I.Given(inputs)>}
+  %Equal.sym(List<&2, Value.Json>, I.beyond(json, I.names(I.Body{}, inputs)),
+      List.append(&2, Value.Json, I.strays(json, I.names(I.Body{}, inputs)),
+        I.doubled(json, I.names(I.Body{}, inputs))),
+      Flattened.beyond_same(json, I.names(I.Body{}, inputs))) :
+    {I.before(I.Given(inputs), Check.Good{I.body.given(inputs, value)}, _) == Check.Good{I.body.given(inputs, value)}
       : Check.Read<I.Given(inputs)>}
   %Equal.sym(List<&2, Value.Json>, I.strays(json, I.names(I.Body{}, inputs)), [], strays) :
     {I.before(I.Given(inputs), Check.Good{I.body.given(inputs, value)}, List.append(&2, Value.Json, _,

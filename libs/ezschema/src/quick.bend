@@ -12,6 +12,7 @@ import ./shape.bend as S
 import ./check.bend as Check
 import ./declared.bend as Declared
 import ./dict.bend as Dict
+import ./flat.bend as Flat
 
 # --- what was read, or nothing ---
 
@@ -441,6 +442,235 @@ def read.by(
     case False{}:
       read(shape, values)
 
+# --- the same as loops ---
+
+# one value read, added to those read so far, which are the last first
+def pushed(
+  -A: Data,
+  one: Maybe<&2, A>,
+  done: Maybe<&2, List<&2, A>>
+) -> Maybe<&2, List<&2, A>>:
+  match one done:
+    case Some{one} Some{before}:
+      Some{one <> before}
+    case _ _:
+      None{}
+
+# all that was read, in the order of the values
+def finished(-A: Data, done: Maybe<&2, List<&2, A>>) -> Maybe<&2, List<&2, A>>:
+  match done:
+    case Some{values}:
+      Some{List.reverse(&2, A, values)}
+    case None{}:
+      None{}
+
+# as `zipped`
+def named(
+  -A: Data,
+  names: List<&2, String>,
+  got: Maybe<&2, List<&2, A>>
+) -> Maybe<&2, List<&2, S.Named.value(A)>>:
+  match got:
+    case None{}:
+      None{}
+    case Some{values}:
+      Some{Flat.zip(A, names, values, Nil{})}
+
+# a map, from what was read of its members' values: as `map`
+def mapped(
+  -A: Data,
+  value: Value.Json,
+  +members: List<&2, Dict.Member()>,
+  got: Maybe<&2, List<&2, A>>
+) -> Maybe<&2, List<&2, S.Named.value(A)>>:
+  when(List<&2, S.Named.value(A)>, Bool.and(Json.is_obj(value), none(Dict.twice(members))),
+    named(A, Flat.keys(members, Nil{}), got))
+
+# as `read`: each value read by itself and added to those before
+def read.loop(  # noqa: S010 one case a shape
+  +shape: S.Shape,
+  values: List<&2, Value.Json>,
+  done: Maybe<&2, List<&2, S.Of(shape)>>
+) -> Maybe<&2, List<&2, S.Of(shape)>>:
+  match shape values:
+    case _ Nil{}:
+      finished(S.Of(shape), done)
+    case S.Str{} Con{value, more}:
+      read.loop(S.Str{}, more, pushed(String, Json.as_str(value), done))
+    case S.One{+names} Con{value, more}:
+      read.loop(S.One{names}, more, pushed(String, one(names, Json.as_str(value)), done))
+    case S.Formed{+form} Con{value, more}:
+      read.loop(S.Formed{form}, more, pushed(String, formed(form, Json.as_str(value)), done))
+    case S.Whole{+low, +high} Con{value, more}:
+      read.loop(S.Whole{low, high}, more, pushed(U32, whole(low, high, Json.as_num(value)), done))
+    case S.Signed{+low, +high} Con{value, more}:
+      read.loop(S.Signed{low, high}, more, pushed(N.Int, signed(low, high, Json.as_num(value)), done))
+    case S.Dec{} Con{value, more}:
+      read.loop(S.Dec{}, more, pushed(S.Decimal, decimal(Json.as_num(value)), done))
+    case S.Flag{} Con{value, more}:
+      read.loop(S.Flag{}, more, pushed(Bool, Json.as_bool(value), done))
+    case S.Dict{+of} Con{+value, more}:
+      +members = {Json.members(value) : List<&2, Dict.Member()>}
+      read.loop(S.Dict{of}, more, pushed(List<&2, S.Named.value(S.Of(of))>, mapped(S.Of(of), value, members,
+        read.loop(of, Flat.values(Value.Json, members, Nil{}), Some{Nil{}})), done))
+    case S.Obj{} Con{+value, more}:
+      read.loop(S.Obj{}, more, pushed(Value.Json, when(Value.Json, Json.is_obj(value), Some{value}), done))
+    case S.Any{} Con{value, more}:
+      read.loop(S.Any{}, more, pushed(Value.Json, Some{value}, done))
+    case S.Many{+of} Con{+value, more}:
+      read.loop(S.Many{of}, more, pushed(List<&2, S.Of(of)>, when(List<&2, S.Of(of)>, Json.is_arr(value),
+        read.loop(of, Json.items(value), Some{Nil{}})), done))
+    case S.Opt{+of} Con{value, more}:
+      read.loop(S.Opt{of}, more, pushed(Maybe<&2, S.Of(of)>,
+        perhaps(S.Of(of), read.loop(of, unless.null(value), Some{Nil{}})), done))
+    case S.Named{+name, +of} Con{value, more}:
+      read.loop(S.Named{name, of}, more, pushed(S.Of(of), first(S.Of(of), read.loop(of, [value], Some{Nil{}})), done))
+    case S.Strict{+of} Con{+value, more}:
+      read.loop(S.Strict{of}, more, pushed(S.Of(of), when(S.Of(of), Flat.known(value, Declared.names(of)),
+        first(S.Of(of), read.loop(of, [value], Some{Nil{}}))), done))
+    case S.End{} Con{value, more}:
+      read.loop(S.End{}, more, pushed(Unit, when(Unit, Json.is_obj(value), Some{Unit{}}), done))
+    case S.Row{+name, +says, +presence, +of, +rest} Con{+value, more}:
+      read.loop(S.Row{name, says, presence, of, rest}, more, pushed(
+        Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+        clean(Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+          Check.repeated(Nil{}, value, name),
+          both(S.Held(presence, S.Of(of)), S.Of(rest),
+            held(presence, S.Of(of),
+              read.loop(of, given(S.sent(presence, of), Check.member(value, name)), Some{Nil{}})),
+            first(S.Of(rest), read.loop(rest, [value], Some{Nil{}})))),
+        done))
+
+# --- a record's members in turn, as loops ---
+
+# the members passed, the last first, put back before those left
+def rebuilt(passed: List<&2, Sigma<&2, &2, String, _ => Value.Json>>, members: Value.Json) -> Value.Json:
+  match passed:
+    case Nil{}:
+      members
+    case Con{Tuple{key, val}, more}:
+      rebuilt(more, Value.JPair{key, val, members})
+
+# `taken.on`, with the members passed put back only when it has the name
+def taken.hit(
+  same: Bool,
+  val: Value.Json,
+  others: Value.Json,
+  passed: List<&2, Sigma<&2, &2, String, _ => Value.Json>>,
+  other: Unit -> Found()
+) -> Found():
+  match same:
+    case True{}:
+      (Some{val}, Value.JObj{rebuilt(passed, others)})
+    case False{}:
+      other(Unit{})
+
+# as `taken`, with the members passed
+def taken.loop(
+  members: Value.Json,
+  +name: String,
+  +passed: List<&2, Sigma<&2, &2, String, _ => Value.Json>>
+) -> Found():
+  match members:
+    case Value.JPair{+key, +val, +others}:
+      taken.hit(Value.find.eq(key, name), val, others, passed,
+        _u => taken.loop(others, name, (key, val) <> passed))
+    case +other:
+      (Check.member.in(other, name), Value.JObj{rebuilt(passed, other)})
+
+# as `turn.on`
+def turn.loop.on(
+  same: Bool,
+  key: String,
+  val: Value.Json,
+  others: Value.Json,
+  name: String
+) -> Found():
+  match same:
+    case True{}:
+      (Some{val}, Value.JObj{others})
+    case False{}:
+      taken.loop(others, name, [(key, val)])
+
+# as `turn`
+def turn.loop(value: Value.Json, +name: String) -> Found():
+  match value:
+    case Value.JObj{Value.JPair{+key, val, others}}:
+      turn.loop.on(Value.find.eq(key, name), key, val, others, name)
+    case Value.JObj{members}:
+      taken.loop(members, name, Nil{})
+    case +other:
+      (None{}, other)
+
+# as `untouched`, stopping at the first that has one of the names
+def untouched.loop(members: Value.Json, +names: List<&2, String>, so: Bool) -> Bool:
+  match members so:
+    case _ False{}:
+      False{}
+    case Value.JPair{key, _, more} True{}:
+      untouched.loop(more, names, Bool.not(Declared.has(key, names)))
+    case Value.JNil{} True{}:
+      True{}
+    case _ True{}:
+      False{}
+
+# as `spent`
+def spent.loop(value: Value.Json, record: S.Shape) -> Bool:
+  match value:
+    case Value.JObj{Value.JNil{}}:
+      True{}
+    case Value.JObj{members}:
+      untouched.loop(members, Declared.names(record), True{})
+    case _:
+      False{}
+
+# as `read.turns`
+def turns.loop(
+  +shape: S.Shape,
+  values: List<&2, Value.Json>,
+  +record: S.Shape,
+  done: Maybe<&2, List<&2, S.Of(shape)>>
+) -> Maybe<&2, List<&2, S.Of(shape)>>:
+  match shape values:
+    case _ Nil{}:
+      finished(S.Of(shape), done)
+    case S.Many{+of} Con{Value.JArr{cells}, more}:
+      turns.loop(S.Many{of}, more, record, pushed(List<&2, S.Of(of)>,
+        turns.loop(of, Json.items(Value.JArr{cells}), of, Some{Nil{}}), done))
+    case S.Many{_} Con{_, _}:
+      None{}
+    case S.Opt{+of} Con{value, more}:
+      turns.loop(S.Opt{of}, more, record, pushed(Maybe<&2, S.Of(of)>,
+        perhaps(S.Of(of), turns.loop(of, unless.null(value), of, Some{Nil{}})), done))
+    case S.Named{+name, +of} Con{value, more}:
+      turns.loop(S.Named{name, of}, more, record, pushed(S.Of(of),
+        first(S.Of(of), turns.loop(of, [value], of, Some{Nil{}})), done))
+    case S.Row{+name, +says, +presence, +of, +rest} Con{value, more}:
+      turns.loop(S.Row{name, says, presence, of, rest}, more, record, pushed(
+        Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>,
+        apart(Maybe<&2, Sigma<&2, &2, S.Held(presence, S.Of(of)), _ => S.Of(rest)>>,
+          turn.loop(value, name),
+          got => left => both(S.Held(presence, S.Of(of)), S.Of(rest),
+            held(presence, S.Of(of), turns.loop(of, given(S.sent(presence, of), got), of, Some{Nil{}})),
+            first(S.Of(rest), turns.loop(rest, [left], record, Some{Nil{}})))),
+        done))
+    case S.End{} Con{value, more}:
+      turns.loop(S.End{}, more, record, pushed(Unit, when(Unit, spent.loop(value, record), Some{Unit{}}), done))
+    case shape values:
+      read.loop(shape, values, done)
+
+# `read.by`, as a loop
+def by.loop(
+  proper: Bool,
+  +shape: S.Shape,
+  values: List<&2, Value.Json>
+) -> Maybe<&2, List<&2, S.Of(shape)>>:
+  match proper:
+    case True{}:
+      turns.loop(shape, values, shape, Some{Nil{}})
+    case False{}:
+      read.loop(shape, values, Some{Nil{}})
+
 # what was read, or what is read in its place
 def else(
   -A: Data,
@@ -472,13 +702,13 @@ def quickly(
 ) -> Maybe<&2, S.Of(of)>:
   match try:
     case True{}:
-      first(S.Of(of), read.by(proper, of, [value]))
+      first(S.Of(of), by.loop(proper, of, [value]))
     case False{}:
       None{}
 
 # what was read of a value before those after it, which are tried quickly when
 # it was right
-def told(
+def told(  # noqa: L001 only proofs read it
   -A: Data,
   +one: Check.Read<A>,
   rest: Bool -> Check.Read<List<&2, A>>
@@ -486,7 +716,7 @@ def told(
   Check.cons(A, one, rest(good(A, one)))
 
 # a value that was read quickly, or else read with the way to it
-def item(
+def item(  # noqa: L001 only proofs read it
   +of: S.Shape,
   got: Maybe<&2, S.Of(of)>,
   value: Value.Json,
@@ -504,7 +734,7 @@ def item(
 # the values of a list, each read quickly if it can be, so that a list with one
 # value that is wrong is not all read again. After a value that is wrong the
 # next is read the long way at once: `try` changes only what it costs
-def items(
+def items(  # noqa: L001 only proofs read it
   +of: S.Shape,
   +proper: Bool,
   values: List<&2, Value.Json>,
@@ -519,6 +749,47 @@ def items(
       item(of, quickly(try, of, proper, value), value, way, n,
         again => items(of, proper, more, way, U32.add(n, 1), again))
 
+# as `item`: what is wrong with a value, or the value
+def item.one(
+  +of: S.Shape,
+  got: Maybe<&2, S.Of(of)>,
+  value: Value.Json,
+  way: List<&2, Value.Json>,
+  n: U32
+) -> Check.Read<S.Of(of)>:
+  match got:
+    case Some{got}:
+      Check.Good{got}
+    case None{}:
+      Check.first(S.Of(of), Flat.read(of, [Check.At{Json.num(N.digits(n)) <> way, value}]))
+
+# whether the value after this one is tried quickly
+def item.next(-A: Data, got: Maybe<&2, A>, one: Check.Read<A>) -> Bool:
+  match got:
+    case Some{_}:
+      True{}
+    case None{}:
+      good(A, one)
+
+# as `items`, as a loop, after those done
+def items.loop(
+  +of: S.Shape,
+  +proper: Bool,
+  values: List<&2, Value.Json>,
+  +way: List<&2, Value.Json>,
+  +n: U32,
+  try: Bool,
+  done: Check.Read<List<&2, S.Of(of)>>
+) -> Check.Read<List<&2, S.Of(of)>>:
+  match values:
+    case Nil{}:
+      Flat.finished(S.Of(of), done)
+    case Con{+value, more}:
+      +got = quickly(try, of, proper, value)
+      +one = item.one(of, got, value, way, n)
+      items.loop(of, proper, more, way, U32.add(n, 1), item.next(S.Of(of), got, one),
+        Flat.pushed(S.Of(of), one, done))
+
 # a field, all of it read quickly or all of it with what an error is told with
 def whole.field(
   +presence: S.Presence,
@@ -529,8 +800,8 @@ def whole.field(
 ) -> Check.Read<S.Held(presence, S.Of(shape))>:
   else(S.Held(presence, S.Of(shape)),
     held(presence, S.Of(shape),
-      read.by(Declared.proper(shape), shape, given(S.sent(presence, shape), got))),
-    _u => Check.field(presence, shape, way, got, input))
+      by.loop(Declared.proper(shape), shape, given(S.sent(presence, shape), got))),
+    _u => Flat.field(presence, shape, way, got, input))
 
 # a list's field: an array's values one at a time, anything else as a whole
 def many(
@@ -544,7 +815,7 @@ def many(
   match array:
     case True{}:
       Check.held(presence, List<&2, S.Of(of)>, Check.cons(List<&2, S.Of(of)>,
-        items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+        items.loop(of, Declared.proper(of), Json.items(value), way, 0, True{}, Check.Good{Nil{}}),
         Check.Good{Nil{}}))
     case False{}:
       whole.field(presence, S.Many{of}, way, Some{value}, input)
@@ -577,7 +848,7 @@ def each(
     case Nil{}:
       done
     case Con{Tuple{name, value}, more}:
-      each(of, proper, more, added(S.Of(of), name, first(S.Of(of), read.by(proper, of, [value])), done))
+      each(of, proper, more, added(S.Of(of), name, first(S.Of(of), by.loop(proper, of, [value])), done))
 
 # those read, in their order
 def turned(-A: Data, got: Maybe<&2, List<&2, A>>) -> Maybe<&2, List<&2, A>>:
@@ -619,7 +890,7 @@ def keyed(
       else(S.Held(presence, S.Of(S.Dict{of})),
         held(presence, S.Of(S.Dict{of}), only(S.Of(S.Dict{of}), spread(S.Of(of), value, Json.members(value),
           each(of, Declared.proper(of), Json.members(value), Some{Nil{}})))),
-        _u => Check.field(presence, S.Dict{of}, way, Some{value}, input))
+        _u => Flat.field(presence, S.Dict{of}, way, Some{value}, input))
     case False{}:
       whole.field(presence, S.Dict{of}, way, Some{value}, input)
 
@@ -646,5 +917,5 @@ def value(
   +json: Value.Json
 ) -> Check.Read<S.Of(shape)>:
   else(S.Of(shape),
-    first(S.Of(shape), read.by(Declared.proper(shape), shape, [json])),
-    _u => Check.first(S.Of(shape), Check.read(shape, [Check.At{way, json}])))
+    first(S.Of(shape), by.loop(Declared.proper(shape), shape, [json])),
+    _u => Check.first(S.Of(shape), Flat.read(shape, [Check.At{way, json}])))

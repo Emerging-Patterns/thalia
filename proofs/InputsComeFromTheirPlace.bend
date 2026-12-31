@@ -4,14 +4,15 @@ import ezhttp@0.60.0.0/src/http.bend as Http
 import ezhttp@0.60.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/check.bend as Check
-import 0x4cb0e0d8185444cac9db14c5c6183289/src/shape.bend as S
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/check.bend as Check
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/shape.bend as S
 import ../laws/InputsComeFromTheirPlace.bend as Laws
 import ../laws/defs/Places.bend as Defs
 import ../src/input.bend as I
 import ./lemmas/Headers.bend as Looked
 import ../src/cookies.bend as Cookies
 import ./lemmas/SoundInputs.bend as SoundInputs
+import 0x88ca80229914d32ca7fe373fd1d1be7c/src/facts/flat.bend as FlatFacts
 
 # a text there may be is the same JSON
 law text_as:
@@ -231,8 +232,9 @@ def Laws.from_cookie(shape, name, _path, _query, headers, _body):
 def Laws.from_body(_shape, _name, _path, _query, _headers, _body):
   {==}
 
-def Laws.each_read(_place, _name, _says, _presence, _shape, _more, _asked):
-  {==}
+def Laws.each_read(place, name, _says, presence, shape, more, asked):
+  FlatFacts.both_same(S.Held(presence, S.Of(shape)), I.Given(more),
+    I.one(place, presence, shape, name, asked), I.gather(more, asked))
 
 def Laws.found_read(place, presence, shape, name, path, query, headers, body):
   Equal.sym(Check.Read<S.Held(presence, S.Of(shape))>,

@@ -12,6 +12,8 @@ in {
   checks = {
     # What must not compile, and the reason the compiler gives for it.
     refused = tested "tests/uncompiled.sh" { };
+    # A JavaScript build lives through large bodies on the stack it is given.
+    stack = tested "tests/stack.sh" { tools = [ pkgs.bun pkgs.python3 ]; };
     # A list of 100 routes builds and is served.
     many = tested "tests/many.sh" { inherit tools; };
     # What a route behind a need refuses with. Not evidence either.
