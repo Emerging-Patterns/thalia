@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.13.0...thalia-cors-v0.14.0) (2026-12-31)
+
+
+### Features
+
+* thalia-cors can expose more headers to a page ([#93](https://github.com/Emerging-Patterns/thalia/issues/93)) ([aefc29d](https://github.com/Emerging-Patterns/thalia/commit/aefc29d0160d02e860118dc409e20c6ef3ddc1df))
+
 ## [0.13.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.12.0...thalia-cors-v0.13.0) (2026-12-31)
 
 

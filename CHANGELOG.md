@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.24.0](https://github.com/Emerging-Patterns/thalia/compare/v0.23.0...v0.24.0) (2026-12-31)
+
+
+### Features
+
+* a handler puts headers on its answer, and a route can declare them ([#91](https://github.com/Emerging-Patterns/thalia/issues/91)) ([98689e2](https://github.com/Emerging-Patterns/thalia/commit/98689e25bde5f2f2c861ab9895be5f9bed5a3adf))
+
+
+### Bug Fixes
+
+* on ezhttp 0.53, a log line that can't be written no longer ends the server ([96934cd](https://github.com/Emerging-Patterns/thalia/commit/96934cdf88e7164a46ca7e1986bbf9ce6dc3a7a1))
+
 ## [0.23.0](https://github.com/Emerging-Patterns/thalia/compare/v0.22.0...v0.23.0) (2026-12-31)
 
 
