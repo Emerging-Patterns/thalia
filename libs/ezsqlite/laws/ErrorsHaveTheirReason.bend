@@ -3,7 +3,10 @@
 # failed read or write (IOERR 10), a damaged file or none (CORRUPT 11, NOTADB
 # 26), no room (FULL 13) and a constraint (CONSTRAINT 19). Every other number is
 # told as anything else. An extended number says more in its upper bytes; its
-# lowest byte is what counts. That these are SQLite's numbers, and what SQLite
+# lowest byte is what picks the reason. A constraint keeps the whole number,
+# which says which: UNIQUE 2067, PRIMARY KEY 1555 and a rowid 2579 are a value
+# that isn't the only one of its kind, and FOREIGN KEY is 787. NOT NULL (1299),
+# CHECK (275) and every other is neither. That these are SQLite's numbers, and what SQLite
 # gives them for, is trusted (sqlite3.h). A server answers 503 while a database
 # is busy, full, read-only or closed, and 500 else.
 import Base
@@ -59,11 +62,11 @@ law full_is_full:
   for +here: {U32.and(code, 255) == 13 : U32}
   {Rows.reason(code) == R.Full{} : R.Reason}
 
-# LAW: 19 is a constraint
+# LAW: 19 is a constraint, and keeps its whole number
 law constraint_is_broken:
   for +code: U32
   for +here: {U32.and(code, 255) == 19 : U32}
-  {Rows.reason(code) == R.Broken{} : R.Reason}
+  {Rows.reason(code) == R.Broken{code} : R.Reason}
 
 # LAW: every other number is anything else
 law the_rest_is_other:
@@ -84,7 +87,7 @@ law status_by_reason:
   ({R.status(R.Refusal{R.Busy{}, why}) == 503 : U32}
     & {R.status(R.Refusal{R.Full{}, why}) == 503 : U32}
     & {R.status(R.Refusal{R.ReadOnly{}, why}) == 503 : U32}
-    & {R.status(R.Refusal{R.Broken{}, why}) == 500 : U32}
+    & {R.status(R.Refusal{R.Broken{2067}, why}) == 500 : U32}
     & {R.status(R.Refusal{R.Own{}, why}) == 500 : U32}
     & {R.status(R.Refusal{R.Io{}, why}) == 500 : U32}
     & {R.status(R.Refusal{R.Corrupt{}, why}) == 500 : U32}

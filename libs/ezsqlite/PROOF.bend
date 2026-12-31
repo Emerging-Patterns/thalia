@@ -3,6 +3,7 @@ import Base
 import ./LAWS.bend as Laws
 import ./proofs/AnEmptyingWaitsOnlyForRunningSteps.bend as AnEmptyingWaitsOnlyForRunningSteps
 import ./proofs/ClosingTakesOneFirst.bend as ClosingTakesOneFirst
+import ./proofs/ConstraintsAreToldApart.bend as ConstraintsAreToldApart
 import ./proofs/ErrorsHaveTheirReason.bend as ErrorsHaveTheirReason
 import ./proofs/ParametersGoByName.bend as ParametersGoByName
 import ./proofs/QueriesNameWhatTheyAsk.bend as QueriesNameWhatTheyAsk

@@ -1,0 +1,9 @@
+a title taken: 409 its own: taken
+a primary key taken: 409 its own: taken
+a rowid taken: 409 its own: taken
+a key to nothing: 404 its own: no such item
+a deferred key to nothing: 404 its own: no such item
+a deferred key, asked inside the step: 500 a constraint: database: FOREIGN KEY constraint failed
+no title: 500 a constraint: database: NOT NULL constraint failed: items.title
+a price of 0: 500 a constraint: database: CHECK constraint failed: price > 0
+items: [{"id":1}]

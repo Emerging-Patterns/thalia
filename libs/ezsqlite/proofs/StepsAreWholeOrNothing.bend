@@ -94,7 +94,7 @@ def Laws.wait_ends(A, writes, step, kept, now, later):
 
 def Laws.unbegun_is_not_done(A, tries, writes, step, kept, why, later, other):
   match tries why:
-    case 0n R.Refusal{R.Broken{}, _}:
+    case 0n R.Refusal{R.Broken{_}, _}:
       {==}
     case 0n R.Refusal{R.Own{}, _}:
       {==}
@@ -112,7 +112,7 @@ def Laws.unbegun_is_not_done(A, tries, writes, step, kept, why, later, other):
       {==}
     case 0n R.Refusal{R.Told{_, _}, _}:
       {==}
-    case 1n+_ R.Refusal{R.Broken{}, _}:
+    case 1n+_ R.Refusal{R.Broken{_}, _}:
       {==}
     case 1n+_ R.Refusal{R.Own{}, _}:
       {==}

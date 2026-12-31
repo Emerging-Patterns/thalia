@@ -281,6 +281,29 @@ def is_busy(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_busy
 def is_constraint(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_constraint
   R.is_constraint(refusal)
 
+# `step`, with a UNIQUE, PRIMARY KEY or rowid that it breaks told as `stop`
+# does: a status, a place and a message for the client. Any other refusal is
+# left as it is, and nothing the step wrote is kept either way
+def on_unique(  # noqa: L001 re-export of R.on_unique
+  -A: Data,
+  step: IO(Reply(A)),
+  status: U32,
+  at: List<&2, String>,
+  msg: String
+) -> IO(Reply(A)):
+  R.on_unique(A, step, status, at, msg)
+
+# the same for a foreign key. A deferred one fails at COMMIT, so give it the
+# whole `write`, not a query in it
+def on_foreign(  # noqa: L001 re-export of R.on_foreign
+  -A: Data,
+  step: IO(Reply(A)),
+  status: U32,
+  at: List<&2, String>,
+  msg: String
+) -> IO(Reply(A)):
+  R.on_foreign(A, step, status, at, msg)
+
 # whether a step refused by itself (`refuse`, `stop`)
 def is_own(refusal: R.Refusal) -> Bool:  # noqa: L001 re-export of R.is_own
   R.is_own(refusal)

@@ -48,7 +48,7 @@ def Laws.fault_is_logged_and_not_told(_A, _R, reason, why, log, ok, no, fault):
         : IO(_R)}, Bools.impossible(Equal.sym(Bool, True{}, False{}, fault)))
     case R.Busy{}:
       {==}
-    case R.Broken{}:
+    case R.Broken{_}:
       {==}
     case R.Own{}:
       {==}

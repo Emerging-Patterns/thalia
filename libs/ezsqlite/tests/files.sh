@@ -4,12 +4,12 @@
 cd "$(dirname "$0")/.." || exit 1
 bad=0
 dir=$(mktemp -d)
-for main in tests/values tests/edges tests/faults tests/beside tests/kept tests/closed tests/emptying tests/offloop tests/pool tests/turns tests/wal tests/worker tests/many tests/left tests/strict examples/demo/main; do
+for main in tests/values tests/edges tests/faults tests/constraints tests/beside tests/kept tests/closed tests/emptying tests/offloop tests/pool tests/turns tests/wal tests/worker tests/many tests/left tests/strict examples/demo/main; do
   name=${main%/main}
   bend $main.bend -o "$dir/${name##*/}" > "$dir/${name##*/}.log" 2>&1 &
 done
 wait
-for name in values edges faults beside kept closed emptying offloop pool turns wal many left strict demo; do
+for name in values edges faults constraints beside kept closed emptying offloop pool turns wal many left strict demo; do
   mkdir "$dir/$name.run"
   # a file that is no database, for tests/faults.bend
   [ $name != faults ] || printf 'not a database %.0s' {1..100} > "$dir/$name.run/other.db"

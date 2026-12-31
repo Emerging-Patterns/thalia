@@ -396,8 +396,8 @@ Term db_open_run(Env e, Term* f, IoWork* w) {
     return sqlite_nul(e);
   }
   void* db = NULL;
-  // SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX
-  int   rc = sqlite_lib.open(path, &db, 0x2 | 0x4 | 0x10000, NULL);
+  // SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX | SQLITE_OPEN_EXRESCODE
+  int   rc = sqlite_lib.open(path, &db, 0x2 | 0x4 | 0x10000 | 0x02000000, NULL);
   free(path);
   if (rc != 0) {
     Term r = db != NULL ? sqlite_err(e, db, rc) : io_fail(e, (u32)rc, sqlite_lib.errstr(rc));

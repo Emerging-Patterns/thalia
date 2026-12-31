@@ -167,8 +167,8 @@ function sqlite_open(path) {
   }
   const out = new BigUint64Array(1);
   const c = sqlite_cstr(b);
-  // SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE
-  const rc = l.s.sqlite3_open_v2(l.ffi.ptr(c), l.ffi.ptr(out), 0x6, null);
+  // SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_EXRESCODE
+  const rc = l.s.sqlite3_open_v2(l.ffi.ptr(c), l.ffi.ptr(out), 0x02000006, null);
   const db = Number(out[0]);
   if (rc !== SQLITE_OK) {
     const why = db ? String(l.s.sqlite3_errmsg(db)) : String(l.s.sqlite3_errstr(rc));
