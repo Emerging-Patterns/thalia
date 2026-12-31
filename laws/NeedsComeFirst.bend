@@ -54,11 +54,13 @@ law need_route:
   for handler: @+value: A -> I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   {T.route_for(A, T.Needs{needed, missing, others, find}, verb, path, id, says,
       inputs, status, answer, handler)
-    == R.Route{D.Doc{verb, path, id, says,
+    == R.made(T.Needing(A, T.Needs{needed, missing, others, find}, status,
+        path, inputs, answer),
+      D.Doc{verb, path, id, says,
         List.append(&2, I.Input, needed, inputs), status, answer,
         missing <> others, [], ""},
       asked => T.needing(A, needed, missing, find, asked,
-        value => rest => T.on(inputs, status, answer, handler(value), rest))}
+        value => rest => T.on(inputs, status, answer, handler(value), rest)))
     : R.Route<T.Needing(A, T.Needs{needed, missing, others, find}, status, path,
       inputs, answer)>}
 

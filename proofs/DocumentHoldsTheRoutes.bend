@@ -31,6 +31,16 @@ def Laws.document_only_got(title, version, routes, method, headers, body, other)
       : IO(Http.Reply)}
   {==}
 
+def Laws.docs_made(doc, _run, _more):
+  match doc:
+    case D.Doc{_, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def Laws.told_made(doc, _run, _more, _rest):
+  match doc:
+    case D.Doc{_, _, _, _, _, _, _, _, _, _}:
+      {==}
+
 def Laws.route_told(
   _verb,
   _path,

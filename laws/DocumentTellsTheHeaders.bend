@@ -46,12 +46,14 @@ law headers_kept:
   for +refused: List<&2, Declared.Refusal()>
   for +had: List<&2, Declared.Sent()>
   for run: R.Asked -> IO(R.Said)
-  {T.sends(sends, R.Route{D.Doc{verb, path, id, says, inputs, status,
-      answer, refused, had, tag}, run})
-    == R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused,
-      List.append(&2, Declared.Sent(), had, sends), tag}, run}
-    : R.Route<T.Declaring(sends, R.Route{D.Doc{verb, path, id, says, inputs,
-      status, answer, refused, had, tag}, run})>}
+  {T.sends(sends, R.made(R.Sound{}, D.Doc{verb, path, id, says, inputs,
+      status, answer, refused, had, tag}, run))
+    == R.made(T.Declaring(sends, R.made(R.Sound{}, D.Doc{verb, path, id, says,
+        inputs, status, answer, refused, had, tag}, run)),
+      D.Doc{verb, path, id, says, inputs, status, answer, refused,
+        List.append(&2, Declared.Sent(), had, sends), tag}, run)
+    : R.Route<T.Declaring(sends, R.made(R.Sound{}, D.Doc{verb, path, id, says,
+      inputs, status, answer, refused, had, tag}, run))>}
 
 # LAW: the type of a route with its headers says whether they are declared
 # right, and if not, why
@@ -68,8 +70,8 @@ law headers_type:
   for +refused: List<&2, Declared.Refusal()>
   for +had: List<&2, Declared.Sent()>
   for run: R.Asked -> IO(R.Said)
-  {T.Declaring(sends, R.Route{D.Doc{verb, path, id, says, inputs, status,
-      answer, refused, had, tag}, run})
+  {T.Declaring(sends, R.made(R.Sound{}, D.Doc{verb, path, id, says, inputs, status,
+      answer, refused, had, tag}, run))
     == T.sending(Declared.missent(List.append(&2, Declared.Sent(), had, sends)))
     : R.Declaration}
 

@@ -5,6 +5,7 @@ import ezhttp@0.61.0.0/src/http.bend as Http
 import ezhttp@0.61.0.0/src/qs.bend as Qs
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
+import 0x1d969078bbb1eeb313c5a7038755bf9a/src/shape.bend as S
 import 0x1d969078bbb1eeb313c5a7038755bf9a/src/declared.bend as Shapes
 import ./declared.bend as Declared
 import ./document.bend as D
@@ -33,7 +34,18 @@ type Declaration is Data:
   RefusalsDeclaredWrong{why: String}
   HeadersDeclaredWrong{why: String}
 
-# a route: what is told of it, and what it does.
+# what is told of a route but for its method and path
+type About is Data:
+  About{id: String, says: String, inputs: List<&2, I.Input>, status: U32,
+    answer: S.Shape, refused: List<&2, Declared.Refusal()>,
+    sends: List<&2, Declared.Sent()>, tag: String}
+
+# a route's method and path, and `more`: the rest of what is told of it, and
+# what it does.
+#
+# `more` is made only for who calls it. A request for another route never does,
+# so of the routes passed by there is little to build and to free: a server
+# makes all of them for every request.
 #
 # `Never` is of nothing, as nothing is Empty. It is there for the compiler: a
 # type that holds itself is kept behind one word, another has each of its parts
@@ -46,9 +58,37 @@ type Declaration is Data:
 # A `Group` stands for the routes it holds, under one name in the document. It
 # is one value, so naming routes costs a request nothing for each of them
 type Route<-declared: Declaration> is Type:
-  Route{doc: D.Doc, run: Asked -> IO(Said)}
+  Route{verb: String, path: String,
+    more: Unit -> About & (Asked -> IO(Said))}
   Group{tag: String, routes: List<&1, Route<Sound{}>>}
   Never{gone: Empty, of: Route<declared>}
+
+# the route that is told of as this and does this
+def made(
+  -declared: Declaration,
+  doc: D.Doc,
+  run: Asked -> IO(Said)
+) -> Route<declared>:
+  match doc:
+    case D.Doc{verb, path, id, says, inputs, status, answer, refused, sends, tag}:
+      Route{verb, path, _u => (About{id, says, inputs, status, answer, refused,
+        sends, tag}, run)}
+
+# what a route does
+def does(got: About & (Asked -> IO(Said))) -> Asked -> IO(Said):
+  (_, run) = got
+  run
+
+# what is told of a route of this method and path
+def whole(
+  verb: String,
+  path: String,
+  got: About & (Asked -> IO(Said))
+) -> D.Doc:
+  (about, _) = got
+  match about:
+    case About{id, says, inputs, status, answer, refused, sends, tag}:
+      D.Doc{verb, path, id, says, inputs, status, answer, refused, sends, tag}
 
 # --- finding ---
 
@@ -179,13 +219,13 @@ def found(
   slots: Maybe<&2, List<&2, Qs.Kv()>>,
   same: Bool,
   verb: String,
-  run: Asked -> IO(Said),
+  more: Unit -> About & (Asked -> IO(Said)),
   rest: List<&2, String> -> Found,
   seen: List<&2, String>
 ) -> Found:
   match slots same:
     case Some{path} True{}:
-      Here{run, path}
+      Here{does(more(Unit{})), path}
     case Some{_} False{}:
       rest(verb <> seen)
     case None{} _:
@@ -203,8 +243,8 @@ def find.then(
   match routes:
     case Nil{}:
       next(seen)
-    case Con{Route{D.Doc{+of, path, _, _, _, _, _, _, _, _}, run}, more}:
-      found(matched(path, parts), String.eq(of, verb), of, run,
+    case Con{Route{+of, path, about}, more}:
+      found(matched(path, parts), String.eq(of, verb), of, about,
         seen => find.then(more, verb, parts, seen, next), seen)
     case Con{Group{_, routes}, more}:
       find.then(routes, verb, parts, seen,
@@ -236,8 +276,8 @@ def docs(routes: List<&1, Route<Sound{}>>) -> List<&2, D.Doc>:
   match routes:
     case Nil{}:
       Nil{}
-    case Con{Route{doc, _}, more}:
-      doc <> docs(more)
+    case Con{Route{verb, path, about}, more}:
+      whole(verb, path, about(Unit{})) <> docs(more)
     case Con{Group{tag, routes}, more}:
       List.append(&2, D.Doc, D.tagging(tag, docs(routes)), docs(more))
     case Con{Never{gone, _}, _}:
@@ -382,8 +422,8 @@ def told(
   match routes:
     case Nil{}:
       rest
-    case Con{Route{doc, _}, more}:
-      doc <> told(more, rest)
+    case Con{Route{verb, path, about}, more}:
+      whole(verb, path, about(Unit{})) <> told(more, rest)
     case Con{Group{_, inner}, more}:
       told(inner, told(more, rest))
     case Con{Never{gone, _}, _}:

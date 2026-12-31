@@ -10,8 +10,8 @@ def run(
   asked: R.Asked
 ) -> IO(R.Said):
   match route:
-    case R.Route{_, run}:
-      run(asked)
+    case R.Route{_, _, more}:
+      R.does(more(Unit{}))(asked)
     case R.Group{_, _}:
       # a group is no one route, and runs nothing
       IO.pure(R.Said, R.Said{404, Value.JNil{}})

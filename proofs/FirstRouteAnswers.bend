@@ -19,7 +19,7 @@ law passed_none:
   for +slots: Maybe<&2, List<&2, Qs.Kv()>>
   for +same: Bool
   for +verb: String
-  for run: R.Asked -> IO(R.Said)
+  for run: Unit -> R.About & (R.Asked -> IO(R.Said))
   for -rest: List<&2, String> -> R.Found
   for +seen: List<&2, String>
   for -others: List<&2, String> -> List<&2, String>
@@ -39,7 +39,7 @@ def passed_none(slots, same, verb, run, rest, seen, others, none, ih):
     case Some{_} False{}:
       ih(verb <> seen)
     case Some{+pairs} True{}:
-      Empty.absurd({R.Here{run, pairs} == R.Elsewhere{others(verb <> seen)}
+      Empty.absurd({R.Here{R.does(run(Unit{})), pairs} == R.Elsewhere{others(verb <> seen)}
         : R.Found}, Bools.absurd(none))
 
 # or a route that answers after it
@@ -47,7 +47,7 @@ law passed_first:
   for +slots: Maybe<&2, List<&2, Qs.Kv()>>
   for +same: Bool
   for +verb: String
-  for run: R.Asked -> IO(R.Said)
+  for run: Unit -> R.About & (R.Asked -> IO(R.Said))
   for -rest: List<&2, String> -> R.Found
   for +seen: List<&2, String>
   for -wants: R.Found
@@ -63,7 +63,7 @@ def passed_first(slots, same, verb, run, rest, seen, wants, none, ih):
     case Some{_} False{}:
       ih(verb <> seen)
     case Some{+pairs} True{}:
-      Empty.absurd({R.Here{run, pairs} == wants : R.Found}, Bools.absurd(none))
+      Empty.absurd({R.Here{R.does(run(Unit{})), pairs} == wants : R.Found}, Bools.absurd(none))
 
 # "None of these answers" is said of a list as `h` of it, with `h(True{})` true:
 # so the two halves of a group and what follows it are told apart without going
@@ -122,7 +122,7 @@ def skipped(routes, verb, parts, seen, next, wants, h, top, none, ih):
   match routes:
     case Nil{}:
       ih(none, seen)
-    case Con{R.Route{D.Doc{+of, +at, _, _, _, _, _, _, _, _}, run}, more}:
+    case Con{R.Route{+of, +at, run}, more}:
       +this = {Bool.and(Defs.known(at, parts), String.eq(of, verb)) : Bool}
       %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(at, parts),
         R.slots(String.split(at, '/'), parts), Near.matched_slots(at, parts)) :
@@ -166,7 +166,7 @@ def unanswered(routes, verb, parts, seen, next, others, h, top, none, ih):
   match routes:
     case Nil{}:
       ih(none, seen)
-    case Con{R.Route{D.Doc{+of, +path, _, _, _, _, _, _, _, _}, run}, more}:
+    case Con{R.Route{+of, +path, run}, more}:
       +slots = R.slots(String.split(path, '/'), parts)
       +this = {Bool.and(Defs.known(path, parts), String.eq(of, verb)) : Bool}
       %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(path, parts),
@@ -221,8 +221,8 @@ law first_then:
   for +has: {R.slots(String.split(path, '/'), parts) == Some{pairs}
     : Maybe<&2, List<&2, Qs.Kv()>>}
   {R.find.then(List.append(&1, R.Route<R.Sound{}>, before,
-    R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused, sends,
-      tag}, run} <> after), verb, parts, seen, next)
+    R.made(R.Sound{}, D.Doc{verb, path, id, says, inputs, status, answer, refused, sends,
+      tag}, run) <> after), verb, parts, seen, next)
     == R.Here{run, pairs} : R.Found}
 
 def first_then(
@@ -251,33 +251,36 @@ def first_then(
       %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(path, parts),
         R.slots(String.split(path, '/'), parts),
         Near.matched_slots(path, parts)) :
-        {R.found(_, String.eq(verb, verb), verb, run,
+        {R.found(_, String.eq(verb, verb), verb, _u => (R.About{id, says, inputs, status, answer, refused, sends,
+            tag}, run),
           saw => R.find.then(after, verb, parts, saw, next), seen)
           == R.Here{run, pairs} : R.Found}
       %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>,
         R.slots(String.split(path, '/'), parts), Some{pairs}, has) :
-        {R.found(_, String.eq(verb, verb), verb, run,
+        {R.found(_, String.eq(verb, verb), verb, _u => (R.About{id, says, inputs, status, answer, refused, sends,
+            tag}, run),
           saw => R.find.then(after, verb, parts, saw, next), seen)
           == R.Here{run, pairs} : R.Found}
       %Equal.sym(Bool, String.eq(verb, verb), True{}, Text.text_same(verb)) :
-        {R.found(Some{pairs}, _, verb, run,
+        {R.found(Some{pairs}, _, verb, _u => (R.About{id, says, inputs, status, answer, refused, sends,
+            tag}, run),
           saw => R.find.then(after, verb, parts, saw, next), seen)
           == R.Here{run, pairs} : R.Found}
       {==}
-    case Con{R.Route{D.Doc{+of, +at, _, _, _, _, _, _, _, _}, other}, more}:
+    case Con{R.Route{+of, +at, other}, more}:
       +this = {Bool.and(Defs.known(at, parts), String.eq(of, verb)) : Bool}
       %Equal.sym(Maybe<&2, List<&2, Qs.Kv()>>, R.matched(at, parts),
         R.slots(String.split(at, '/'), parts), Near.matched_slots(at, parts)) :
         {R.found(_, String.eq(of, verb), of, other,
           saw => R.find.then(List.append(&1, R.Route<R.Sound{}>, more,
-            R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused,
-              sends, tag}, run} <> after), verb, parts, saw, next), seen)
+            R.made(R.Sound{}, D.Doc{verb, path, id, says, inputs, status, answer, refused,
+              sends, tag}, run) <> after), verb, parts, saw, next), seen)
           == R.Here{run, pairs} : R.Found}
       passed_first(R.slots(String.split(at, '/'), parts), String.eq(of, verb),
         of, other,
         saw => R.find.then(List.append(&1, R.Route<R.Sound{}>, more,
-          R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused,
-            sends, tag}, run} <> after), verb, parts, saw, next),
+          R.made(R.Sound{}, D.Doc{verb, path, id, says, inputs, status, answer, refused,
+            sends, tag}, run) <> after), verb, parts, saw, next),
         seen, R.Here{run, pairs},
         Bools.neither_left(this, Defs.any_answers(more, verb, parts), none),
         saw => first_then(more, verb, path, id, says, inputs, status, answer,
@@ -287,8 +290,8 @@ def first_then(
     case Con{R.Group{_, inner}, more}:
       skipped(inner, verb, parts, seen,
         saw => R.find.then(List.append(&1, R.Route<R.Sound{}>, more,
-          R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused,
-            sends, tag}, run} <> after), verb, parts, saw, next),
+          R.made(R.Sound{}, D.Doc{verb, path, id, says, inputs, status, answer, refused,
+            sends, tag}, run) <> after), verb, parts, saw, next),
         R.Here{run, pairs},
         had => Bool.or(had, Defs.any_answers(more, verb, parts)), {==}, none,
         rest => saw => first_then(more, verb, path, id, says, inputs, status,

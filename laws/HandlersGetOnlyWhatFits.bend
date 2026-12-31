@@ -30,8 +30,9 @@ law route_runs:
   for +answer: S.Shape
   for handler: I.Takes(inputs, IO(T.Reply<S.Of(answer)>))
   {T.route(verb, path, id, says, inputs, status, answer, handler)
-    == R.Route{D.Doc{verb, path, id, says, inputs, status, answer, [], [], ""},
-      asked => T.on(inputs, status, answer, handler, asked)}
+    == R.made(T.routed(Declared.refused(status, path, inputs, answer)),
+      D.Doc{verb, path, id, says, inputs, status, answer, [], [], ""},
+      asked => T.on(inputs, status, answer, handler, asked))
     : R.Route<T.routed(Declared.refused(status, path, inputs, answer))>}
 
 # LAW: which is what follows from its inputs being read, unless the body's type

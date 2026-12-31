@@ -41,8 +41,8 @@ law first_chosen:
     : Maybe<&2, List<&2, Qs.Kv()>>}
   for +same: {String.eq(verb, verb) == True{} : Bool}
   {R.chosen(R.told(List.append(&1, R.Route<R.Sound{}>, before,
-    R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused, sends,
-      tag}, run} <> after), rest), verb, parts) == Some{id}
+    R.made(R.Sound{}, D.Doc{verb, path, id, says, inputs, status, answer, refused, sends,
+      tag}, run) <> after), rest), verb, parts) == Some{id}
     : Maybe<&2, String>}
 
 # LAW: routes of which none has both are passed over, those of their groups
