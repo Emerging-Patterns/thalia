@@ -50,6 +50,45 @@ def busy(
           Chan.try_recv(Unit, stop, 1)
         busy.on(seen, busy(more, db, stop))
 
+# a reading step that lasts longer
+def long(+db: Db.Db) -> IO(Db.Reply(U32)):
+  Db.read(U32, db, +conn => Db.then(U32, U32, counted(conn), _n =>
+    IO.bind(Unit, Db.Reply(U32), IO.sleep(100), _u => counted(conn))))
+
+# long reading steps one after the other, until `stop` is closed
+def queued(rounds: Nat, +db: Db.Db, +stop: Chan(Unit)) -> IO(Unit):
+  match rounds:
+    case 0n:
+      IO.pure(Unit, Unit{})
+    case 1n+more:
+      do IO<Unit>:
+        _r : Db.Reply(U32) <- long(db)
+        seen : Poll<&1, &1, Maybe<&1, Unit>, Unit> <-
+          Chan.try_recv(Unit, stop, 1)
+        busy.on(seen, queued(more, db, stop))
+
+def crowd(
+  count: Nat,
+  +db: Db.Db,
+  +stop: Chan(Unit)
+) -> IO(List<&1, Chan(Unit)>):
+  match count:
+    case 0n:
+      IO.pure(List<&1, Chan(Unit)>, Nil{})
+    case 1n+more:
+      do IO<List<&1, Chan(Unit)>>:
+        one : Chan(Unit) <- IO.fork(Unit, queued(100000n, db, stop))
+        IO.sleep(7)
+        rest : List<&1, Chan(Unit)> <- crowd(more, db, stop)
+        return one <> rest
+
+def joined(all: List<&1, Chan(Unit)>) -> IO(Unit):
+  match all:
+    case Nil{}:
+      IO.pure(Unit, Unit{})
+    case Con{one, more}:
+      IO.bind(Maybe<&1, Unit>, Unit, Chan.recv(Unit, one), _u => joined(more))
+
 def wrote(got: Db.Reply(U32)) -> IO(Unit):
   match got:
     case Done{_}:
@@ -91,7 +130,7 @@ def said(sql: String, +db: U32) -> IO(Unit):
     _row : Bool <- IO.try(Bool, Sql.stmt.step(statement))
     IO.try(Unit, Sql.stmt.finalize(statement))
 
-# four readers that never pause, so that some step is always reading
+# four reading loops that never pause, so that some step is always reading
 def overlapping(+db: Db.Db, +other: U32) -> IO(Unit):
   do IO<Unit>:
     +stop : Chan(Unit) <- Chan.new(Unit, 1)
@@ -111,6 +150,17 @@ def overlapping(+db: Db.Db, +other: U32) -> IO(Unit):
     _c : Maybe<&1, Unit> <- Chan.recv(Unit, c)
     _d : Maybe<&1, Unit> <- Chan.recv(Unit, d)
     IO.print("readers done")
+
+# many more reading steps than readers, so that some always wait for one
+def crowded(+db: Db.Db, +other: U32) -> IO(Unit):
+  do IO<Unit>:
+    +stop : Chan(Unit) <- Chan.new(Unit, 1)
+    all : List<&1, Chan(Unit)> <- crowd(32n, db, stop)
+    most : U32 <- writes(60n, db, other, 0)
+    check("beside a queue of reading steps, the WAL stayed short",
+      bounded(most))
+    Chan.close(Unit, stop)
+    joined(all)
 
 # holds its moment until it is told to go
 def endless(+db: Db.Db, +go: Chan(Unit)) -> IO(Db.Reply(U32)):
@@ -151,6 +201,7 @@ def with(r: Db.Reply(Db.Db), +other: U32) -> IO(Unit):
       do IO<Unit>:
         said("SELECT count(*) FROM t", other)
         overlapping(db, other)
+        crowded(db, other)
         stuck(db, other)
         another(db, other)
         _c : Db.Reply(Unit) <- Db.close(db)
