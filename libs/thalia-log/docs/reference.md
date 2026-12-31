@@ -42,4 +42,4 @@ The status is the one the plugin was handed, so headers or a status that a plugi
 - The path is logged, so a secret that is part of one, as in `/reset/{token}`, is logged.
 - A request that the server refuses itself, because it can't be read or is too large, never comes to a plugin and has no line.
 - The time leaves out reading the request and sending the reply.
-- Lines go to stdout. When its reader goes away, as the end of `| head -n 1` does, the next line ends the server (SIGPIPE; seen with Bend 2.0.41).
+- Lines go to stdout with ezhttp's `log.out`, which drops one that stdout cannot take now, on a full disk, a pipe whose reader has gone or one that has stopped reading, and says `log: 3 lines dropped` before the next that gets through. The server goes on. A line of more than 4096 octets (512 on macOS) is cut short.
