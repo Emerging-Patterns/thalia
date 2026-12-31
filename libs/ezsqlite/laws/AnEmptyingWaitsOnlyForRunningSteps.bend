@@ -1,15 +1,17 @@
-# An emptying of the WAL never waits behind more than the steps already running.
+# An emptying of the WAL waits behind the steps already running and not behind
+# those that wait for a turn. (But for one that looks in the very moment that
+# another does: laws/OnlyAnEmptyingShutsTheGate.bend.)
 # While it goes on the gate is shut, and a reading step that waited for a reader
 # then gets one, finds the gate shut and gives the reader back before it waits
 # for the gate: it runs nothing with it. It keeps a turn only straight after a
 # look that found the gate open. A writing step looks at no gate, and a step
 # whose database is closed gets no turn and looks at none either.
 #
-# Internal. Trusted, not proved: that main.bend's `trim` shuts the gate before
-# it asks for the first reader, that a channel serves who waits in the order
-# they came, and tests/wal.bend runs it. A step stands aside for as many
-# emptyings as it is given rounds, which is a million, and then keeps its turn
-# without looking.
+# Internal. Trusted, not proved: that main.bend's `trim` shuts the gate
+# (src/turn.bend's `shut`) before it asks for the first reader, that a channel
+# serves who waits in the order they came, and tests/wal.bend runs it. A step
+# stands aside for as many emptyings as it is given rounds, which is a million,
+# and then keeps its turn without looking.
 import Base
 import ./defs/Gate.bend as G
 import ../src/pool.bend as Pool

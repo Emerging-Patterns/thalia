@@ -212,21 +212,43 @@ def while.emptied(+closing: Bool, +db: Db.Db, +other: U32) -> IO(Unit):
     ended(got, closing)
     told("marked after", Db.read_slow(U32, db, conn => counted(conn)))
 
+def one.done(got: Maybe<&1, Db.Reply(U32)>) -> U32:
+  match got:
+    case Some{Done{_}}:
+      1
+    case _:
+      0
+
+# how many of them ran
+def ran(all: List<&1, Chan(Db.Reply(U32))>) -> IO(U32):
+  match all:
+    case Nil{}:
+      IO.pure(U32, 0)
+    case Con{one, more}:
+      do IO<U32>:
+        got : Maybe<&1, Db.Reply(U32)> <- Chan.recv(Db.Reply(U32), one)
+        rest : U32 <- ran(more)
+        return U32.add(one.done(got), rest)
+
 # one reader, held while steps come to wait for it; the WAL fills, and only a
-# close is asked: those that stood aside at the gate are not refused
+# close is asked: those that stood aside at the gate are not refused. There are
+# many more of them than the 64 turns that the event loop takes between two
+# looks at its timers, so one that needed a timer to stay ahead of `close`
+# would not
 def close.behind(+db: Db.Db, +other: U32) -> IO(Unit):
   do IO<Unit>:
     +first : Chan(Unit) <- Chan.new(Unit, 1)
     +one : Chan(Db.Reply(U32)) <- IO.fork(Db.Reply(U32), held(db, first))
     IO.sleep(30)
-    more : List<&1, Chan(Db.Reply(U32))> <- crowd(4n, db, other)
+    more : List<&1, Chan(Db.Reply(U32))> <- crowd(200n, db, other)
     IO.sleep(30)
     grow(40n, db, other)
     IO.sleep(30)
     +over : Chan(Db.Reply(Unit)) <- shut(True{}, db)
     release(first)
     answer("held", one)
-    answers("plain, standing aside", more)
+    done : U32 <- ran(more)
+    IO.print("plain, standing aside: " ++ U32.show(done) ++ " done")
     got : Maybe<&1, Db.Reply(Unit)> <- Chan.recv(Db.Reply(Unit), over)
     ended(got, True{})
 
@@ -244,7 +266,7 @@ def given.back(
       IO.print("the marked turn is free: no")
 
 def free(db: Db.Db) -> IO(Unit):
-  Db.Db{_, _, _, _, _, _, _, +slow} = db
+  Db.Db{_, _, _, _, _, _, _, _, +slow} = db
   IO.bind(Poll<&1, &1, Maybe<&1, Unit>, Unit>, Unit,
     Chan.try_recv(Unit, slow, 0), got => given.back(got, slow))
 

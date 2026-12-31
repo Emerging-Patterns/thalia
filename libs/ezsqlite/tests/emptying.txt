@@ -40,10 +40,7 @@ close: done
 marked after: refused, the database is closed
 -- close behind steps that stood aside
 held: done
-plain, standing aside: done
-plain, standing aside: done
-plain, standing aside: done
-plain, standing aside: done
+plain, standing aside: 200 done
 close: done
 -- a busy database
 writer keeps it: done
