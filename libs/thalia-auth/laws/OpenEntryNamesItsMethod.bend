@@ -17,8 +17,8 @@
 # The plugin and the OpenAPI document ask the same function
 # (laws/DocumentAsksForTheToken.bend).
 import Base
-import ezhttp@0.61.0.0/src/http.bend as Http
-import ezhttp@0.61.0.0/src/qs.bend as Qs
+import ezhttp@0.62.0.0/src/http.bend as Http
+import ezhttp@0.62.0.0/src/qs.bend as Qs
 import ../main.bend as Auth
 import ../src/openapi.bend as Openapi
 

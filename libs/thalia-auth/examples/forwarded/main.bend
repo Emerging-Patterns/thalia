@@ -3,9 +3,9 @@
 # Only that proxy may reach it, see ../../docs/reference.md. The port to listen
 # on may be given.
 import Base
-import ezhttp@0.61.0.0/main.bend as Http
-import ezhttp@0.61.0.0/src/http.bend as Msg
-import ezhttp@0.61.0.0/src/server.bend as Server
+import ezhttp@0.62.0.0/main.bend as Http
+import ezhttp@0.62.0.0/src/http.bend as Msg
+import ezhttp@0.62.0.0/src/server.bend as Server
 import ../../../../main.bend as T
 
 # who asks

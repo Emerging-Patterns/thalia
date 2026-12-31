@@ -1,7 +1,7 @@
 # Finding among the routes of a group, then among those after it, is finding
 # among both.
 import Base
-import ezhttp@0.61.0.0/src/qs.bend as Qs
+import ezhttp@0.62.0.0/src/qs.bend as Qs
 import ../../src/document.bend as D
 import ../../src/route.bend as R
 

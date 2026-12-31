@@ -1,6 +1,6 @@
 # proofs of laws/DocumentAsksByRoute.bend
 import Base
-import ezhttp@0.61.0.0/src/http.bend as Http
+import ezhttp@0.62.0.0/src/http.bend as Http
 import ezjson@1.15.0.0/src/value.bend as Value
 import ../laws/DocumentAsksByRoute.bend as Laws
 import ../laws/defs/Names.bend as Names

@@ -1,6 +1,6 @@
 # proofs of laws/OnlyJsonBodiesAreRead.bend
 import Base
-import ezhttp@0.61.0.0/src/http.bend as Http
+import ezhttp@0.62.0.0/src/http.bend as Http
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezjson@1.15.0.0/main.bend as Json
 import ../laws/OnlyJsonBodiesAreRead.bend as Laws

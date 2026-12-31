@@ -10,10 +10,10 @@
 # On SIGTERM or SIGINT it answers the requests it has begun and closes the
 # file (Linux).
 import Base
-import ezhttp@0.61.0.0/main.bend as Http
-import ezhttp@0.61.0.0/src/http.bend as Msg
-import ezhttp@0.61.0.0/src/log.bend as Log
-import ezhttp@0.61.0.0/src/server.bend as Server
+import ezhttp@0.62.0.0/main.bend as Http
+import ezhttp@0.62.0.0/src/http.bend as Msg
+import ezhttp@0.62.0.0/src/log.bend as Log
+import ezhttp@0.62.0.0/src/server.bend as Server
 import ../../../../main.bend as T
 import ../../main.bend as Db
 

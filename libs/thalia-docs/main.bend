@@ -15,8 +15,8 @@
 #   T.serve_with([Docs.document(made)], "demo", "1.0", routes(), ...)
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezhttp@0.61.0.0/src/http.bend as Http
-import ezhttp@0.61.0.0/src/qs.bend as Qs
+import ezhttp@0.62.0.0/src/http.bend as Http
+import ezhttp@0.62.0.0/src/qs.bend as Qs
 import ./src/pins.bend as Pins
 
 # --- where the API is, seen from the page ---

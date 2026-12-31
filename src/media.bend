@@ -3,8 +3,8 @@
 # type at all, without asking first. A type of JSON it asks about, so only such
 # a body is read (laws/OnlyJsonBodiesAreRead.bend).
 import Base
-import ezhttp@0.61.0.0/src/http.bend as Http
-import ezhttp@0.61.0.0/src/safe.bend as Safe
+import ezhttp@0.62.0.0/src/http.bend as Http
+import ezhttp@0.62.0.0/src/safe.bend as Safe
 
 # whether a character is blank space in a field (RFC 9110 §5.6.3)
 def blank(+char: Char) -> Bool:
