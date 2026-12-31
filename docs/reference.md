@@ -55,8 +55,9 @@ T.field("errors", T.map(T.list(T.text())))
 
 The client chooses a map's names, how many and how long, and a map costs more than a list: a request with one member took 17% more instructions than the same one into a record, and a 1 MB map of 100,000 names took 0.7 s to read, where a list of those names took 0.1 s.
 
-A record's value is a tuple of its fields' values in the order they are
-declared, with `Unit{}` at the end. A field is read by taking the tuple apart.
+A record's value is made with `T.make`: each field after its name, in the order
+they are declared, as in `T.make(echoed())("text", "hi", "length", 2)`.
+It is a tuple of its fields' values in that order, with `Unit{}` at the end. A field is read by taking the tuple apart.
 For a record of a `title` and its `pages`:
 
 ```
@@ -335,7 +336,9 @@ T.route_for(User, signed_in(), "GET", "/me", "me", "Who you are.", [], 200,
   T.text(), user => me(user))
 ```
 
-It is not tied to users: the same serves a tenant, an API key or a locale.
+It is not tied to users: the same serves a tenant, an API key or a locale. A
+`find` that asks a database takes it from the function that makes the `Needs`:
+`def signed_in(+db: Db.Db)`, with `key => user_of(db, key)` as `find`.
 
 The four parts of a `Needs` are its inputs (query, header and cookie ones), the refusal when one of them is missing or doesn't fit or one of its headers comes twice, the other refusals `find` gives, and `find`, which gets the inputs as a handler does and answers `T.Ok{value}` or a refusal. The need is read and refused before the route's own inputs are looked at, so a request without a user and with a bad body is a 401, not a 422. Headers that `find` puts on a refusal are sent; those it puts on a value are not. The route's handler takes the value first, so a handler that takes a `User` doesn't compile on `T.get` or `T.route`.
 
@@ -455,6 +458,122 @@ does so with a last step that needs no IO.
 T.then(A, B, first, a => second(a))
 ```
 
+## A request and its reply
+
+`T.serve(title, version, routes, method, target, headers, body)` answers one request, as `IO(Msg.Reply)`. `title` and `version` are those of the document at `/openapi.json`. `T.serve_with` takes [plugins](#plugins) before them, and `T.serve_errors` [the errors' shape](#errors-of-your-own-shape) and then plugins.
+
+| Argument | |
+| :-- | :-- |
+| `method` | `"GET"`, `"POST"`, in capitals |
+| `target` | the path and the query, `"/echo/hi?times=2"` |
+| `headers` | `List<&2, Msg.Header>`, each an `Msg.H{name, value}` |
+| `body` | `Bytes.Bytes`: the octets that arrived |
+
+A route's path is matched against the whole of the target's path. There is no prefix to mount the routes under, so write one, such as `/api`, in each path.
+
+The reply is `Msg.Reply{status, headers, body}`, its body a `String`, or `Msg.Torn{why}`. `Server.server.text` makes ezhttp's answer of it, and writes the body as UTF-8.
+
+To make a request's body of a text, use `Wire.wire.octets(text)`, which gives its UTF-8. `Bytes.from_string(text)` keeps the low 8 bits of each character, so it is right for ASCII only: a body with `é` or an emoji made with it is not UTF-8, and is refused with 422 `json_invalid`.
+
+An app meets these names:
+
+| Import | What it has |
+| :-- | :-- |
+| `import ezhttp@0.60.0.0/main.bend as Http` | `Http.http.serve_forever_octets`, the server |
+| `import ezhttp@0.60.0.0/src/http.bend as Msg` | `Header` and `H`, `Request`, `Reply` |
+| `import ezhttp@0.60.0.0/src/server.bend as Server` | `Raw`, the request a server's handler gets, `Answer`, `server.text` |
+| `import ezhttp@0.60.0.0/src/wirespec.bend as Wire` | `wire.octets` |
+| `import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes` | `Bytes`, to name the type of a body |
+| `import ezjson@1.14.0.0/main.bend as Json` | `Json.obj` and the rest, to make a value of `object()` or `any()` |
+| `import ezjson@1.14.0.0/src/value.bend as Value` | `Value.Json`, the type of such a value |
+
+## Testing
+
+An app is tested without a server or a network: a test calls its handlers, or `T.serve` as ezhttp's server would, and looks at what comes back. `bend test.bend` runs it, with no build. `IO.die` ends it with a failing exit code.
+
+Keep the test in a file of its own that imports the app's: the app's `main` is not run. This is [examples/demo/test.bend](../examples/demo/test.bend):
+
+```bend
+import Base
+import ezhttp@0.60.0.0/src/http.bend as Msg
+import ezhttp@0.60.0.0/src/wirespec.bend as Wire
+import ../../main.bend as T
+import ./main.bend as App
+
+# one request to the app, its body labelled as JSON
+def ask(method: String, target: String, body: String) -> IO(Msg.Reply):
+  T.serve("demo", "1.0.0", App.routes(), method, target,
+    [Msg.H{"content-type", "application/json"}], Wire.wire.octets(body))
+
+# a reply as one text: its status and its body
+def line(reply: Msg.Reply) -> String:
+  match reply:
+    case Msg.Torn{why}:
+      why
+    case Msg.Reply{status, _, body}:
+      U32.show(status) ++ " " ++ body
+
+# ends the test unless the two are the same
+def same(ok: Bool, want: String, got: String) -> IO(Unit):
+  match ok:
+    case True{}:
+      IO.pure(Unit, Unit{})
+    case False{}:
+      IO.die(Unit, 1, "wanted " ++ want ++ "\n   got " ++ got)
+
+# one text is what is wanted of it
+def must(+want: String, +got: String) -> IO(Unit):
+  same(String.eq(want, got), want, got)
+
+# asks, and holds the answer against the one wanted
+def expect(want: String, act: IO(Msg.Reply)) -> IO(Unit):
+  IO.bind(Msg.Reply, Unit, act, reply => must(want, line(reply)))
+
+# what a handler answered, when it is a Bool
+def answer(reply: T.Reply<Bool>) -> String:
+  match reply:
+    case T.Ok{True{}}:
+      "true"
+    case T.Ok{False{}}:
+      "false"
+    case _:
+      "refused"
+
+# the requests
+def main() -> IO(Unit):
+  do IO<Unit>:
+    # a handler is a function: it can be called with its inputs
+    less : T.Reply<Bool> <- App.less(T.minus(3), T.plus(2))
+    must("true", answer(less))
+    # the whole app: routes, inputs, checks and the JSON of the answer
+    expect("200 {\"text\":\"hihi\",\"length\":4}",
+      ask("GET", "/echo/hi?times=2", ""))
+    expect("200 {\"times\":3,\"rest\":1}",
+      ask("POST", "/divide", "{\"a\":7,\"b\":2}"))
+    expect("400 {\"detail\":\"b is 0\"}",
+      ask("POST", "/divide", "{\"a\":7,\"b\":0}"))
+    expect("200 \"grüß bend\"",
+      ask("PUT", "/greeting/bend", "{\"word\":\"grüß\"}"))
+    expect("404 {\"detail\":\"Not Found\"}", ask("GET", "/nothing", ""))
+    IO.print("ok")
+```
+
+thalia has no test functions of its own: `ask`, `line` and `expect` above are the whole of it, and are yours to change, say to send a token.
+
+A handler gives a `T.Reply<A>`: `T.Ok{value}`, `T.No{status, why}`, `T.Wrong{status, problems}`, or `T.Headed{headers, reply}` around one of them. `answer` above reads a bare `Ok` only. A reply of `T.serve` has its headers in `Msg.Reply{status, headers, body}`.
+
+What ezhttp's server does itself is not there: its limits, the requests it answers with 400, 408, 413 or 431, and leaving the body out of a HEAD. Ask a running server for those, as [tests/smoke.sh](../tests/smoke.sh) does.
+
+### With a database
+
+Open one in memory with the app's own upgrades, and give it to `routes`. Each run then starts empty:
+
+```bend
+Db.open(":memory:", 1000, Api.upgrades(), [Api.add(), Api.every(), Api.one()])
+```
+
+[ezsqlite's examples/api/test.bend](../libs/ezsqlite/examples/api/test.bend) is such a test: it adds a note, reads it back and asks for one that isn't there. It needs SQLite as the app does: the system's `libsqlite3`, or the one `BEND_LIBSQLITE` names.
+
 ## A database for the handlers
 
 A handler is a function of its inputs only, so what else it needs is given to
@@ -473,6 +592,54 @@ def handle(state: Db.Db, req: Server.Raw) -> IO(Server.Answer):
 
 Http.http.serve_forever_octets(~Db.Db, ~handle, db, "127.0.0.1", 8000, 0, 60000)
 ```
+
+A step, `Db.read` or `Db.write`, hands its function a `Db.Conn`, the connection
+to query with. A function that runs queries takes it as an argument,
+`+conn: Db.Conn`, and it is used only inside that step.
+
+`Db.refuse(A, why)` is not a step but a step's answer, a `Db.Reply(A)`: give it
+with `IO.pure`. The step stops there and nothing it wrote is kept. The handler
+gets `Fail{refusal}`, and makes its own `T.Reply` of it:
+
+```bend
+# the row, or the step's own refusal, which undoes the whole step
+def there(got: Maybe<&2, Db.Of(note())>) -> IO(Db.Reply(Db.Of(note()))):
+  match got:
+    case None{}:
+      IO.pure(Db.Reply(Db.Of(note())),
+        Db.refuse(Db.Of(note()), "no such note"))
+    case Some{row}:
+      IO.pure(Db.Reply(Db.Of(note())), Done{row})
+
+def found(+conn: Db.Conn, +id: U32) -> IO(Db.Reply(Db.Of(note()))):
+  Db.then(Maybe<&2, Db.Of(note())>, Db.Of(note()),
+    Db.first(one(), conn)("id", id), got => there(got))
+
+# what the handler makes of a refusal: its own is a 404, any other a 500
+def refused(own: Bool, why: String) -> T.Reply<T.Of(note())>:
+  match own:
+    case True{}:
+      T.No{404, why}
+    case False{}:
+      T.No{500, "the database refused"}
+
+def answered(got: Db.Reply(Db.Of(note()))) -> T.Reply<T.Of(note())>:
+  match got:
+    case Done{row}:
+      T.Ok{row}
+    case Fail{+refusal}:
+      refused(Db.is_own(refusal), Db.why(refusal))
+
+def show(+db: Db.Db, +id: U32) -> IO(T.Reply<T.Of(note())>):
+  IO.bind(Db.Reply(Db.Of(note())), T.Reply<T.Of(note())>,
+    Db.read(Db.Of(note()), db, +conn => found(conn, id)),
+    got => IO.pure(T.Reply<T.Of(note())>, answered(got)))
+```
+
+Here `note()` is a row's shape and `one()` the query for one id, as in
+[ezsqlite's examples/api](../libs/ezsqlite/examples/api/main.bend). `show(db)`
+is then the handler of a route with one path input. Note the
+brackets: ezsqlite's is `Db.Reply(A)`, thalia's `T.Reply<A>`.
 
 `handle` takes the state without a `+`. A copy is made inside, after the request
 is taken apart. [ezsqlite's examples/api](../libs/ezsqlite/examples/api/main.bend)
@@ -515,12 +682,53 @@ T.serve_with([first, second], "demo", "1.0", routes(), method, target, headers, 
 A plugin is a function of the request and of what answers it, in ezhttp's types, so a package that has one needs nothing of thalia's:
 
 ```
-Http.Request -> (Unit -> IO(Http.Reply)) -> IO(Http.Reply)
+Msg.Request -> (Unit -> IO(Msg.Reply)) -> IO(Msg.Reply)
 ```
 
 It answers in place of the routes, or asks for their reply, once, and hands it on as it is or changed. The first in the list sees the request first and the reply last. The body of the request it gets is empty: only the route that answers reads that.
 
-| | |
+They are those of `Msg`, ezhttp's `src/http.bend`:
+
+| Type | Its cases |
+| :-- | :-- |
+| `Msg.Request` | `Request{method, target, headers, body}`, and `Bad{why}` for one that couldn't be read, which thalia gives no plugin |
+| `Msg.Reply` | `Reply{status, headers, body}`, and `Torn{why}` for none |
+| `Msg.Header` | `H{name, value}`, the name as it was sent, in any letters |
+
+`target` still has its query. A whole plugin, given as `T.serve_with([health], ..)`:
+
+```bend
+# answers /health itself, and puts a header on every other reply
+def stamped(reply: Msg.Reply) -> Msg.Reply:
+  match reply:
+    case Msg.Torn{why}:
+      Msg.Torn{why}
+    case Msg.Reply{status, headers, body}:
+      Msg.Reply{status, Msg.H{"X-Served-By", "demo"} <> headers, body}
+
+def answered_or(
+  health: Bool,
+  next: Unit -> IO(Msg.Reply)
+) -> IO(Msg.Reply):
+  match health:
+    case True{}:
+      IO.pure(Msg.Reply,
+        Msg.Reply{200, [Msg.H{"content-type", "text/plain"}], "up"})
+    case False{}:
+      IO.bind(Msg.Reply, Msg.Reply, next(Unit{}),
+        reply => IO.pure(Msg.Reply, stamped(reply)))
+
+def health(asked: Msg.Request, next: Unit -> IO(Msg.Reply)) -> IO(Msg.Reply):
+  match asked:
+    case Msg.Bad{_}:
+      next(Unit{})
+    case Msg.Request{_, target, _, _}:
+      answered_or(String.eq(target, "/health"), next)
+```
+
+These come with thalia:
+
+| Plugin | |
 | :-- | :-- |
 | [thalia-auth](../libs/thalia-auth/) | asks for a bearer token before any route answers |
 | [thalia-cors](../libs/thalia-cors/) | lets pages of other origins ask the API |
@@ -529,7 +737,7 @@ It answers in place of the routes, or asks for their reply, once, and hands it o
 
 ## Example
 
-[examples/demo](../examples/demo/main.bend) has an input in the path, the query, the headers and the body, behind ezhttp's server. `T.serve` takes a body as the octets that arrived, which is what `http.serve_octets` hands on:
+[examples/demo](../examples/demo/main.bend) has an input in the path, the query, the headers and the body, behind ezhttp's server, and [test.bend](../examples/demo/test.bend) beside it [asks it without one](#testing). `T.serve` takes a body as the octets that arrived, which is what `http.serve_octets` hands on:
 
 ```bash
 bend examples/demo/main.bend -o demo
