@@ -9,6 +9,8 @@ ezhttp=$(grep -o 'ezhttp@[0-9.]*[0-9]' ez.toml)
 if grep -ho 'ez add ezhttp@[0-9.]*[0-9]' README.md libs/*/README.md | grep -v " $ezhttp\$"; then
   echo "a README adds another ezhttp than $ezhttp" >&2; exit 1
 fi
+# without a server, as an app tests itself
+bend examples/demo/test.bend
 dir=$(mktemp -d)
 bend examples/demo/main.bend -o "$dir/demo"
 "$dir/demo" 18766 &

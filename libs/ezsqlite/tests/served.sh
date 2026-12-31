@@ -5,6 +5,8 @@
 # guarantee.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# without a server, over a database in memory
+bend examples/api/test.bend
 dir=$(mktemp -d)
 bend examples/api/main.bend -o "$dir/api"
 at=http://127.0.0.1:18767

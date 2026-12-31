@@ -455,6 +455,93 @@ does so with a last step that needs no IO.
 T.then(A, B, first, a => second(a))
 ```
 
+## Testing
+
+An app is tested without a server or a network: a test calls its handlers, or `T.serve` as ezhttp's server would, and looks at what comes back. `bend test.bend` runs it, with no build. `IO.die` ends it with a failing exit code.
+
+Keep the test in a file of its own that imports the app's: the app's `main` is not run. This is [examples/demo/test.bend](../examples/demo/test.bend):
+
+```bend
+import Base
+import ezhttp@0.60.0.0/src/http.bend as Msg
+import ezhttp@0.60.0.0/src/wirespec.bend as Wire
+import ../../main.bend as T
+import ./main.bend as App
+
+# one request to the app, its body labelled as JSON
+def ask(method: String, target: String, body: String) -> IO(Msg.Reply):
+  T.serve("demo", "1.0.0", App.routes(), method, target,
+    [Msg.H{"content-type", "application/json"}], Wire.wire.octets(body))
+
+# a reply as one text: its status and its body
+def line(reply: Msg.Reply) -> String:
+  match reply:
+    case Msg.Torn{why}:
+      why
+    case Msg.Reply{status, _, body}:
+      U32.show(status) ++ " " ++ body
+
+# ends the test unless the two are the same
+def same(ok: Bool, want: String, got: String) -> IO(Unit):
+  match ok:
+    case True{}:
+      IO.pure(Unit, Unit{})
+    case False{}:
+      IO.die(Unit, 1, "wanted " ++ want ++ "\n   got " ++ got)
+
+# one text is what is wanted of it
+def must(+want: String, +got: String) -> IO(Unit):
+  same(String.eq(want, got), want, got)
+
+# asks, and holds the answer against the one wanted
+def expect(want: String, act: IO(Msg.Reply)) -> IO(Unit):
+  IO.bind(Msg.Reply, Unit, act, reply => must(want, line(reply)))
+
+# what a handler answered, when it is a Bool
+def answer(reply: T.Reply<Bool>) -> String:
+  match reply:
+    case T.Ok{True{}}:
+      "true"
+    case T.Ok{False{}}:
+      "false"
+    case _:
+      "refused"
+
+# the requests
+def main() -> IO(Unit):
+  do IO<Unit>:
+    # a handler is a function: it can be called with its inputs
+    less : T.Reply<Bool> <- App.less(T.minus(3), T.plus(2))
+    must("true", answer(less))
+    # the whole app: routes, inputs, checks and the JSON of the answer
+    expect("200 {\"text\":\"hihi\",\"length\":4}",
+      ask("GET", "/echo/hi?times=2", ""))
+    expect("200 {\"times\":3,\"rest\":1}",
+      ask("POST", "/divide", "{\"a\":7,\"b\":2}"))
+    expect("400 {\"detail\":\"b is 0\"}",
+      ask("POST", "/divide", "{\"a\":7,\"b\":0}"))
+    expect("200 \"grüß bend\"",
+      ask("PUT", "/greeting/bend", "{\"word\":\"grüß\"}"))
+    expect("404 {\"detail\":\"Not Found\"}", ask("GET", "/nothing", ""))
+    IO.print("ok")
+```
+
+thalia has no test functions of its own: `ask`, `line` and `expect` above are the whole of it, and are yours to change, say to send a token.
+
+A handler gives a `T.Reply<A>`: `T.Ok{value}`, `T.No{status, why}`, `T.Wrong{status, problems}`, or `T.Headed{headers, reply}` around one of them. `answer` above reads a bare `Ok` only. A reply of `T.serve` has its headers in `Msg.Reply{status, headers, body}`.
+
+What ezhttp's server does itself is not there: its limits, the requests it answers with 400, 408, 413 or 431, and leaving the body out of a HEAD. Ask a running server for those, as [tests/smoke.sh](../tests/smoke.sh) does.
+
+### With a database
+
+Open one in memory with the app's own upgrades, and give it to `routes`. Each run then starts empty:
+
+```bend
+Db.open(":memory:", 1000, Api.upgrades(), [Api.add(), Api.every(), Api.one()])
+```
+
+[ezsqlite's examples/api/test.bend](../libs/ezsqlite/examples/api/test.bend) is such a test: it adds a note, reads it back and asks for one that isn't there. It needs SQLite as the app does: the system's `libsqlite3`, or the one `BEND_LIBSQLITE` names.
+
 ## A database for the handlers
 
 A handler is a function of its inputs only, so what else it needs is given to
@@ -529,7 +616,7 @@ It answers in place of the routes, or asks for their reply, once, and hands it o
 
 ## Example
 
-[examples/demo](../examples/demo/main.bend) has an input in the path, the query, the headers and the body, behind ezhttp's server. `T.serve` takes a body as the octets that arrived, which is what `http.serve_octets` hands on:
+[examples/demo](../examples/demo/main.bend) has an input in the path, the query, the headers and the body, behind ezhttp's server, and [test.bend](../examples/demo/test.bend) beside it [asks it without one](#testing). `T.serve` takes a body as the octets that arrived, which is what `http.serve_octets` hands on:
 
 ```bash
 bend examples/demo/main.bend -o demo
