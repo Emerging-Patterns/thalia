@@ -53,6 +53,13 @@ T.field("errors", T.map(T.list(T.text())))
 {"errors":{"email":"is taken"}}     list_type at ["errors", "email"]
 ```
 
+A handler writes the type of such an input as it does a record's, `T.Of(..)` of the shape:
+
+```
+def tagged(+tags: T.Of(T.map(T.text()))) -> IO(T.Reply<T.Of(T.map(T.text()))>):
+  IO.pure(T.Reply<T.Of(T.map(T.text()))>, T.Ok{tags})
+```
+
 The client chooses a map's names, how many and how long, and a map costs more than a list: a request with one member took 17% more instructions than the same one into a record, and a 1 MB map of 100,000 names took 0.7 s to read, where a list of those names took 0.1 s.
 
 A record's value is made with `T.make`: each field after its name, in the order
@@ -657,6 +664,17 @@ do IO<Unit>:
 A request can still be lost. One not answered within 8 seconds is cut off, with no reply or part of one, and its write may or may not have happened. One sent just as a waiting connection is ended is never read. And under load, a connection that is being set up as the listener closes can be reset: ezhttp saw it in 10 of 270 stops under 50 busy clients, never more than one request in a stop, and more often the more new connections a second there are.
 
 The 8 seconds are set by `Http.http.stop.within(ms)` before serving (`0` turns the clean stop off). The serve has returned half a second after them, and 1 second after them the process is ended, with status 0, if it still runs: what comes after the serve has to be quick. On macOS and in JS builds a signal ends the process at once, and nothing after the serve runs. ezhttp's [reference](https://github.com/Emerging-Patterns/ezhttp/blob/main/docs/reference.md#stopping) has the rest.
+
+## A JavaScript build
+
+`bend` builds by the name it is given: with `.js` it writes JavaScript in place of a native binary, and [Bun](https://bun.sh) runs it with the same arguments.
+
+```bash
+bend main.bend -o myapp.js
+bun myapp.js
+```
+
+An app with ezsqlite finds SQLite there as the native one does, [by `BEND_LIBSQLITE`](../libs/ezsqlite/) if the system's is too old. Two things differ: [a signal ends the process at once](#stopping), and [every query runs on the server's one thread](#one-thread).
 
 ## One thread
 
