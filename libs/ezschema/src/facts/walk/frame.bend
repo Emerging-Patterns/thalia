@@ -1,12 +1,12 @@
 # A reader that was given one value alone goes on as the reader that has it
 # inside arrays and objects: what is open around the value stays below.
 import Base
-import ezjson@1.14.0.0/src/lex.bend as Lex
-import ezjson@1.14.0.0/src/parse.bend as Parse
-import ezjson@1.14.0.0/src/octets.bend as Octets
-import ezjson@1.14.0.0/src/read.bend as Read
-import ezjson@1.14.0.0/src/utf8.bend as Utf8
-import ezjson@1.14.0.0/src/value.bend as V
+import ezjson@1.15.0.0/src/lex.bend as Lex
+import ezjson@1.15.0.0/src/parse.bend as Parse
+import ezjson@1.15.0.0/src/octets.bend as Octets
+import ezjson@1.15.0.0/src/read.bend as Read
+import ezjson@1.15.0.0/src/utf8.bend as Utf8
+import ezjson@1.15.0.0/src/value.bend as V
 import ../../facts/bools.bend as Bools
 import ./strings.bend as Str
 

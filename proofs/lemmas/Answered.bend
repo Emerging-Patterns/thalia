@@ -1,6 +1,6 @@
 # The loops an answer goes through find what the functions they stand for do.
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../../src/value.bend as V
 
 # `so` and true is `so`

@@ -6,11 +6,11 @@ import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.61.0.0/src/http.bend as Http
 import ezhttp@0.61.0.0/src/qs.bend as Qs
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/shape.bend as S
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/check.bend as Check
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/defs/reads.bend as Reads
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
+import 0xb8685a1199becb25163d4313eaae360a/src/shape.bend as S
+import 0xb8685a1199becb25163d4313eaae360a/src/check.bend as Check
+import 0xb8685a1199becb25163d4313eaae360a/src/facts/defs/reads.bend as Reads
 import ./defs/Fits.bend as Defs
 import ./defs/Media.bend as Media
 import ../main.bend as T

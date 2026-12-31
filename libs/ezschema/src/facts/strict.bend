@@ -1,7 +1,7 @@
 # A strict record reads an object with no member of no field as the record
 # does, and no other object at all.
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../shape.bend as S
 import ../check.bend as Check
 import ../declared.bend as Declared

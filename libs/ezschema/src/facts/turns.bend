@@ -3,8 +3,8 @@
 # when no member left after its last field has the name of one, so that none of
 # its names was in the object twice.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../check.bend as Check
 import ../declared.bend as Declared
 import ../quick.bend as Quick

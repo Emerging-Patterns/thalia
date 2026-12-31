@@ -15,8 +15,8 @@
 # that fits is read back as it; laws/ReadValuesFit.bend, so what is read fits;
 # laws/SchemasSayTheShapes.bend for its schema
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/shape.bend as S
 import ../src/check.bend as Check
 import ../src/declared.bend as Declared

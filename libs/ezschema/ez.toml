@@ -3,7 +3,7 @@ name = "ezschema"
 entry = "main.bend"
 [deps]
 [deps.ezjson]
-hub = "ezjson@1.14.0.0"
+hub = "ezjson@1.15.0.0"
 [tools]
 [tools.bolt]
 hub = "bolt@1.93.0.0"

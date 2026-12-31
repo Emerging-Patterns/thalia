@@ -3,13 +3,13 @@
 # the rest, and everything under walk/, are their lemmas, which may change in
 # any release.
 import Base
-import ezjson@1.14.0.0/main.bend as Ezjson
-import ezjson@1.14.0.0/src/octets.bend as Octets
-import ezjson@1.14.0.0/src/read.bend as Read
-import ezjson@1.14.0.0/src/utf8.bend as Utf8
-import ezjson@1.14.0.0/src/value.bend as Value
-import ezjson@1.14.0.0/src/facts/octets.bend as Facts
-import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
+import ezjson@1.15.0.0/main.bend as Ezjson
+import ezjson@1.15.0.0/src/octets.bend as Octets
+import ezjson@1.15.0.0/src/read.bend as Read
+import ezjson@1.15.0.0/src/utf8.bend as Utf8
+import ezjson@1.15.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/facts/octets.bend as Facts
+import ezjson@1.15.0.0/src/facts/octets/held.bend as Held
 import ./defs/walked.bend as Walked
 import ../flat.bend as Flat
 import ./flat.bend as FlatFacts

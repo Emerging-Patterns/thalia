@@ -2,8 +2,8 @@
 # ezschema tells it (its law ErrorsSayWhatIsWrong), with its place first in `loc`;
 # so is a member that no input is for.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ./defs/Errors.bend as Defs
 import ../src/input.bend as I
 import ../src/route.bend as R

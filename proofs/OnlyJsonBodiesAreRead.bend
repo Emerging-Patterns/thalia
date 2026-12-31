@@ -2,7 +2,7 @@
 import Base
 import ezhttp@0.61.0.0/src/http.bend as Http
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.15.0.0/main.bend as Json
 import ../laws/OnlyJsonBodiesAreRead.bend as Laws
 import ../laws/defs/Media.bend as Defs
 import ../main.bend as T

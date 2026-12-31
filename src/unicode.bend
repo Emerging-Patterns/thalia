@@ -5,7 +5,7 @@
 # A backslash starts an escape wherever it stands. Outside a text no JSON has
 # one, so such a body is refused either way.
 import Base
-import ezjson@1.14.0.0/src/octets.bend as Octets
+import ezjson@1.15.0.0/src/octets.bend as Octets
 
 # where a reading of the octets stands
 type State is Data:

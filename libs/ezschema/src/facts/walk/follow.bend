@@ -2,14 +2,14 @@
 # to a value that the reading of a parsed value takes to the same result, and
 # the words are as they were. One lemma a mode, by induction on the fuel.
 import Base
-import ezjson@1.14.0.0/src/lex.bend as Lex
-import ezjson@1.14.0.0/src/octets.bend as Octets
-import ezjson@1.14.0.0/src/parse.bend as Parse
-import ezjson@1.14.0.0/src/read.bend as Read
-import ezjson@1.14.0.0/src/utf8.bend as Utf8
-import ezjson@1.14.0.0/src/value.bend as V
-import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
-import ezjson@1.14.0.0/src/facts/octets.bend as Facts
+import ezjson@1.15.0.0/src/lex.bend as Lex
+import ezjson@1.15.0.0/src/octets.bend as Octets
+import ezjson@1.15.0.0/src/parse.bend as Parse
+import ezjson@1.15.0.0/src/read.bend as Read
+import ezjson@1.15.0.0/src/utf8.bend as Utf8
+import ezjson@1.15.0.0/src/value.bend as V
+import ezjson@1.15.0.0/src/facts/octets/held.bend as Held
+import ezjson@1.15.0.0/src/facts/octets.bend as Facts
 import ../../check.bend as Check
 import ../../declared.bend as Declared
 import ../../number.bend as N

@@ -2,12 +2,12 @@
 # a fresh reader given a text's characters tells what the real one, at any
 # place, does with them.
 import Base
-import ezjson@1.14.0.0/src/lex.bend as Lex
-import ezjson@1.14.0.0/src/octets.bend as Octets
-import ezjson@1.14.0.0/src/parse.bend as Parse
-import ezjson@1.14.0.0/src/read.bend as Read
-import ezjson@1.14.0.0/src/utf8.bend as Utf8
-import ezjson@1.14.0.0/src/value.bend as V
+import ezjson@1.15.0.0/src/lex.bend as Lex
+import ezjson@1.15.0.0/src/octets.bend as Octets
+import ezjson@1.15.0.0/src/parse.bend as Parse
+import ezjson@1.15.0.0/src/read.bend as Read
+import ezjson@1.15.0.0/src/utf8.bend as Utf8
+import ezjson@1.15.0.0/src/value.bend as V
 import ../../facts/bools.bend as Bools
 
 # --- the states of a reader inside a text ---

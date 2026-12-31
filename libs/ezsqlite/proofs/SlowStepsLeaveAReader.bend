@@ -2,7 +2,7 @@
 import Base
 import ../src/pool.bend as Pool
 import ../laws/SlowStepsLeaveAReader.bend as Laws
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/bools.bend as Bools
+import 0xb8685a1199becb25163d4313eaae360a/src/facts/bools.bend as Bools
 
 # a number is below the next one
 def below(+n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:

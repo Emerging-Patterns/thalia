@@ -1,10 +1,10 @@
 # Rows whose columns the laws can see: what the rows of a statement are read
 # from instead of SQLite.
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/defs/values.bend as Values
+import ezjson@1.15.0.0/src/value.bend as Value
+import 0xb8685a1199becb25163d4313eaae360a/src/facts/defs/values.bend as Values
 import ../../src/reply.bend as R
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/shape.bend as S
+import 0xb8685a1199becb25163d4313eaae360a/src/shape.bend as S
 import ../../src/query.bend as Q
 import ../../src/rows.bend as Rows
 

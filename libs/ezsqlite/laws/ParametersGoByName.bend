@@ -8,10 +8,10 @@
 # name is that field's. That `?1->>'$."name"'` is the member of that name is
 # SQLite's, and tested.
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/shape.bend as S
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/check.bend as Check
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/declared.bend as Declared
+import ezjson@1.15.0.0/src/value.bend as Value
+import 0xb8685a1199becb25163d4313eaae360a/src/shape.bend as S
+import 0xb8685a1199becb25163d4313eaae360a/src/check.bend as Check
+import 0xb8685a1199becb25163d4313eaae360a/src/declared.bend as Declared
 import ./defs/Given.bend as Given
 
 # LAW: the member of a name is the JSON of what was given for it

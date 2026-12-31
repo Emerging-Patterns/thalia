@@ -2,8 +2,8 @@
 # nothing is told of what was read. What is wrong in two places is told of
 # both. What is no list is not read as one.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/facts/defs/reads.bend as Defs
 import ../src/shape.bend as S
 import ../src/check.bend as Check

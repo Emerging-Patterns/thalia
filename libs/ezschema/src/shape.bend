@@ -2,8 +2,8 @@
 # that puts one together (`make`), its JSON (`json`), what is checked of it
 # (check.bend) and its JSON schema (json_schema.bend) come from it.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ./form.bend as Form
 import ./number.bend as N
 

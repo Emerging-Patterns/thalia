@@ -1,9 +1,9 @@
 # what a body is parsed as, by whether its octets say only characters
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
-import ezjson@1.14.0.0/src/octets.bend as Octets
-import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/octets.bend as Octets
+import ezjson@1.15.0.0/src/facts/octets/held.bend as Held
 import ../../src/unicode.bend as U
 import ../../src/input.bend as I
 import ./Scanned.bend as Scanned

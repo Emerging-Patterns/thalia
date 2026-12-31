@@ -5,8 +5,8 @@
 # its shape's, with nothing added: not required, and null only where the shape
 # says so.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ./defs/Nulls.bend as Nulls
 import ../src/shape.bend as S
 import ../src/check.bend as Check

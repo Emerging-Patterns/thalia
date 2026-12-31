@@ -13,15 +13,15 @@
 # first. A refusal of a handler's own, such as its 404, is in the document only
 # when the route declares it (RefusalsAreTold).
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/defs/objects.bend as Members
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/number.bend as N
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/shape.bend as S
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/check.bend as Check
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/object.bend as Object
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/json_schema.bend as J
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/declared.bend as Shapes
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
+import 0xb8685a1199becb25163d4313eaae360a/src/facts/defs/objects.bend as Members
+import 0xb8685a1199becb25163d4313eaae360a/src/number.bend as N
+import 0xb8685a1199becb25163d4313eaae360a/src/shape.bend as S
+import 0xb8685a1199becb25163d4313eaae360a/src/check.bend as Check
+import 0xb8685a1199becb25163d4313eaae360a/src/object.bend as Object
+import 0xb8685a1199becb25163d4313eaae360a/src/json_schema.bend as J
+import 0xb8685a1199becb25163d4313eaae360a/src/declared.bend as Shapes
 import ./defs/Documents.bend as Defs
 import ./defs/Media.bend as Media
 import ./defs/Statuses.bend as Statuses

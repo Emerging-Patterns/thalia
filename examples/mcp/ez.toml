@@ -4,8 +4,8 @@ name = "thalia-example-mcp"
 entry = "main.bend"
 [deps]
 [deps.ezmcp]
-hub = "ezmcp@0.19.0.0"
+hub = "ezmcp@0.21.0.0"
 [deps.ezhttp]
 hub = "ezhttp@0.61.0.0"
 [deps.ezjson]
-hub = "ezjson@1.14.0.0"
+hub = "ezjson@1.15.0.0"

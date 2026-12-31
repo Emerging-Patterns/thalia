@@ -10,8 +10,8 @@
 # also rests on: laws/QuickReadingIsReading.bend and laws/WalkedIsReading.bend,
 # so both quick ways of reading answer the same.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../src/shape.bend as S
 import ../src/check.bend as Check
 import ../src/declared.bend as Declared

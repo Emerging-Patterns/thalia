@@ -1,6 +1,6 @@
 # what the laws of a route behind a need say of it
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../../src/route.bend as R
 
 # what a route does with a request

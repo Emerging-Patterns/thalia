@@ -9,8 +9,8 @@ says() {
   {
     echo 'import Base'
     echo 'import ./main.bend as T'
-    echo 'import ezjson@1.14.0.0/main.bend as Json'
-    echo 'import ezjson@1.14.0.0/src/value.bend as Value'
+    echo 'import ezjson@1.15.0.0/main.bend as Json'
+    echo 'import ezjson@1.15.0.0/src/value.bend as Value'
     echo 'def pair() -> T.Shape():'
     echo '  T.record([T.field("a", T.text()), T.field("b", T.text())])'
     echo 'def back(+text: String) -> IO(T.Reply<String>):'

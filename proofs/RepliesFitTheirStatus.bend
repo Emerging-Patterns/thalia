@@ -1,6 +1,6 @@
 # proofs of laws/RepliesFitTheirStatus.bend
 import Base
-import ezjson@1.14.0.0/main.bend as Json
+import ezjson@1.15.0.0/main.bend as Json
 import ezhttp@0.61.0.0/src/http.bend as Http
 import ../laws/RepliesFitTheirStatus.bend as Laws
 import ../src/declared.bend as Declared

@@ -1,13 +1,13 @@
 # A bare word as the walk passes it is the word the reader reads: a number, or
 # `true`, `false` and `null`.
 import Base
-import ezjson@1.14.0.0/src/lex.bend as Lex
-import ezjson@1.14.0.0/src/octets.bend as Octets
-import ezjson@1.14.0.0/src/parse.bend as Parse
-import ezjson@1.14.0.0/src/read.bend as Read
-import ezjson@1.14.0.0/src/utf8.bend as Utf8
-import ezjson@1.14.0.0/src/value.bend as V
-import ezjson@1.14.0.0/src/facts/octets.bend as Facts
+import ezjson@1.15.0.0/src/lex.bend as Lex
+import ezjson@1.15.0.0/src/octets.bend as Octets
+import ezjson@1.15.0.0/src/parse.bend as Parse
+import ezjson@1.15.0.0/src/read.bend as Read
+import ezjson@1.15.0.0/src/utf8.bend as Utf8
+import ezjson@1.15.0.0/src/value.bend as V
+import ezjson@1.15.0.0/src/facts/octets.bend as Facts
 import ../../facts/bools.bend as Bools
 import ../../facts/text.bend as Text
 import ./reader.bend as R

@@ -2,17 +2,17 @@
 import Base
 import ezhttp@0.61.0.0/src/http.bend as Http
 import ezhttp@0.61.0.0/src/qs.bend as Qs
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/check.bend as Check
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/shape.bend as S
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
+import 0xb8685a1199becb25163d4313eaae360a/src/check.bend as Check
+import 0xb8685a1199becb25163d4313eaae360a/src/shape.bend as S
 import ../laws/InputsComeFromTheirPlace.bend as Laws
 import ../laws/defs/Places.bend as Defs
 import ../src/input.bend as I
 import ./lemmas/Headers.bend as Looked
 import ../src/cookies.bend as Cookies
 import ./lemmas/SoundInputs.bend as SoundInputs
-import 0x2fe213fc28ca43d961ca4769e2026d80/src/facts/flat.bend as FlatFacts
+import 0xb8685a1199becb25163d4313eaae360a/src/facts/flat.bend as FlatFacts
 
 # a text there may be is the same JSON
 law text_as:

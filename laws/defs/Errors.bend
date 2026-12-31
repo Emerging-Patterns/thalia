@@ -1,7 +1,7 @@
 # What is told of a request, word for word.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 
 # one thing that is wrong: `way` is where, the last step first
 def error(

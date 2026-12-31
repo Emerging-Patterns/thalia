@@ -1,8 +1,8 @@
 # A map's field is read a member at a time (quick.bend, `keyed`): what that
 # reads is what `read` reads of the map.
 import Base
-import ezjson@1.14.0.0/main.bend as Json
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../check.bend as Check
 import ../number.bend as N
 import ../quick.bend as Quick

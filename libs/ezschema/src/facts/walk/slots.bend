@@ -1,7 +1,7 @@
 # What a record's fields hold when its members come in another order, and what
 # that says of the reading of its value: the lemmas on values and shapes alone.
 import Base
-import ezjson@1.14.0.0/src/value.bend as Value
+import ezjson@1.15.0.0/src/value.bend as Value
 import ../../check.bend as Check
 import ../../declared.bend as Declared
 import ../../quick.bend as Quick

@@ -1,10 +1,10 @@
 # The induction over the walk: what each mode says, from what the modes it
 # calls say.
 import Base
-import ezjson@1.14.0.0/src/parse.bend as Parse
-import ezjson@1.14.0.0/src/read.bend as Read
-import ezjson@1.14.0.0/src/value.bend as V
-import ezjson@1.14.0.0/src/facts/octets/held.bend as Held
+import ezjson@1.15.0.0/src/parse.bend as Parse
+import ezjson@1.15.0.0/src/read.bend as Read
+import ezjson@1.15.0.0/src/value.bend as V
+import ezjson@1.15.0.0/src/facts/octets/held.bend as Held
 import ../../declared.bend as Declared
 import ../../quick.bend as Quick
 import ../../shape.bend as S
