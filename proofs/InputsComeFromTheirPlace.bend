@@ -9,6 +9,7 @@ import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/shape.bend as S
 import ../laws/InputsComeFromTheirPlace.bend as Laws
 import ../laws/defs/Places.bend as Defs
 import ../src/input.bend as I
+import ./lemmas/Headers.bend as Looked
 import ../src/cookies.bend as Cookies
 import ./lemmas/SoundInputs.bend as SoundInputs
 
@@ -124,27 +125,16 @@ def Laws.from_path(_shape, name, path, _query, _headers, _body):
 def Laws.from_query(shape, name, _path, query, headers, _body):
   query_as(shape, query, name)
 
-# headers in small letters are those
-law small_same:
-  for +headers: List<&2, Http.Header>
-  {I.small(headers) == Defs.in_small(headers) : List<&2, Qs.Kv()>}
-
-def small_same(headers):
-  match headers:
-    case Nil{}:
-      {==}
-    case Con{Http.H{+name, +value}, +more}:
-      Equal.cong(List<&2, Qs.Kv()>, List<&2, Qs.Kv()>,
-        xx => (String.to_lower(name), value) <> xx, I.small(more),
-        Defs.in_small(more), small_same(more))
-
 def Laws.from_header(shape, name, _path, _query, headers, _body):
-  %small_same(headers) :
-    {I.in.query(shape, I.small(headers), String.to_lower(name))
-      == Bool.pick(Maybe<&2, Value.Json>, Defs.is_list(shape),
-        Defs.as_list(Defs.all_named(_, String.to_lower(name))),
-        Defs.as_text(Qs.get(_, String.to_lower(name)))) : Maybe<&2, Value.Json>}
-  query_as(shape, I.small(headers), String.to_lower(name))
+  Equal.trans(Maybe<&2, Value.Json>,
+    I.in.header(shape, headers, String.to_lower(name)),
+    I.in.query(shape, Defs.in_small(headers), String.to_lower(name)),
+    Bool.pick(Maybe<&2, Value.Json>, Defs.is_list(shape),
+      Defs.as_list(Defs.all_named(Defs.in_small(headers),
+        String.to_lower(name))),
+      Defs.as_text(Qs.get(Defs.in_small(headers), String.to_lower(name)))),
+    Looked.header_is(shape, headers, String.to_lower(name)),
+    query_as(shape, Defs.in_small(headers), String.to_lower(name)))
 
 # the first of some values is the law's
 law head_is:

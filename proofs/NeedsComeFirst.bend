@@ -13,7 +13,9 @@ import ../src/route.bend as R
 import ../src/headers.bend as Headers
 import 0x1e8eeff0ecfeaa56788a575ea7eb0cdc/src/check.bend as Check
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ../laws/defs/Places.bend as Places
 import ./lemmas/Twice.bend as Twice
+import ./lemmas/Headers.bend as Looked
 
 def Laws.need_route(
   _A,
@@ -83,9 +85,12 @@ def Laws.twice_seen(
   Twice.seen_after(before,
     I.Input{I.Header{}, S.Field{name, says, presence, shape}} <> after, headers,
     Equal.cong(Bool, Bool, xx => Bool.or(xx, I.twice(after, headers)),
-      I.several(I.every(I.small(headers), key)), True{},
-      Twice.two_found(first, one, value, between, two, other, last, key,
-        is_one, is_two)))
+      I.again(headers, key), True{},
+      Equal.trans(Bool, I.again(headers, key),
+        Looked.several(I.every(Places.in_small(headers), key)), True{},
+        Looked.again_is(headers, key),
+        Twice.two_found(first, one, value, between, two, other, last, key,
+          is_one, is_two))))
 
 # `find` on inputs that don't fit is not run, whether or not a header came twice
 law unfit_met:
