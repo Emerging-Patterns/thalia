@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.12.0...thalia-cors-v0.13.0) (2026-12-31)
+
+
+### Features
+
+* thalia-cors adds its headers to the server's own replies ([#87](https://github.com/Emerging-Patterns/thalia/issues/87)) ([05407b3](https://github.com/Emerging-Patterns/thalia/commit/05407b36200f9835e7f020ef9a5c95f7d5298ed1))
+
 ## [0.12.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-cors-v0.11.0...thalia-cors-v0.12.0) (2026-12-31)
 
 

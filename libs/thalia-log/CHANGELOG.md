@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-log-v0.8.0...thalia-log-v0.9.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* thalia-log's line is dropped when stdout can't take it ([#89](https://github.com/Emerging-Patterns/thalia/issues/89)) ([8150346](https://github.com/Emerging-Patterns/thalia/commit/81503467d9d4a41573ca4bcd1e7955b74829d187))
+
 ## [0.8.0](https://github.com/Emerging-Patterns/thalia/compare/thalia-log-v0.7.0...thalia-log-v0.8.0) (2026-12-31)
 
 
