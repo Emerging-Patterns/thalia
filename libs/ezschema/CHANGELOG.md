@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.12.0...ezschema-v0.13.0) (2026-12-31)
+
+
+### Performance Improvements
+
+* a refused list is no longer read twice ([#80](https://github.com/Emerging-Patterns/thalia/issues/80)) ([7a01102](https://github.com/Emerging-Patterns/thalia/commit/7a01102ae770320e33610ddc099982a6c3d304bc))
+
 ## [0.12.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.11.0...ezschema-v0.12.0) (2026-12-31)
 
 
