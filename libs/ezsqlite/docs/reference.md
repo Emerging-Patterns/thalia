@@ -147,6 +147,7 @@ Db.at(note(), "txet", row)
 - a change in a reading step is refused before SQLite hears of it
 - writing steps take the writer and reading steps a reader, and only a database in WAL has readers
 - of the marked slow steps, fewer run at once than there are readers, when there are two or more, and one otherwise
+- a reading step that gets its turn while the WAL is being emptied gives it back and runs nothing with it, so the emptying waits only for the steps already running
 - queries after each other stop at the first that is refused, and a refusal is one of the four above
 - upgrades run once and in order
 

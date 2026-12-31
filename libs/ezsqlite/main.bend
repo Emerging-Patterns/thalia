@@ -24,7 +24,8 @@
 # step is kept whole or not at all, and waits for a busy database; a change in a
 # reading step is refused before SQLite hears of it; only a database in WAL has
 # readers, and fewer marked slow steps run at once than there are readers, when
-# there are two or more; upgrades run once and in order.
+# there are two or more; a reading step holds no reader while it waits for the
+# WAL to be emptied; upgrades run once and in order.
 #
 # Trusted, not proved: SQLite, from 3.45 on for floats in JSON, does what it
 # says of BEGIN IMMEDIATE, COMMIT, ROLLBACK, `user_version` and JSON; the order
@@ -63,6 +64,7 @@ import ./src/query.bend as Q
 import ./src/at.bend as At
 import ./src/rows.bend as Rows
 import ./src/step.bend as Step
+import ./src/turn.bend as Turn
 import ./src/upgrade.bend as Upgrade
 import ./src/pool.bend as Pool
 import ./src/held.bend as Held
@@ -889,56 +891,30 @@ def passed(  # noqa: L001 talks to SQLite (trusted above)
     case Wait{_}:
       IO.pure(Bool, False{})
 
-# keeps the turn when the gate is open. Behind a shut one it is given back, so
-# that the emptying has it, and asked for again once the gate is open
-def aside(  # noqa: L001 talks to SQLite (trusted above)
-  clear: Bool,
-  handle: U32,
-  turns: Chan(U32),
-  +gate: Chan(Unit),
-  again: IO(Maybe<&1, U32>)
-) -> IO(Maybe<&1, U32>):
-  match clear:
-    case True{}:
-      IO.pure(Maybe<&1, U32>, Some{handle})
-    case False{}:
-      do IO<Maybe<&1, U32>>:
-        put(turns, handle)
-        _in : Maybe<&1, Unit> <- Chan.recv(Unit, gate)
-        unshut(gate)
-        again
+# where a step's turn is had, and the gate beside it
+type Door is Data:  # noqa: L001 holds channels (trusted above)
+  Door{turns: Chan(U32), gate: Chan(Unit)}
 
-# a reading step looks at the gate once it has its turn, not before: who waits
-# for a turn would else be ahead of the emptying, one step each
-def turn.on(
-  got: Maybe<&1, U32>,
-  reader: Bool,
-  turns: Chan(U32),
-  +gate: Chan(Unit),
-  again: IO(Maybe<&1, U32>)
-) -> IO(Maybe<&1, U32>):
-  match got reader:
-    case Some{handle} True{}:
-      IO.bind(Poll<&1, &1, Maybe<&1, Unit>, Unit>, Maybe<&1, U32>,
-        Chan.try_recv(Unit, gate, 0), seen =>
-          IO.bind(Bool, Maybe<&1, U32>, passed(seen, gate), clear =>
-            aside(clear, handle, turns, gate, again)))
-    case got _:
-      IO.pure(Maybe<&1, U32>, got)
+# a turn
+def turn.had(door: Door) -> IO(Maybe<&1, U32>):
+  Door{turns, _} = door
+  Chan.recv(U32, turns)
 
-# a step's turn: `rounds` is how many emptyings it stands aside for
-def turned(  # noqa: L001 talks to SQLite (trusted above)
-  rounds: Nat,
-  +reader: Bool,
-  +turns: Chan(U32),
-  +gate: Chan(Unit)
-) -> IO(Maybe<&1, U32>):
-  match rounds:
-    case 0n:
-      Chan.recv(U32, turns)
-    case 1n+rounds:
-      IO.bind(Maybe<&1, U32>, Maybe<&1, U32>, Chan.recv(U32, turns), got =>
-        turn.on(got, reader, turns, gate, turned(rounds, reader, turns, gate)))
+# whether the gate is open, looked at without waiting
+def turn.open(door: Door) -> IO(Bool):
+  Door{_, +gate} = door
+  IO.bind(Poll<&1, &1, Maybe<&1, Unit>, Unit>, Bool,
+    Chan.try_recv(Unit, gate, 0), seen => passed(seen, gate))
+
+# a turn given back
+def turn.give(door: Door, conn: U32) -> IO(Unit):
+  Door{turns, _} = door
+  put(turns, conn)
+
+# until the gate is open
+def turn.await(door: Door) -> IO(Unit):
+  Door{_, +gate} = door
+  IO.bind(Maybe<&1, Unit>, Unit, Chan.recv(Unit, gate), _g => unshut(gate))
 
 # the channel a step waits at, whether it takes a reader, and the gate
 def waited(  # noqa: L001 talks to SQLite (trusted above)
@@ -946,8 +922,11 @@ def waited(  # noqa: L001 talks to SQLite (trusted above)
   +writes: Bool
 ) -> IO(Maybe<&1, U32>):
   Db{_, writing, reading, readers, _, _, gate, _} = db
-  turned(1000000n, Bool.and(Bool.not(writes), U32.is_lt(0, readers)),
-    Pool.lane(Chan(U32), writes, writing, reading), gate)
+  Turn.turned(~IO, ~IO.pure, ~IO.bind, ~Door, ~(door => turn.had(door)),
+    ~(door => turn.open(door)), ~(door => conn => turn.give(door, conn)),
+    ~(door => turn.await(door)),
+    Pool.rounds(Bool.and(Bool.not(writes), U32.is_lt(0, readers))),
+    Door{Pool.lane(Chan(U32), writes, writing, reading), gate})
 
 # a step, on a writer or a reader as it writes or not
 def step(  # noqa: L001 talks to SQLite (trusted above)

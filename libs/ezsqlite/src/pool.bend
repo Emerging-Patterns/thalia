@@ -77,3 +77,12 @@ def writer_first(readers: Nat) -> Bool:
       False{}
     case 1n+_:
       True{}
+
+# how many emptyings of the WAL a step stands aside for: a reading one for a
+# million, a writing one for none, as it is the writer that empties
+def rounds(reader: Bool) -> Nat:
+  match reader:
+    case True{}:
+      1000000n
+    case False{}:
+      0n
