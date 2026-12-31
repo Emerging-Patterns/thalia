@@ -120,6 +120,10 @@ An upgrade is a list of statements. The list only grows: a file remembers in `us
 
 `close(db)` lets the running steps end first, and those that wait for their turn. After it, `read`, `write`, `read_slow` and `close` itself answer `Fail` at once, and `Db.why` of it is `the database is closed`: a request that arrives while a server stops gets that. A step asked for while `close` still waits either runs or gets the same answer when `close` is done.
 
+## The file under a running program
+
+Don't move, replace or delete a database file that a program has open, or its `-wal` and `-shm` files. The program goes on with the file it opened: writes are still answered `Done`, some reads are refused with `disk I/O error`, and writes that were answered can be gone once it ends. ezsqlite does not check for this. Stop the program first. To copy a database that is in use, have another program use SQLite's [backup](https://sqlite.org/backup.html) (`sqlite3 notes.db ".backup copy.db"`) or [`VACUUM INTO`](https://sqlite.org/lang_vacuum.html#vacuuminto) (`sqlite3 notes.db "VACUUM INTO 'copy.db'"`), not copy the file. A step is a transaction, and SQLite takes no `VACUUM` in one.
+
 ## Answers
 
 Every call answers a `Db.Reply(A)`, which is Base's `Result`: `Done{value}`, or `Fail{refusal}`. `Db.why(refusal)` is its text, and one of these is so:
