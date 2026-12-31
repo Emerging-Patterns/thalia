@@ -9,7 +9,7 @@
 # handler's refusal is only known when it is made. What a plugin answers is not
 # looked at.
 import Base
-import ezhttp@0.51.0.0/src/http.bend as Http
+import ezhttp@0.53.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 import ./defs/Statuses.bend as Defs

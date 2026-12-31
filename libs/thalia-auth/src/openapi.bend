@@ -9,7 +9,7 @@
 # A document that was added to is written anew, so its blanks and the escapes in
 # its texts may be others than were sent.
 import Base
-import ezhttp@0.51.0.0/src/http.bend as Http
+import ezhttp@0.53.0.0/src/http.bend as Http
 import ezjson@1.14.0.0/main.bend as Json
 import ezjson@1.14.0.0/src/value.bend as Value
 
