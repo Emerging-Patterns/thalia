@@ -11,8 +11,8 @@
 # also rests on: laws/HandlersGetOnlyWhatFits.bend, `wrong_stops`
 import Base
 import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
-import ezhttp@0.53.0.0/src/http.bend as Http
-import ezhttp@0.53.0.0/src/qs.bend as Qs
+import ezhttp@0.54.0.0/src/http.bend as Http
+import ezhttp@0.54.0.0/src/qs.bend as Qs
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/check.bend as Check
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/declared.bend as Declared

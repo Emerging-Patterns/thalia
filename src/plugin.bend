@@ -2,7 +2,7 @@
 # it is answered and the reply before it is sent. What isn't primary to an API
 # of routes is one, in a package of its own.
 import Base
-import ezhttp@0.53.0.0/src/http.bend as Http
+import ezhttp@0.54.0.0/src/http.bend as Http
 
 # what a plugin does with a request, given what answers it. That can be asked
 # once: for the reply, to hand it on as it is or changed, or not at all, to

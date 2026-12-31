@@ -1,7 +1,7 @@
 # What a request's headers say of its body, by RFC 9110, said plainly.
 import Base
-import ezhttp@0.53.0.0/src/http.bend as Http
-import ezhttp@0.53.0.0/src/safe.bend as Safe
+import ezhttp@0.54.0.0/src/http.bend as Http
+import ezhttp@0.54.0.0/src/safe.bend as Safe
 import ../../src/input.bend as I
 
 # the characters before the first `;`
