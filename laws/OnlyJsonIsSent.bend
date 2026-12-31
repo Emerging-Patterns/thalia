@@ -29,8 +29,11 @@ def refused() -> R.Said:
 
 # the body of what is said
 def body(said: R.Said) -> Value.Json:
-  R.Said{_, body} = said
-  body
+  match said:
+    case R.Said{_, body}:
+      body
+    case R.Headed{_, _, body}:
+      body
 
 # LAW: an answer whose JSON is no JSON value is not sent
 law no_value_refused:

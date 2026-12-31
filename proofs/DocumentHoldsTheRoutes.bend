@@ -81,9 +81,9 @@ def Laws.listed_exactly(docs):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+verb, +path, +id, +says, +inputs, +status, +answer, +refused}, +more}:
+    case Con{D.Doc{+verb, +path, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
       listed_one(Bool.and(String.starts_with(path, "/"), Defs.is_told(verb)),
-        D.Doc{verb, path, id, says, inputs, status, answer, refused}, D.listed(more),
+        D.Doc{verb, path, id, says, inputs, status, answer, refused, sends}, D.listed(more),
         Defs.placed(more), Laws.listed_exactly(more))
 
 def Laws.paths_there(title, version, docs):
@@ -128,18 +128,18 @@ def method_first(docs, path, verb):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
       %Equal.sym(Bool, D.alike(at, path), Defs.alike(at, path),
         Paths.alike_same(at, path)) :
         {Members.first_of(I.with(Object.Member(), _, (String.to_lower(of),
           D.operation(D.under(path,
-            D.Doc{of, at, id, says, inputs, status, answer, refused}))),
+            D.Doc{of, at, id, says, inputs, status, answer, refused, sends}))),
           D.in.path(more, path)), verb)
-          == Defs.first_route(D.Doc{of, at, id, says, inputs, status, answer, refused}
+          == Defs.first_route(D.Doc{of, at, id, says, inputs, status, answer, refused, sends}
             <> more, path, verb) : Maybe<&2, Value.Json>}
       with_first(Defs.alike(at, path), String.to_lower(of),
         D.operation(D.under(path,
-          D.Doc{of, at, id, says, inputs, status, answer, refused})),
+          D.Doc{of, at, id, says, inputs, status, answer, refused, sends})),
         D.in.path(more, path), verb, Defs.first_route(more, path, verb),
         method_first(more, path, verb))
 
@@ -188,7 +188,7 @@ def path_first(docs, all, path):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused}, +more}:
+    case Con{D.Doc{+of, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
       path_one(String.eq(D.told_as(all, at), path), D.told_as(all, at), path,
         all, Paths.keyed(more, all, path),
         Members.first_of(D.paths(more, all), path), {==},
@@ -214,12 +214,12 @@ def Laws.route_stands(docs, path, has):
 def Laws.told_alike(docs, path):
   Paths.told_alike(docs, path)
 
-def Laws.under_told(_path, _verb, _at, _id, _says, _inputs, _status, _answer, _refused):
+def Laws.under_told(_path, _verb, _at, _id, _says, _inputs, _status, _answer, _refused, sends):
   {==}
 
-def Laws.under_own(verb, path, id, says, inputs, status, answer, refused):
+def Laws.under_own(verb, path, id, says, inputs, status, answer, refused, sends):
   Equal.cong(List<&2, I.Input>, D.Doc,
-    xx => D.Doc{verb, path, id, says, xx, status, answer, refused},
+    xx => D.Doc{verb, path, id, says, xx, status, answer, refused, sends},
     D.renaming(Declared.slots(String.split(path, '/')),
       Declared.slots(String.split(path, '/')), inputs), inputs,
     Paths.renaming_own(Declared.slots(String.split(path, '/')), inputs))
@@ -256,7 +256,7 @@ def Laws.name_past(one, other, from, to, name, differ):
       == D.renamed(from, to, name) : String}
   {==}
 
-def Laws.id_once(_verb, _path, _id, _says, _inputs, _status, _answer, _refused, _more, _seen):
+def Laws.id_once(_verb, _path, _id, _says, _inputs, _status, _answer, _refused, sends, _more, _seen):
   {==}
 
 # nothing after its name for programs is one
@@ -307,12 +307,12 @@ def id_first(id, rest, none):
     case SCon{_, _}:
       {==}
 
-def Laws.id_told(_verb, _path, id, says, inputs, status, answer, refused):
+def Laws.id_told(_verb, _path, id, says, inputs, status, answer, refused, sends):
   +named = Bool.not(String.is_empty(id))
   +rest = Operations.members(Bool.not(String.is_empty(says)), says,
     D.parameters(inputs), D.bodies(inputs),
-    Object.object(List.append(&2, Object.Member(),
-    D.own(status, answer, inputs, refused), D.declared(refused))))
+    Object.object(D.noted(sends, List.append(&2, Object.Member(),
+    D.own(status, answer, inputs, refused), D.declared(refused)))))
   +all = List.append(&2, Object.Member(),
     J.when(named, [("operationId", Json.str(id))]), rest)
   Equal.trans(Maybe<&2, Value.Json>,
@@ -323,5 +323,5 @@ def Laws.id_told(_verb, _path, id, says, inputs, status, answer, refused):
     Objects.object_first(all, "operationId"),
     id_first(id, rest, no_other_id(Bool.not(String.is_empty(says)), says,
       D.parameters(inputs), D.bodies(inputs),
-      Object.object(List.append(&2, Object.Member(),
-    D.own(status, answer, inputs, refused), D.declared(refused))))))
+      Object.object(D.noted(sends, List.append(&2, Object.Member(),
+    D.own(status, answer, inputs, refused), D.declared(refused)))))))

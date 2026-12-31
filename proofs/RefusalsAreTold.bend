@@ -48,6 +48,7 @@ def told(trouble, refused, doc, run, sound):
 
 def Laws.refusals_kept(
   refused,
+  sends,
   verb,
   path,
   id,
@@ -61,7 +62,7 @@ def Laws.refusals_kept(
 ):
   told(Declared.misrefused(List.append(&2, Declared.Refusal(), had, refused),
     status, inputs), refused,
-    D.Doc{verb, path, id, says, inputs, status, answer, had}, run, sound)
+    D.Doc{verb, path, id, says, inputs, status, answer, had, sends}, run, sound)
 
 # the last member doesn't change what is found under another name
 law last_apart:
@@ -199,6 +200,7 @@ def Laws.rest_unchanged(
   status,
   answer,
   refused,
+  sends,
   name,
   differ
 ):
@@ -206,10 +208,10 @@ def Laws.rest_unchanged(
   +has = Bool.not(String.is_empty(says))
   +params = D.parameters(inputs)
   +fields = D.bodies(inputs)
-  +one = Object.object(List.append(&2, Object.Member(),
-    D.own(status, answer, inputs, refused), D.declared(refused)))
-  +two = Object.object(List.append(&2, Object.Member(),
-    D.own(status, answer, inputs, []), D.declared([])))
+  +one = Object.object(D.noted(sends, List.append(&2, Object.Member(),
+    D.own(status, answer, inputs, refused), D.declared(refused))))
+  +two = Object.object(D.noted([], List.append(&2, Object.Member(),
+    D.own(status, answer, inputs, []), D.declared([]))))
   +lead = before(named, id, has, says, params, fields)
   +first = Members.first_of(List.append(&2, Object.Member(), lead,
     [("responses", one)]), name)
@@ -238,7 +240,8 @@ def Laws.component_told(
   _answer,
   _one,
   _more,
-  after
+  after,
+  sends
 ):
   %Equal.sym(List<&2, Object.Member()>,
     List.append(&2, Object.Member(), D.components(after), Nil{}),
@@ -876,6 +879,7 @@ def typed_same(trouble):
 
 def Laws.declared_type(
   refused,
+  sends,
   _verb,
   _path,
   _id,

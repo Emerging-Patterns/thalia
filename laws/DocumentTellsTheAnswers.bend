@@ -40,11 +40,12 @@ law responses_told:
   for +status: U32
   for +answer: S.Shape
   for +refused: List<&2, Declared.Refusal()>
+  for +sends: List<&2, Declared.Sent()>
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
-    answer, refused}), "responses")
-    == Some{Object.object(List.append(&2, Object.Member(),
+    answer, refused, sends}), "responses")
+    == Some{Object.object(D.noted(sends, List.append(&2, Object.Member(),
       D.own(status, answer, inputs, refused),
-      Defs.refusals(refused)))}
+      Defs.refusals(refused))))}
     : Maybe<&2, Value.Json>}
 
 # LAW: a route without a body input has no 415 of thalia's

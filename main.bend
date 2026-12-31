@@ -34,6 +34,7 @@ import ./src/input.bend as I
 import ./src/media.bend as Media
 import ./src/declared.bend as Declared
 import ./src/document.bend as D
+import ./src/headers.bend as Headers
 import ./src/plugin.bend as P
 import ./src/route.bend as R
 import ./src/value.bend as V
@@ -215,6 +216,16 @@ def body(field: S.Field) -> I.Input:  # noqa: L001 the I.Input constructor
 type Reply<-A: Data> is Data:
   Ok{value: A}
   No{status: U32, why: String}
+  Headed{headers: List<&2, Headers.Field()>, reply: Reply<A>}
+
+# a reply with these headers on it, a refusal too:
+# `T.with_headers(Note, [("Location", "/notes/7")], T.Ok{note})`
+def with_headers(
+  -A: Data,
+  headers: List<&2, Headers.Field()>,
+  reply: Reply<A>
+) -> Reply<A>:
+  Headed{headers, reply}
 
 def then.on(
   -A: Data,
@@ -227,6 +238,9 @@ def then.on(
       IO.pure(Reply<B>, No{status, why})
     case Ok{value}:
       go(value)
+    case Headed{headers, reply}:
+      IO.bind(Reply<B>, Reply<B>, then.on(A, B, reply, go),
+        later => IO.pure(Reply<B>, Headed{headers, later}))
 
 # the next step of a handler, unless this one was refused
 def then(
@@ -290,14 +304,52 @@ def judged(
         [Json.str("response")], "Input should be a JSON value", Json.null(),
         Nil{})]))}
 
+# the answer a handler's value is, under this status when it fits its shape
+def answered(+status: U32, +answer: S.Shape, value: S.Of(answer)) -> R.Said:
+  +sends = S.json(answer, value)
+  judged(V.fit(V.loose(answer), sends), status, answer, sends)
+
+# the same ready for headers, unless it was made a 500: it was asked for under
+# 0, which is no status
+def settled(+status: U32, got: R.Said) -> R.Said:
+  match got:
+    case R.Headed{had, code, body}:
+      R.Headed{had, code, body}
+    case R.Said{+code, +body}:
+      Bool.pick(R.Said, U32.is_eq(code, 0), R.Headed{Nil{}, status, body},
+        R.Said{code, body})
+
+# an answer with these headers before those it has; a 500 of thalia's has none
+def worn(headers: List<&2, Headers.Field()>, got: R.Said) -> R.Said:
+  match got:
+    case R.Headed{had, code, body}:
+      R.Headed{List.append(&2, Headers.Field(), headers, had), code, body}
+    case R.Said{code, body}:
+      R.Said{code, body}
+
+# a reply that headers were put on
+def carried(
+  +status: U32,
+  +answer: S.Shape,
+  reply: Reply<S.Of(answer)>
+) -> R.Said:
+  match reply:
+    case Ok{value}:
+      settled(status, answered(0, answer, value))
+    case No{refused, why}:
+      R.Headed{Nil{}, refused, R.detail(Json.str(why))}
+    case Headed{headers, inner}:
+      worn(headers, carried(status, answer, inner))
+
 # a handler's answer in JSON, when it fits its shape
 def said(+status: U32, +answer: S.Shape, reply: Reply<S.Of(answer)>) -> R.Said:
   match reply:
     case Ok{value}:
-      +sends = S.json(answer, value)
-      judged(V.fit(V.loose(answer), sends), status, answer, sends)
+      answered(status, answer, value)
     case No{status, why}:
       R.Said{status, R.detail(Json.str(why))}
+    case Headed{headers, inner}:
+      worn(headers, carried(status, answer, inner))
 
 # what a handler answers to inputs that all fit, or all that is wrong with them
 def run(
@@ -416,7 +468,7 @@ def route(
   +answer: S.Shape,
   handler: Handler(Declared.refused(status, path, inputs, answer), inputs, answer)
 ) -> R.Route:
-  R.Route{D.Doc{verb, path, id, says, inputs, status, answer, []},
+  R.Route{D.Doc{verb, path, id, says, inputs, status, answer, [], []},
     asked => does(Declared.refused(status, path, inputs, answer), inputs,
       status, answer, handler)(asked)}
 
@@ -500,16 +552,16 @@ def wrongly(
   doc: D.Doc
 ) -> Maybe<&2, String>:
   match doc:
-    case D.Doc{_, _, _, _, inputs, status, _, had}:
+    case D.Doc{_, _, _, _, inputs, status, _, had, sends}:
       Declared.misrefused(List.append(&2, Declared.Refusal(), had, refused),
         status, inputs)
 
 # what is told of a route, with these refusals after those it has
 def telling(doc: D.Doc, refused: List<&2, Declared.Refusal()>) -> D.Doc:
   match doc:
-    case D.Doc{verb, path, id, says, inputs, status, answer, had}:
+    case D.Doc{verb, path, id, says, inputs, status, answer, had, sends}:
       D.Doc{verb, path, id, says, inputs, status, answer,
-        List.append(&2, Declared.Refusal(), had, refused)}
+        List.append(&2, Declared.Refusal(), had, refused), sends}
 
 # a route that says these refusals too, when there is no trouble
 def declaring(
@@ -542,6 +594,75 @@ def refuses(
   match route:
     case R.Route{+doc, run}:
       declaring(wrongly(refused, doc), refused, doc, run)
+    case R.Never{gone, _}:
+      match gone:
+
+# --- the headers of a route's answers ---
+
+# a header a route says an answer of its has
+def Sent() -> Data:
+  Declared.Sent()
+
+# nothing a route can be: the compiler shows it, with the reason, for headers
+# that are not declared right
+type HeadersDeclaredWrong<-why: String> is Type:
+  HeadersDeclaredWrong{}
+
+# a route, when there is no trouble with its headers
+def Sending(trouble: Maybe<&2, String>) -> Type:
+  match trouble:
+    case None{}:
+      R.Route
+    case Some{why}:
+      HeadersDeclaredWrong<why>
+
+# the headers a route has declared and these after them
+def heading(doc: D.Doc, sends: List<&2, Declared.Sent()>) -> D.Doc:
+  match doc:
+    case D.Doc{verb, path, id, says, inputs, status, answer, refused, had}:
+      D.Doc{verb, path, id, says, inputs, status, answer, refused,
+        List.append(&2, Declared.Sent(), had, sends)}
+
+# what is wrong with these headers beside those a route has already
+def misheaded(
+  sends: List<&2, Declared.Sent()>,
+  doc: D.Doc
+) -> Maybe<&2, String>:
+  match doc:
+    case D.Doc{_, _, _, _, _, _, _, _, had}:
+      Declared.missent(List.append(&2, Declared.Sent(), had, sends))
+
+# a route that says these headers too, when there is no trouble
+def noting(
+  trouble: Maybe<&2, String>,
+  sends: List<&2, Declared.Sent()>,
+  doc: D.Doc,
+  run: R.Asked -> IO(R.Said)
+) -> Sending(trouble):
+  match trouble:
+    case None{}:
+      R.Route{heading(doc, sends), run}
+    case Some{_}:
+      HeadersDeclaredWrong{}
+
+# the type of `sends`: a route, unless its headers are declared wrong
+def Declaring(sends: List<&2, Declared.Sent()>, route: R.Route) -> Type:
+  match route:
+    case R.Route{doc, _}:
+      Sending(misheaded(sends, doc))
+    case R.Never{gone, _}:
+      match gone:
+
+# a route whose answers' headers the document tells of, each a status, a name
+# and what is said of it:
+# `T.sends([(201, "Location", "Where the note is.")], T.post(..))`
+def sends(
+  +sends: List<&2, Sent()>,
+  route: R.Route
+) -> Declaring(sends, route):
+  match route:
+    case R.Route{+doc, run}:
+      noting(misheaded(sends, doc), sends, doc, run)
     case R.Never{gone, _}:
       match gone:
 

@@ -25,10 +25,10 @@ def placed(docs: List<&2, D.Doc>) -> List<&2, D.Doc>:
   match docs:
     case Nil{}:
       Nil{}
-    case Con{D.Doc{+verb, +path, +id, +says, +inputs, +status, +answer, +refused}, +more}:
+    case Con{D.Doc{+verb, +path, +id, +says, +inputs, +status, +answer, +refused, +sends}, +more}:
       Bool.pick(List<&2, D.Doc>,
         Bool.and(String.starts_with(path, "/"), is_told(verb)),
-        D.Doc{verb, path, id, says, inputs, status, answer, refused} <> placed(more),
+        D.Doc{verb, path, id, says, inputs, status, answer, refused, sends} <> placed(more),
         placed(more))
 
 # a part of a path, a `{name}` being any name
@@ -55,7 +55,7 @@ def first_alike(docs: List<&2, D.Doc>, +path: String) -> Maybe<&2, String>:
   match docs:
     case Nil{}:
       None{}
-    case Con{D.Doc{_, +at, _, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, +at, _, _, _, _, _, _, _}, more}:
       Bool.pick(Maybe<&2, String>, alike(at, path), Some{at},
         first_alike(more, path))
 
@@ -76,7 +76,7 @@ def has_path(docs: List<&2, D.Doc>, +path: String) -> Bool:
   match docs:
     case Nil{}:
       False{}
-    case Con{D.Doc{_, at, _, _, _, _, _, _}, more}:
+    case Con{D.Doc{_, at, _, _, _, _, _, _, _}, more}:
       Bool.or(String.eq(at, path), has_path(more, path))
 
 # what is told of the first route of a path alike and of this method, a method
@@ -89,11 +89,11 @@ def first_route(
   match docs:
     case Nil{}:
       None{}
-    case Con{D.Doc{+of, +at, id, says, inputs, status, answer, refused}, more}:
+    case Con{D.Doc{+of, +at, id, says, inputs, status, answer, refused, sends}, more}:
       Bool.pick(Maybe<&2, Value.Json>,
         Bool.and(alike(at, path), String.eq(String.to_lower(of), verb)),
         Some{D.operation(D.under(path,
-          D.Doc{of, at, id, says, inputs, status, answer, refused}))},
+          D.Doc{of, at, id, says, inputs, status, answer, refused, sends}))},
         first_route(more, path, verb))
 
 # --- inputs ---
@@ -193,7 +193,7 @@ def names_of(docs: List<&2, D.Doc>) -> List<&2, String>:
   match docs:
     case Nil{}:
       ["HTTPValidationError", "ValidationError"]
-    case Con{D.Doc{_, _, _, _, +inputs, _, answer, refused}, more}:
+    case Con{D.Doc{_, _, _, _, +inputs, _, answer, refused, sends}, more}:
       List.append(&2, String, Schemas.names_in(answer),
         List.append(&2, String, names_put_in(inputs),
           List.append(&2, String, refusal_name(refused, Media.takes_body(inputs)),

@@ -49,6 +49,17 @@ asked '{"times":3,"rest":1} 200' \
 asked '{"detail":[{"type":"missing","loc":["body"],"msg":"Field required","input":null}]} 422' \
   -X PATCH -H 'Content-Type: text/plain' -d '' $at/greeting/bend
 asked '[1,2,3] 200' -X GET -H 'Content-Type: text/plain' -d 'x' "$at/count?to=3"
+# a header on an answer and one on a refusal, after thalia's own
+had() {
+  want=$1; shift
+  curl -s -m 5 -D "$dir/head" -o "$dir/body" "$@"
+  grep -qix "$want"$'\r' "$dir/head"
+}
+had 'content-language: de' -H 'Accept-Language: de' $at/language
+had 'cache-control: no-store' "${json[@]}" -d '{"a":7,"b":0}' $at/divide
+# one that would break the head is not sent: the request gives it, so 500
+asked '{"detail":"A header of the answer can'"'"'t be sent"} 500' \
+  -H $'Accept-Language: a\x01b' $at/language
 asked ' 204' -X DELETE $at/greeting/bend
 asked '{"detail":"Method Not Allowed"} 405' -X DELETE $at/echo/hi
 # into a file: `grep -q` would leave the pipe while curl still writes to it
@@ -61,5 +72,9 @@ curl -s -m 5 $at/openapi.json | jq -e '
   and (.paths["/greeting/{name}"] | keys) == ["delete", "patch", "put"]
   and (.paths["/greeting/{name}"].delete.responses["204"] | has("content") | not)
   and (.paths["/divide"].post.responses | has("415"))
+  and (.paths["/language"].get.responses["200"].headers["Content-Language"].schema
+    == {"type": "string"})
+  and (.paths["/divide"].post.responses["400"].headers | keys)
+    == ["Cache-Control"]
   and (.paths["/count"].get.responses | has("415") | not)
   and (.components.schemas.Echo.required == ["text", "length"])'

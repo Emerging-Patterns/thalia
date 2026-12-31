@@ -32,8 +32,9 @@ law parameters_told:
   for +status: U32
   for +answer: S.Shape
   for +refused: List<&2, Declared.Refusal()>
+  for +sends: List<&2, Declared.Sent()>
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
-    answer, refused}), "parameters") == Defs.unless_empty(Defs.outside(inputs))
+    answer, refused, sends}), "parameters") == Defs.unless_empty(Defs.outside(inputs))
     : Maybe<&2, Value.Json>}
 
 # LAW: a parameter has its name
@@ -78,6 +79,7 @@ law body_told:
   for +status: U32
   for +answer: S.Shape
   for +refused: List<&2, Declared.Refusal()>
+  for +sends: List<&2, Declared.Sent()>
   {Check.member(D.operation(D.Doc{verb, path, id, says, inputs, status,
-    answer, refused}), "requestBody") == Defs.body_of(Defs.inside(inputs))
+    answer, refused, sends}), "requestBody") == Defs.body_of(Defs.inside(inputs))
     : Maybe<&2, Value.Json>}
