@@ -15,7 +15,8 @@ import ./declared.bend as Declared
 type Doc is Data:
   Doc{verb: String, path: String, id: String, says: String,
     inputs: List<&2, I.Input>, status: U32, answer: S.Shape,
-    refused: List<&2, Declared.Refusal()>, sends: List<&2, Declared.Sent()>}
+    refused: List<&2, Declared.Refusal()>, sends: List<&2, Declared.Sent()>,
+    tag: String}
 
 # where the shapes by name are
 def shapes() -> String:
@@ -294,12 +295,17 @@ def noted(
 def identified(+id: String) -> List<&2, Object.Member()>:
   J.when(Bool.not(String.is_empty(id)), [("operationId", Json.str(id))])
 
+# the group of a route, unless it has none
+def grouped(+tag: String) -> List<&2, Object.Member()>:
+  J.when(Bool.not(String.is_empty(tag)),
+    [("tags", Json.arr([Json.str(tag)]))])
+
 # all that is said of a route
 def operation(doc: Doc) -> Value.Json:
   match doc:
-    case Doc{_, _, id, says, +inputs, status, answer, +refused, +sends}:
+    case Doc{_, _, id, says, +inputs, status, answer, +refused, +sends, +tag}:
       Object.object(List.concat(&2,
-        Object.Member(), [identified(id), J.said(says),
+        Object.Member(), [grouped(tag), identified(id), J.said(says),
           given(parameters(inputs)),
           body(bodies(inputs)), [("responses", Object.object(noted(sends,
           List.append(&2, Object.Member(),
@@ -342,7 +348,7 @@ def first_alike(docs: List<&2, Doc>, +path: String) -> Maybe<&2, String>:
   match docs:
     case Nil{}:
       None{}
-    case Con{Doc{_, +at, _, _, _, _, _, _, _}, more}:
+    case Con{Doc{_, +at, _, _, _, _, _, _, _, _}, more}:
       or_else(Maybe<&2, String>, alike(at, path), Some{at},
         _u => first_alike(more, path))
 
@@ -395,10 +401,21 @@ def renaming(
 # names that are in that path
 def under(path: String, doc: Doc) -> Doc:
   match doc:
-    case Doc{verb, +at, id, says, inputs, status, answer, refused, sends}:
+    case Doc{verb, +at, id, says, inputs, status, answer, refused, sends, tag}:
       Doc{verb, at, id, says,
         renaming(Declared.slots(String.split(at, '/')),
-          Declared.slots(String.split(path, '/')), inputs), status, answer, refused, sends}
+          Declared.slots(String.split(path, '/')), inputs), status, answer, refused, sends, tag}
+
+# --- groups ---
+
+# these routes in this group, each that has one already left in its own
+def tagging(+tag: String, docs: List<&2, Doc>) -> List<&2, Doc>:
+  match docs:
+    case Nil{}:
+      Nil{}
+    case Con{Doc{verb, path, id, says, inputs, status, answer, refused, sends, +had}, more}:
+      Doc{verb, path, id, says, inputs, status, answer, refused, sends,
+        Bool.pick(String, String.is_empty(had), tag, had)} <> tagging(tag, more)
 
 # --- the document ---
 
@@ -407,9 +424,9 @@ def in.path(docs: List<&2, Doc>, +path: String) -> List<&2, Object.Member()>:
   match docs:
     case Nil{}:
       Nil{}
-    case Con{Doc{+verb, +at, +id, +says, +inputs, +status, +answer, +refused, +sends}, more}:
+    case Con{Doc{+verb, +at, +id, +says, +inputs, +status, +answer, +refused, +sends, tag}, more}:
       I.with(Object.Member(), alike(at, path), (String.to_lower(verb),
-        operation(under(path, Doc{verb, at, id, says, inputs, status, answer, refused, sends}))),
+        operation(under(path, Doc{verb, at, id, says, inputs, status, answer, refused, sends, tag}))),
         in.path(more, path))
 
 # every path with its operations: paths that are alike are one, the first of
@@ -419,7 +436,7 @@ def paths(docs: List<&2, Doc>, +all: List<&2, Doc>) -> List<&2, Object.Member()>
   match docs:
     case Nil{}:
       Nil{}
-    case Con{Doc{_, path, _, _, _, _, _, _, _}, more}:
+    case Con{Doc{_, path, _, _, _, _, _, _, _, _}, more}:
       +key = told_as(all, path)
       (key, Object.object(in.path(all, key))) <> paths(more, all)
 
@@ -453,16 +470,16 @@ def keyed(docs: List<&2, Doc>, +place: Nat) -> List<&2, Keyed>:
   match docs:
     case Nil{}:
       Nil{}
-    case Con{Doc{verb, +path, id, says, inputs, status, answer, refused, sends}, more}:
+    case Con{Doc{verb, +path, id, says, inputs, status, answer, refused, sends, tag}, more}:
       +bare = unnamed(path)
       Keyed{hash(bare, 0), bare, place,
-        [Doc{verb, path, id, says, inputs, status, answer, refused, sends}]}
+        [Doc{verb, path, id, says, inputs, status, answer, refused, sends, tag}]}
         <> keyed(more, 1n+place)
 
 # the path of the route in this list, "" when it has none
 def path_in(held: List<&2, Doc>) -> String:
   match held:
-    case Con{Doc{_, at, _, _, _, _, _, _, _}, _}:
+    case Con{Doc{_, at, _, _, _, _, _, _, _, _}, _}:
       at
     case Nil{}:
       ""
@@ -506,9 +523,9 @@ def keyed.one(
   rest: List<&2, Object.Member()>
 ) -> List<&2, Object.Member()>:
   match hit held:
-    case True{} Con{Doc{+verb, at, id, says, inputs, status, answer, refused, sends}, _}:
+    case True{} Con{Doc{+verb, at, id, says, inputs, status, answer, refused, sends, tag}, _}:
       (String.to_lower(verb), operation(under(path,
-        Doc{verb, at, id, says, inputs, status, answer, refused, sends}))) <> rest
+        Doc{verb, at, id, says, inputs, status, answer, refused, sends, tag}))) <> rest
     case _ _:
       rest
 
@@ -675,7 +692,7 @@ def components.from(
   match docs:
     case Nil{}:
       base
-    case Con{Doc{_, _, _, _, +inputs, _, answer, refused, sends}, more}:
+    case Con{Doc{_, _, _, _, +inputs, _, answer, refused, sends, _}, more}:
       List.concat(&2, Object.Member(), [J.named(shapes(), answer),
         inputs.named(inputs), refused.named(refused, I.body.any(inputs)),
         components.from(more, base)])
@@ -695,7 +712,7 @@ def methods() -> List<&2, String>:
 # the `*` of `OPTIONS *` is not, and its method is one of those
 def placed(doc: Doc) -> Bool:
   match doc:
-    case Doc{verb, path, _, _, _, _, _, _, _}:
+    case Doc{verb, path, _, _, _, _, _, _, _, _}:
       Bool.and(String.starts_with(path, "/"), Shapes.has(verb, methods()))
 
 # the routes that are told of
@@ -712,10 +729,10 @@ def once_ids(docs: List<&2, Doc>, seen: List<&2, String>) -> List<&2, Doc>:
   match docs:
     case Nil{}:
       Nil{}
-    case Con{Doc{verb, path, +id, says, inputs, status, answer, refused, sends}, more}:
+    case Con{Doc{verb, path, +id, says, inputs, status, answer, refused, sends, tag}, more}:
       +had = seen
       Doc{verb, path, Bool.pick(String, Shapes.has(id, had), "", id), says,
-        inputs, status, answer, refused, sends} <> once_ids(more, id <> had)
+        inputs, status, answer, refused, sends, tag} <> once_ids(more, id <> had)
 
 # --- the same, with a name looked for among few ---
 
@@ -724,7 +741,7 @@ def ids.keyed(docs: List<&2, Doc>, +place: Nat) -> List<&2, Keyed>:
   match docs:
     case Nil{}:
       Nil{}
-    case Con{Doc{_, _, +id, _, _, _, _, _, _}, more}:
+    case Con{Doc{_, _, +id, _, _, _, _, _, _, _}, more}:
       Keyed{hash(id, 0), id, place, Nil{}} <> ids.keyed(more, 1n+place)
 
 # the name a route keeps, given the first that has it
@@ -745,11 +762,11 @@ def ids.once(
   match docs:
     case Nil{}:
       Nil{}
-    case Con{Doc{verb, path, +id, says, inputs, status, answer, refused, sends}, more}:
+    case Con{Doc{verb, path, +id, says, inputs, status, answer, refused, sends, tag}, more}:
       +mark = hash(id, 0)
       Doc{verb, path,
         ids.kept(keyed.first(leaf(deep, tree, 1, mark), mark, id), place, id),
-        says, inputs, status, answer, refused, sends}
+        says, inputs, status, answer, refused, sends, tag}
         <> ids.once(more, 1n+place, deep, tree)
 
 # these routes, a name for programs left to the first that has it

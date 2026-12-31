@@ -77,7 +77,7 @@ def declared_same(refused):
           Json.str("#/components/schemas/HTTPRefusal"))]))) <> xx,
         D.declared(more), Defs.refusals(more), declared_same(more))
 
-def Laws.responses_told(_verb, _path, id, says, inputs, status, answer, refused, sends):
+def Laws.responses_told(_verb, _path, id, says, inputs, status, answer, refused, sends, tag):
   +has = Bool.not(String.is_empty(says))
   +responses = Object.object(D.noted(sends, List.append(&2, Object.Member(),
     D.own(status, answer, inputs, refused), D.declared(refused))))
@@ -87,12 +87,13 @@ def Laws.responses_told(_verb, _path, id, says, inputs, status, answer, refused,
   +all = List.append(&2, Object.Member(),
     J.when(named, [("operationId", Json.str(id))]), rest)
   %declared_same(refused) :
-    {Check.member(Object.object(all), "responses")
+    {Check.member(Object.object(List.append(&2, Object.Member(), D.grouped(tag), all)), "responses")
       == Some{Object.object(D.noted(sends, List.append(&2, Object.Member(),
         D.own(status, answer, inputs, refused), _)))} : Maybe<&2, Value.Json>}
-  Equal.trans(Maybe<&2, Value.Json>, Check.member(Object.object(all), "responses"),
+  Equal.trans(Maybe<&2, Value.Json>, Check.member(Object.object(
+      List.append(&2, Object.Member(), D.grouped(tag), all)), "responses"),
     Members.first_of(all, "responses"), Some{responses},
-    Objects.object_first(all, "responses"),
+    Operations.past_tags(tag, all, "responses", {==}),
     Equal.trans(Maybe<&2, Value.Json>, Members.first_of(all, "responses"),
         Members.first_of(rest, "responses"), Some{responses},
         Operations.past_id(named, id, rest, "responses", {==}),
@@ -366,7 +367,7 @@ def components_keys(docs):
   match docs:
     case Nil{}:
       {==}
-    case Con{D.Doc{_, _, _, _, +inputs, _, +answer, +refused, +sends}, +more}:
+    case Con{D.Doc{_, _, _, _, +inputs, _, +answer, +refused, +sends, _}, +more}:
       +shapes = J.named(D.shapes(), answer)
       +put = D.inputs.named(inputs)
       +told = D.refused.named(refused, I.body.any(inputs))
@@ -377,7 +378,7 @@ def components_keys(docs):
         {Members.keys(List.append(&2, Object.Member(), shapes,
           List.append(&2, Object.Member(), put,
             List.append(&2, Object.Member(), told, _))))
-          == Defs.names_of(D.Doc{"", "", "", "", inputs, 0, answer, refused, sends}
+          == Defs.names_of(D.Doc{"", "", "", "", inputs, 0, answer, refused, sends, ""}
             <> more) : List<&2, String>}
       SchemaFacts.keys_both(shapes,
         List.append(&2, Object.Member(), put,

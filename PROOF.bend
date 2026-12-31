@@ -9,6 +9,7 @@ import ./proofs/BodiesAreObjects.bend as PBodiesAreObjects
 import ./proofs/CookiesAreReadAsSent.bend as PCookiesAreReadAsSent
 import ./proofs/DocumentHoldsTheRoutes.bend as PDocumentHoldsTheRoutes
 import ./proofs/DocumentTellsTheAnswers.bend as PDocumentTellsTheAnswers
+import ./proofs/DocumentTellsTheGroups.bend as PDocumentTellsTheGroups
 import ./proofs/DocumentTellsTheInputs.bend as PDocumentTellsTheInputs
 import ./proofs/ErrorsSayWhatIsWrong.bend as PErrorsSayWhatIsWrong
 import ./proofs/ErrorsTakeTheAppsShape.bend as PErrorsTakeTheAppsShape

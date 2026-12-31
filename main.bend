@@ -495,7 +495,7 @@ def route(
   +answer: S.Shape,
   handler: I.Takes(inputs, IO(Reply<S.Of(answer)>))
 ) -> R.Route<routed(Declared.refused(status, path, inputs, answer))>:
-  R.Route{D.Doc{verb, path, id, says, inputs, status, answer, [], []},
+  R.Route{D.Doc{verb, path, id, says, inputs, status, answer, [], [], ""},
     asked => on(inputs, status, answer, handler, asked)}
 
 # a GET that answers 200
@@ -694,7 +694,7 @@ def route_for(  # noqa: S009 what `route` takes, and the need
     case Needs{+needed, +missing, others, find}:
       R.Route{D.Doc{verb, path, id, says,
           List.append(&2, I.Input, needed, inputs), status, answer,
-          missing <> others, []},
+          missing <> others, [], ""},
         asked => needing(A, needed, missing, find, asked,
           value => rest => on(inputs, status, answer, handler(value), rest))}
 
@@ -718,16 +718,16 @@ def wrongly(
   doc: D.Doc
 ) -> Maybe<&2, String>:
   match doc:
-    case D.Doc{_, _, _, _, inputs, status, _, had, sends}:
+    case D.Doc{_, _, _, _, inputs, status, _, had, sends, _}:
       Declared.misrefused(List.append(&2, Declared.Refusal(), had, refused),
         status, inputs)
 
 # what is told of a route, with these refusals after those it has
 def telling(doc: D.Doc, refused: List<&2, Declared.Refusal()>) -> D.Doc:
   match doc:
-    case D.Doc{verb, path, id, says, inputs, status, answer, had, sends}:
+    case D.Doc{verb, path, id, says, inputs, status, answer, had, sends, tag}:
       D.Doc{verb, path, id, says, inputs, status, answer,
-        List.append(&2, Declared.Refusal(), had, refused), sends}
+        List.append(&2, Declared.Refusal(), had, refused), sends, tag}
 
 # how a route is declared once it says these refusals too
 def Refused(
@@ -737,6 +737,8 @@ def Refused(
   match route:
     case R.Route{doc, _}:
       refusing(wrongly(refused, doc))
+    case R.Group{_, _}:
+      R.RefusalsDeclaredWrong{"a group takes no refusals: give them to its routes"}
     case R.Never{gone, _}:
       match gone:
 
@@ -750,8 +752,19 @@ def refuses(
   match route:
     case R.Route{doc, run}:
       R.Route{telling(doc, refused), run}
+    case R.Group{tag, routes}:
+      R.Group{tag, routes}
     case R.Never{gone, _}:
       match gone:
+
+# --- groups of routes ---
+
+# these routes under one name in the document, its `tags`, by which Scalar and
+# Swagger UI sort them: `T.tagged("Articles", [T.get(..), T.post(..)])`. Of one
+# group inside another the inner name stands, so `tagged` around a joined list
+# names those that have none. `""` names nothing
+def tagged(tag: String, routes: List<&1, Route()>) -> List<&1, Route()>:
+  [R.Group{tag, routes}]
 
 # --- the headers of a route's answers ---
 
@@ -770,9 +783,9 @@ def sending(trouble: Maybe<&2, String>) -> R.Declaration:
 # the headers a route has declared and these after them
 def heading(doc: D.Doc, sends: List<&2, Declared.Sent()>) -> D.Doc:
   match doc:
-    case D.Doc{verb, path, id, says, inputs, status, answer, refused, had}:
+    case D.Doc{verb, path, id, says, inputs, status, answer, refused, had, tag}:
       D.Doc{verb, path, id, says, inputs, status, answer, refused,
-        List.append(&2, Declared.Sent(), had, sends)}
+        List.append(&2, Declared.Sent(), had, sends), tag}
 
 # what is wrong with these headers beside those a route has already
 def misheaded(
@@ -780,7 +793,7 @@ def misheaded(
   doc: D.Doc
 ) -> Maybe<&2, String>:
   match doc:
-    case D.Doc{_, _, _, _, _, _, _, _, had}:
+    case D.Doc{_, _, _, _, _, _, _, _, had, _}:
       Declared.missent(List.append(&2, Declared.Sent(), had, sends))
 
 # how a route is declared once it says these headers too
@@ -791,6 +804,8 @@ def Declaring(
   match route:
     case R.Route{doc, _}:
       sending(misheaded(sends, doc))
+    case R.Group{_, _}:
+      R.HeadersDeclaredWrong{"a group takes no headers: give them to its routes"}
     case R.Never{gone, _}:
       match gone:
 
@@ -804,6 +819,8 @@ def sends(
   match route:
     case R.Route{doc, run}:
       R.Route{heading(doc, sends), run}
+    case R.Group{tag, routes}:
+      R.Group{tag, routes}
     case R.Never{gone, _}:
       match gone:
 

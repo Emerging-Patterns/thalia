@@ -15,6 +15,7 @@ import ./laws/BodiesAreObjects.bend as BodiesAreObjects
 import ./laws/CookiesAreReadAsSent.bend as CookiesAreReadAsSent
 import ./laws/DocumentHoldsTheRoutes.bend as DocumentHoldsTheRoutes
 import ./laws/DocumentTellsTheAnswers.bend as DocumentTellsTheAnswers
+import ./laws/DocumentTellsTheGroups.bend as DocumentTellsTheGroups
 import ./laws/DocumentTellsTheInputs.bend as DocumentTellsTheInputs
 import ./laws/ErrorsSayWhatIsWrong.bend as ErrorsSayWhatIsWrong
 import ./laws/ErrorsTakeTheAppsShape.bend as ErrorsTakeTheAppsShape

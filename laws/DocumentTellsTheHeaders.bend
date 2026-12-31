@@ -35,6 +35,7 @@ law right_taken:
 # what it runs included
 law headers_kept:
   for +sends: List<&2, Declared.Sent()>
+  for +tag: String
   for +verb: String
   for +path: String
   for +id: String
@@ -46,16 +47,17 @@ law headers_kept:
   for +had: List<&2, Declared.Sent()>
   for run: R.Asked -> IO(R.Said)
   {T.sends(sends, R.Route{D.Doc{verb, path, id, says, inputs, status,
-      answer, refused, had}, run})
+      answer, refused, had, tag}, run})
     == R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused,
-      List.append(&2, Declared.Sent(), had, sends)}, run}
+      List.append(&2, Declared.Sent(), had, sends), tag}, run}
     : R.Route<T.Declaring(sends, R.Route{D.Doc{verb, path, id, says, inputs,
-      status, answer, refused, had}, run})>}
+      status, answer, refused, had, tag}, run})>}
 
 # LAW: the type of a route with its headers says whether they are declared
 # right, and if not, why
 law headers_type:
   for +sends: List<&2, Declared.Sent()>
+  for +tag: String
   for +verb: String
   for +path: String
   for +id: String
@@ -67,7 +69,7 @@ law headers_type:
   for +had: List<&2, Declared.Sent()>
   for run: R.Asked -> IO(R.Said)
   {T.Declaring(sends, R.Route{D.Doc{verb, path, id, says, inputs, status,
-      answer, refused, had}, run})
+      answer, refused, had, tag}, run})
     == T.sending(Declared.missent(List.append(&2, Declared.Sent(), had, sends)))
     : R.Declaration}
 

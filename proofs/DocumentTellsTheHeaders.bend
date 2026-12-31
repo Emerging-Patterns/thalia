@@ -89,34 +89,10 @@ def right(sends, seen):
 def Laws.right_taken(sends):
   right(sends, [])
 
-def Laws.headers_kept(
-  _sends,
-  _verb,
-  _path,
-  _id,
-  _says,
-  _inputs,
-  _status,
-  _answer,
-  _refused,
-  _had,
-  _run
-):
+def Laws.headers_kept(_sends, _tag, _verb, _path, _id, _says, _inputs, _status, _answer, _refused, _had, _run):
   {==}
 
-def Laws.headers_type(
-  _sends,
-  _verb,
-  _path,
-  _id,
-  _says,
-  _inputs,
-  _status,
-  _answer,
-  _refused,
-  _had,
-  _run
-):
+def Laws.headers_type(_sends, _tag, _verb, _path, _id, _says, _inputs, _status, _answer, _refused, _had, _run):
   {==}
 
 # one of a status, or not

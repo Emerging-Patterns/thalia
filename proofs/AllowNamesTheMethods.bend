@@ -63,23 +63,75 @@ def noted_has(known, verb, seen, method):
         String.eq(method, verb), String.eq(verb, method),
         Text.same_back(method, verb))
 
-def Laws.known_exactly(routes, parts, seen, method):
+# two of three, either way round
+law either:
+  for +one: Bool
+  for -two: Bool
+  for -three: Bool
+  {Bool.or(one, Bool.or(two, three)) == Bool.or(Bool.or(one, two), three)
+    : Bool}
+
+def either(one, two, three):
+  match one:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# what holds of the methods noted after some routes: what `f` makes of them is
+# what `g` makes of whether the method is among those from before or the routes'
+law known_then:
+  for routes: List<&1, R.Route<R.Sound{}>>
+  for +parts: List<&2, String>
+  for +seen: List<&2, String>
+  for +method: String
+  for -X: Data
+  for -f: List<&2, String> -> X
+  for -g: Bool -> X
+  for ih: @+saw: List<&2, String> -> {f(saw) == g(Shapes.has(method, saw)) : X}
+  {f(Defs.known_as(routes, parts, seen))
+    == g(Bool.or(Shapes.has(method, seen),
+      Defs.any_answers(routes, method, parts))) : X}
+
+def known_then(routes, parts, seen, method, X, f, g, ih):
   match routes:
     case Nil{}:
-      or_none(Shapes.has(method, seen))
-    case Con{R.Route{D.Doc{+of, +path, _, _, _, _, _, _, _}, _}, more}:
+      %or_none(Shapes.has(method, seen)) :
+        {f(seen) == g(_) : X}
+      ih(seen)
+    case Con{R.Route{D.Doc{+of, +path, _, _, _, _, _, _, _, _}, _}, more}:
       +known = {Defs.known(path, parts) : Bool}
       +now = {Bool.pick(List<&2, String>, known, of <> seen, seen)
         : List<&2, String>}
       %noted(known, String.eq(of, method), Shapes.has(method, seen),
         Defs.any_answers(more, method, parts)) :
-        {Shapes.has(method, Defs.known_as(more, parts, now)) == _ : Bool}
+        {f(Defs.known_as(more, parts, now)) == g(_) : X}
       %noted_has(known, of, seen, method) :
-        {Shapes.has(method, Defs.known_as(more, parts, now))
-          == Bool.or(_, Defs.any_answers(more, method, parts)) : Bool}
-      Laws.known_exactly(more, parts, now, method)
+        {f(Defs.known_as(more, parts, now))
+          == g(Bool.or(_, Defs.any_answers(more, method, parts))) : X}
+      known_then(more, parts, now, method, X, f, g, ih)
+    case Con{R.Group{_, inner}, more}:
+      %Equal.sym(Bool,
+        Bool.or(Shapes.has(method, seen), Bool.or(
+          Defs.any_answers(inner, method, parts),
+          Defs.any_answers(more, method, parts))),
+        Bool.or(Bool.or(Shapes.has(method, seen),
+          Defs.any_answers(inner, method, parts)),
+          Defs.any_answers(more, method, parts)),
+        either(Shapes.has(method, seen), Defs.any_answers(inner, method, parts),
+          Defs.any_answers(more, method, parts))) :
+        {f(Defs.known_as(more, parts, Defs.known_as(inner, parts, seen)))
+          == g(_) : X}
+      known_then(inner, parts, seen, method, X,
+        saw => f(Defs.known_as(more, parts, saw)),
+        had => g(Bool.or(had, Defs.any_answers(more, method, parts))),
+        saw => known_then(more, parts, saw, method, X, f, g, ih))
     case Con{R.Never{gone, _}, _}:
       match gone:
+
+def Laws.known_exactly(routes, parts, seen, method):
+  known_then(routes, parts, seen, method, Bool,
+    saw => Shapes.has(method, saw), had => had, _saw => {==})
 
 def Laws.others_told(_verb, _more, _query, _headers, _body):
   {==}

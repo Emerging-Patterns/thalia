@@ -27,6 +27,7 @@ law first_found:
   for answer: S.Shape
   for +refused: List<&2, Declared.Refusal()>
   for +sends: List<&2, Declared.Sent()>
+  for +tag: String
   for run: R.Asked -> IO(R.Said)
   for after: List<&1, R.Route<R.Sound{}>>
   for +parts: List<&2, String>
@@ -36,7 +37,7 @@ law first_found:
   for +has: {R.slots(String.split(path, '/'), parts) == Some{pairs}
     : Maybe<&2, List<&2, Qs.Kv()>>}
   {R.find(List.append(&1, R.Route<R.Sound{}>, before,
-    R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused, sends}, run} <> after),
+    R.Route{D.Doc{verb, path, id, says, inputs, status, answer, refused, sends, tag}, run} <> after),
     verb, parts, seen) == R.Here{run, pairs} : R.Found}
 
 # LAW: when none has both, it is known which methods the routes of the path have

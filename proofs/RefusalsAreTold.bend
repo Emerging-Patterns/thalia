@@ -28,6 +28,7 @@ import ./lemmas/Statuses.bend as Numbers
 def Laws.refusals_kept(
   _refused,
   _sends,
+  _tag,
   _verb,
   _path,
   _id,
@@ -167,19 +168,68 @@ def found(named, id, has, says, params, fields, responses, name):
         [("responses", responses)]),
       split(named, id, has, says, params, fields, responses)))
 
-def Laws.rest_unchanged(
-  _verb,
-  _path,
-  id,
-  says,
-  inputs,
-  status,
-  answer,
-  refused,
-  sends,
-  name,
-  differ
-):
+# the group before two lists of members leaves a name found the same in them
+law under_group:
+  for +tag: String
+  for +one: List<&2, Object.Member()>
+  for +two: List<&2, Object.Member()>
+  for +name: String
+  for +same: {Members.first_of(one, name) == Members.first_of(two, name)
+    : Maybe<&2, Value.Json>}
+  {Members.first_of(List.append(&2, Object.Member(), D.grouped(tag), one), name)
+    == Members.first_of(List.append(&2, Object.Member(), D.grouped(tag), two),
+      name) : Maybe<&2, Value.Json>}
+
+def under_group(tag, one, two, name, same):
+  match tag:
+    case SNil{}:
+      same
+    case SCon{+char, +more}:
+      Equal.cong(Maybe<&2, Value.Json>, Maybe<&2, Value.Json>,
+        xx => Bool.pick(Maybe<&2, Value.Json>, String.eq("tags", name),
+          Some{Json.arr([Json.str(SCon{char, more})])}, xx),
+        Members.first_of(one, name), Members.first_of(two, name), same)
+
+# `found`, of an operation with its group
+law found_grouped:
+  for +tag: String
+  for +named: Bool
+  for +id: String
+  for +has: Bool
+  for +says: String
+  for +params: List<&2, Value.Json>
+  for +fields: List<&2, S.Field>
+  for +responses: Value.Json
+  for +name: String
+  {Check.member(Object.object(List.append(&2, Object.Member(), D.grouped(tag),
+      List.append(&2, Object.Member(),
+        J.when(named, [("operationId", Json.str(id))]),
+        Operations.members(has, says, params, fields, responses)))), name)
+    == Members.first_of(List.append(&2, Object.Member(), D.grouped(tag),
+      List.append(&2, Object.Member(),
+        before(named, id, has, says, params, fields),
+        [("responses", responses)])), name) : Maybe<&2, Value.Json>}
+
+def found_grouped(tag, named, id, has, says, params, fields, responses, name):
+  +own = List.append(&2, Object.Member(),
+    J.when(named, [("operationId", Json.str(id))]),
+    Operations.members(has, says, params, fields, responses))
+  +split_up = List.append(&2, Object.Member(),
+    before(named, id, has, says, params, fields), [("responses", responses)])
+  +all = List.append(&2, Object.Member(), D.grouped(tag), own)
+  Equal.trans(Maybe<&2, Value.Json>, Check.member(Object.object(all), name),
+    Members.first_of(all, name),
+    Members.first_of(List.append(&2, Object.Member(), D.grouped(tag),
+      split_up), name),
+    Objects.object_first(all, name),
+    under_group(tag, own, split_up, name, Equal.trans(Maybe<&2, Value.Json>,
+      Members.first_of(own, name), Check.member(Object.object(own), name),
+      Members.first_of(split_up, name),
+      Equal.sym(Maybe<&2, Value.Json>, Check.member(Object.object(own), name),
+        Members.first_of(own, name), Objects.object_first(own, name)),
+      found(named, id, has, says, params, fields, responses, name))))
+
+def Laws.rest_unchanged(_verb, _path, id, says, inputs, status, answer, refused, sends, tag, name, differ):
   +named = Bool.not(String.is_empty(id))
   +has = Bool.not(String.is_empty(says))
   +params = D.parameters(inputs)
@@ -189,36 +239,30 @@ def Laws.rest_unchanged(
   +two = Object.object(D.noted([], List.append(&2, Object.Member(),
     D.own(status, answer, inputs, []), D.declared([]))))
   +lead = before(named, id, has, says, params, fields)
-  +first = Members.first_of(List.append(&2, Object.Member(), lead,
-    [("responses", one)]), name)
-  +second = Members.first_of(List.append(&2, Object.Member(), lead,
-    [("responses", two)]), name)
-  +left = Check.member(Object.object(List.append(&2, Object.Member(),
-    J.when(named, [("operationId", Json.str(id))]),
-    Operations.members(has, says, params, fields, one))), name)
-  +right = Check.member(Object.object(List.append(&2, Object.Member(),
-    J.when(named, [("operationId", Json.str(id))]),
-    Operations.members(has, says, params, fields, two))), name)
+  +group = D.grouped(tag)
+  +first = Members.first_of(List.append(&2, Object.Member(), group,
+    List.append(&2, Object.Member(), lead, [("responses", one)])), name)
+  +second = Members.first_of(List.append(&2, Object.Member(), group,
+    List.append(&2, Object.Member(), lead, [("responses", two)])), name)
+  +left = Check.member(Object.object(List.append(&2, Object.Member(), group,
+    List.append(&2, Object.Member(),
+      J.when(named, [("operationId", Json.str(id))]),
+      Operations.members(has, says, params, fields, one)))), name)
+  +right = Check.member(Object.object(List.append(&2, Object.Member(), group,
+    List.append(&2, Object.Member(),
+      J.when(named, [("operationId", Json.str(id))]),
+      Operations.members(has, says, params, fields, two)))), name)
   Equal.trans(Maybe<&2, Value.Json>, left, first, right,
-    found(named, id, has, says, params, fields, one, name),
+    found_grouped(tag, named, id, has, says, params, fields, one, name),
     Equal.trans(Maybe<&2, Value.Json>, first, second, right,
-      last_apart(lead, one, two, name, differ),
+      under_group(tag,
+        List.append(&2, Object.Member(), lead, [("responses", one)]),
+        List.append(&2, Object.Member(), lead, [("responses", two)]), name,
+        last_apart(lead, one, two, name, differ)),
       Equal.sym(Maybe<&2, Value.Json>, right, second,
-        found(named, id, has, says, params, fields, two, name))))
+        found_grouped(tag, named, id, has, says, params, fields, two, name))))
 
-def Laws.component_told(
-  _verb,
-  _path,
-  _id,
-  _says,
-  _inputs,
-  _status,
-  _answer,
-  _one,
-  _more,
-  after,
-  sends
-):
+def Laws.component_told(_verb, _path, _id, _says, _inputs, _status, _answer, _one, _more, after, sends, _tag):
   %Equal.sym(List<&2, Object.Member()>,
     List.append(&2, Object.Member(), D.components(after), Nil{}),
     D.components(after), Numbers.append_none(D.components(after))) :
@@ -844,6 +888,7 @@ def Laws.right_compiles(status, inputs, code, _says, ge, lt, other, free):
 def Laws.declared_type(
   _refused,
   _sends,
+  _tag,
   _verb,
   _path,
   _id,
