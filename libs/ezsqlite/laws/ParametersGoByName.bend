@@ -9,9 +9,9 @@
 # SQLite's, and tested.
 import Base
 import ezjson@1.15.0.0/src/value.bend as Value
-import 0xb8685a1199becb25163d4313eaae360a/src/shape.bend as S
-import 0xb8685a1199becb25163d4313eaae360a/src/check.bend as Check
-import 0xb8685a1199becb25163d4313eaae360a/src/declared.bend as Declared
+import 0x1d969078bbb1eeb313c5a7038755bf9a/src/shape.bend as S
+import 0x1d969078bbb1eeb313c5a7038755bf9a/src/check.bend as Check
+import 0x1d969078bbb1eeb313c5a7038755bf9a/src/declared.bend as Declared
 import ./defs/Given.bend as Given
 
 # LAW: the member of a name is the JSON of what was given for it

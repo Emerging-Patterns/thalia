@@ -3,7 +3,7 @@
 import Base
 import ezjson@1.15.0.0/src/octets.bend as Octets
 import ezjson@1.15.0.0/src/facts/octets/held.bend as Held
-import 0xb8685a1199becb25163d4313eaae360a/src/facts/bools.bend as Bools
+import 0x1d969078bbb1eeb313c5a7038755bf9a/src/facts/bools.bend as Bools
 import ../../src/unicode.bend as U
 import ./Characters.bend as Chars
 import ./Words.bend as Words
