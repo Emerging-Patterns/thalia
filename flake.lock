@@ -31,11 +31,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798614979,
-        "narHash": "sha256-AG2ptkDm3E2YSJs41jvfOgNoZ3eX4u6HaSt8UJy/z8w=",
+        "lastModified": 1798752924,
+        "narHash": "sha256-HHr8RcFvXOG6ZG6G5jJiiQO4PdHwAjIFcXqquCdhR7Y=",
         "owner": "Emerging-Patterns",
         "repo": "ez",
-        "rev": "403b63757f1bfa64f1d614f9412c1a86cfedbc6e",
+        "rev": "3922b0b924f21a2c947ddaf49e3418e327d568ac",
         "type": "github"
       },
       "original": {

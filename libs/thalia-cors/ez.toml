@@ -3,7 +3,4 @@ name = "thalia-cors"
 entry = "main.bend"
 [deps]
 [deps.ezhttp]
-hub = "ezhttp@0.62.0.0"
-[tools]
-[tools.bolt]
-hub = "bolt@1.93.0.0"
+workspace = true

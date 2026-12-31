@@ -439,10 +439,6 @@ LICENSE = "309f5aae946e4db157750e002fb179a74ed0fe27fce09a7be68a6977b14f205f"
 [closures]
 "bolt@1.93.0.0" = "0x0fd1d8044eca231a1445cbf5562c378a 0x597f8af3f77d8983aacfa076df42d235 0x6a057625d5b48916a11899ff12dc8f27"
 [deps]
-[deps.bend-kit-bytes]
-hash = "0x185ae03c75e3e75be1171471f68b43cb"
-hub = "bend-kit-bytes@0.3.2.0"
-entry = "bytes.bend"
 [deps.bend-kit-time]
 hash = "0x4e982b26b5388721c65584e949efd2fe"
 hub = "bend-kit-time@0.6.2.0"
@@ -455,6 +451,10 @@ entry = "main.bend"
 hash = "0xc0132e829d4045a3488e77f1d00e84cf"
 hub = "ezjson@1.15.0.0"
 entry = "main.bend"
+[deps.bend-kit-bytes]
+hash = "0x185ae03c75e3e75be1171471f68b43cb"
+hub = "bend-kit-bytes@0.3.2.0"
+entry = "bytes.bend"
 [deps.ezmcp]
 hash = "0xff8df9ceb928028961f2c6a94113c7ee"
 hub = "ezmcp@0.22.0.0"

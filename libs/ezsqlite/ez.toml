@@ -6,9 +6,6 @@ entry = "main.bend"
 [deps.bend-kit-sqlite]
 hub = "bend-kit-sqlite@0.1.1.0"
 [deps.ezjson]
-hub = "ezjson@1.15.0.0"
+workspace = true
 [deps.ezschema]
 workspace = true
-[tools]
-[tools.bolt]
-hub = "bolt@1.93.0.0"
