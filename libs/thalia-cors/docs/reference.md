@@ -43,6 +43,8 @@ answers. Name the origins.
 
 List it first among the plugins, so that a reply another plugin gives has the headers too.
 
+The `Access-Control-*` headers that answer a request are the plugin's alone: `-Allow-Origin`, `-Allow-Credentials`, `-Expose-Headers`, `-Allow-Methods`, `-Allow-Headers` and `-Max-Age`, in any letters. One that a handler, or a plugin listed after this one, puts on a reply is taken off, for every origin: a browser refuses a reply with two `Access-Control-Allow-Origin`, and a handler's `*` would open what `cfg` refuses. What may be asked is said in `cfg`.
+
 ## The server's own replies
 
 A 400, 408, 413 or 431 that ezhttp's server writes reaches no plugin. Start the server with `adorn`, given the plugin's `cfg`:
@@ -63,6 +65,7 @@ For a head that never ended, many 400s and some 431s the server has no headers o
 | `exposing` adds names to what a page may read and changes nothing else | [ExposingAddsNames](../laws/ExposingAddsNames.bend) |
 | A preflight is answered here and no route is asked; any other request is answered as it would be, with the headers added | [PreflightsStopHere](../laws/PreflightsStopHere.bend) |
 | Every reply to a request that is no preflight says `Vary: Origin`, unless all get `*`: also one without an `Origin` or with one that isn't allowed, so that a cache doesn't hand it to another origin | [RepliesVaryByOrigin](../laws/RepliesVaryByOrigin.bend) |
+| A reply has each header of the protocol once, the plugin's, whatever a handler or another plugin put there; its other headers are kept | [OneOfEachHeader](../laws/OneOfEachHeader.bend) |
 | `adorn` gives a reply of the server's the headers of its request's origin and keeps its status and body; with no `Origin` to go by, no origin is named but the `*` that any request gets | [OwnRepliesCarryTheRules](../laws/OwnRepliesCarryTheRules.bend) |
 
 Which headers those are, and which origins get them, is guaranteed by ezhttp's laws by `Cors`.
