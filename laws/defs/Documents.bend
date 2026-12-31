@@ -5,6 +5,7 @@ import ezjson@1.14.0.0/src/value.bend as Value
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/shape.bend as S
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/object.bend as Object
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/defs/schemas.bend as Schemas
+import ./Media.bend as Media
 import ../../src/input.bend as I
 import ../../src/document.bend as D
 import ../../src/declared.bend as Declared
@@ -167,12 +168,16 @@ def refusals(
         Json.obj([("$ref", Json.str("#/components/schemas/HTTPRefusal"))])))
         <> refusals(more)
 
-# the name of that shape, when a route has a refusal
-def refusal_name(refused: List<&2, Declared.Refusal()>) -> List<&2, String>:
-  match refused:
-    case Nil{}:
+# the name of that shape, when a route has a refusal: one it declares, or the
+# 415 that a route with a body has
+def refusal_name(
+  refused: List<&2, Declared.Refusal()>,
+  takes: Bool
+) -> List<&2, String>:
+  match refused takes:
+    case Nil{} False{}:
       Nil{}
-    case _:
+    case _ _:
       ["HTTPRefusal"]
 
 # those of the shapes of some inputs
@@ -188,7 +193,8 @@ def names_of(docs: List<&2, D.Doc>) -> List<&2, String>:
   match docs:
     case Nil{}:
       ["HTTPValidationError", "ValidationError"]
-    case Con{D.Doc{_, _, _, _, inputs, _, answer, refused}, more}:
+    case Con{D.Doc{_, _, _, _, +inputs, _, answer, refused}, more}:
       List.append(&2, String, Schemas.names_in(answer),
         List.append(&2, String, names_put_in(inputs),
-          List.append(&2, String, refusal_name(refused), names_of(more))))
+          List.append(&2, String, refusal_name(refused, Media.takes_body(inputs)),
+            names_of(more))))

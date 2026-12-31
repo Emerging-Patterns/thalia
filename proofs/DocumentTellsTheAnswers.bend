@@ -1,5 +1,7 @@
 # proofs of laws/DocumentTellsTheAnswers.bend
 import Base
+import ../laws/defs/Media.bend as Media
+import ./lemmas/Media.bend as Decided
 import ezjson@1.14.0.0/src/value.bend as Value
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/digits.bend as Digits
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/shape.bend as S
@@ -78,7 +80,7 @@ def declared_same(refused):
 def Laws.responses_told(_verb, _path, id, says, inputs, status, answer, refused):
   +has = Bool.not(String.is_empty(says))
   +responses = Object.object(List.append(&2, Object.Member(),
-    D.answers(status, answer, inputs), D.declared(refused)))
+    D.own(status, answer, inputs, refused), D.declared(refused)))
   +named = Bool.not(String.is_empty(id))
   +rest = Operations.members(has, says, D.parameters(inputs),
     D.bodies(inputs), responses)
@@ -87,7 +89,7 @@ def Laws.responses_told(_verb, _path, id, says, inputs, status, answer, refused)
   %declared_same(refused) :
     {Check.member(Object.object(all), "responses")
       == Some{Object.object(List.append(&2, Object.Member(),
-        D.answers(status, answer, inputs), _))} : Maybe<&2, Value.Json>}
+        D.own(status, answer, inputs, refused), _))} : Maybe<&2, Value.Json>}
   Equal.trans(Maybe<&2, Value.Json>, Check.member(Object.object(all), "responses"),
     Members.first_of(all, "responses"), Some{responses},
     Objects.object_first(all, "responses"),
@@ -326,15 +328,34 @@ def inputs_keys(inputs):
 # and that of the refusals a route declares
 law refused_keys:
   for +refused: List<&2, Declared.Refusal()>
-  {Members.keys(D.refused.named(refused)) == Defs.refusal_name(refused)
+  for +takes: Bool
+  {Members.keys(D.refused.named(refused, takes)) == Defs.refusal_name(refused, takes)
     : List<&2, String>}
 
-def refused_keys(refused):
-  match refused:
-    case Nil{}:
+def refused_keys(refused, takes):
+  match refused takes:
+    case Nil{} False{}:
       {==}
-    case Con{_, _}:
+    case Nil{} True{}:
       {==}
+    case Con{_, _} False{}:
+      {==}
+    case Con{_, _} True{}:
+      {==}
+
+# whether or not a route takes a body
+law labelled_keys:
+  for +refused: List<&2, Declared.Refusal()>
+  for +inputs: List<&2, I.Input>
+  {Members.keys(D.refused.named(refused, I.body.any(inputs)))
+    == Defs.refusal_name(refused, Media.takes_body(inputs)) : List<&2, String>}
+
+# by `takes` and `refused_keys`
+def labelled_keys(refused, inputs):
+  %Decided.takes(inputs) :
+    {Members.keys(D.refused.named(refused, I.body.any(inputs)))
+      == Defs.refusal_name(refused, _) : List<&2, String>}
+  refused_keys(refused, I.body.any(inputs))
 
 # and those of some routes
 law components_keys:
@@ -348,7 +369,7 @@ def components_keys(docs):
     case Con{D.Doc{_, _, _, _, +inputs, _, +answer, +refused}, +more}:
       +shapes = J.named(D.shapes(), answer)
       +put = D.inputs.named(inputs)
-      +told = D.refused.named(refused)
+      +told = D.refused.named(refused, I.body.any(inputs))
       +after = D.components(more)
       %Equal.sym(List<&2, Object.Member()>,
         List.append(&2, Object.Member(), after, Nil{}), after,
@@ -363,17 +384,17 @@ def components_keys(docs):
           List.append(&2, Object.Member(), told, after)),
         Schemas.names_in(answer),
         List.append(&2, String, Defs.names_put_in(inputs),
-          List.append(&2, String, Defs.refusal_name(refused),
+          List.append(&2, String, Defs.refusal_name(refused, Media.takes_body(inputs)),
             Defs.names_of(more))),
         SchemaFacts.named_keys(D.shapes(), answer),
         SchemaFacts.keys_both(put,
           List.append(&2, Object.Member(), told, after),
           Defs.names_put_in(inputs),
-          List.append(&2, String, Defs.refusal_name(refused),
+          List.append(&2, String, Defs.refusal_name(refused, Media.takes_body(inputs)),
             Defs.names_of(more)),
           inputs_keys(inputs),
-          SchemaFacts.keys_both(told, after, Defs.refusal_name(refused),
-            Defs.names_of(more), refused_keys(refused), components_keys(more))))
+          SchemaFacts.keys_both(told, after, Defs.refusal_name(refused, Media.takes_body(inputs)),
+            Defs.names_of(more), labelled_keys(refused, inputs), components_keys(more))))
 
 # a member before others, once it is named whether it is the one
 law one_there:
@@ -434,3 +455,104 @@ def Laws.names_there(docs, name, has):
 
 def Laws.named_told(_name, _of):
   {==}
+
+def Laws.no_415_told(status, answer, inputs, refused, none):
+  %Equal.sym(Bool, I.body.any(inputs), False{},
+    Equal.trans(Bool, I.body.any(inputs), Media.takes_body(inputs), False{},
+      Decided.takes(inputs), none)) :
+    {D.labelled(_, Declared.among(415, Declared.codes(refused)),
+      U32.is_eq(status, 415), answer, D.answers(status, answer, inputs))
+      == D.answers(status, answer, inputs) : List<&2, Object.Member()>}
+  {==}
+
+def Laws.media_told(status, answer, inputs, refused, takes, free, other):
+  %Equal.sym(Bool, I.body.any(inputs), True{},
+    Equal.trans(Bool, I.body.any(inputs), Media.takes_body(inputs), True{},
+      Decided.takes(inputs), takes)) :
+    {D.labelled(_, Declared.among(415, Declared.codes(refused)),
+      U32.is_eq(status, 415), answer, D.answers(status, answer, inputs))
+      == List.append(&2, Object.Member(), D.answers(status, answer, inputs),
+        [("415", Defs.answer_of("Unsupported Media Type", Json.obj([("$ref",
+          Json.str("#/components/schemas/HTTPRefusal"))])))])
+      : List<&2, Object.Member()>}
+  %Equal.sym(Bool, Declared.among(415, Declared.codes(refused)), False{}, free) :
+    {D.labelled(True{}, _, U32.is_eq(status, 415), answer,
+        D.answers(status, answer, inputs))
+      == List.append(&2, Object.Member(), D.answers(status, answer, inputs),
+        [("415", Defs.answer_of("Unsupported Media Type", Json.obj([("$ref",
+          Json.str("#/components/schemas/HTTPRefusal"))])))])
+      : List<&2, Object.Member()>}
+  %Equal.sym(Bool, U32.is_eq(status, 415), False{}, other) :
+    {D.labelled(True{}, False{}, _, answer, D.answers(status, answer, inputs))
+      == List.append(&2, Object.Member(), D.answers(status, answer, inputs),
+        [("415", Defs.answer_of("Unsupported Media Type", Json.obj([("$ref",
+          Json.str("#/components/schemas/HTTPRefusal"))])))])
+      : List<&2, Object.Member()>}
+  {==}
+
+# a 415 that is declared leaves the answers as they are
+law declared_stands:
+  for +takes: Bool
+  for +own: Bool
+  for +answer: S.Shape
+  for +answers: List<&2, Object.Member()>
+  {D.labelled(takes, True{}, own, answer, answers) == answers
+    : List<&2, Object.Member()>}
+
+# by whether there is a body
+def declared_stands(takes, own, answer, answers):
+  match takes:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def Laws.declared_media(status, answer, inputs, refused, told):
+  %Equal.sym(Bool, Declared.among(415, Declared.codes(refused)), True{}, told) :
+    {D.labelled(I.body.any(inputs), _, U32.is_eq(status, 415), answer,
+      D.answers(status, answer, inputs)) == D.answers(status, answer, inputs)
+      : List<&2, Object.Member()>}
+  declared_stands(I.body.any(inputs), U32.is_eq(status, 415), answer,
+    D.answers(status, answer, inputs))
+
+# the one of two under 415, whatever else there is
+law own_there:
+  for +answer: S.Shape
+  for +inputs: List<&2, I.Input>
+  {Check.member(Object.object(D.relabelled(answer,
+      D.answers(415, answer, inputs))), "415")
+    == Some{Defs.answer_of("Successful Response or Unsupported Media Type",
+      Json.obj([("anyOf", Json.arr([J.json_schema(D.shapes(), answer),
+        Json.obj([("$ref",
+          Json.str("#/components/schemas/HTTPRefusal"))])]))]))}
+    : Maybe<&2, Value.Json>}
+
+# by whether there are inputs
+def own_there(answer, inputs):
+  match inputs:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
+def Laws.own_media(answer, inputs, refused, takes, free):
+  %Equal.sym(Bool, I.body.any(inputs), True{},
+    Equal.trans(Bool, I.body.any(inputs), Media.takes_body(inputs), True{},
+      Decided.takes(inputs), takes)) :
+    {Check.member(Object.object(D.labelled(_,
+      Declared.among(415, Declared.codes(refused)), True{}, answer,
+      D.answers(415, answer, inputs))), "415")
+      == Some{Defs.answer_of("Successful Response or Unsupported Media Type",
+        Json.obj([("anyOf", Json.arr([J.json_schema(D.shapes(), answer),
+          Json.obj([("$ref",
+            Json.str("#/components/schemas/HTTPRefusal"))])]))]))}
+      : Maybe<&2, Value.Json>}
+  %Equal.sym(Bool, Declared.among(415, Declared.codes(refused)), False{}, free) :
+    {Check.member(Object.object(D.labelled(True{}, _, True{}, answer,
+      D.answers(415, answer, inputs))), "415")
+      == Some{Defs.answer_of("Successful Response or Unsupported Media Type",
+        Json.obj([("anyOf", Json.arr([J.json_schema(D.shapes(), answer),
+          Json.obj([("$ref",
+            Json.str("#/components/schemas/HTTPRefusal"))])]))]))}
+      : Maybe<&2, Value.Json>}
+  own_there(answer, inputs)

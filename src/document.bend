@@ -141,6 +141,57 @@ def answers(
     case _:
       refusable(U32.is_eq(status, 422), status, answer)
 
+# the 415 that a route with a body answers when the request says it is no JSON
+def unlabelled() -> Object.Member():
+  answered("415", "Unsupported Media Type", refused.shape())
+
+# the answer of a route whose own status is that one: one of the two
+def either.labelled(answer: S.Shape) -> Object.Member():
+  ("415", Object.object([
+    ("description", Json.str("Successful Response or Unsupported Media Type")),
+    content(Json.obj([("anyOf", Json.arr([J.json_schema(shapes(), answer),
+      J.json_schema(shapes(), refused.shape())]))]))]))
+
+# a route's own answer replaced by the one of two, when it is first
+def relabelled(
+  answer: S.Shape,
+  answers: List<&2, Object.Member()>
+) -> List<&2, Object.Member()>:
+  match answers:
+    case Nil{}:
+      Nil{}
+    case Con{_, more}:
+      either.labelled(answer) <> more
+
+# what a route may answer with that 415: none without a body, none of its own
+# when the route declares a 415, which then stands for both
+def labelled(
+  takes: Bool,
+  told: Bool,
+  own: Bool,
+  answer: S.Shape,
+  answers: List<&2, Object.Member()>
+) -> List<&2, Object.Member()>:
+  match takes told own:
+    case False{} _ _:
+      answers
+    case True{} True{} _:
+      answers
+    case True{} False{} True{}:
+      relabelled(answer, answers)
+    case True{} False{} False{}:
+      List.append(&2, Object.Member(), answers, [unlabelled()])
+
+# what a route answers of itself, beside the refusals it declares
+def own(
+  +status: U32,
+  +answer: S.Shape,
+  +inputs: List<&2, I.Input>,
+  refused: List<&2, Declared.Refusal()>
+) -> List<&2, Object.Member()>:
+  labelled(I.body.any(inputs), Declared.among(415, Declared.codes(refused)),
+    U32.is_eq(status, 415), answer, answers(status, answer, inputs))
+
 # the answers to the refusals a route says it has
 def declared(
   refused: List<&2, Declared.Refusal()>
@@ -151,14 +202,16 @@ def declared(
     case Con{(status, says), more}:
       answered(N.digits(status), says, refused.shape()) <> declared(more)
 
-# the shape of those answers by name, when there is one
+# the shape of a refusal by name, when a route has one: of its own, or the 415
+# of a route with a body
 def refused.named(
-  refused: List<&2, Declared.Refusal()>
+  refused: List<&2, Declared.Refusal()>,
+  takes: Bool
 ) -> List<&2, Object.Member()>:
-  match refused:
-    case Nil{}:
+  match refused takes:
+    case Nil{} False{}:
       Nil{}
-    case _:
+    case _ _:
       J.named(shapes(), refused.shape())
 
 # the name of a route for programs, unless it has none
@@ -168,12 +221,12 @@ def identified(+id: String) -> List<&2, Object.Member()>:
 # all that is said of a route
 def operation(doc: Doc) -> Value.Json:
   match doc:
-    case Doc{_, _, id, says, +inputs, status, answer, refused}:
+    case Doc{_, _, id, says, +inputs, status, answer, +refused}:
       Object.object(List.concat(&2,
         Object.Member(), [identified(id), J.said(says),
           given(parameters(inputs)),
           body(bodies(inputs)), [("responses", Object.object(List.append(&2,
-          Object.Member(), answers(status, answer, inputs),
+          Object.Member(), own(status, answer, inputs, refused),
           declared(refused))))]]))
 
 # --- paths ---
@@ -372,9 +425,10 @@ def components(docs: List<&2, Doc>) -> List<&2, Object.Member()>:
   match docs:
     case Nil{}:
       J.named(shapes(), refusal())
-    case Con{Doc{_, _, _, _, inputs, _, answer, refused}, more}:
+    case Con{Doc{_, _, _, _, +inputs, _, answer, refused}, more}:
       List.concat(&2, Object.Member(), [J.named(shapes(), answer),
-        inputs.named(inputs), refused.named(refused), components(more)])
+        inputs.named(inputs), refused.named(refused, I.body.any(inputs)),
+        components(more)])
 
 # --- what is told of ---
 

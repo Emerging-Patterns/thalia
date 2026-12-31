@@ -1,7 +1,8 @@
 # A route can say what refusals of its own it has, `T.refuses([(404, "No such
 # note.")], T.get(..))`, and the document then has, for each, an answer of that
 # status with what is said of it and the shape of a refusal, an object with a
-# text as its `detail`, by the name HTTPRefusal. Nothing else of the operation
+# text as its `detail`, by the name HTTPRefusal, which the 415 of a route with a
+# body has too. Nothing else of the operation
 # changes, and nothing of what the server answers: the route runs the same
 # handler under the same method and path. A route that declares none is told of
 # as before. Each refusal's status is 400 to 599, is not the status of the
@@ -101,7 +102,8 @@ law statuses_single:
   for +sound: {Declared.misrefused(refused, status, inputs) == None{}
     : Maybe<&2, String>}
   {Shapes.distinct(Members.keys(List.append(&2, Object.Member(),
-    D.answers(status, answer, inputs), Defs.refusals(refused)))) == True{}
+    D.own(status, answer, inputs, refused),
+    Defs.refusals(refused)))) == True{}
     : Bool}
 
 # LAW: a list declared right has only statuses of errors, none that of the

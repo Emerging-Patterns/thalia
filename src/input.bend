@@ -361,6 +361,16 @@ def body.given(inputs: List<&2, Input>, value: S.Of(body.shape(inputs))) -> Give
     case Con{Input{_, S.Field{_, _, _, _}}, more} Tuple{one, others}:
       (one, body.given(more, others))
 
+# whether any input is in the body
+def body.any(inputs: List<&2, Input>) -> Bool:
+  match inputs:
+    case Nil{}:
+      False{}
+    case Con{Input{Body{}, _}, _}:
+      True{}
+    case Con{_, more}:
+      body.any(more)
+
 # whether every input is in the body
 def body.all(inputs: List<&2, Input>) -> Bool:
   match inputs:

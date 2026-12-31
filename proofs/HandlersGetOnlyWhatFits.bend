@@ -1,16 +1,47 @@
 # proofs of laws/HandlersGetOnlyWhatFits.bend
 import Base
+import ezhttp@0.51.0.0/src/http.bend as Http
 import 0x3e40c7e98308d1ed90d9a24a963ff959/src/facts/defs/reads.bend as Reads
 import ../laws/HandlersGetOnlyWhatFits.bend as Laws
 import ../laws/defs/Fits.bend as Defs
 import ../src/input.bend as I
 import ./lemmas/Declared.bend as Declared
+import ./lemmas/Media.bend as Decided
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
+import ../laws/defs/Media.bend as Media
+import ../main.bend as T
+import ../src/media.bend as M
+import ../src/route.bend as R
 import ./lemmas/SoundInputs.bend as SoundInputs
 
 def Laws.does_on(_inputs, _status, _answer, _handler, _asked):
   {==}
 
-def Laws.on_read(_inputs, _status, _answer, _handler, _path, _query, _headers, _body):
+def Laws.on_read(
+  inputs,
+  status,
+  answer,
+  handler,
+  path,
+  query,
+  headers,
+  len,
+  words,
+  read
+):
+  %Equal.sym(List<&2, Http.Header> & Bool,
+    M.checked(I.body.any(inputs), len, headers), (headers, False{}),
+    Equal.trans(List<&2, Http.Header> & Bool,
+      M.checked(I.body.any(inputs), len, headers),
+      (headers, Media.refused(inputs, len, headers)), (headers, False{}),
+      Decided.same(inputs, len, headers),
+      Equal.cong(Bool, List<&2, Http.Header> & Bool, x => (headers, x),
+        Media.refused(inputs, len, headers), False{}, read)))
+    : {T.on.checked(_, inputs, status, answer, handler, path, query,
+        Bytes.Bytes{len, words})
+      == T.run(inputs, status, answer, handler,
+        I.given(inputs, path, query, headers, Bytes.Bytes{len, words}))
+      : IO(R.Said)}
   {==}
 
 def Laws.given_fits(
