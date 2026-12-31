@@ -8,6 +8,8 @@ in {
   checks = {
     # What must not compile, and the reason the compiler gives for it.
     refused = tested "tests/uncompiled.sh" { inherit env; };
+    # Every shape, field and value of ezschema's is here under its name.
+    names = tested "tests/names.sh" { };
     # Its programs on real files, several at once and killed at any moment. Not
     # evidence for any guarantee.
     files = tested "tests/files.sh" { inherit tools env; };
