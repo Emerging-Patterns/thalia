@@ -409,8 +409,74 @@ def else(
     case None{}:
       other(Unit{})
 
-# a field, as check.bend's `field` reads it
-def field(
+# --- the values of a list, one at a time ---
+
+# whether it was read
+def good(-A: Data, got: Check.Read<A>) -> Bool:
+  match got:
+    case Check.Good{_}:
+      True{}
+    case Check.Wrong{_}:
+      False{}
+
+# a value read quickly, when that is tried
+def quickly(
+  try: Bool,
+  +of: S.Shape,
+  proper: Bool,
+  value: Value.Json
+) -> Maybe<&2, S.Of(of)>:
+  match try:
+    case True{}:
+      first(S.Of(of), read.by(proper, of, [value]))
+    case False{}:
+      None{}
+
+# what was read of a value before those after it, which are tried quickly when
+# it was right
+def told(
+  -A: Data,
+  +one: Check.Read<A>,
+  rest: Bool -> Check.Read<List<&2, A>>
+) -> Check.Read<List<&2, A>>:
+  Check.cons(A, one, rest(good(A, one)))
+
+# a value that was read quickly, or else read with the way to it
+def item(
+  +of: S.Shape,
+  got: Maybe<&2, S.Of(of)>,
+  value: Value.Json,
+  way: List<&2, Value.Json>,
+  n: U32,
+  rest: Bool -> Check.Read<List<&2, S.Of(of)>>
+) -> Check.Read<List<&2, S.Of(of)>>:
+  match got:
+    case Some{got}:
+      Check.cons(S.Of(of), Check.Good{got}, rest(True{}))
+    case None{}:
+      told(S.Of(of), Check.first(S.Of(of), Check.read(of,
+        [Check.At{Json.num(N.digits(n)) <> way, value}])), rest)
+
+# the values of a list, each read quickly if it can be, so that a list with one
+# value that is wrong is not all read again. After a value that is wrong the
+# next is read the long way at once: `try` changes only what it costs
+def items(
+  +of: S.Shape,
+  +proper: Bool,
+  values: List<&2, Value.Json>,
+  +way: List<&2, Value.Json>,
+  +n: U32,
+  try: Bool
+) -> Check.Read<List<&2, S.Of(of)>>:
+  match values:
+    case Nil{}:
+      Check.Good{Nil{}}
+    case Con{+value, more}:
+      item(of, quickly(try, of, proper, value), value, way, n,
+        again => items(of, proper, more, way, U32.add(n, 1), again))
+
+# a field, all of it read quickly or all of it with what an error is told with
+def whole.field(
   +presence: S.Presence,
   +shape: S.Shape,
   way: List<&2, Value.Json>,
@@ -421,6 +487,37 @@ def field(
     held(presence, S.Of(shape),
       read.by(Declared.proper(shape), shape, given(S.sent(presence, shape), got))),
     _u => Check.field(presence, shape, way, got, input))
+
+# a list's field: an array's values one at a time, anything else as a whole
+def many(
+  array: Bool,
+  +presence: S.Presence,
+  +of: S.Shape,
+  way: List<&2, Value.Json>,
+  +value: Value.Json,
+  input: Value.Json
+) -> Check.Read<S.Held(presence, List<&2, S.Of(of)>)>:
+  match array:
+    case True{}:
+      Check.held(presence, List<&2, S.Of(of)>, Check.cons(List<&2, S.Of(of)>,
+        items(of, Declared.proper(of), Json.items(value), way, 0, True{}),
+        Check.Good{Nil{}}))
+    case False{}:
+      whole.field(presence, S.Many{of}, way, Some{value}, input)
+
+# a field, as check.bend's `field` reads it
+def field(
+  +presence: S.Presence,
+  +shape: S.Shape,
+  +way: List<&2, Value.Json>,
+  +got: Maybe<&2, Value.Json>,
+  input: Value.Json
+) -> Check.Read<S.Held(presence, S.Of(shape))>:
+  match shape got:
+    case S.Many{+of} Some{+value}:
+      many(Json.is_arr(value), presence, of, way, value, input)
+    case shape got:
+      whole.field(presence, shape, way, got, input)
 
 # one value, as check.bend's `read` reads it
 def value(
