@@ -142,6 +142,10 @@ The page finds the document by a relative URL, and sends requests beside it: at 
 
 Scalar sends requests there whatever `servers` the document has. Swagger UI does so only when the document names none, as thalia's doesn't.
 
+## Cookie inputs
+
+A route with a [cookie input](../../../docs/reference.md#cookies) can't be tried with a value typed into either page: a browser lets no script set the `Cookie` header. What is sent is the cookie the browser already has for your API's origin, so log in there first, or ask with another client. Swagger UI shows the typed value in its `curl` line, which does send it.
+
 ## With other plugins
 
 | List | Then |

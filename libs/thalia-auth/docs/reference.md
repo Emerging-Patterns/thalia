@@ -22,9 +22,12 @@ The body of a 401 is `{"detail":"Not authenticated"}`, unless you give [your own
 
 ## A 401 body of your own
 
-An app whose [errors have a shape of its own](../../../docs/reference.md#errors-of-your-own-shape) (`T.serve_errors`) doesn't reach the plugin's 401 that way: give the plugins the body, as JSON from ezjson 1.15.0.0.
+An app whose [errors have a shape of its own](../../../docs/reference.md#errors-of-your-own-shape) (`T.serve_errors`) doesn't reach the plugin's 401 that way: give the plugins the body, as JSON from ezjson 1.15.0.0 (`ez add ezjson@1.15.0.0`).
 
 ```bend
+import ezjson@1.15.0.0/main.bend as Json
+import ezjson@1.15.0.0/src/value.bend as Value
+
 def denied() -> Value.Json:
   Json.obj([("code", Json.num("401")),
     ("message", Json.str("Not authenticated"))])

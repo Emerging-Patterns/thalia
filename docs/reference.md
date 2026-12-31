@@ -694,7 +694,7 @@ do IO<Unit>:
 
 A request can still be lost. One not answered within 8 seconds is cut off, with no reply or part of one, and its write may or may not have happened. One sent just as a waiting connection is ended is never read. And under load, a connection that is being set up as the listener closes can be reset: ezhttp saw it in 10 of 270 stops under 50 busy clients, never more than one request in a stop, and more often the more new connections a second there are.
 
-The 8 seconds are set by `Http.http.stop.within(ms)` before serving (`0` turns the clean stop off). The serve has returned half a second after them, and 1 second after them the process is ended, with status 0, if it still runs: what comes after the serve has to be quick. On macOS and in JS builds a signal ends the process at once, and nothing after the serve runs. ezhttp's [reference](https://github.com/Emerging-Patterns/ezhttp/blob/main/docs/reference.md#stopping) has the rest.
+The 8 seconds are set by `Http.http.stop.within(ms)` before serving (`0` turns the clean stop off). The serve has returned half a second after them, and 1 second after them the process is ended, with status 0, if it still runs: what comes after the serve has to be quick. A second signal, such as a second Ctrl-C, ends the process at once, with status 128 plus the signal's number: nothing after the serve runs, such as `db.close`. A write whose request was answered is in the database all the same. On macOS and in JS builds a signal ends the process at once, and nothing after the serve runs. ezhttp's [reference](https://github.com/Emerging-Patterns/ezhttp/blob/main/docs/reference.md#stopping) has the rest.
 
 ## A JavaScript build
 

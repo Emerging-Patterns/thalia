@@ -3,8 +3,8 @@
 # the path's parts
 import Base
 import ezhttp@0.61.0.0/src/qs.bend as Qs
-import 0xb8685a1199becb25163d4313eaae360a/src/facts/bools.bend as Bools
-import 0xb8685a1199becb25163d4313eaae360a/src/facts/text.bend as Text
+import 0x1d969078bbb1eeb313c5a7038755bf9a/src/facts/bools.bend as Bools
+import 0x1d969078bbb1eeb313c5a7038755bf9a/src/facts/text.bend as Text
 import ../../src/declared.bend as Declared
 import ../../src/route.bend as R
 
