@@ -1,0 +1,16 @@
+[package]
+name = "thalia-mcp"
+entry = "main.bend"
+publish-as = "thalia-plugin-mcp"
+[deps]
+[deps.bend-kit-bytes]
+workspace = true
+[deps.ezhttp]
+workspace = true
+[deps.ezjson]
+workspace = true
+[deps.ezmcp]
+hub = "ezmcp@0.22.0.0"
+# for proofs/ only
+[deps.ezschema]
+workspace = true

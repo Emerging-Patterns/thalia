@@ -1,25 +1,16 @@
-# examples/mcp: a thalia app that is an MCP server too. Its routes are the
-# tools: a model adds, lists and deletes the same notes that HTTP clients do.
+# examples/demo: an API of notes whose routes are also the tools of an MCP
+# server: a model adds, lists and deletes the same notes that HTTP clients do.
 #
-#   bend examples/mcp/main.bend -o mcp
-#   ./mcp [PORT]    serve on 127.0.0.1:PORT, 8000 when it is absent
-#   claude mcp add --transport http notes http://127.0.0.1:8000/mcp
+#   demo [PORT]    serve on 127.0.0.1:PORT, 8000 when it is absent
 #
-# The last line gives it to Claude Code; /mcp is the MCP endpoint. There is no
-# sign-in: whoever can reach the port can call every tool.
+# There is no sign-in: whoever can reach the port can call every tool.
 import Base
+import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.62.0.0/main.bend as Http
 import ezhttp@0.62.0.0/src/http.bend as Msg
-import ezhttp@0.62.0.0/src/qs.bend as Qs
 import ezhttp@0.62.0.0/src/server.bend as Server
-import ezhttp@0.62.0.0/src/wirespec.bend as Wire
-import ezjson@1.15.0.0/main.bend as Json
-import ezjson@1.15.0.0/src/value.bend as Value
-import ezmcp@0.22.0.0/main.bend as Mcp
-import ezmcp@0.22.0.0/src/openapi.bend as Openapi
-import ezmcp@0.22.0.0/src/rpc.bend as Rpc
-import ezmcp@0.22.0.0/src/server.bend as Tools
-import ../../main.bend as T
+import ../../../../main.bend as T
+import ../../main.bend as Mcp
 
 # a note, as a client sees one
 def note() -> T.Shape():
@@ -82,53 +73,23 @@ def routes(+cell: Chan(Notes())) -> List<&1, T.Route()>:
       id => change(~T.Reply<Unit>, cell, delete(id)))]
 
 # what the routes answer, to HTTP and to a tool call alike
-def api(+cell: Chan(Notes()), req: Server.Raw) -> IO(Msg.Reply):
+def api(
+  cell: Chan(Notes()),
+  method: String,
+  target: String,
+  headers: List<&2, Msg.Header>,
+  body: Bytes.Bytes
+) -> IO(Msg.Reply):
+  +notes = cell
+  T.serve("notes", "1.0.0", routes(notes), method, target, headers, body)
+
+# one request: an MCP client's at /mcp, or one of the API's
+def handle(cell: Chan(Notes()), req: Server.Raw) -> IO(Server.Answer):
   Server.Raw{method, target, headers, body} = req
-  T.serve("notes", "1.0.0", routes(cell), method, target, headers, body)
-
-# what the endpoint needs: the notes, and the operations of the API's own
-# document with the server that lists them as tools
-type Shared is Data:
-  Shared{cell: Chan(Notes()), ops: List<&2, Openapi.Op>, tools: Tools.Server}
-
-# makes them from the reply of /openapi.json
-def shared(+cell: Chan(Notes()), reply: Msg.Reply) -> Shared:
-  match reply:
-    case Msg.Reply{_status, _headers, body}:
-      +document = Maybe.default(&2, Value.Json, Json.parse(body), Json.null())
-      Shared{cell, Mcp.openapi.ops(document),
-        Mcp.openapi.server(document, "A list of short notes.")}
-    case Msg.Torn{_why}:
-      Shared{cell, [], Mcp.server("notes", "1.0.0", "", [])}
-
-# the server the endpoint lists the tools from
-def tools(shared: Shared) -> Tools.Server:
-  match shared:
-    case Shared{_cell, _ops, tools}:
-      tools
-
-# one tool call: ezmcp checks the arguments and builds the request the call
-# stands for, and the routes answer it with no network
-def call(shared: Shared, name: String, args: Value.Json) -> IO(Rpc.Out):
-  match shared:
-    case Shared{cell, ops, _tools}:
-      Mcp.openapi.run(ops, name, args, method => target => headers => body =>
-        api(cell, Server.Raw{method, target, headers, Wire.wire.octets(body)}))
-
-# one request: /mcp is ezmcp's, every other path the API's
-def dispatch(mcp: Bool, shared: Shared, req: Server.Raw) -> IO(Server.Answer):
-  match mcp shared:
-    case True{} state:
-      IO.bind(Msg.Reply, Server.Answer, Mcp.http.handle_from(~Shared, ~tools, ~call,
-        ~"/mcp", ~[], state, Server.server.plain(Server.server.req(req))), Server.server.text)
-    case False{} Shared{cell, _ops, _tools}:
-      IO.bind(Msg.Reply, Server.Answer, api(cell, req), Server.server.text)
-
-# one request, as ezhttp's server read it
-def handle(shared: Shared, req: Server.Raw) -> IO(Server.Answer):
-  Server.Raw{method, +target, headers, body} = req
-  dispatch(String.eq(Qs.target.path(target), "/mcp"), shared,
-    Server.Raw{method, target, headers, body})
+  IO.bind(Msg.Reply, Server.Answer,
+    Mcp.serve(~Chan(Notes()), ~api, Mcp.tools("A list of short notes."), cell,
+      method, target, headers, body),
+    Server.server.text)
 
 # the port to serve on, 8000 unless one is given
 def port(args: List<String>) -> U32:
@@ -138,12 +99,11 @@ def port(args: List<String>) -> U32:
     case _:
       8000
 
+# serve until stopped
 @unsafe def main() -> IO(Unit):
   do IO<Unit>:
     args : List<String> <- IO.args()
     +cell : Chan(Notes()) <- Chan.new(Notes(), 1)
     _sent : Result<&1, &1, Notes(), Unit> <- Chan.send(Notes(), cell, [])
-    document : Msg.Reply <- api(cell,
-      Server.Raw{"GET", "/openapi.json", [], Wire.wire.octets("")})
-    Http.http.serve_forever_octets(~Shared, ~handle, shared(cell, document),
-      "127.0.0.1", port(args), 0, 60000)
+    Http.http.serve_forever_octets(~Chan(Notes()), ~handle, cell, "127.0.0.1",
+      port(args), 0, 60000)

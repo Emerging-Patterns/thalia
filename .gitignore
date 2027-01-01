@@ -8,4 +8,3 @@ bin/
 .claude/
 **/examples/*/*
 !**/examples/*/*.bend
-!examples/mcp/ez.toml
