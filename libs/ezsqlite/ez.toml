@@ -1,6 +1,7 @@
 [package]
 name = "ezsqlite"
 entry = "main.bend"
+publish-as = "emerging-ezsqlite"
 [deps]
 [deps.ezjson]
 workspace = true

@@ -1,6 +1,7 @@
 [package]
 name = "thalia-docs"
 entry = "main.bend"
+publish-as = "thalia-plugin-docs"
 [deps]
 [deps.bend-kit-bytes]
 workspace = true

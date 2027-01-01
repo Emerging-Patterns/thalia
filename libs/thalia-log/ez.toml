@@ -1,6 +1,7 @@
 [package]
 name = "thalia-log"
 entry = "main.bend"
+publish-as = "thalia-plugin-log"
 [deps]
 [deps.ezhttp]
 workspace = true
