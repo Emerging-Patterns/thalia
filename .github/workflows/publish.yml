@@ -1,9 +1,9 @@
 name: publish
 
-# Publish release tags to the Bend hub, each under the name that
-# .github/hub-names.json gives its package: thalia-cors-v0.18.0 goes up as
-# thalia-plugin-cors@0.18.0.0. A package without a name there is left out, so
-# thalia itself (the tags vX.Y.Z) follows once it is listed as "thalia".
+# Publish release tags to the Bend hub, each under the publish-as of its
+# package's ez.toml: thalia-cors-v0.18.0 goes up as
+# thalia-plugin-cors@0.18.0.0. A package without one is left out, so thalia
+# itself (the tags vX.Y.Z) follows once its ez.toml has publish-as = "thalia".
 #
 # release-please.yml calls this with the tags of each release. By hand it is for
 # a release whose publish failed. dry-run runs every check (the proofs, the
@@ -56,8 +56,11 @@ jobs:
               v*) package=thalia folder=. ;;
               *) package=${tag%-v*} folder=libs/${tag%-v*} ;;
             esac
-            name=$(jq -r --arg package "$package" '.[$package] // empty' .github/hub-names.json)
-            [ -n "$name" ] || { echo "::notice::$tag stays off the hub: $package has no name there" >&2; continue; }
+            name=
+            if [ -f "$folder/ez.toml" ]; then
+              name=$(python3 -I -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb")).get("package", {}).get("publish-as", ""))' "$folder/ez.toml")
+            fi
+            [ -n "$name" ] || { echo "::notice::$tag stays off the hub: $folder/ez.toml has no publish-as" >&2; continue; }
             jq -cn --arg tag "$tag" --arg folder "$folder" --arg name "$name" '{$tag, $folder, $name}'
           done > "$RUNNER_TEMP/packages"
           jq -rs '
@@ -73,7 +76,7 @@ jobs:
     strategy:
       matrix:
         package: ${{ fromJSON(needs.packages.outputs.ezschema) }}
-    uses: Emerging-Patterns/actions/.github/workflows/publish.yml@06d95e5be1f1d3de2e01c90902c5eb86c8a6fcc1
+    uses: Emerging-Patterns/actions/.github/workflows/publish.yml@36424767aab60b5c8e54972ecd5ebb88e1ed4e58
     with:
       tag: ${{ matrix.package.tag }}
       folder: ${{ matrix.package.folder }}
@@ -91,7 +94,7 @@ jobs:
       fail-fast: false
       matrix:
         package: ${{ fromJSON(needs.packages.outputs.others) }}
-    uses: Emerging-Patterns/actions/.github/workflows/publish.yml@06d95e5be1f1d3de2e01c90902c5eb86c8a6fcc1
+    uses: Emerging-Patterns/actions/.github/workflows/publish.yml@36424767aab60b5c8e54972ecd5ebb88e1ed4e58
     with:
       tag: ${{ matrix.package.tag }}
       folder: ${{ matrix.package.folder }}

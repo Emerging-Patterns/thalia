@@ -1,6 +1,7 @@
 [package]
 name = "thalia-cors"
 entry = "main.bend"
+publish-as = "thalia-plugin-cors"
 [deps]
 [deps.ezhttp]
 workspace = true

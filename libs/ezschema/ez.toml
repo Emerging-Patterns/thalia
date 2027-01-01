@@ -1,6 +1,7 @@
 [package]
 name = "ezschema"
 entry = "main.bend"
+publish-as = "emerging-ezschema"
 [deps]
 [deps.ezjson]
 workspace = true
