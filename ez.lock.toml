@@ -455,14 +455,14 @@ entry = "main.bend"
 hash = "0x185ae03c75e3e75be1171471f68b43cb"
 hub = "bend-kit-bytes@0.3.2.0"
 entry = "bytes.bend"
-[deps.ezmcp]
-hash = "0xff8df9ceb928028961f2c6a94113c7ee"
-hub = "ezmcp@0.22.0.0"
-entry = "main.bend"
 [deps.bend-kit-sqlite]
 hash = "0x0a534a628c51e2550307fcb62f44d337"
 hub = "bend-kit-sqlite@0.1.2.0"
 entry = "sqlite.bend"
+[deps.ezmcp]
+hash = "0xff8df9ceb928028961f2c6a94113c7ee"
+hub = "ezmcp@0.22.0.0"
+entry = "main.bend"
 [tools]
 [tools.bolt]
 hub = "bolt@1.93.0.0"

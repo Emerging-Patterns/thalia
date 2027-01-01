@@ -16,7 +16,7 @@ workspace = true
 [tools.bolt]
 hub = "bolt@1.93.0.0"
 [workspace]
-members = ["libs/*", "examples/mcp"]
+members = ["libs/*"]
 exclude = []
 [workspace.deps]
 [workspace.deps.ezhttp]

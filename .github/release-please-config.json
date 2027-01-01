@@ -36,6 +36,9 @@
     },
     "libs/thalia-log": {
       "component": "thalia-log"
+    },
+    "libs/thalia-mcp": {
+      "component": "thalia-mcp"
     }
   }
 }

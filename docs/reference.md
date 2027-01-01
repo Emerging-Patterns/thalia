@@ -864,18 +864,9 @@ ez add Emerging-Patterns/thalia vX.Y.Z --package ezsqlite
 
 ### An MCP server
 
-[examples/mcp](../examples/mcp/main.bend) is a list of notes whose routes are also the tools of an [MCP](https://modelcontextprotocol.io) server, on the same port under `/mcp`, so that a model adds, lists and deletes the notes that HTTP clients see. The tools come from the API's own `/openapi.json`, by [ezmcp](https://github.com/Emerging-Patterns/ezmcp)'s OpenAPI adapter, and a call goes through the same route with the same checks, without the network. There is no sign-in on it: whoever can reach the port can call every tool.
+With [thalia-mcp](../libs/thalia-mcp/) the routes of an API are the tools of an [MCP](https://modelcontextprotocol.io) server as well, on the same port under `/mcp`, so that a model can call what HTTP clients call. The tools come from the API's own `/openapi.json`, and a call is answered by the route itself, with the same checks and plugins. [Its example](../libs/thalia-mcp/examples/demo/main.bend) is a list of notes that both add to.
 
-In a clone of this repository:
-
-```bash
-ez fetch
-bend examples/mcp/main.bend -o mcp
-./mcp 8000
-claude mcp add --transport http notes http://127.0.0.1:8000/mcp
-```
-
-ezmcp is a dependency of the example only, in its own [ez.toml](../examples/mcp/ez.toml): thalia doesn't bring it. In a project of your own, `ez add Emerging-Patterns/ezmcp`.
+It goes around `T.serve`, not among its [plugins](#plugins), and thalia doesn't bring it: it is a package of its own.
 
 ## Benchmark
 
