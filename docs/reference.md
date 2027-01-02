@@ -532,6 +532,8 @@ An app is tested without a server or a network: a test calls its handlers, or `T
 
 Keep the test in a file of its own that imports the app's: the app's `main` is not run. This is [examples/demo/test.bend](../examples/demo/test.bend):
 
+<!--- skip doccmd[all]: next -->
+
 ```bend
 import Base
 import ezhttp@0.62.0.0/src/http.bend as Msg
@@ -607,9 +609,20 @@ What ezhttp's server does itself is not there: its limits, the requests it answe
 
 Open one in memory with the app's own upgrades, and give it to `routes`. Each run then starts empty:
 
+<!--- group doccmd[all]: start -->
+
+<!--- invisible-code-block: bend
+import Base
+import ../../libs/ezsqlite/main.bend as Db
+import ../../libs/ezsqlite/examples/api/main.bend as Api
+-->
+
 ```bend
-Db.open(":memory:", 1000, Api.upgrades(), [Api.add(), Api.every(), Api.one()])
+def opened() -> IO(Db.Reply(Db.Db)):
+  Db.open(":memory:", 1000, Api.upgrades(), [Api.add(), Api.every(), Api.one()])
 ```
+
+<!--- group doccmd[all]: end -->
 
 [ezsqlite's examples/api/test.bend](../libs/ezsqlite/examples/api/test.bend) is such a test: it adds a note, reads it back and asks for one that isn't there. It needs SQLite as the app does: the system's `libsqlite3`, or the one `BEND_LIBSQLITE` names.
 
@@ -641,6 +654,24 @@ get, where in what it sent the fault is (`[]` for no place) and what it is
 told. The step stops there and nothing it wrote is kept. `Db.answer` makes the
 handler's reply of a step, so an app writes this once:
 
+<!--- group doccmd[all]: start -->
+
+<!--- invisible-code-block: bend
+import Base
+import ezhttp@0.62.0.0/src/log.bend as Log
+import thalia@X.Y.Z.0/main.bend as T
+import ../../libs/ezsqlite/main.bend as Db
+
+def note() -> Db.Shape():
+  Db.named("Note", Db.record([
+    Db.field("id", Db.whole()),
+    Db.field("text", Db.text())]))
+
+def one() -> Db.Query():
+  Db.select([Db.field("id", Db.whole())], note(),
+    "SELECT * FROM notes WHERE id = :id")
+-->
+
 ```bend
 # what a step answered, as a handler's answer
 def answer(-A: Data, step: IO(Db.Reply(A))) -> IO(T.Reply<A>):
@@ -661,6 +692,8 @@ def show(+db: Db.Db, +id: U32) -> IO(T.Reply<T.Of(note())>):
       Db.then(Maybe<&2, T.Of(note())>, T.Of(note()),
         Db.first(one(), conn)("id", id), got => there(got))))
 ```
+
+<!--- group doccmd[all]: end -->
 
 `Log` is ezhttp's `src/log.bend`. When the database can't do a step, its `why`
 goes to the log and the client gets a status and "the database refused". To
@@ -741,6 +774,17 @@ They are those of `Msg`, ezhttp's `src/http.bend`:
 
 **A plugin gets the target as it was sent, while a route is matched after percent-decoding.** A route at `/admin/stats` also answers `/%61dmin/stats`, so a plugin that asks `String.starts_with(target, "/admin/")` lets that request past. To compare as the routes do, cut the path off at the `?` with ezhttp's `Qs.target.path`, split it at each `/`, and only then decode each part with `Qs.unquote`: a `%2F` is part of a part, not a `/` between two. This asks a bearer token of every path under `/admin`, and of no other:
 
+<!--- group doccmd[all]: start -->
+
+<!--- invisible-code-block: bend
+import Base
+import ezhttp@0.62.0.0/src/http.bend as Msg
+import ../../libs/thalia-auth/main.bend as Auth
+
+def is_good(token: String) -> IO(Bool):
+  IO.pure(Bool, String.eq(token, "s3cret"))
+-->
+
 ```bend
 import ezhttp@0.62.0.0/src/qs.bend as Qs
 
@@ -778,11 +822,20 @@ def guard(asked: Msg.Request, next: Unit -> IO(Msg.Reply)) -> IO(Msg.Reply):
   admin.guard(admin.asked(kept), kept, next)
 ```
 
+<!--- group doccmd[all]: end -->
+
 `Auth` is [thalia-auth](../libs/thalia-auth/) and `is_good` is yours. `Auth.documented` is told what is open, not what is guarded, so it can't describe such a plugin. A `HEAD` is answered as a `GET`, so a plugin that looks at the method takes both.
 
 The plugins that come with thalia compare the target letter for letter: thalia-auth's open list, so that a path written any other way needs the token, and the pages of thalia-docs and its kept document, so that one written any other way goes on to the routes.
 
 `target` still has its query. A whole plugin, given as `T.serve_with([health], ..)`:
+
+<!--- group doccmd[all]: start -->
+
+<!--- invisible-code-block: bend
+import Base
+import ezhttp@0.62.0.0/src/http.bend as Msg
+-->
 
 ```bend
 # answers /health itself, and puts a header on every other reply
@@ -813,6 +866,8 @@ def health(asked: Msg.Request, next: Unit -> IO(Msg.Reply)) -> IO(Msg.Reply):
       answered_or(String.eq(target, "/health"), next)
 ```
 
+<!--- group doccmd[all]: end -->
+
 These come with thalia:
 
 | Plugin | |
@@ -826,10 +881,34 @@ These come with thalia:
 
 `T.asked(routes())` is a function that says, without serving them, which route each of some requests is for. It takes a list of `(method, target)` pairs, as they were sent, and answers for each, in their order, the `id` of the route that `T.serve` would ask. None is a request that no route answers: a 404, a 405 or `/openapi.json`. `Some{""}` is a route that has no id of its own, as another has the same one. A plugin needs nothing of thalia's to take it: [thalia-auth](../libs/thalia-auth/docs/reference.md#open-by-route) opens routes by it.
 
+<!--- group doccmd[all]: start -->
+
+<!--- invisible-code-block: bend
+import Base
+import thalia@X.Y.Z.0/main.bend as T
+
+def show_item(+id: U32) -> IO(T.Reply<U32>):
+  IO.pure(T.Reply<U32>, T.Ok{id})
+
+def routes() -> List<&1, T.Route()>:
+  [T.get("/items/{id}", "show_item", "One item.",
+    [T.path(T.field("id", T.whole()))], T.whole(), show_item)]
+-->
+
 ```bend
-T.asked(routes())([("GET", "/items/7"), ("POST", "/nowhere")])
 # [Some{"show_item"}, None{}]
+def told() -> List<&2, Maybe<&2, String>>:
+  T.asked(routes())([("GET", "/items/7"), ("POST", "/nowhere")])
 ```
+
+<!--- invisible-code-block: bend
+law told_is:
+  {told() == [Some{"show_item"}, None{}] : List<&2, Maybe<&2, String>>}
+def told_is():
+  {==}
+-->
+
+<!--- group doccmd[all]: end -->
 
 ## Example
 
@@ -842,9 +921,24 @@ bend examples/demo/main.bend -o demo
 
 ezhttp refuses a request whose head is over 64 KiB with 431. A body may be of any size, unless the server is started with a limit, here 16 MiB; a larger one is answered 413 before thalia sees it:
 
+<!--- group doccmd[all]: start -->
+
+<!--- invisible-code-block: bend
+import Base
+import ezhttp@0.62.0.0/main.bend as Http
+import ezhttp@0.62.0.0/src/http.bend as Msg
+import ezhttp@0.62.0.0/src/server.bend as Server
+
+def handle(_state: Unit, _req: Server.Raw) -> IO(Server.Answer):
+  Server.server.text(Msg.Reply{200, [], "ok"})
+-->
+
 ```bend
-Http.http.serve_forever_octets_within(~Unit, ~handle, Unit{}, "127.0.0.1", 8000, 0, 60000, 16777216)
+@unsafe def main() -> IO(Unit):
+  Http.http.serve_forever_octets_within(~Unit, ~handle, Unit{}, "127.0.0.1", 8000, 0, 60000, 16777216)
 ```
+
+<!--- group doccmd[all]: end -->
 
 A server that strangers reach should have a body limit, such as the line above sets, for a refused body costs much more than its size. Every error is told, and each repeats the value it is about. Measured on a native build, one request at a time:
 

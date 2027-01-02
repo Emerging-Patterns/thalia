@@ -30,20 +30,22 @@ Start a project with [`ez`](https://github.com/Emerging-Patterns/ez), and add th
 git init myapp && cd myapp
 ez init myapp
 git add -A
-ez add Emerging-Patterns/thalia
+ez add thalia
 ez add ezhttp@0.62.0.0
 ```
 
 ## Usage
 
-Put this in `main.bend`, with your own import lines in place of those with `0x...`:
+Put this in `main.bend`:
 
+<!-- x-release-please-start-version -->
 ```bend
 import Base
+import thalia@0.37.0.0/main.bend as T
+# x-release-please-end
 import ezhttp@0.62.0.0/main.bend as Http
 import ezhttp@0.62.0.0/src/http.bend as Msg
 import ezhttp@0.62.0.0/src/server.bend as Server
-import 0x.../main.bend as T  # your line for thalia
 
 # what is answered
 def echoed() -> T.Shape():

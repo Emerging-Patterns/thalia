@@ -78,6 +78,7 @@
           checks = {
             proofs = ez.mkProofs { ez = ezBin; src = self; };
             lint = ez.mkLint { src = self; };
+            docs = ez.mkDocCheck { src = self; };
           } // lib.concatMapAttrs (name: its:
             lib.mapAttrs' (check: lib.nameValuePair "${name}-${check}") its.checks) dev;
 
