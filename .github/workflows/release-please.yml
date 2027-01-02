@@ -9,6 +9,9 @@ name: release-please
 # others import is always a `fix:` or a `feat:`: it gets another hash, so those
 # that import it are released with it.
 #
+# A release writes its version into the package's README, but not into
+# ezschema's: the README is in the hash that the others import ezschema by.
+#
 # What was released then goes to the Bend hub (publish.yml).
 
 on:

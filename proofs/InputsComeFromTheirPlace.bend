@@ -4,15 +4,15 @@ import ezhttp@0.62.0.0/src/http.bend as Http
 import ezhttp@0.62.0.0/src/qs.bend as Qs
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
-import 0x378b2040883422522511f5be27114c6b/src/check.bend as Check
-import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
+import 0x0dcd635e47a96b010e60ca265118e226/src/check.bend as Check
+import 0x0dcd635e47a96b010e60ca265118e226/src/shape.bend as S
 import ../laws/InputsComeFromTheirPlace.bend as Laws
 import ../laws/defs/Places.bend as Defs
 import ../src/input.bend as I
 import ./lemmas/Headers.bend as Looked
 import ../src/cookies.bend as Cookies
 import ./lemmas/SoundInputs.bend as SoundInputs
-import 0x378b2040883422522511f5be27114c6b/src/facts/flat.bend as FlatFacts
+import 0x0dcd635e47a96b010e60ca265118e226/src/facts/flat.bend as FlatFacts
 
 # a text there may be is the same JSON
 law text_as:

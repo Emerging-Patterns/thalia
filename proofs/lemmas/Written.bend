@@ -2,11 +2,11 @@
 import Base
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
-import 0x378b2040883422522511f5be27114c6b/src/number.bend as N
-import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
-import 0x378b2040883422522511f5be27114c6b/src/facts/bools.bend as Bools
-import 0x378b2040883422522511f5be27114c6b/src/flat.bend as Flat
-import 0x378b2040883422522511f5be27114c6b/src/facts/wrote.bend as Wrote
+import 0x0dcd635e47a96b010e60ca265118e226/src/number.bend as N
+import 0x0dcd635e47a96b010e60ca265118e226/src/shape.bend as S
+import 0x0dcd635e47a96b010e60ca265118e226/src/facts/bools.bend as Bools
+import 0x0dcd635e47a96b010e60ca265118e226/src/flat.bend as Flat
+import 0x0dcd635e47a96b010e60ca265118e226/src/facts/wrote.bend as Wrote
 import ../../laws/OnlyJsonIsSent.bend as Laws
 import ../../main.bend as T
 import ../../src/route.bend as R

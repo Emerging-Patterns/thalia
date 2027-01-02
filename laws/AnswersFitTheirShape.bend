@@ -11,10 +11,10 @@
 import Base
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
-import 0x378b2040883422522511f5be27114c6b/src/facts/defs/values.bend as Values
-import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
-import 0x378b2040883422522511f5be27114c6b/src/check.bend as Check
-import 0x378b2040883422522511f5be27114c6b/src/declared.bend as Shapes
+import 0x0dcd635e47a96b010e60ca265118e226/src/facts/defs/values.bend as Values
+import 0x0dcd635e47a96b010e60ca265118e226/src/shape.bend as S
+import 0x0dcd635e47a96b010e60ca265118e226/src/check.bend as Check
+import 0x0dcd635e47a96b010e60ca265118e226/src/declared.bend as Shapes
 import ../main.bend as T
 import ../src/route.bend as R
 import ../src/value.bend as V

@@ -8,7 +8,11 @@ See [docs/reference.md](docs/reference.md) for the full API.
 
 ### Bend (without ez)
 
-Under construction.
+Import directly from the Bend hub (`bend` fetches it on first run), at the newest version that <https://hub.bend-lang.com/name/emerging-ezschema> lists:
+
+```bend
+import emerging-ezschema@<version>/main.bend as E
+```
 
 ### With ez
 
@@ -23,11 +27,11 @@ ez add Emerging-Patterns/thalia --package ezschema
 
 ## Usage
 
-Put this in `main.bend`, with the lines `ez add` printed in place of those with `0x...`:
+Put this in `main.bend`, with your own import lines in place of those with `0x...`:
 
 ```bend
 import Base
-import 0x.../main.bend as E  # the line ez add printed for ezschema
+import 0x.../main.bend as E  # your line for ezschema
 
 # a book on a shelf
 def book() -> E.Shape():
@@ -61,6 +65,8 @@ ez lock
 ez build
 ./bin/myapp.out
 ```
+
+Without ez, run it with `bend main.bend`.
 
 It prints:
 

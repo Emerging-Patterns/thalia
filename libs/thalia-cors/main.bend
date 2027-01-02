@@ -1,5 +1,7 @@
-# thalia-cors: a plugin of thalia's that lets pages of other origins ask an API,
-# by the Fetch standard's CORS protocol (ezhttp's src/cors.bend has the rules).
+# thalia-cors: lets pages of other origins ask a thalia API, by CORS.
+#
+# A plugin of thalia's, by the Fetch standard's CORS protocol (ezhttp's
+# src/cors.bend has the rules).
 #
 #   T.serve_with([Cors.plugin(Cors.allow(["https://app.example"]))], ...)
 #

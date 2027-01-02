@@ -1,7 +1,9 @@
-# thalia-auth: a plugin of thalia's that asks for a bearer token (RFC 6750)
-# before any route does. The program says which tokens are good; every request
-# but those that it opens needs one. "GET /items" opens that method of the path,
-# and HEAD with it; an entry without a method opens every method of its path.
+# thalia-auth: asks for a bearer token before any route of a thalia API answers.
+#
+# A plugin of thalia's, by RFC 6750. The program says which tokens are good;
+# every request but those that it opens needs one. "GET /items" opens that
+# method of the path, and HEAD with it; an entry without a method opens every
+# method of its path.
 #
 #   T.serve_with([Auth.bearer(["GET /items"], token => is_good(token))], ...)
 #

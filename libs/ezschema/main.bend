@@ -1,6 +1,8 @@
-# ezschema: what a value may be, declared once. From a shape come the type of its
-# values, the function that makes one, its JSON, the checks of JSON that is read
-# as one and its JSON schema.
+# ezschema: typed values, their JSON and its checks, from a shape declared once.
+#
+# A shape is what a value may be. From it come the type of its values, the
+# function that makes one, its JSON, the checks of JSON that is read as one and
+# its JSON schema.
 #
 #   def note() -> E.Shape():
 #     E.named("Note", E.record([

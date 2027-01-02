@@ -12,7 +12,17 @@ See [docs/reference.md](docs/reference.md) for the full API.
 
 ### Bend (without ez)
 
-Under construction.
+Import directly from the Bend hub (`bend` fetches it on first run), beside [thalia](https://github.com/Emerging-Patterns/thalia#install):
+
+<!-- x-release-please-start-version -->
+```bend
+import thalia-plugin-docs@0.14.0.0/main.bend as Docs
+```
+<!-- x-release-please-end -->
+
+<!-- x-release-please-start-version -->
+Or pin by content hash using <https://hub.bend-lang.com/name/thalia-plugin-docs@0.14.0.0>.
+<!-- x-release-please-end -->
 
 ### With ez
 
@@ -29,15 +39,15 @@ ez add ezhttp@0.62.0.0
 
 ## Usage
 
-Put this in `main.bend`, with the lines `ez add` printed in place of those with `0x...`:
+Put this in `main.bend`, with your own import lines in place of those with `0x...`:
 
 ```bend
 import Base
 import ezhttp@0.62.0.0/main.bend as Http
 import ezhttp@0.62.0.0/src/http.bend as Msg
 import ezhttp@0.62.0.0/src/server.bend as Server
-import 0x.../main.bend as T  # the line ez add printed for thalia
-import 0x.../main.bend as Docs  # the line ez add printed for thalia-docs
+import 0x.../main.bend as T  # your line for thalia
+import 0x.../main.bend as Docs  # your line for thalia-docs
 
 # the items there are
 def items() -> IO(T.Reply<String>):
@@ -67,5 +77,7 @@ ez lock
 ez build
 ./bin/myapp.out
 ```
+
+Without ez, run it with `bend main.bend`.
 
 A `GET` of `/docs` gets Scalar; `Docs.swagger("/docs")` serves Swagger UI instead. Every other request is answered as before. List it before [thalia-auth](../thalia-auth/), so that the page opens without a token. See [examples/demo/main.bend](examples/demo/main.bend) for a whole server.

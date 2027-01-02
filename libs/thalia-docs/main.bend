@@ -1,7 +1,9 @@
-# thalia-docs: plugins of thalia's that serve Scalar or Swagger UI, where a
-# person reads an API's endpoints and tries them. Each page is a few lines of
-# HTML that load the project's own files (src/pins.bend: from a CDN, at one
-# version, held to a hash) and point them at the openapi.json beside the page.
+# thalia-docs: serves Scalar or Swagger UI for a thalia API.
+#
+# Plugins of thalia's for the pages where a person reads an API's endpoints and
+# tries them. Each page is a few lines of HTML that load the project's own files
+# (src/pins.bend: from a CDN, at one version, held to a hash) and point them at
+# the openapi.json beside the page.
 #
 #   T.serve_with([Docs.scalar("/docs")], ...)
 #   T.serve_with([Docs.swagger("/docs")], ...)

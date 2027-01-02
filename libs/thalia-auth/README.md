@@ -8,7 +8,17 @@ See [docs/reference.md](docs/reference.md) for the full API.
 
 ### Bend (without ez)
 
-Under construction.
+Import directly from the Bend hub (`bend` fetches it on first run), beside [thalia](https://github.com/Emerging-Patterns/thalia#install):
+
+<!-- x-release-please-start-version -->
+```bend
+import thalia-plugin-auth@0.18.0.0/main.bend as Auth
+```
+<!-- x-release-please-end -->
+
+<!-- x-release-please-start-version -->
+Or pin by content hash using <https://hub.bend-lang.com/name/thalia-plugin-auth@0.18.0.0>.
+<!-- x-release-please-end -->
 
 ### With ez
 
@@ -25,15 +35,15 @@ ez add ezhttp@0.62.0.0
 
 ## Usage
 
-Put this in `main.bend`, with the lines `ez add` printed in place of those with `0x...`:
+Put this in `main.bend`, with your own import lines in place of those with `0x...`:
 
 ```bend
 import Base
 import ezhttp@0.62.0.0/main.bend as Http
 import ezhttp@0.62.0.0/src/http.bend as Msg
 import ezhttp@0.62.0.0/src/server.bend as Server
-import 0x.../main.bend as T  # the line ez add printed for thalia
-import 0x.../main.bend as Auth  # the line ez add printed for thalia-auth
+import 0x.../main.bend as T  # your line for thalia
+import 0x.../main.bend as Auth  # your line for thalia-auth
 
 # the items there are
 def items() -> IO(T.Reply<String>):
@@ -76,6 +86,8 @@ ez lock
 ez build
 ./bin/myapp.out
 ```
+
+Without ez, run it with `bend main.bend`.
 
 Every request needs a token but those the list opens. A request without a good one gets a 401 and no route is asked.
 

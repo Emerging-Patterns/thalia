@@ -1,6 +1,7 @@
-# Typed SQLite, declared once: a query says what it asks for, what a row of it
-# gives and its SQL. From that come the arguments it takes and the type of what
-# comes back.
+# ezsqlite: typed SQLite for Bend 2, from queries declared once.
+#
+# A query says what it asks for, what a row of it gives and its SQL. From that
+# come the arguments it takes and the type of what comes back.
 #
 #   def note() -> Db.Shape():
 #     Db.record([Db.field("id", Db.whole()), Db.field("text", Db.text()),
@@ -56,9 +57,9 @@
 # Not here: blobs (JSON has none; a query for one is refused).
 import Base
 import ./sqlite/sqlite.bend as Sql
-import 0x378b2040883422522511f5be27114c6b/main.bend as E
-import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
-import 0x378b2040883422522511f5be27114c6b/src/number.bend as N
+import 0x0dcd635e47a96b010e60ca265118e226/main.bend as E
+import 0x0dcd635e47a96b010e60ca265118e226/src/shape.bend as S
+import 0x0dcd635e47a96b010e60ca265118e226/src/number.bend as N
 import ./src/reply.bend as R
 import ./src/text.bend as Text
 import ./src/query.bend as Q

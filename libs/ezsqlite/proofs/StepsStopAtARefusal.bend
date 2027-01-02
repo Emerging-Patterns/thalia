@@ -1,6 +1,6 @@
 # proofs of laws/StepsStopAtARefusal.bend
 import Base
-import 0x378b2040883422522511f5be27114c6b/src/facts/bools.bend as Bools
+import 0x0dcd635e47a96b010e60ca265118e226/src/facts/bools.bend as Bools
 import ../src/reply.bend as R
 import ../laws/StepsStopAtARefusal.bend as Laws
 
