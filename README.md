@@ -14,12 +14,12 @@ Import directly from the Bend hub (`bend` fetches it on first run):
 
 <!-- x-release-please-start-version -->
 ```bend
-import thalia@0.36.0.0/main.bend as T
+import thalia@0.37.0.0/main.bend as T
 ```
 <!-- x-release-please-end -->
 
 <!-- x-release-please-start-version -->
-Or pin by content hash using <https://hub.bend-lang.com/name/thalia@0.36.0.0>.
+Or pin by content hash using <https://hub.bend-lang.com/name/thalia@0.37.0.0>.
 <!-- x-release-please-end -->
 
 ### With ez

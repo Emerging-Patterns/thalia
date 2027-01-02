@@ -14,12 +14,12 @@ Import directly from the Bend hub (`bend` fetches it on first run):
 
 <!-- x-release-please-start-version -->
 ```bend
-import emerging-ezsqlite@0.31.0.0/main.bend as Db
+import emerging-ezsqlite@0.32.0.0/main.bend as Db
 ```
 <!-- x-release-please-end -->
 
 <!-- x-release-please-start-version -->
-Or pin by content hash using <https://hub.bend-lang.com/name/emerging-ezsqlite@0.31.0.0>.
+Or pin by content hash using <https://hub.bend-lang.com/name/emerging-ezsqlite@0.32.0.0>.
 <!-- x-release-please-end -->
 
 ### With ez

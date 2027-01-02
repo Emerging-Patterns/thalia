@@ -12,12 +12,12 @@ Import directly from the Bend hub (`bend` fetches it on first run), beside [thal
 
 <!-- x-release-please-start-version -->
 ```bend
-import thalia-plugin-cors@0.20.0.0/main.bend as Cors
+import thalia-plugin-cors@0.21.0.0/main.bend as Cors
 ```
 <!-- x-release-please-end -->
 
 <!-- x-release-please-start-version -->
-Or pin by content hash using <https://hub.bend-lang.com/name/thalia-plugin-cors@0.20.0.0>.
+Or pin by content hash using <https://hub.bend-lang.com/name/thalia-plugin-cors@0.21.0.0>.
 <!-- x-release-please-end -->
 
 ### With ez

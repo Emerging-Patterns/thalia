@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.19.0...ezschema-v0.20.0) (2027-01-02)
+
+
+### Bug Fixes
+
+* how to import each package from the Bend hub, and a whole sentence that says what each one is ([#161](https://github.com/Emerging-Patterns/thalia/issues/161)) ([21e9299](https://github.com/Emerging-Patterns/thalia/commit/21e92998dbba47d3533a0b94e31b3d48954b9e57))
+
 ## [0.19.0](https://github.com/Emerging-Patterns/thalia/compare/ezschema-v0.18.0...ezschema-v0.19.0) (2026-12-31)
 
 
