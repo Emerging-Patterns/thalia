@@ -16,12 +16,12 @@ Import directly from the Bend hub (`bend` fetches it on first run), beside [thal
 
 <!-- x-release-please-start-version -->
 ```bend
-import thalia-plugin-log@0.14.0.0/main.bend as Log
+import thalia-plugin-log@0.15.0.0/main.bend as Log
 ```
 <!-- x-release-please-end -->
 
 <!-- x-release-please-start-version -->
-Or pin by content hash using <https://hub.bend-lang.com/name/thalia-plugin-log@0.14.0.0>.
+Or pin by content hash using <https://hub.bend-lang.com/name/thalia-plugin-log@0.15.0.0>.
 <!-- x-release-please-end -->
 
 ### With ez

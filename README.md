@@ -14,12 +14,12 @@ Import directly from the Bend hub (`bend` fetches it on first run):
 
 <!-- x-release-please-start-version -->
 ```bend
-import thalia@0.36.0.0/main.bend as T
+import thalia@0.37.0.0/main.bend as T
 ```
 <!-- x-release-please-end -->
 
 <!-- x-release-please-start-version -->
-Or pin by content hash using <https://hub.bend-lang.com/name/thalia@0.36.0.0>.
+Or pin by content hash using <https://hub.bend-lang.com/name/thalia@0.37.0.0>.
 <!-- x-release-please-end -->
 
 ### With ez
@@ -101,10 +101,10 @@ Requests per second on one core of GitHub's runner (AMD EPYC 9V45), for the JSON
 
 | | Dynamic routing | JSON serialization | JSON deserialization |
 | :-- | --: | --: | --: |
-| Axum (Rust) | 126,882 | 49,715 | 12,133 |
-| Gin (Go) | 84,239 | 26,964 | 7,165 |
-| Express (Node.js) | 56,080 | 39,365 | 15,218 |
-| **thalia (Bend)** | **26,293** | **7,819** | **4,043** |
-| FastAPI (Python) | 18,934 | 14,223 | 7,389 |
+| Axum (Rust) | 117,387 | 45,654 | 11,431 |
+| Gin (Go) | 72,885 | 24,506 | 6,160 |
+| Express (Node.js) | 50,197 | 35,142 | 13,871 |
+| **thalia (Bend)** | **35,824** | **10,507** | **4,010** |
+| FastAPI (Python) | 17,210 | 13,059 | 6,588 |
 
 <!-- /benchmark -->

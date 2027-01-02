@@ -12,12 +12,12 @@ Import directly from the Bend hub (`bend` fetches it on first run), beside [thal
 
 <!-- x-release-please-start-version -->
 ```bend
-import thalia-plugin-auth@0.18.0.0/main.bend as Auth
+import thalia-plugin-auth@0.19.0.0/main.bend as Auth
 ```
 <!-- x-release-please-end -->
 
 <!-- x-release-please-start-version -->
-Or pin by content hash using <https://hub.bend-lang.com/name/thalia-plugin-auth@0.18.0.0>.
+Or pin by content hash using <https://hub.bend-lang.com/name/thalia-plugin-auth@0.19.0.0>.
 <!-- x-release-please-end -->
 
 ### With ez
