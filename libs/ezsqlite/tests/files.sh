@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.." || exit 1
 bad=0
 dir=$(mktemp -d)
 for main in tests/values tests/edges tests/faults tests/constraints tests/beside tests/kept tests/closed tests/emptying tests/waited tests/offloop tests/pool tests/turns tests/wal tests/worker tests/many tests/left tests/strict examples/demo/main; do
+  # four at a time: all at once they need 13 GB, and a runner of GitHub's has 16
+  while [ "$(jobs -rp | wc -l)" -ge 4 ]; do wait -n; done
   name=${main%/main}
   bend $main.bend -o "$dir/${name##*/}" > "$dir/${name##*/}.log" 2>&1 &
 done
