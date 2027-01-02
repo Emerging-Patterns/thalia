@@ -8,7 +8,7 @@
 # asked about as one that stands where the group does.
 import Base
 import ezhttp@0.62.0.0/src/qs.bend as Qs
-import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
+import 0x0dcd635e47a96b010e60ca265118e226/src/shape.bend as S
 import ./defs/Finding.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I

@@ -13,7 +13,7 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.62.0.0/src/http.bend as Http
 import ezhttp@0.62.0.0/src/qs.bend as Qs
 import ezjson@1.15.0.0/main.bend as Json
-import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
+import 0x0dcd635e47a96b010e60ca265118e226/src/shape.bend as S
 import ./defs/Media.bend as Defs
 import ../main.bend as T
 import ../src/input.bend as I

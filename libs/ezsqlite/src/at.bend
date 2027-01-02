@@ -1,6 +1,6 @@
 # A field of a record by its name: `make` the other way.
 import Base
-import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
+import 0x0dcd635e47a96b010e60ca265118e226/src/shape.bend as S
 
 # nothing is of this type: the compiler shows it for a name that is not there
 type NoFieldNamed<-name: String> is Data:  # noqa: L001 only the compiler shows it

@@ -1,7 +1,8 @@
-# thalia: a web framework for JSON APIs. An endpoint is a typed function, and
-# its route says what it takes and what it answers: thalia parses and validates
-# the inputs, sends what the function returns as JSON, and generates the OpenAPI
-# document at /openapi.json.
+# thalia: a web framework for JSON APIs whose endpoints are typed functions.
+#
+# An endpoint's route says what it takes and what it answers: thalia parses and
+# validates the inputs, sends what the function returns as JSON, and generates
+# the OpenAPI document at /openapi.json.
 #
 #   def echoed() -> T.Shape():
 #     T.named("Echo", T.record([
@@ -28,12 +29,12 @@ import ezhttp@0.62.0.0/src/http.bend as Http
 import ezhttp@0.62.0.0/src/qs.bend as Qs
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
-import 0x378b2040883422522511f5be27114c6b/main.bend as E
-import 0x378b2040883422522511f5be27114c6b/src/number.bend as N
-import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
-import 0x378b2040883422522511f5be27114c6b/src/flat.bend as Flat
-import 0x378b2040883422522511f5be27114c6b/src/check.bend as Check
-import 0x378b2040883422522511f5be27114c6b/src/sure.bend as Sure
+import 0x0dcd635e47a96b010e60ca265118e226/main.bend as E
+import 0x0dcd635e47a96b010e60ca265118e226/src/number.bend as N
+import 0x0dcd635e47a96b010e60ca265118e226/src/shape.bend as S
+import 0x0dcd635e47a96b010e60ca265118e226/src/flat.bend as Flat
+import 0x0dcd635e47a96b010e60ca265118e226/src/check.bend as Check
+import 0x0dcd635e47a96b010e60ca265118e226/src/sure.bend as Sure
 import ./src/input.bend as I
 import ./src/media.bend as Media
 import ./src/declared.bend as Declared

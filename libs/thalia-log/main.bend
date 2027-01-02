@@ -1,6 +1,8 @@
-# thalia-log: a plugin of thalia's that writes a line to stdout for each request
-# answered: its method, its path, the status and the milliseconds it took. A
-# line that stdout cannot take now is dropped, and the server goes on.
+# thalia-log: writes a line to stdout for each request a thalia API answers.
+#
+# A plugin of thalia's. A line has the request's method, its path, the status
+# and the milliseconds it took. One that stdout cannot take now is dropped, and
+# the server goes on.
 #
 #   T.serve_with([Log.requests()], ...)
 import Base

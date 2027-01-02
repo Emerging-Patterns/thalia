@@ -8,7 +8,7 @@ import ezhttp@0.62.0.0/src/qs.bend as Qs
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
 import ezjson@1.15.0.0/src/octets.bend as Octets
-import 0x378b2040883422522511f5be27114c6b/src/check.bend as Check
+import 0x0dcd635e47a96b010e60ca265118e226/src/check.bend as Check
 import ./defs/Bodies.bend as Defs
 import ../src/unicode.bend as Unicode
 import ../src/input.bend as I

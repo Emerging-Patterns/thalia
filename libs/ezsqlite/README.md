@@ -10,7 +10,17 @@ SQLite 3.45 or newer is needed at runtime: the system's `libsqlite3`, or the one
 
 ### Bend (without ez)
 
-Under construction.
+Import directly from the Bend hub (`bend` fetches it on first run):
+
+<!-- x-release-please-start-version -->
+```bend
+import emerging-ezsqlite@0.31.0.0/main.bend as Db
+```
+<!-- x-release-please-end -->
+
+<!-- x-release-please-start-version -->
+Or pin by content hash using <https://hub.bend-lang.com/name/emerging-ezsqlite@0.31.0.0>.
+<!-- x-release-please-end -->
 
 ### With ez
 
@@ -25,11 +35,11 @@ ez add Emerging-Patterns/thalia --package ezsqlite
 
 ## Usage
 
-Put this in `main.bend`, with the lines `ez add` printed in place of those with `0x...`:
+Put this in `main.bend`, with your own import lines in place of those with `0x...`:
 
 ```bend
 import Base
-import 0x.../main.bend as Db  # the line ez add printed for ezsqlite
+import 0x.../main.bend as Db  # your line for ezsqlite
 
 # a row of the table
 def note() -> Db.Shape():
@@ -83,6 +93,8 @@ ez lock
 ez build
 ./bin/myapp.out
 ```
+
+Without ez, run it with `bend main.bend`.
 
 The first run prints `[{"id":1,"text":"milk","done":false}]`.
 

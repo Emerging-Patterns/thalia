@@ -23,22 +23,58 @@
       "component": "ezschema"
     },
     "libs/ezsqlite": {
-      "component": "ezsqlite"
+      "component": "ezsqlite",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "README.md"
+        }
+      ]
     },
     "libs/thalia-auth": {
-      "component": "thalia-auth"
+      "component": "thalia-auth",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "README.md"
+        }
+      ]
     },
     "libs/thalia-cors": {
-      "component": "thalia-cors"
+      "component": "thalia-cors",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "README.md"
+        }
+      ]
     },
     "libs/thalia-docs": {
-      "component": "thalia-docs"
+      "component": "thalia-docs",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "README.md"
+        }
+      ]
     },
     "libs/thalia-log": {
-      "component": "thalia-log"
+      "component": "thalia-log",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "README.md"
+        }
+      ]
     },
     "libs/thalia-mcp": {
-      "component": "thalia-mcp"
+      "component": "thalia-mcp",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "README.md"
+        }
+      ]
     }
   }
 }

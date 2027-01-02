@@ -1,6 +1,8 @@
-# thalia-mcp: the routes of a thalia app as the tools of an MCP server, at /mcp
-# on the app's own port. The tools are made from the app's /openapi.json, and a
-# call of one is answered by the app as the same request over HTTP is.
+# thalia-mcp: makes the routes of a thalia API the tools of an MCP server.
+#
+# The server is at /mcp on the app's own port. The tools are made from the app's
+# /openapi.json, and a call of one is answered by the app as the same request
+# over HTTP is.
 #
 #   def api(db: Db, method: String, target: String, headers: List<&2, Msg.Header>,
 #     body: Bytes.Bytes) -> IO(Msg.Reply):

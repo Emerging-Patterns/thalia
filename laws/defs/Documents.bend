@@ -2,14 +2,14 @@
 import Base
 import ezjson@1.15.0.0/main.bend as Json
 import ezjson@1.15.0.0/src/value.bend as Value
-import 0x378b2040883422522511f5be27114c6b/src/shape.bend as S
-import 0x378b2040883422522511f5be27114c6b/src/object.bend as Object
-import 0x378b2040883422522511f5be27114c6b/src/facts/defs/schemas.bend as Schemas
+import 0x0dcd635e47a96b010e60ca265118e226/src/shape.bend as S
+import 0x0dcd635e47a96b010e60ca265118e226/src/object.bend as Object
+import 0x0dcd635e47a96b010e60ca265118e226/src/facts/defs/schemas.bend as Schemas
 import ./Media.bend as Media
 import ../../src/input.bend as I
 import ../../src/document.bend as D
 import ../../src/declared.bend as Declared
-import 0x378b2040883422522511f5be27114c6b/src/number.bend as N
+import 0x0dcd635e47a96b010e60ca265118e226/src/number.bend as N
 
 # --- routes ---
 

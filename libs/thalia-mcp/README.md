@@ -10,7 +10,17 @@ See [docs/reference.md](docs/reference.md) for the full API.
 
 ### Bend (without ez)
 
-Under construction.
+Import directly from the Bend hub (`bend` fetches it on first run), beside [thalia](https://github.com/Emerging-Patterns/thalia#install):
+
+<!-- x-release-please-start-version -->
+```bend
+import thalia-plugin-mcp@0.1.0.0/main.bend as Mcp
+```
+<!-- x-release-please-end -->
+
+<!-- x-release-please-start-version -->
+Or pin by content hash using <https://hub.bend-lang.com/name/thalia-plugin-mcp@0.1.0.0>.
+<!-- x-release-please-end -->
 
 ### With ez
 
@@ -28,7 +38,7 @@ ez add bend-kit-bytes@0.3.2.0
 
 ## Usage
 
-Put this in `main.bend`, with the lines `ez add` printed in place of those with `0x...`:
+Put this in `main.bend`, with your own import lines in place of those with `0x...`:
 
 ```bend
 import Base
@@ -36,8 +46,8 @@ import bend-kit-bytes@0.3.2.0/bytes.bend as Bytes
 import ezhttp@0.62.0.0/main.bend as Http
 import ezhttp@0.62.0.0/src/http.bend as Msg
 import ezhttp@0.62.0.0/src/server.bend as Server
-import 0x.../main.bend as T  # the line ez add printed for thalia
-import 0x.../main.bend as Mcp  # the line ez add printed for thalia-mcp
+import 0x.../main.bend as T  # your line for thalia
+import 0x.../main.bend as Mcp  # your line for thalia-mcp
 
 # every route
 def routes() -> List<&1, T.Route()>:
@@ -75,6 +85,8 @@ ez lock
 ez build
 ./bin/myapp.out
 ```
+
+Without ez, run it with `bend main.bend`.
 
 Then give it to an MCP client, such as Claude Code:
 
